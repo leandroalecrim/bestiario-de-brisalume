@@ -2,6 +2,7 @@
 // saved game. The rules are in GameEngine.js and the drawing in js/ui/.
 import { bestiaryPack } from './CardData.js';
 import { Game, EVOLUTION_XP, isValidSavedGame } from './GameEngine.js';
+import { Collection } from './Collection.js';
 import * as SavedGameStore from './SavedGameStore.js';
 import { elements, getElement, hideElements, showElement, prefersReducedMotion } from './ui/dom.js';
 import { addLog, resetLog, addXpProgressLog, updateCompareStatsLog } from './ui/log.js';
@@ -12,6 +13,7 @@ import {
     refreshDisplayedCard, updateChosenStatValue, applyCardsAnimations
 } from './ui/table.js';
 import { getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker, setResumeVisible, showGameResult } from './ui/menu.js';
+import { setupBestiary, showOpenedPages } from './ui/bestiary.js';
 import { setupOrientationPrompt } from './ui/orientation.js';
 import { setupTypeChart } from './ui/typeChart.js';
 import { setupLayout } from './ui/layout.js';
@@ -20,10 +22,14 @@ import { playCutscene, preloadCutscene } from './ui/cutscene.js';
 
 const OPPONENT_THINKING_DELAY = 600;
 const SAVED_GAME_KEY = 'bestiario-de-brisalume:partida:v1';
+const COLLECTION_KEY = 'bestiario-de-brisalume:colecao:v1';
+
+const collection = new Collection(localStorage, COLLECTION_KEY);
 
 let game = null;
 let roundResolving = false;
 let lastRound = null;
+let openedPages = [];
 let gameTimeoutGeneration = 0;
 const pendingGameTimeouts = new Set();
 
@@ -173,6 +179,8 @@ function showRoundOutcome(round) {
     updateDecksLength(game);
     if (game.isOver) {
         clearSavedGame();
+        // Saved now, so leaving before the cutscene doesn't lose the prize.
+        openedPages = collection.openPagesFor(game);
         preloadCutscene(pickCast(game, round));
     } else {
         saveGame();
@@ -214,6 +222,8 @@ async function handleGameOver() {
     showElement('header');
     showElement('menu');
     showGameResult(game.outcome);
+    showOpenedPages(openedPages);
+    openedPages = [];
 }
 
 // Start-up
@@ -222,6 +232,7 @@ getElement('next-turn').addEventListener('click', () => popCards());
 elements.resumeButton.addEventListener('click', resumeSavedGame);
 
 setupDifficultyPicker();
+setupBestiary(collection);
 updateResumeOption();
 setupOrientationPrompt();
 setupTypeChart();
