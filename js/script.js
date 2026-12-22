@@ -17,10 +17,12 @@ import { setupBestiary, showOpenedPages } from './ui/bestiary.js';
 import { setupOrientationPrompt } from './ui/orientation.js';
 import { setupTypeChart } from './ui/typeChart.js';
 import { setupLayout } from './ui/layout.js';
+import { setupSound, playEffect, playSong } from './ui/sound.js';
 import { pickCast } from './cutscene/cast.js';
 import { playCutscene, preloadCutscene } from './ui/cutscene.js';
 
 const OPPONENT_THINKING_DELAY = 600;
+const ROUND_EFFECTS = { you: 'roundWon', opponent: 'roundLost' };
 const SAVED_GAME_KEY = 'bestiario-de-brisalume:partida:v1';
 const COLLECTION_KEY = 'bestiario-de-brisalume:colecao:v1';
 
@@ -81,6 +83,7 @@ function resumeSavedGame() {
 
     hideElements('.menu', 'header');
     showElement('table');
+    playSong('match');
 
     if (game.yourCard && game.opponentCard) {
         mountCurrentRound();
@@ -95,6 +98,8 @@ function selectPack(pack, evolutionMode = false) {
     cancelPendingGameTimeouts();
     hideElements('.menu', 'header');
     showElement('table');
+    playEffect('openPack');
+    playSong('match');
     game = new Game({ pack, evolutionMode, difficulty: getOpponentDifficulty() });
     game.deal();
     saveGame();
@@ -123,6 +128,7 @@ function mountCurrentRound() {
     updateStatsButtons(game, chooseStat);
     updateXpDisplay(game);
     updateTurnMessage(game.yourTurn ? 'human' : 'opponent');
+    playEffect('dealCards');
     saveGame();
 
     if (!game.yourTurn) {
@@ -135,6 +141,7 @@ function chooseStat(stat) {
     roundResolving = true;
     game.chooseStat(stat);
     saveGame();
+    playEffect('choose');
 
     disableYourButtons();
     revealCard(game, scheduleGameTimeout, () => {
@@ -148,6 +155,7 @@ function opponentChooseStat() {
     roundResolving = true;
     game.chooseStat(game.pickOpponentStat());
     saveGame();
+    playEffect('opponentChoose');
 
     revealCard(game, scheduleGameTimeout, () => {
         highlightStats(game);
@@ -164,6 +172,7 @@ function resolveRound() {
     updateChosenStatValue(`opp-${round.opponentStat}`, opponentBattle.baseValue, opponentBattle.value);
     updateCompareStatsLog(round);
     applyCardsAnimations(round.winner);
+    playEffect(ROUND_EFFECTS[round.winner] ?? 'roundTied');
     showRoundOutcome(round);
 }
 
@@ -222,6 +231,8 @@ async function handleGameOver() {
     showElement('header');
     showElement('menu');
     showGameResult(game.outcome);
+    playSong('menu');
+    if (game.outcome === 'draw') playEffect('gameTied');
     showOpenedPages(openedPages);
     openedPages = [];
 }
@@ -234,6 +245,8 @@ elements.resumeButton.addEventListener('click', resumeSavedGame);
 setupDifficultyPicker();
 setupBestiary(collection);
 updateResumeOption();
+setupSound();
+playSong('menu');
 setupOrientationPrompt();
 setupTypeChart();
 setupLayout();

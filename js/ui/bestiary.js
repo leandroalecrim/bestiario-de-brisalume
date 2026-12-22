@@ -1,6 +1,7 @@
 // The book of creatures: its index, the page of each creature, and the notice
 // of the pages a win opened.
 import { getElement } from './dom.js';
+import { playEffect } from './sound.js';
 import { renderTypeIcons } from './table.js';
 import { bestiaryPack } from '../CardData.js';
 import { PAGES_PER_WIN } from '../Collection.js';
@@ -39,7 +40,7 @@ function createIndex() {
         bestiaryPack.filter(card => card.type === type).forEach(card => {
             const button = document.createElement('button');
             button.type = 'button';
-            button.addEventListener('click', () => showPage(card));
+            button.addEventListener('click', () => turnTo(card));
             indexButtons.set(card.name, button);
             pages.append(button);
         });
@@ -101,6 +102,11 @@ function showPage(card) {
     updateIndex();
 }
 
+function turnTo(card) {
+    showPage(card);
+    playEffect(collection.has(card.name) ? 'turnPage' : 'sealedPage');
+}
+
 function createPair(label, value) {
     const pair = document.createElement('div');
     const term = document.createElement('dt');
@@ -118,7 +124,7 @@ function turnPage(direction) {
     for (let step = 1; step < count; step++) {
         const card = bestiaryPack[(start + direction * step + count * step) % count];
         if (collection.has(card.name)) {
-            showPage(card);
+            turnTo(card);
             return;
         }
     }
@@ -127,6 +133,7 @@ function turnPage(direction) {
 function openBook(card) {
     const findCard = matches => bestiaryPack.find(({ name }) => matches(name));
     dialog.showModal();
+    playEffect('openBook');
     showPage(card ?? findCard(name => unread.has(name)) ?? shownCard ??
         findCard(name => collection.has(name)) ?? bestiaryPack[0]);
     getElement('bestiary-close').focus();
@@ -143,6 +150,7 @@ export function showOpenedPages(names) {
     updateMenuButton();
 
     news.hidden = !cards.length;
+    if (cards.length) playEffect('newPages');
     getElement('bestiary-news-title').innerText = collection.isComplete
         ? 'Você completou o Bestiário!'
         : cards.length === 1 ? 'Uma página nova no Bestiário' : `${cards.length} páginas novas no Bestiário`;
@@ -170,6 +178,7 @@ export function setupBestiary(playerCollection) {
     getElement('bestiary-close').addEventListener('click', () => dialog.close());
     getElement('bestiary-previous').addEventListener('click', () => turnPage(-1));
     getElement('bestiary-next').addEventListener('click', () => turnPage(1));
+    dialog.addEventListener('close', () => playEffect('closeBook'));
     dialog.addEventListener('keydown', event => {
         if (event.key === 'ArrowLeft') turnPage(-1);
         if (event.key === 'ArrowRight') turnPage(1);

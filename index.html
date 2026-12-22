@@ -12,6 +12,13 @@
 </head>
 
 <body>
+    <!-- The pieces of the sound buttons -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+        <path id="icon-speaker" d="M0 3h3v4H0zM3 2h1v6H3zM4 1h1v8H4zM5 0h1v10H5z" />
+        <path id="icon-waves" d="M8 3h1v4H8zM10 1h1v1h-1zM11 2h1v6h-1zM10 8h1v1h-1z" />
+        <path id="icon-cross" d="M8 2h1v1H8zM12 2h1v1h-1zM9 3h1v1H9zM11 3h1v1h-1zM10 4h1v1h-1zM9 5h1v1H9zM11 5h1v1h-1zM8 6h1v1H8zM12 6h1v1h-1z" />
+    </svg>
+
     <dialog id="orientation-prompt" class="orientation-prompt" aria-labelledby="orientation-title" aria-describedby="orientation-description">
         <div class="orientation-prompt-content">
             <img src="img/emblema.png" alt="" aria-hidden="true">
@@ -29,7 +36,14 @@
             <h2 id="cutscene-title" class="cutscene-title" hidden></h2>
         </div>
         <p id="cutscene-caption" class="cutscene-caption" role="status" aria-live="polite"></p>
-        <button id="cutscene-leave" class="primary-action cutscene-leave" type="button">Pular</button>
+        <div class="cutscene-controls">
+            <button id="cutscene-leave" class="primary-action cutscene-leave" type="button">Pular</button>
+            <button class="sound-toggle" type="button">
+                <svg viewBox="0 0 14 10" aria-hidden="true">
+                    <use href="#icon-speaker" /><use class="sound-on" href="#icon-waves" /><use class="sound-off" href="#icon-cross" />
+                </svg>
+            </button>
+        </div>
     </dialog>
 
     <dialog id="bestiary" class="bestiary" aria-labelledby="bestiary-title">
@@ -55,17 +69,32 @@
             <button id="bestiary-previous" class="primary-action" type="button">Anterior</button>
             <button id="bestiary-close" class="primary-action" type="button">Fechar</button>
             <button id="bestiary-next" class="primary-action" type="button">Próxima</button>
+            <button class="sound-toggle" type="button">
+                <svg viewBox="0 0 14 10" aria-hidden="true">
+                    <use href="#icon-speaker" /><use class="sound-on" href="#icon-waves" /><use class="sound-off" href="#icon-cross" />
+                </svg>
+            </button>
         </nav>
     </dialog>
 
     <div class="app-shell">
         <header id="header" class="header" tabindex="-1">
             <h1 class="logo"><span class="logo-kicker">Bestiário de</span> <span class="logo-title">Brisalume</span></h1>
+            <button class="sound-toggle" type="button">
+                <svg viewBox="0 0 14 10" aria-hidden="true">
+                    <use href="#icon-speaker" /><use class="sound-on" href="#icon-waves" /><use class="sound-off" href="#icon-cross" />
+                </svg>
+            </button>
         </header>
 
         <section id="table" class="table" aria-label="Mesa de jogo" hidden>
             <div class="row turn-row">
                 <span id="turn-message" class="badge" role="status" aria-live="polite"></span>
+                <button class="sound-toggle" type="button">
+                    <svg viewBox="0 0 14 10" aria-hidden="true">
+                        <use href="#icon-speaker" /><use class="sound-on" href="#icon-waves" /><use class="sound-off" href="#icon-cross" />
+                    </svg>
+                </button>
             </div>
 
             <div class="row card-row">
