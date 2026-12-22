@@ -5,7 +5,7 @@ import { Game, EVOLUTION_XP, isValidSavedGame } from './GameEngine.js';
 import { Collection } from './Collection.js';
 import * as SavedGameStore from './SavedGameStore.js';
 import { elements, getElement, hideElements, showElement, prefersReducedMotion } from './ui/dom.js';
-import { addLog, resetLog, addXpProgressLog, updateCompareStatsLog } from './ui/log.js';
+import { addLog, resetLog, addXpProgressLog, showRoundScore } from './ui/log.js';
 import {
     updateXpDisplay, animateXpGain, getXpLabel, hideContinueButton, showContinueButton,
     updateTurnMessage, resetCardsAnimations, updateDecksLength, updateImgs, updateNameAndType,
@@ -23,6 +23,7 @@ import { playCutscene, preloadCutscene } from './ui/cutscene.js';
 
 const OPPONENT_THINKING_DELAY = 600;
 const ROUND_EFFECTS = { you: 'roundWon', opponent: 'roundLost' };
+const ROUND_MESSAGES = { you: 'won', opponent: 'lost' };
 const SAVED_GAME_KEY = 'bestiario-de-brisalume:partida:v1';
 const COLLECTION_KEY = 'bestiario-de-brisalume:colecao:v1';
 
@@ -170,7 +171,8 @@ function resolveRound() {
 
     updateChosenStatValue(round.yourStat, yourBattle.baseValue, yourBattle.value);
     updateChosenStatValue(`opp-${round.opponentStat}`, opponentBattle.baseValue, opponentBattle.value);
-    updateCompareStatsLog(round);
+    showRoundScore(round);
+    updateTurnMessage(ROUND_MESSAGES[round.winner] ?? 'tied');
     applyCardsAnimations(round.winner);
     playEffect(ROUND_EFFECTS[round.winner] ?? 'roundTied');
     showRoundOutcome(round);

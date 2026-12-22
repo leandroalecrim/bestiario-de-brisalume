@@ -39,7 +39,7 @@ export function hideContinueButton() {
 
 export function showContinueButton(game) {
     elements.continueButton.hidden = false;
-    updateTurnMessage(game.yourDeck.length && game.opponentDeck.length ? 'roundComplete' : 'gameComplete');
+    elements.continueButton.innerText = game.isOver ? 'Ver o final' : 'Continuar';
 }
 
 export function updateTurnMessage(state) {
@@ -47,8 +47,9 @@ export function updateTurnMessage(state) {
         human: 'Sua vez: escolha um atributo',
         opponent: 'O oponente está escolhendo...',
         resolving: 'Revelando a carta...',
-        roundComplete: 'Rodada encerrada',
-        gameComplete: 'Fim da partida'
+        won: 'Rodada vencida',
+        lost: 'Rodada perdida',
+        tied: 'Rodada empatada'
     };
 
     elements.turnMessage.dataset.state = state;

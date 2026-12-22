@@ -1,4 +1,4 @@
-// The round log under the cards.
+// The result of the round: the score between the cards and the notes about it.
 import { elements } from './dom.js';
 import { formatTypes, formatMultiplier } from '../Type.js';
 import { statLabels } from '../Stat.js';
@@ -34,29 +34,25 @@ export function addXpProgressLog(card) {
 
 export function resetLog() {
     elements.gameLog.innerHTML = '';
+    elements.yourScore.replaceChildren();
+    elements.opponentScore.replaceChildren();
+    delete elements.roundScore.dataset.winner;
 }
 
-export function updateCompareStatsLog({ winner, yourCard, opponentCard, yourStat, opponentStat, yourBattle, opponentBattle }) {
-    if (winner === 'you') {
-        addLog('Você venceu a rodada', 'win');
-    } else if (winner === 'opponent') {
-        addLog('O oponente venceu a rodada', 'loss');
-    } else {
-        addLog('Rodada empatada', 'draw');
-    }
+// Fills one side of the score, next to the "VS" that is always on the table.
+function showScore(side, owner, stat, value) {
+    const score = document.createElement('strong');
+    const label = document.createElement('span');
+    score.textContent = value;
+    score.setAttribute('aria-label', `${owner}: ${value}`);
+    label.textContent = statLabels[stat];
+    side.replaceChildren(score, label);
+}
 
-    const comparison = addLog('', 'comparison');
-    function addScore(owner, stat, value) {
-        const side = document.createElement('span');
-        const label = document.createElement('span');
-        const score = document.createElement('strong');
-        label.textContent = owner;
-        score.textContent = value;
-        side.append(label, score, statLabels[stat]);
-        comparison.append(side);
-    }
-    addScore('Você', yourStat, yourBattle.value);
-    addScore('Oponente', opponentStat, opponentBattle.value);
+export function showRoundScore({ winner, yourCard, opponentCard, yourStat, opponentStat, yourBattle, opponentBattle }) {
+    elements.roundScore.dataset.winner = winner;
+    showScore(elements.yourScore, 'Você', yourStat, yourBattle.value);
+    showScore(elements.opponentScore, 'Oponente', opponentStat, opponentBattle.value);
 
     // explain every multiplier that changed a value
     [
@@ -64,9 +60,9 @@ export function updateCompareStatsLog({ winner, yourCard, opponentCard, yourStat
         [opponentBattle, opponentCard, yourCard, opponentStat]
     ].forEach(([battle, card, otherCard, stat]) => {
         if (battle.source === 'type') {
-            addLog(`${formatTypes(card.types)} contra ${formatTypes(otherCard.types)} · ${statLabels[stat]} ×${formatMultiplier(battle.multiplier)}`);
+            addLog(`${formatTypes(card.types)} contra ${formatTypes(otherCard.types)}: ${statLabels[stat]}\u00a0×${formatMultiplier(battle.multiplier)}`);
         } else if (battle.source === 'defense') {
-            addLog(`Equilíbrio do pacote · ${statLabels[stat]} ×${formatMultiplier(battle.multiplier)}`);
+            addLog(`Equilíbrio do pacote: ${statLabels[stat]}\u00a0×${formatMultiplier(battle.multiplier)}`);
         }
     });
 }
