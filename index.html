@@ -131,7 +131,14 @@
 
             <div class="row result-row">
                 <div class="col col-center">
-                    <div id="game-log" class="log" role="status" aria-label="Resultado da rodada" aria-atomic="true"></div>
+                    <div class="round-summary" role="status" aria-label="Resultado da rodada" aria-atomic="true">
+                        <div id="round-score" class="round-score">
+                            <span id="your-score" class="score-side"></span>
+                            <span class="score-vs" aria-hidden="true">VS</span>
+                            <span id="opponent-score" class="score-side"></span>
+                        </div>
+                        <div id="game-log" class="log"></div>
+                    </div>
                     <button id="next-turn" class="primary-action" type="button" hidden>Continuar</button>
                 </div>
             </div>

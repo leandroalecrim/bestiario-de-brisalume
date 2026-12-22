@@ -491,11 +491,6 @@ img {
     white-space: nowrap;
 }
 
-.result-row .col-center {
-    flex: 0 1 32rem;
-    min-width: 0;
-}
-
 .log {
     width: 100%;
     padding: 0.65rem;
@@ -517,7 +512,6 @@ img {
     color: #d2dcea;
 }
 
-.round-result-win, .round-result-loss, .round-result-draw,
 .menu-message[data-outcome] {
     padding: 0.4rem 0.7rem;
     border-inline-start: 4px solid var(--outcome-ink);
@@ -528,44 +522,19 @@ img {
     font-weight: 750;
 }
 
-.round-result-win, .menu-message[data-outcome="win"] {
+.menu-message[data-outcome="win"] {
     --outcome-ink: #adf1ca;
     --outcome-bg: #203d37;
 }
 
-.round-result-loss, .menu-message[data-outcome="loss"] {
+.menu-message[data-outcome="loss"] {
     --outcome-ink: #ffc7ba;
     --outcome-bg: #492d34;
 }
 
-.round-result-draw, .menu-message[data-outcome="draw"] {
+.menu-message[data-outcome="draw"] {
     --outcome-ink: #ffe3a3;
     --outcome-bg: #41392c;
-}
-
-.round-result-comparison {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding-block: 0.3rem;
-    text-align: center;
-}
-
-.round-result-comparison > span {
-    display: grid;
-    gap: 0.1rem;
-    align-content: start;
-    padding-inline: 0.2rem;
-}
-
-.round-result-comparison > span + span {
-    border-inline-start: 1px solid #46556b;
-}
-
-.round-result-comparison strong {
-    color: #fff6df;
-    font-size: clamp(1.35rem, 3vw, 1.8rem);
-    font-variant-numeric: tabular-nums;
-    line-height: 1.1;
 }
 
 .round-result-xp {
@@ -1003,12 +972,6 @@ img {
         overflow: visible;
     }
 
-    .table .card-row {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.5rem;
-    }
-
     .card-row > div {
         min-width: 0;
     }
@@ -1066,10 +1029,6 @@ img {
         padding: 0.25rem;
     }
 
-    .result-row .col-center {
-        min-width: 0;
-    }
-
     .primary-action {
         min-height: 44px;
     }
@@ -1106,21 +1065,7 @@ img {
 @media (min-width: 540px) and (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
     .table {
         max-width: 52rem;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1fr);
-        grid-template-rows: auto 1fr;
-        grid-template-areas: "player turn opponent" "player result opponent";
-        align-items: start;
     }
-
-    .table .card-row {
-        display: contents;
-    }
-
-    .card-row > :first-child { grid-area: player; }
-    .card-row > :last-child { grid-area: opponent; }
-    .turn-row { grid-area: turn; }
-    .result-row { grid-area: result; }
 
     .card {
         grid-template-rows: auto clamp(3rem, 18dvh, 5rem) auto;
@@ -1147,8 +1092,6 @@ body { height: 100dvh; min-height: 0; }
     .creature-pack { padding: 0.45rem; gap: 0.25rem; }
     .creature-pack img { width: 84px; }
     .stat-chip { flex-direction: row; gap: 0.4rem; }
-    .result-row .col-center, .log { gap: 0.25rem; }
-    .log { padding: 0.35rem; }
     .rules { line-height: 1.35; }
 }
 
@@ -1402,31 +1345,10 @@ body {
     border: 3px solid var(--ink);
     border-radius: 18px;
     background:
-        radial-gradient(circle at 50% 46%, transparent 0 4.5rem, var(--mat-line) 4.5rem calc(4.5rem + 2px), transparent calc(4.5rem + 3px)),
         linear-gradient(90deg, transparent calc(50% - 1px), var(--mat-line) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
         radial-gradient(ellipse at center, #1b6e6a, var(--mat) 70%);
     box-shadow: inset 0 0 0 3px #2c8c83, inset 0 0 60px #0006, var(--bevel), 0 18px 40px #0008;
     backdrop-filter: none;
-}
-
-.card-row { position: relative; }
-
-.card-row::after {
-    content: "VS";
-    position: absolute;
-    top: 46%;
-    left: 50%;
-    transform: translate(-50%, -50%) rotate(-8deg);
-    padding: 0.35rem 0.6rem;
-    border: 3px solid var(--ink);
-    border-radius: 10px;
-    background: var(--coral);
-    color: #fff;
-    font-family: var(--pixel-font);
-    font-size: 1.6rem;
-    text-shadow: 0 3px 0 var(--ink);
-    box-shadow: 0 4px 0 var(--ink);
-    pointer-events: none;
 }
 
 .badge {
@@ -1440,9 +1362,12 @@ body {
     letter-spacing: 0.03em;
 }
 
-.badge[data-state="human"]     { background: var(--mint);  color: var(--ink); }
+.badge[data-state="human"],
+.badge[data-state="won"]       { background: var(--mint);  color: var(--ink); }
 .badge[data-state="opponent"]  { background: #b48cff;      color: var(--ink); }
-.badge[data-state="resolving"] { background: var(--amber); color: var(--ink); }
+.badge[data-state="resolving"],
+.badge[data-state="tied"]      { background: var(--amber); color: var(--ink); }
+.badge[data-state="lost"]      { background: #ff9c8f;      color: var(--ink); }
 
 #your-type-name,
 #opponent-type-name {
@@ -1547,28 +1472,133 @@ body {
     box-shadow: 0 0 0 4px var(--amber), 0 0 0 7px var(--ink);
 }
 
-/* ---- Round log ---- */
-.log {
+/* ---- Round result ----
+   Its place on the mat is reserved during the whole round and its size never
+   depends on the text, so showing the result can't move or shrink the cards. */
+.table {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "turn turn turn" "player result opponent";
+    align-items: start;
+    column-gap: 1.25rem;
+    padding-inline: 1.5rem;
+}
+
+.table .card-row { display: contents; }
+.card-row > :first-child { grid-area: player; }
+.card-row > :last-child { grid-area: opponent; }
+.turn-row { grid-area: turn; }
+
+.table .result-row {
+    grid-area: result;
+    align-self: stretch;
+    contain: size;
+}
+
+.result-row .col-center {
+    flex: 1;
+    min-width: 0;
+    align-self: stretch;
+    justify-content: space-between;
+    margin: 0;
+}
+
+.round-summary {
+    width: 100%;
+    padding-top: 6.5rem;
+}
+
+.round-score {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.15rem;
+    min-height: 3.5rem;
+}
+
+/* The circle of the mat, around the VS */
+.round-score::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 9rem;
+    aspect-ratio: 1;
+    border: 2px solid var(--mat-line);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.score-vs {
+    position: relative;
+    padding: 0.35rem 0.6rem;
     border: 3px solid var(--ink);
-    border-radius: 12px;
-    background: #140d2bee;
-    box-shadow: 0 5px 0 var(--ink);
-}
-
-.round-result-win, .round-result-loss, .round-result-draw {
+    border-radius: 10px;
+    background: var(--coral);
+    color: #fff;
     font-family: var(--pixel-font);
-    font-size: 1.3rem;
-    text-align: center;
-    border: 2px solid var(--ink);
-    border-radius: 8px;
-    color: var(--ink);
-    background: var(--outcome-ink);
+    font-size: 1.6rem;
+    line-height: 1.2;
+    text-shadow: 0 3px 0 var(--ink);
+    box-shadow: 0 4px 0 var(--ink);
+    transform: rotate(-8deg);
 }
 
-.round-result-comparison strong {
+.score-side {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 650;
+    line-height: 1.2;
+}
+
+.score-side > * { animation: score-in 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.4) both; }
+
+.score-side strong {
+    color: #fff;
+    font-size: clamp(1.5rem, 3.6vw, 2rem);
     font-weight: 900;
-    color: var(--amber);
-    text-shadow: 0 3px 0 var(--ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink), 0 4px 0 var(--ink);
+}
+
+.round-score[data-winner="you"] #your-score strong,
+.round-score[data-winner="opponent"] #opponent-score strong { color: var(--amber); }
+
+@keyframes score-in {
+    from { opacity: 0; transform: scale(0.4); }
+    to { opacity: 1; transform: none; }
+}
+
+.log {
+    position: relative;
+    margin-top: 0.75rem;
+    padding: 0.5rem;
+    gap: 0.3rem;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: #140d2bee;
+    text-align: center;
+}
+
+.round-message { font-size: 0.8rem; line-height: 1.3; text-wrap: balance; }
+
+/* On narrow cards the names take one or two lines and a changed stat shows two
+   numbers: both always use the same height. */
+@container (max-width: 200px) {
+    .creature-label { min-height: calc(2.3em + 0.56rem + 4px); font-size: min(0.9rem, 9.5cqi); }
+    .stat-options button { height: 48px; }
+    .stat-options button span:first-child { font-size: min(0.7rem, 8cqi); }
+    .stat-options [data-adjustment] .stat-value {
+        flex-wrap: nowrap;
+        font-size: min(1rem, 9.5cqi);
+        overflow-wrap: normal;
+    }
+    .stat-value del { font-size: 0.72em; }
 }
 
 /* Narrow phones: the three levels fit in one row under the title */
@@ -1579,12 +1609,37 @@ body {
 /* Narrow and landscape phones: VS sits between stacked cards only when there is room */
 @media (max-width: 768px), (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
     .logo-title { font-size: clamp(1.6rem, 7vw, 2.4rem); }
-    .card-row::after { font-size: 1.1rem; padding: 0.2rem 0.4rem; }
+    .round-summary { padding-top: 0; }
+    .round-score::before { display: none; }
+    .score-vs { font-size: 1.1rem; padding: 0.2rem 0.4rem; }
+    .log { margin-top: 0.35rem; padding: 0.3rem; gap: 0.1rem; }
+    .round-message { font-size: 0.75rem; }
+
+    /* The result goes under the cards, in a strip that is always there */
+    .table {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas: "turn turn" "player opponent" "result result";
+        column-gap: 0.5rem;
+        padding-inline: 0.5rem;
+    }
+    .badge { padding-inline: 0.6rem; font-size: min(1.05rem, 3.9vw); }
+    .score-side strong { font-size: 2rem; }
+    .table .result-row { height: 10.75rem; margin-top: 0.25rem; }
     .creature-pack { padding-block: 1.2rem 0.8rem; font-size: 0.95rem; }
 }
 
 @media (min-width: 540px) and (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
-    .card-row::after { display: none; }
+    .table {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        grid-template-areas: "player turn opponent" "player result opponent";
+    }
+    .table .result-row { height: auto; margin-top: 0; }
+    .table .turn-row { height: 4rem; }
+    .turn-row .badge { font-size: 0.85rem; line-height: 1.15; }
+    .round-score { gap: 0.15rem; }
+    .score-side strong { font-size: clamp(1.4rem, 3.6vw, 2rem); }
+    .creature-label { font-size: min(1.1rem, 6.6cqi); }
     .badge { font-size: 0.9rem; padding-inline: 0.6rem; }
 }
 
@@ -2103,6 +2158,6 @@ body {
     .creature-pack:hover, .creature-pack:focus-visible,
     .primary-action:hover, .primary-action:active,
     .stat-options button:enabled:hover { transform: none; transition: none; }
-    .cutscene-title { animation: none; }
+    .cutscene-title, .score-side > * { animation: none; }
     .bestiary-page.turning > * { animation: none; }
 }
