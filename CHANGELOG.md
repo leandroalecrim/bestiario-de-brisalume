@@ -3,6 +3,7 @@
 ## Próxima versão
 
 - Cutscenes de vitória e de derrota no fim da partida, com as criaturas do último duelo. Dá para pular, e quem prefere menos movimento vê só o quadro final.
+- Bestiário: um livro com uma página para cada criatura. Cada vitória abre 2, 3 ou 4 páginas, conforme o nível do oponente.
 
 ## 1.0.0
 

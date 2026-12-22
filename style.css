@@ -1659,9 +1659,393 @@ body {
     to { transform: none; }
 }
 
+/* ---- Bestiary: the book of creatures ---- */
+.menu-heading-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.open-bestiary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.25rem 0.75rem;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: var(--coral);
+    color: var(--ink);
+    box-shadow: inset 0 -4px 0 #0002, 0 4px 0 var(--ink);
+    font-family: var(--pixel-font);
+    font-size: 1.05rem;
+    cursor: pointer;
+}
+
+.open-bestiary img {
+    width: 28px;
+    border-radius: 4px;
+    image-rendering: pixelated;
+}
+
+.bestiary-count {
+    padding: 0 0.4rem;
+    border-radius: 5px;
+    background: var(--ink);
+    color: #fff;
+    font-family: system-ui, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.open-bestiary:focus-visible,
+.bestiary-news button:focus-visible,
+.bestiary-thumbs button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+
+.bestiary-news {
+    padding: 0.6rem;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: #f7eed4;
+    color: var(--ink);
+    box-shadow: 0 4px 0 var(--ink);
+}
+
+.bestiary-news[hidden] { display: none; }
+
+.bestiary-news h2 {
+    margin-bottom: 0.4rem;
+    font-family: var(--pixel-font);
+    font-size: 1.25rem;
+    line-height: 1.1;
+    text-align: center;
+}
+
+.bestiary-news-pages {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.bestiary-news button {
+    flex: 0 1 8rem;
+    min-width: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: var(--pixel-font);
+    font-size: 0.95rem;
+    line-height: 1.1;
+    cursor: pointer;
+}
+
+.bestiary-news img {
+    width: min(100%, 96px);
+    margin: 0 auto 0.3rem;
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+    image-rendering: pixelated;
+}
+
+.bestiary {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    padding: max(0.6rem, env(safe-area-inset-top)) max(0.6rem, env(safe-area-inset-right))
+             max(0.6rem, env(safe-area-inset-bottom)) max(0.6rem, env(safe-area-inset-left));
+    border: 0;
+    background: #0a0618e6;
+    color: var(--ink);
+}
+
+.bestiary[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+}
+
+/* Two parchment pages on a leather cover, with the fold between them */
+.bestiary-book {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    width: min(100%, 60rem);
+    min-height: 0;
+    padding: 10px;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    background: #8c3b2e;
+    box-shadow: inset 0 0 0 3px #c4674c, 0 7px 0 var(--ink);
+}
+
+.bestiary-contents,
+.bestiary-page {
+    min-width: 0;
+    min-height: 0;
+    padding: clamp(0.6rem, 2vw, 1.4rem);
+    overflow-y: auto;
+    background: #f7eed4;
+}
+
+.bestiary-contents {
+    border-radius: 6px 0 0 6px;
+    background: linear-gradient(90deg, #f7eed4 88%, #d9c79c);
+}
+
+.bestiary-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0 6px 6px 0;
+    border-left: 2px solid #a08a5a;
+    background: linear-gradient(270deg, #f7eed4 88%, #d9c79c);
+    text-align: center;
+}
+
+.bestiary-contents h2,
+.bestiary-page h3 {
+    font-family: var(--pixel-font);
+    font-size: clamp(1.5rem, 3.4vw, 2.2rem);
+    line-height: 1;
+}
+
+.bestiary-progress {
+    margin: 0.2rem 0 0.6rem;
+    color: #5a4a2a;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.bestiary-index { display: grid; gap: 0.45rem; }
+
+.bestiary-chapter h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.15rem;
+    color: var(--type-ink);
+    font-family: var(--pixel-font);
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.bestiary-chapter h3 img { width: 16px; image-rendering: pixelated; }
+
+.bestiary-chapter, .bestiary-page { --type-ink: #506276; }
+.bestiary [data-type="Fogo"]   { --type-ink: #9c3a1e; }
+.bestiary [data-type="Gelo"]   { --type-ink: #2a6485; }
+.bestiary [data-type="Mata"]   { --type-ink: #3d6a36; }
+.bestiary [data-type="Pedra"]  { --type-ink: #66593f; }
+.bestiary [data-type="Raio"]   { --type-ink: #86590c; }
+.bestiary [data-type="Sombra"] { --type-ink: #56407f; }
+
+.bestiary-thumbs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.bestiary-thumbs button {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    background: var(--ink);
+    cursor: pointer;
+}
+
+.bestiary-thumbs img {
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
+    image-rendering: pixelated;
+}
+
+/* A sealed page: blank parchment closed with the pinwheel's wax seal */
+.bestiary-thumbs .sealed {
+    border: 2px dashed color-mix(in srgb, var(--type-ink) 60%, #f7eed4);
+    background: #e8dab3;
+}
+
+.bestiary-thumbs .sealed img {
+    width: auto;
+    height: 62%;
+    margin: auto;
+    border-radius: 50%;
+    opacity: 0.75;
+}
+
+.bestiary-thumbs [aria-current] {
+    border-style: solid;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px var(--coral);
+}
+
+.bestiary-thumbs .new::after {
+    content: "";
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--mint);
+}
+
+.bestiary-thumbs button:focus-visible { outline-color: var(--ink); }
+
+.bestiary-art {
+    flex: none;
+    width: 256px;
+    height: 192px;
+    border: 4px solid var(--ink);
+    border-radius: 6px;
+    background: var(--ink);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--type-ink) 70%, #fff);
+    image-rendering: pixelated;
+}
+
+.bestiary-page.sealed .bestiary-art {
+    width: 136px;
+    height: 136px;
+    margin-block: 28px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 8px var(--coral), 0 0 0 11px var(--ink);
+}
+
+.bestiary-type {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--type-ink);
+    font-family: var(--pixel-font);
+    font-size: 1.1rem;
+}
+
+.bestiary-type img { width: 22px; border-radius: 3px; image-rendering: pixelated; }
+
+.bestiary-lore {
+    max-width: 24rem;
+    font-family: var(--pixel-font);
+    font-size: 1.3rem;
+    line-height: 1.2;
+    text-wrap: balance;
+}
+
+.bestiary-pairs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    width: min(100%, 24rem);
+    margin-top: auto;
+}
+
+.bestiary-pairs[hidden] { display: none; }
+
+.bestiary-pairs > div {
+    padding: 0.25rem;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: #fffbef;
+}
+
+.bestiary-pairs dt { color: #4d554f; font-size: 0.75rem; font-weight: 600; }
+.bestiary-pairs dd { font-size: 1.05rem; font-weight: 800; line-height: 1.15; }
+
+.bestiary-controls {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    gap: 0.6rem;
+    padding-bottom: 5px;
+}
+
+.bestiary-controls .primary-action {
+    min-height: 44px;
+    padding: 0.4rem 1.1rem;
+}
+
+.bestiary-controls .primary-action:disabled {
+    opacity: 0.45;
+    cursor: default;
+    transform: none;
+}
+
+.bestiary-page.turning > * { animation: bestiary-page-in 0.25s steps(5) both; }
+
+@keyframes bestiary-page-in {
+    from { opacity: 0; transform: translateX(14px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Upright phones: one long page, with the creature over the index */
+@media (max-width: 600px) and (orientation: portrait) {
+    .bestiary-book {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: max-content max-content;
+        overflow-y: auto;
+        padding: 8px;
+    }
+    .bestiary-art { width: 192px; height: 144px; }
+    .bestiary-page.sealed .bestiary-art { width: 104px; height: 104px; margin-block: 20px; }
+    .bestiary-pairs dd { font-size: 0.95rem; white-space: nowrap; }
+    .bestiary-controls { gap: 0.4rem; }
+    .bestiary-controls .primary-action { padding-inline: 0.7rem; letter-spacing: 0.04em; }
+    .bestiary-news button { font-size: clamp(0.72rem, 3.6vw, 0.95rem); }
+    .bestiary-contents, .bestiary-page { overflow: visible; background: #f7eed4; }
+    .bestiary-contents { border-radius: 0 0 6px 6px; }
+    .bestiary-page {
+        order: -1;
+        min-height: 22rem;
+        border-left: 0;
+        border-bottom: 2px solid #a08a5a;
+        border-radius: 6px 6px 0 0;
+    }
+}
+
+/* Phones on their side: smaller pieces, so both pages fit without scrolling */
+@media (max-height: 560px) and (orientation: landscape) {
+    .bestiary { padding-block: 0.4rem; }
+    .bestiary[open] { gap: 0.4rem; }
+    .bestiary-book { padding: 6px; }
+    .bestiary-contents, .bestiary-page { padding: 0.5rem 0.8rem; }
+    .bestiary-page { gap: 0.2rem; }
+    .bestiary-art { width: 128px; height: 96px; }
+    .bestiary-page.sealed .bestiary-art { width: 72px; height: 72px; margin-block: 14px; }
+    .bestiary-page h3 { font-size: 1.35rem; }
+    .bestiary-page .bestiary-type { font-size: 1rem; }
+    .bestiary-type img { width: 18px; }
+    .bestiary-lore { font-size: 1.05rem; line-height: 1.1; }
+    .bestiary-index { gap: 0.3rem; }
+    .bestiary-chapter { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); align-items: center; }
+    .bestiary-chapter h3 { margin: 0; font-size: 1rem; }
+    .bestiary-progress { margin: 0 0 0.3rem; }
+    .bestiary-pairs > div { padding: 0.1rem 0; }
+    .bestiary-pairs dd { font-size: 0.9rem; }
+    #bestiary-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+    #bestiary-stats dt { font-size: 0.62rem; }
+
+    .bestiary-news:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 0.35rem; }
+    .bestiary-news h2 { margin: 0; }
+    .bestiary-news button { flex-basis: 6rem; font-size: 0.8rem; }
+    .bestiary-news img { width: 56px; margin-bottom: 0.15rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .creature-pack:hover, .creature-pack:focus-visible,
     .primary-action:hover, .primary-action:active,
     .stat-options button:enabled:hover { transform: none; transition: none; }
     .cutscene-title { animation: none; }
+    .bestiary-page.turning > * { animation: none; }
 }

@@ -32,6 +32,32 @@
         <button id="cutscene-leave" class="primary-action cutscene-leave" type="button">Pular</button>
     </dialog>
 
+    <dialog id="bestiary" class="bestiary" aria-labelledby="bestiary-title">
+        <div id="bestiary-book" class="bestiary-book">
+            <section class="bestiary-contents">
+                <h2 id="bestiary-title">Bestiário</h2>
+                <p id="bestiary-progress" class="bestiary-progress"></p>
+                <div id="bestiary-index" class="bestiary-index"></div>
+            </section>
+            <article id="bestiary-page" class="bestiary-page" aria-live="polite">
+                <img id="bestiary-art" class="bestiary-art" src="img/emblema.png" alt="">
+                <h3 id="bestiary-name"></h3>
+                <p class="bestiary-type">
+                    <span id="bestiary-type-icons" class="type-icons" aria-hidden="true"></span>
+                    <span id="bestiary-type"></span>
+                </p>
+                <p id="bestiary-lore" class="bestiary-lore"></p>
+                <dl id="bestiary-stats" class="bestiary-pairs"></dl>
+                <dl id="bestiary-prizes" class="bestiary-pairs"></dl>
+            </article>
+        </div>
+        <nav class="bestiary-controls" aria-label="Páginas do Bestiário">
+            <button id="bestiary-previous" class="primary-action" type="button">Anterior</button>
+            <button id="bestiary-close" class="primary-action" type="button">Fechar</button>
+            <button id="bestiary-next" class="primary-action" type="button">Próxima</button>
+        </nav>
+    </dialog>
+
     <div class="app-shell">
         <header id="header" class="header" tabindex="-1">
             <h1 class="logo"><span class="logo-kicker">Bestiário de</span> <span class="logo-title">Brisalume</span></h1>
@@ -85,6 +111,11 @@
         <main id="menu" class="menu">
             <span id="result-message" class="menu-message"></span>
 
+            <section id="bestiary-news" class="bestiary-news" aria-labelledby="bestiary-news-title" hidden>
+                <h2 id="bestiary-news-title"></h2>
+                <div id="bestiary-news-pages" class="bestiary-news-pages"></div>
+            </section>
+
             <button id="resume-game" class="primary-action resume-game" type="button" hidden>
                 Continuar partida salva
             </button>
@@ -97,7 +128,14 @@
                 <p id="difficulty-description" class="difficulty-description" aria-live="polite"></p>
             </fieldset>
 
-            <h2 class="menu-heading">Abra o pacote</h2>
+            <div class="menu-heading-row">
+                <h2 class="menu-heading">Abra o pacote</h2>
+                <button id="open-bestiary" class="open-bestiary" type="button">
+                    <img src="img/emblema.png" alt="">
+                    <span>Bestiário</span>
+                    <span id="bestiary-count" class="bestiary-count"></span>
+                </button>
+            </div>
             <div class="packs">
                 <button type="button" id="bestiary-pack" class="creature-pack">
                     <span class="pack-art" aria-hidden="true">
@@ -123,6 +161,7 @@
                             <li>No empate, as duas cartas saem e o mesmo jogador escolhe de novo. Se as últimas cartas empatarem, a partida termina empatada.</li>
                             <li>A carta escondida mostra uma dica com dois elementos possíveis. O oponente vê a mesma dica da sua carta.</li>
                         </ol>
+                        <p>Cada vitória abre páginas do Bestiário, começando pelas criaturas que ainda estão no seu monte: 2 no Fácil, 3 no Normal e 4 no Difícil.</p>
                     </div>
                 </details>
                 <details>
