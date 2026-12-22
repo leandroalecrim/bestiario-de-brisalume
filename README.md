@@ -16,7 +16,7 @@ O jogo usa módulos JavaScript, então precisa de um servidor local:
 - `npm run simulate` mede o equilíbrio das cartas e a duração das partidas.
 - `python3 tools/gerar-artes.py` desenha de novo todas as imagens (precisa de numpy e Pillow).
 
-As cartas ficam em `js/CardData.js`, os elementos em `js/Type.js` e as regras em `js/GameEngine.js` e `js/Stat.js`.
+As cartas ficam em `js/CardData.js`, os elementos em `js/Type.js` e as regras em `js/GameEngine.js` e `js/Stat.js`. As cutscenes do fim da partida ficam em `js/cutscene/`: o roteiro em `scenes.js` e o desenho em `Stage.js`.
 
 O fluxo de branches está em [CONTRIBUTING.md](CONTRIBUTING.md).
 
