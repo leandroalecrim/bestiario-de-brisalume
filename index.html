@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="stylesheet" href="style.css?v=brisalume-1">
+    <script type="module" src="js/script.js?v=brisalume-1"></script>
+    <title>Bestiário de Brisalume</title>
+    <meta name="description" content="Jogo de cartas de comparar atributos com criaturas de fantasia.">
+    <link rel="icon" href="img/emblema.png">
+</head>
+
+<body>
+    <dialog id="orientation-prompt" class="orientation-prompt" aria-labelledby="orientation-title" aria-describedby="orientation-description">
+        <div class="orientation-prompt-content">
+            <img src="img/emblema.png" alt="" aria-hidden="true">
+            <h2 id="orientation-title">Gire o aparelho</h2>
+            <p id="orientation-description">Para aproveitar melhor as cartas, jogue com o smartphone na horizontal.</p>
+            <button id="enter-landscape" class="primary-action orientation-action" type="button">Jogar em tela cheia</button>
+            <button id="continue-portrait" class="orientation-dismiss" type="button">Continuar assim</button>
+            <p id="orientation-status" class="orientation-status" role="status" aria-live="polite"></p>
+        </div>
+    </dialog>
+
+    <div class="app-shell">
+        <header id="header" class="header" tabindex="-1">
+            <h1 class="logo"><span class="logo-kicker">Bestiário de</span> <span class="logo-title">Brisalume</span></h1>
+        </header>
+
+        <section id="table" class="table" aria-label="Mesa de jogo" hidden>
+            <div class="row turn-row">
+                <span id="turn-message" class="badge" role="status" aria-live="polite"></span>
+            </div>
+
+            <div class="row card-row">
+                <div>
+                    
+                    <div id="your-type-name" class="col"></div>
+                    <div id="your-current-card" class="card">
+                        <span class="creature-label">
+                            <span id="your-label"></span>
+                            <span id="your-type" class="type-icons" aria-hidden="true"></span>
+                        </span>
+                        <img id="your-img" src="" alt="" aria-hidden="true">
+                        <div id="your-options" class="stat-options"></div>
+                        <div id="your-evolution-banner" class="evolution-banner" aria-live="polite"></div>
+                    </div>
+                    <span id="your-xp" class="xp-chip" role="status" aria-live="polite" hidden></span>
+                    <span id="your-cards" class="stat-chip" data-label="Suas cartas"></span>
+                </div>
+                <div>   
+                    <div id="opponent-type-name" class="col"></div>
+                    <div id="opponent-current-card" class="card">
+                        <span class="creature-label">
+                            <span id="opponent-label"></span>
+                            <span id="opponent-type" class="type-icons" aria-hidden="true"></span>
+                        </span>
+                        <img id="opponent-img" src="" alt="" aria-hidden="true">
+                        <div id="opponent-options" class="stat-options"></div>
+                        <div id="opponent-evolution-banner" class="evolution-banner" aria-live="polite"></div>
+                    </div>
+                    <span id="opponent-xp" class="xp-chip" role="status" aria-live="polite" hidden></span>
+                    <span id="opponent-cards" class="stat-chip" data-label="Cartas do oponente"></span>
+                </div>
+            </div>
+
+            <div class="row result-row">
+                <div class="col col-center">
+                    <div id="game-log" class="log" role="status" aria-label="Resultado da rodada" aria-atomic="true"></div>
+                    <button id="next-turn" class="primary-action" type="button" hidden>Continuar</button>
+                </div>
+            </div>
+        </section>
+
+        <main id="menu" class="menu">
+            <span id="result-message" class="menu-message"></span>
+
+            <button id="resume-game" class="primary-action resume-game" type="button" hidden>
+                Continuar partida salva
+            </button>
+
+            <fieldset class="difficulty-picker">
+                <legend>Oponente</legend>
+                <label><input type="radio" name="difficulty" value="easy"><span>Fácil</span></label>
+                <label><input type="radio" name="difficulty" value="normal" checked><span>Normal</span></label>
+                <label><input type="radio" name="difficulty" value="hard"><span>Difícil</span></label>
+                <p id="difficulty-description" class="difficulty-description" aria-live="polite"></p>
+            </fieldset>
+
+            <h2 class="menu-heading">Abra o pacote</h2>
+            <div class="packs">
+                <button type="button" id="bestiary-pack" class="creature-pack">
+                    <span class="pack-art" aria-hidden="true">
+                        <img src="img/criaturas/cogumelo-eremita.png" alt="">
+                        <img src="img/criaturas/dragao-de-chamine.png" alt="">
+                        <img src="img/criaturas/golem-da-ponte.png" alt="">
+                    </span>
+                    <span class="pack-name">Criaturas de Brisalume</span>
+                    <small>32 criaturas · 12 cartas para cada jogador</small>
+                </button>
+            </div>
+            <div class="menu-reference">
+                <details>
+                    <summary>Como jogar</summary>
+                    <div class="rules">
+                        <p>Cada jogador recebe 12 cartas do pacote. Tire do jogo todas as cartas do oponente para vencer.</p>
+                        <ol>
+                            <li>Você começa. Escolha um atributo da sua carta.</li>
+                            <li>Vida e Agilidade disputam com o mesmo atributo do oponente.</li>
+                            <li>Força enfrenta Armadura, e Magia enfrenta Vontade. Vale também no sentido contrário.</li>
+                            <li>O elemento multiplica Força e Magia sempre, e Vida ou Agilidade só para quem escolheu o atributo.</li>
+                            <li>O maior valor vence. A carta perdedora sai do jogo, a vencedora volta para o fim do monte, e quem venceu escolhe o próximo atributo.</li>
+                            <li>No empate, as duas cartas saem e o mesmo jogador escolhe de novo. Se as últimas cartas empatarem, a partida termina empatada.</li>
+                            <li>A carta escondida mostra uma dica com dois elementos possíveis. O oponente vê a mesma dica da sua carta.</li>
+                        </ol>
+                    </div>
+                </details>
+                <details>
+                    <summary id="type-chart-title">Elementos</summary>
+                    <div class="type-chart">
+                        <label class="attacker-picker">Elemento da carta <select id="attacking-type"></select></label>
+                        <p>Multiplicador contra cada elemento</p>
+                        <dl id="type-chart"></dl>
+                    </div>
+                </details>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

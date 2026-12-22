@@ -1,2 +1,23 @@
-# bestiario-de-brisalume
-Jogo de cartas com criaturas de fantasia geradas por IA
+# Bestiário de Brisalume
+
+Jogo de cartas com criaturas de fantasia geradas por IA. Compare atributos com 32 criaturas de 6 elementos. Funciona no navegador, sem instalação nem etapa de build.
+
+## Rodar
+
+O jogo usa módulos JavaScript, então precisa de um servidor local:
+
+    npx http-server .
+
+## Desenvolver
+
+- `npm test` roda os testes.
+- `npm run simulate` mede o equilíbrio das cartas e a duração das partidas.
+- `python3 tools/gerar-artes.py` desenha de novo todas as imagens (precisa de numpy e Pillow).
+
+As cartas ficam em `js/CardData.js`, os elementos em `js/Type.js` e as regras em `js/GameEngine.js` e `js/Stat.js`.
+
+O fluxo de branches está em [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Créditos
+
+Criaturas, nomes, atributos e artes foram criados para este jogo. As imagens são geradas por código em `tools/gerar-artes.py`. A fonte Jersey 15 usa a licença SIL Open Font License, em `fonts/OFL.txt`.

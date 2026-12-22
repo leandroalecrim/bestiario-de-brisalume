@@ -1,0 +1,122 @@
+import { calculateTypeMultiplier } from './Type.js';
+
+const statProperties = {
+    Health: 'health',
+    Agility: 'agility',
+    Strength: 'strength',
+    Armor: 'armor',
+    Magic: 'magic',
+    Will: 'will'
+};
+export const stats = Object.keys(statProperties);
+
+// Names shown on the page.
+export const statLabels = {
+    Health: 'Vida',
+    Agility: 'Agilidade',
+    Strength: 'Força',
+    Armor: 'Armadura',
+    Magic: 'Magia',
+    Will: 'Vontade'
+};
+
+export function getStatValue(card, stat) {
+    if (Object.hasOwn(statProperties, stat)) return card[statProperties[stat]];
+
+    console.error('Invalid stat or card');
+    return null;
+}
+
+export const offensiveStats = ['Strength', 'Magic'];
+export const defensiveStatCounters = {
+    'Armor': 'Strength',
+    'Will': 'Magic'
+};
+export const directStats = ['Health', 'Agility'];
+
+// Armor and Will face the opponent's (element-boosted) Strength and Magic.
+// Depending on the pack, picking a defensive stat could almost always lose or
+// almost always win. The bonus is the multiplier, in steps of 0.05, that makes
+// the defensive stat win about as often as the stat it faces, over every pair
+// of cards in play.
+export function calculateDefenseBonuses(cards) {
+    const bonuses = {};
+    for (const [defensiveStat, offensiveStat] of Object.entries(defensiveStatCounters)) {
+        const matchups = [];
+        for (const attacker of cards) {
+            for (const defender of cards) {
+                if (attacker === defender) continue;
+                const multiplier = calculateTypeMultiplier(attacker.types, defender.types);
+                matchups.push([
+                    Math.trunc(getStatValue(attacker, offensiveStat) * multiplier),
+                    getStatValue(defender, defensiveStat)
+                ]);
+            }
+        }
+
+        let bestBonus = 1;
+        let bestGap = Infinity;
+        for (let step = 10; step <= 40; step++) {
+            const bonus = step / 20;
+            let gap = 0;
+            for (const [attack, defense] of matchups) {
+                gap += Math.sign(applyMultiplier(defense, bonus) - attack);
+            }
+            // Prefer the bonus closest to 1 when two are equally fair.
+            if (Math.abs(gap) < bestGap || (Math.abs(gap) === bestGap && Math.abs(bonus - 1) < Math.abs(bestBonus - 1))) {
+                bestGap = Math.abs(gap);
+                bestBonus = bonus;
+            }
+        }
+        bonuses[defensiveStat] = bestBonus;
+    }
+    return bonuses;
+}
+
+// Rounding first keeps float noise (60 * 1.15 = 68.999…) from costing a point.
+export function applyMultiplier(value, multiplier) {
+    return Math.trunc(Math.round(value * multiplier * 100) / 100);
+}
+
+// Returns the value a card uses in a round and the multiplier applied to it.
+// - Strength and Magic always get the element multiplier.
+// - Health and Agility get it only when the card's owner chose the stat.
+// - Armor and Will get the pack's defense bonus.
+export function calculateBattleValue(card, stat, opponentCard, isChooser, defenseBonuses = {}) {
+    const baseValue = getStatValue(card, stat);
+    let multiplier = 1;
+    let source = null;
+
+    if (offensiveStats.includes(stat) || (isChooser && directStats.includes(stat))) {
+        multiplier = calculateTypeMultiplier(card.types, opponentCard.types);
+        source = 'type';
+    } else if (defensiveStatCounters[stat]) {
+        multiplier = defenseBonuses[stat] ?? 1;
+        source = 'defense';
+    }
+
+    return {
+        baseValue,
+        multiplier,
+        source: multiplier === 1 ? null : source,
+        value: applyMultiplier(baseValue, multiplier)
+    };
+}
+
+// The stat a card answers with when the other card's owner picks one.
+const facingStats = {
+    Health: 'Health',
+    Agility: 'Agility',
+    Strength: 'Armor',
+    Armor: 'Strength',
+    Magic: 'Will',
+    Will: 'Magic'
+};
+
+export function getOpponentStat(selectedStat) {
+    return facingStats[selectedStat] || '';
+}
+
+export function getHighestStat(card) {
+    return stats.reduce((best, stat) => getStatValue(card, stat) > getStatValue(card, best) ? stat : best);
+}
