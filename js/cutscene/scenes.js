@@ -133,7 +133,7 @@ const defeat = {
         },
         {
             length: () => 3.9,
-            caption: ({ rival }) => `${rival.name} venceu o último duelo.`,
+            caption: ({ rival }) => `${rival.name} acendeu o último lampião do rival.`,
             song: 'defeatStorm',
             effects: LIGHTNING.map(at => ({ at, name: 'thunder' })),
             draw(stage, time, art) {

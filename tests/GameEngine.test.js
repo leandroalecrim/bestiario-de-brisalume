@@ -1,177 +1,220 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game, HAND_SIZE, EVOLUTION_XP, createPlayableCard, isValidSavedGame } from '../js/GameEngine.js';
-import { bestiaryPack, evolutionMap, getEvolutionPack, cardCatalog } from '../js/CardData.js';
+import { Game, DECK_SIZE, HAND_SIZE, LANTERN_GOAL, isValidSavedGame, players } from '../js/GameEngine.js';
+import { bestiaryPack, cardCatalog } from '../js/CardData.js';
+import { stats } from '../js/Stat.js';
 
-const noBonuses = { Armor: 1, Will: 1 };
-const card = name => createPlayableCard(cardCatalog.get(name));
+const card = name => cardCatalog.get(name);
+const getNames = cards => cards.map(({ name }) => name);
 
-// Evolution Mode is off in the game, so its tests bring their own evolutions.
-function withEvolutions(t, evolutions) {
-    Object.assign(evolutionMap, evolutions);
-    t.after(() => Object.keys(evolutions).forEach(name => delete evolutionMap[name]));
+// A repeatable random source.
+function createRandom(seed) {
+    return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 }
 
-// A game with chosen cards on the table and in each deck.
-function setUp({ you, opponent, yourDeck = [], opponentDeck = [], yourTurn = true, evolutionMode = false }) {
-    const game = new Game({ pack: evolutionMode ? getEvolutionPack() : bestiaryPack, evolutionMode, defenseBonuses: noBonuses });
-    game.yourDeck = [...yourDeck.map(card), card(you)];
-    game.opponentDeck = [...opponentDeck.map(card), card(opponent)];
-    game.yourTurn = yourTurn;
-    game.drawCards();
+// A game with chosen hands and decks.
+function setUp({ you, opponent, decks = {}, attacker = 'you', lanterns = {} }) {
+    const game = new Game();
+    game.hands = { you: you.map(card), opponent: opponent.map(card) };
+    game.decks = { you: (decks.you ?? []).map(card), opponent: (decks.opponent ?? []).map(card) };
+    game.attacker = attacker;
+    Object.entries(lanterns).forEach(([stat, owner], i) => {
+        game.lanterns[stat] = { owner, card: bestiaryPack[i], duel: 0 };
+    });
     return game;
 }
 
-test('deal gives each player HAND_SIZE different cards from the pack', () => {
-    const game = new Game({ pack: bestiaryPack, defenseBonuses: noBonuses });
+function duel(game, attackCard, stat, answer) {
+    game.declareAttack(card(attackCard), stat);
+    return game.answerAttack(card(answer));
+}
+
+// Plays with the opponent's own choices on both sides.
+function playOut(game) {
+    let duels = 0;
+    while (!game.isOver) {
+        if (game.attacker === 'opponent') {
+            const { card, stat } = game.pickOpponentAttack();
+            game.declareAttack(card, stat);
+            game.answerAttack(game.hands.you[0]);
+        } else {
+            game.declareAttack(game.hands.you[0], stats[duels % stats.length]);
+            game.answerAttack(game.pickOpponentAnswer());
+        }
+        duels += 1;
+    }
+    return duels;
+}
+
+test('deal gives each player different cards, some of them in the hand', () => {
+    const game = new Game();
     game.deal();
-    assert.equal(game.yourDeck.length, HAND_SIZE);
-    assert.equal(game.opponentDeck.length, HAND_SIZE);
-    const names = [...game.yourDeck, ...game.opponentDeck].map(c => c.name);
-    assert.equal(new Set(names).size, HAND_SIZE * 2);
-    assert.ok(names.every(name => bestiaryPack.some(c => c.name === name)));
-    assert.ok(game.yourTurn);
+    players.forEach(player => {
+        assert.equal(game.hands[player].length, HAND_SIZE);
+        assert.equal(game.countCards(player), DECK_SIZE);
+    });
+    const names = getNames([...game.hands.you, ...game.decks.you, ...game.hands.opponent, ...game.decks.opponent]);
+    assert.equal(new Set(names).size, DECK_SIZE * 2);
+    assert.equal(game.attacker, 'you');
 });
 
-test('a small pack is split in half', () => {
-    const game = new Game({ pack: bestiaryPack.slice(0, 7), defenseBonuses: noBonuses });
-    game.deal();
-    assert.equal(game.yourDeck.length, 3);
-    assert.equal(game.opponentDeck.length, 3);
+test('the attacker lights the lantern of the stat it announced', () => {
+    // Golem da Ponte has Armor 94 and Mago Despenteado has Strength 20.
+    const game = setUp({ you: ['Golem da Ponte', 'Yeti Padeiro'], opponent: ['Mago Despenteado', 'Cão de Forja'] });
+    const result = duel(game, 'Golem da Ponte', 'Armor', 'Mago Despenteado');
+    assert.equal(result.winner, 'you');
+    assert.deepEqual(result.stats, { you: 'Armor', opponent: 'Strength' });
+    assert.equal(result.lantern, 'Armor');
+    assert.equal(result.stolen, false);
+    assert.equal(game.lanterns.Armor.owner, 'you');
+    assert.equal(game.lanterns.Armor.card.name, 'Golem da Ponte');
+    assert.equal(game.attacker, 'you');
 });
 
-test('the losing card is knocked out and the winner goes to the bottom of its deck', () => {
-    // Golem da Ponte (Armor 94) faces Mago Despenteado's Strength 20.
-    const game = setUp({ you: 'Golem da Ponte', opponent: 'Mago Despenteado', yourDeck: ['Goblin de Cartola'], opponentDeck: ['Yeti Padeiro'] });
-    game.chooseStat('Armor');
-    assert.equal(game.opponentStat, 'Strength');
-    const round = game.resolveRound();
-    assert.equal(round.winner, 'you');
-    assert.deepEqual(round.knockedOut.map(c => c.name), ['Mago Despenteado']);
-    assert.deepEqual(game.yourDeck.map(c => c.name), ['Golem da Ponte', 'Goblin de Cartola']);
-    assert.deepEqual(game.opponentDeck.map(c => c.name), ['Yeti Padeiro']);
-    assert.equal(game.yourCard, null);
-    assert.ok(game.yourTurn);
+test('a defender that wins lights the lantern of its own stat and attacks next', () => {
+    const game = setUp({ you: ['Mago Despenteado', 'Yeti Padeiro'], opponent: ['Golem da Ponte', 'Cão de Forja'] });
+    const result = duel(game, 'Mago Despenteado', 'Strength', 'Golem da Ponte');
+    assert.equal(result.winner, 'opponent');
+    assert.equal(result.lantern, 'Armor');
+    assert.equal(game.lanterns.Armor.owner, 'opponent');
+    assert.equal(game.lanterns.Strength, null);
+    assert.equal(game.attacker, 'opponent');
 });
 
-test('the winner of a round chooses next', () => {
-    const game = setUp({ you: 'Mago Despenteado', opponent: 'Golem da Ponte', yourDeck: ['Goblin de Cartola'], opponentDeck: ['Yeti Padeiro'] });
-    game.chooseStat('Strength');
-    assert.equal(game.resolveRound().winner, 'opponent');
-    assert.equal(game.yourTurn, false);
-    assert.deepEqual(game.opponentDeck.map(c => c.name), ['Golem da Ponte', 'Yeti Padeiro']);
+test('winning with the stat of a rival lantern takes it', () => {
+    const game = setUp({ you: ['Golem da Ponte', 'Yeti Padeiro'], opponent: ['Mago Despenteado', 'Cão de Forja'], lanterns: { Armor: 'opponent' } });
+    const result = duel(game, 'Golem da Ponte', 'Armor', 'Mago Despenteado');
+    assert.ok(result.stolen);
+    assert.equal(result.lantern, 'Armor');
+    assert.equal(game.countLanterns('you'), 1);
+    assert.equal(game.countLanterns('opponent'), 0);
 });
 
-test('on the opponent turn the chosen stat is the opponent stat', () => {
-    const game = setUp({ you: 'Mago Despenteado', opponent: 'Golem da Ponte', yourTurn: false, yourDeck: ['Goblin de Cartola'], opponentDeck: ['Yeti Padeiro'] });
-    game.chooseStat('Armor');
-    assert.equal(game.opponentStat, 'Armor');
-    assert.equal(game.yourStat, 'Strength');
+test('winning with a lantern you already have changes nothing', () => {
+    const game = setUp({ you: ['Golem da Ponte', 'Yeti Padeiro'], opponent: ['Mago Despenteado', 'Cão de Forja'], lanterns: { Armor: 'you' } });
+    const before = game.lanterns.Armor;
+    const result = duel(game, 'Golem da Ponte', 'Armor', 'Mago Despenteado');
+    assert.equal(result.winner, 'you');
+    assert.equal(result.lantern, null);
+    assert.equal(result.stolen, false);
+    assert.equal(game.lanterns.Armor, before);
 });
 
-test('a tie knocks out both cards, and tied last cards draw the game', () => {
-    const game = setUp({ you: 'Goblin de Cartola', opponent: 'Goblin de Cartola' });
-    game.chooseStat('Agility');
-    const round = game.resolveRound();
-    assert.equal(round.winner, null);
-    assert.equal(round.knockedOut.length, 2);
-    assert.ok(game.isOver);
-    assert.equal(game.outcome, 'draw');
-    assert.equal(game.drawCards(), false);
+test('a tie lights nothing and passes the attack', () => {
+    const game = setUp({ you: ['Goblin de Cartola', 'Yeti Padeiro'], opponent: ['Diabrete Cozinheiro', 'Cão de Forja'] });
+    game.declareAttack(card('Goblin de Cartola'), 'Agility');
+    const result = game.answerAttack(card('Goblin de Cartola'));
+    assert.equal(result.winner, null);
+    assert.equal(result.lantern, null);
+    assert.ok(stats.every(stat => game.lanterns[stat] === null));
+    assert.equal(game.attacker, 'opponent');
 });
 
-test('the game is won when the opponent has no cards left', () => {
-    const game = setUp({ you: 'Golem da Ponte', opponent: 'Mago Despenteado' });
+test('both cards leave and new ones take their places in the hands', () => {
+    const game = setUp({
+        you: ['Yeti Padeiro', 'Golem da Ponte', 'Cogumelo Eremita'], opponent: ['Mago Despenteado', 'Cão de Forja', 'Vampiro Insone'],
+        decks: { you: ['Gosma de Poço'], opponent: ['Troll de Geleira'] }
+    });
+    duel(game, 'Golem da Ponte', 'Armor', 'Mago Despenteado');
+    assert.deepEqual(getNames(game.hands.you), ['Yeti Padeiro', 'Gosma de Poço', 'Cogumelo Eremita']);
+    assert.deepEqual(getNames(game.hands.opponent), ['Troll de Geleira', 'Cão de Forja', 'Vampiro Insone']);
+    assert.deepEqual(getNames(game.played), ['Golem da Ponte', 'Mago Despenteado']);
+    duel(game, 'Yeti Padeiro', 'Health', 'Cão de Forja');
+    assert.equal(game.hands.you.length, 2);
+});
+
+test('the game ends as soon as a player reaches the goal', () => {
+    const game = setUp({
+        you: ['Golem da Ponte', 'Yeti Padeiro'], opponent: ['Mago Despenteado', 'Cão de Forja'],
+        lanterns: { Health: 'you', Agility: 'you', Magic: 'you', Will: 'opponent' }
+    });
     assert.equal(game.isOver, false);
-    game.chooseStat('Armor');
-    game.resolveRound();
+    assert.equal(game.outcome, null);
+    duel(game, 'Golem da Ponte', 'Armor', 'Mago Despenteado');
+    assert.equal(game.countLanterns('you'), LANTERN_GOAL);
+    assert.ok(game.isOver);
+    assert.equal(game.outcome, 'win');
+    assert.equal(game.getLighters('you')[0].name, 'Golem da Ponte');
+});
+
+test('without cards the player with more lanterns wins', () => {
+    const game = setUp({ you: ['Golem da Ponte'], opponent: ['Mago Despenteado'], lanterns: { Health: 'opponent', Agility: 'opponent' } });
+    duel(game, 'Golem da Ponte', 'Armor', 'Mago Despenteado');
+    assert.equal(game.outcome, 'loss');
+});
+
+test('without cards and with the same lanterns, whoever lit the last one wins', () => {
+    const game = setUp({ you: ['Golem da Ponte'], opponent: ['Mago Despenteado'], lanterns: { Health: 'opponent' } });
+    duel(game, 'Golem da Ponte', 'Armor', 'Mago Despenteado');
     assert.equal(game.outcome, 'win');
 });
 
-test('in Evolution Mode a winning card gains XP and evolves at EVOLUTION_XP', t => {
-    withEvolutions(t, { 'Golem da Ponte': 'Cavaleiro Congelado' });
-    const game = setUp({ you: 'Golem da Ponte', opponent: 'Mago Despenteado', yourDeck: ['Goblin de Cartola'], opponentDeck: ['Yeti Padeiro', 'Bruxa do Degelo'], evolutionMode: true });
-    game.chooseStat('Armor');
-    const first = game.resolveRound();
-    assert.equal(first.evolution.card.xp, 1);
-    assert.equal(first.evolution.evolvedFrom, null);
-
-    // Put Golem da Ponte back on the table for a second win, against Bruxa do Degelo.
-    game.yourDeck.push(game.yourDeck.shift());
-    game.yourTurn = true;
-    game.drawCards();
-    game.chooseStat('Armor');
-    const second = game.resolveRound();
-    assert.equal(EVOLUTION_XP, 2);
-    assert.equal(second.evolution.evolvedFrom, 'Golem da Ponte');
-    assert.equal(second.yourCard.name, 'Cavaleiro Congelado');
-    assert.equal(second.yourCard.baseName, 'Golem da Ponte');
-    assert.equal(second.yourCard.xp, 0);
-    assert.ok(second.yourCard.hasEvolved);
+test('a game with no lantern lit is a draw', () => {
+    assert.equal(setUp({ you: [], opponent: [] }).outcome, 'draw');
 });
 
-test('outside Evolution Mode cards never gain XP', () => {
-    const game = setUp({ you: 'Golem da Ponte', opponent: 'Mago Despenteado', yourDeck: ['Goblin de Cartola'] });
-    game.chooseStat('Armor');
-    const round = game.resolveRound();
-    assert.equal(round.evolution, null);
-    assert.equal(round.yourCard.xp, 0);
+test('every level finishes whole games within one duel for each card', () => {
+    for (const difficulty of ['easy', 'normal', 'hard']) {
+        for (let seed = 1; seed <= 25; seed++) {
+            const game = new Game({ difficulty, random: createRandom(seed * 7919) });
+            game.deal();
+            const duels = playOut(game);
+            assert.ok(duels >= LANTERN_GOAL && duels <= DECK_SIZE, `${duels} duels`);
+            assert.ok(['win', 'loss'].includes(game.outcome));
+        }
+    }
 });
 
-test('a saved game restores the same decks, cards, turn and pack', () => {
-    const game = new Game({ pack: bestiaryPack, difficulty: 'hard' });
+test('a saved game continues exactly where it was, at every step', () => {
+    const game = new Game({ difficulty: 'hard', random: createRandom(5) });
     game.deal();
-    game.drawCards();
-    const saved = JSON.parse(JSON.stringify(game.toSavedGame()));
-    assert.ok(isValidSavedGame(saved));
-
-    const restored = Game.fromSavedGame(saved);
-    const names = deck => deck.map(c => c.name);
-    assert.deepEqual(names(restored.yourDeck), names(game.yourDeck));
-    assert.deepEqual(names(restored.opponentDeck), names(game.opponentDeck));
-    assert.equal(restored.yourCard.name, game.yourCard.name);
-    assert.equal(restored.opponentCard.name, game.opponentCard.name);
-    assert.equal(restored.yourTurn, game.yourTurn);
-    assert.equal(restored.difficulty, 'hard');
-    assert.deepEqual(names(restored.pack), names(bestiaryPack));
-    assert.deepEqual({ ...restored.defenseBonuses }, { ...game.defenseBonuses });
-});
-
-test('an evolved card is restored with its base card and XP', t => {
-    withEvolutions(t, {
-        'Golem da Ponte': 'Cavaleiro Congelado',
-        'Goblin de Cartola': 'Corvo Necromante',
-        'Yeti Padeiro': 'Troll de Geleira'
-    });
-    const game = setUp({ you: 'Golem da Ponte', opponent: 'Mago Despenteado', yourDeck: ['Goblin de Cartola'], opponentDeck: ['Yeti Padeiro'], evolutionMode: true });
-    game.chooseStat('Armor');
-    game.resolveRound();
-    const restored = Game.fromSavedGame(JSON.parse(JSON.stringify(game.toSavedGame())));
-    const golem = restored.yourDeck.find(c => c.name === 'Golem da Ponte');
-    assert.equal(golem.xp, 1);
-    assert.ok(restored.evolutionMode);
+    const check = () => {
+        const saved = JSON.parse(JSON.stringify(game.toSavedGame()));
+        assert.ok(isValidSavedGame(saved));
+        const restored = Game.fromSavedGame(saved);
+        assert.deepEqual(restored.toSavedGame(), game.toSavedGame());
+        assert.deepEqual(restored.defenseBonuses, game.defenseBonuses);
+    };
+    while (!game.isOver) {
+        check();
+        const attack = game.attacker === 'opponent' ? game.pickOpponentAttack() : { card: game.hands.you[0], stat: 'Magic' };
+        game.declareAttack(attack.card, attack.stat);
+        check();
+        game.answerAttack(game.attacker === 'opponent' ? game.hands.you[0] : game.pickOpponentAnswer());
+    }
 });
 
 test('invalid saved games are rejected', () => {
-    const game = new Game({ pack: bestiaryPack, defenseBonuses: noBonuses });
+    const game = new Game({ random: createRandom(9) });
     game.deal();
+    game.declareAttack(game.hands.you[0], 'Health');
+    game.answerAttack(game.hands.opponent[0]);
     const valid = game.toSavedGame();
+    assert.ok(isValidSavedGame(valid));
+    const [first, second] = valid.hands.you;
+    const lit = (owner, name) => ({ owner, card: name, duel: 1 });
     const broken = [
         null,
-        { ...valid, version: 2 },
-        { ...valid, yourTurn: 'yes' },
+        { ...valid, version: 1 },
+        { ...valid, attacker: 'nobody' },
         { ...valid, difficulty: 'impossible' },
-        { ...valid, roundPhase: 'flying' },
-        { ...valid, yourDeck: [{ name: 'Ninguém', baseName: 'Ninguém', xp: 0 }] },
-        // XP only exists in Evolution Mode
-        { ...valid, yourDeck: [{ ...valid.yourDeck[0], xp: 1 }] },
-        // one card on the table without the other
-        { ...valid, yourCard: valid.yourDeck[0] },
-        // no cards left and none on the table
-        { ...valid, yourDeck: [] }
+        { ...valid, duels: 4 },
+        { ...valid, hands: { ...valid.hands, you: ['Ninguém', first, second] } },
+        // the same card twice
+        { ...valid, hands: { ...valid.hands, you: [first, first, second] } },
+        // hands or decks of different sizes
+        { ...valid, hands: { ...valid.hands, you: [first, second] } },
+        { ...valid, decks: { ...valid.decks, you: valid.decks.you.slice(1) } },
+        // a lantern lit by a card that hasn't fought, and a game that is already won
+        { ...valid, lanterns: { ...valid.lanterns, Will: lit('you', first) } },
+        { ...valid, lanterns: Object.fromEntries(stats.map(stat => [stat, lit('you', valid.played[0])])) },
+        { ...valid, lanterns: {} },
+        // an attack with a card that isn't in the hand
+        { ...valid, attack: { card: valid.played[0], stat: 'Health' } },
+        { ...valid, attack: { card: valid.hands[valid.attacker][0], stat: 'Luck' } }
     ];
     for (const saved of broken) {
-        assert.equal(isValidSavedGame(saved), false, JSON.stringify(saved)?.slice(0, 80));
+        assert.equal(isValidSavedGame(saved), false, JSON.stringify(saved)?.slice(0, 90));
         assert.equal(Game.fromSavedGame(saved), null);
     }
 });

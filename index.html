@@ -7,15 +7,21 @@
     <link rel="stylesheet" href="style.css?v=1.1.0-dev">
     <script type="module" src="js/script.js?v=1.1.0-dev"></script>
     <title>Bestiário de Brisalume</title>
-    <meta name="description" content="Jogo de cartas de comparar atributos com criaturas de fantasia.">
+    <meta name="description" content="Jogo de cartas com criaturas de fantasia: vença duelos e acenda os lampiões da vila.">
     <link rel="icon" href="img/emblema.png">
 </head>
 
 <body>
-    <!-- The pieces of the sound buttons -->
+    <!-- The pieces of the sound buttons, and the lanterns of the table -->
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
         <path id="icon-speaker" d="M0 3h3v4H0zM3 2h1v6H3zM4 1h1v8H4zM5 0h1v10H5z" />
         <path id="icon-waves" d="M8 3h1v4H8zM10 1h1v1h-1zM11 2h1v6h-1zM10 8h1v1h-1z" />
+        <g id="icon-lantern">
+            <path class="lantern-metal" d="M6 0h4v2H6zM4 2h8v2H4zM2 4h12v2H2zM2 16h12v2H2zM4 18h8v2H4z" />
+            <path class="lantern-frame" d="M2 6h2v10H2zM12 6h2v10h-2z" />
+            <path class="lantern-glass" d="M4 6h8v10H4z" />
+            <path class="lantern-flame" d="M7 8h2v3h1v3H6v-3h1z" />
+        </g>
         <path id="icon-cross" d="M8 2h1v1H8zM12 2h1v1h-1zM9 3h1v1H9zM11 3h1v1h-1zM10 4h1v1h-1zM9 5h1v1H9zM11 5h1v1h-1zM8 6h1v1H8zM12 6h1v1h-1z" />
     </svg>
 
@@ -88,7 +94,7 @@
         </header>
 
         <section id="table" class="table" aria-label="Mesa de jogo" hidden>
-            <div class="row turn-row">
+            <div class="turn-row">
                 <span id="turn-message" class="badge" role="status" aria-live="polite"></span>
                 <button class="sound-toggle" type="button">
                     <svg viewBox="0 0 14 10" aria-hidden="true">
@@ -97,41 +103,16 @@
                 </button>
             </div>
 
-            <div class="row card-row">
-                <div>
-                    
-                    <div id="your-type-name" class="col"></div>
-                    <div id="your-current-card" class="card">
-                        <span class="creature-label">
-                            <span id="your-label"></span>
-                            <span id="your-type" class="type-icons" aria-hidden="true"></span>
-                        </span>
-                        <img id="your-img" src="" alt="" aria-hidden="true">
-                        <div id="your-options" class="stat-options"></div>
-                        <div id="your-evolution-banner" class="evolution-banner" aria-live="polite"></div>
-                    </div>
-                    <span id="your-xp" class="xp-chip" role="status" aria-live="polite" hidden></span>
-                    <span id="your-cards" class="stat-chip" data-label="Suas cartas"></span>
-                </div>
-                <div>   
-                    <div id="opponent-type-name" class="col"></div>
-                    <div id="opponent-current-card" class="card">
-                        <span class="creature-label">
-                            <span id="opponent-label"></span>
-                            <span id="opponent-type" class="type-icons" aria-hidden="true"></span>
-                        </span>
-                        <img id="opponent-img" src="" alt="" aria-hidden="true">
-                        <div id="opponent-options" class="stat-options"></div>
-                        <div id="opponent-evolution-banner" class="evolution-banner" aria-live="polite"></div>
-                    </div>
-                    <span id="opponent-xp" class="xp-chip" role="status" aria-live="polite" hidden></span>
-                    <span id="opponent-cards" class="stat-chip" data-label="Cartas do oponente"></span>
-                </div>
+            <div class="lantern-panel">
+                <p class="lantern-count" data-owner="you"><span>Você</span> <strong id="your-lanterns"></strong></p>
+                <ul id="lanterns" class="lanterns" aria-label="Lampiões"></ul>
+                <p class="lantern-count" data-owner="opponent"><span>Oponente</span> <strong id="opponent-lanterns"></strong></p>
             </div>
 
-            <div class="row result-row">
-                <div class="col col-center">
-                    <div class="round-summary" role="status" aria-label="Resultado da rodada" aria-atomic="true">
+            <div class="duel">
+                <div id="your-card" class="duel-card"></div>
+                <div class="duel-middle">
+                    <div class="round-summary" role="status" aria-label="Duelo" aria-atomic="true">
                         <div id="round-score" class="round-score">
                             <span id="your-score" class="score-side"></span>
                             <span class="score-vs" aria-hidden="true">VS</span>
@@ -141,7 +122,11 @@
                     </div>
                     <button id="next-turn" class="primary-action" type="button" hidden>Continuar</button>
                 </div>
+                <div id="opponent-card" class="duel-card"></div>
             </div>
+
+            <div id="hand" class="hand" role="group" aria-label="Sua mão" tabindex="-1"></div>
+            <p id="cards-left" class="cards-left"></p>
         </section>
 
         <main id="menu" class="menu">
@@ -180,24 +165,25 @@
                         <img src="img/criaturas/golem-da-ponte.png" alt="">
                     </span>
                     <span class="pack-name">Criaturas de Brisalume</span>
-                    <small>32 criaturas · 12 cartas para cada jogador</small>
+                    <small>32 criaturas · acenda 4 dos 6 lampiões</small>
                 </button>
             </div>
             <div class="menu-reference">
                 <details>
                     <summary>Como jogar</summary>
                     <div class="rules">
-                        <p>Cada jogador recebe 12 cartas do pacote. Tire do jogo todas as cartas do oponente para vencer.</p>
+                        <p>Cada atributo é um lampião da vila. Acenda 4 dos 6 antes do oponente para vencer.</p>
                         <ol>
-                            <li>Você começa. Escolha um atributo da sua carta.</li>
-                            <li>Vida e Agilidade disputam com o mesmo atributo do oponente.</li>
-                            <li>Força enfrenta Armadura, e Magia enfrenta Vontade. Vale também no sentido contrário.</li>
-                            <li>O elemento multiplica Força e Magia sempre, e Vida ou Agilidade só para quem escolheu o atributo.</li>
-                            <li>O maior valor vence. A carta perdedora sai do jogo, a vencedora volta para o fim do monte, e quem venceu escolhe o próximo atributo.</li>
-                            <li>No empate, as duas cartas saem e o mesmo jogador escolhe de novo. Se as últimas cartas empatarem, a partida termina empatada.</li>
-                            <li>A carta escondida mostra uma dica com dois elementos possíveis. O oponente vê a mesma dica da sua carta.</li>
+                            <li>Cada jogador tem 12 cartas e segura 3 na mão. Depois de cada duelo, uma nova toma o lugar da que saiu.</li>
+                            <li>Você começa atacando: toque em um atributo de uma das suas criaturas. O oponente responde com uma carta da mão dele.</li>
+                            <li>Quando o oponente ataca, a carta dele fica fechada. Você vê o atributo e uma dica com dois elementos possíveis, e escolhe quem responde. Ele vê a mesma dica da sua carta.</li>
+                            <li>Força enfrenta Armadura, e Magia enfrenta Vontade. Vida e Agilidade enfrentam o mesmo atributo.</li>
+                            <li>O elemento multiplica Força e Magia sempre, e Vida ou Agilidade só para quem ataca.</li>
+                            <li>O maior valor vence e acende o lampião do atributo que usou, mesmo respondendo. Se o lampião era do outro, muda de dono. Quem vence ataca em seguida.</li>
+                            <li>No empate, ninguém acende lampião e o ataque muda de lado. As duas cartas sempre saem do jogo.</li>
+                            <li>Se as cartas acabarem, vence quem tiver mais lampiões. Com o mesmo número, vence quem acendeu o último.</li>
                         </ol>
-                        <p>Cada vitória abre páginas do Bestiário, começando pelas criaturas que ainda estão no seu monte: 2 no Fácil, 3 no Normal e 4 no Difícil.</p>
+                        <p>Cada vitória abre páginas do Bestiário, começando pelas criaturas que acenderam os seus lampiões: 2 no Fácil, 3 no Normal e 4 no Difícil.</p>
                     </div>
                 </details>
                 <details>

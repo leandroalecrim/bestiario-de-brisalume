@@ -24,7 +24,7 @@ export const effects = {
     dealCards: [noise(0, 0.09, 2600, 1300, 0.6), noise(0.11, 0.09, 3000, 1500, 0.6)],
     flipCard: [noise(0, 0.28, 800, 3600, 0.65), { at: 0.28, wave: 'pulse12', frequency: hz('D6'), duration: 0.04, volume: 0.12 }],
 
-    // Rounds
+    // Duels
     roundWon: [thud(0, 0.4), ...run('F4 C5 A5', 0.08), ...run('A4 F5 C6', 0.08, { wave: 'pulse12', volume: 0.1 })],
     roundLost: [
         thud(0, 0.4), ...run('A4 F4', 0.12, { wave: 'pulse50', volume: 0.15 }),
@@ -32,6 +32,9 @@ export const effects = {
     ],
     roundTied: [thud(0, 0.4), thud(0.16, 0.4), ...run('A4 A4', 0.16, { duration: 0.09 })],
     gameTied: run('D5 G4 D5 G4', 0.16, { duration: 0.12 }),
+
+    lightLantern: [noise(0, 0.14, 1200, 4200, 0.35), ...run('B5 D6 G6', 0.07, { wave: 'triangle', volume: 0.3, release: 0.25 }).map(voice => ({ ...voice, at: voice.at + 0.08 }))],
+    rivalLantern: [noise(0, 0.14, 1200, 500, 0.35), ...run('G4 D4 B3', 0.08, { wave: 'pulse50', volume: 0.1, release: 0.15 }).map(voice => ({ ...voice, at: voice.at + 0.08 }))],
 
     // Bestiary
     openBook: [thud(0, 0.35), noise(0.06, 0.26, 700, 2400, 0.4)],

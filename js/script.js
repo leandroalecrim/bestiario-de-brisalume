@@ -1,16 +1,14 @@
-// Runs the game on the page: menu actions, the flow of each round and the
+// Runs the game on the page: menu actions, the flow of each duel and the
 // saved game. The rules are in GameEngine.js and the drawing in js/ui/.
-import { bestiaryPack } from './CardData.js';
-import { Game, EVOLUTION_XP, isValidSavedGame } from './GameEngine.js';
+import { Game, isValidSavedGame } from './GameEngine.js';
+import { getOpponentStat, statLabels } from './Stat.js';
 import { Collection } from './Collection.js';
 import * as SavedGameStore from './SavedGameStore.js';
-import { elements, getElement, hideElements, showElement, prefersReducedMotion } from './ui/dom.js';
-import { addLog, resetLog, addXpProgressLog, showRoundScore } from './ui/log.js';
+import { elements, getElement, hideElements, showElement } from './ui/dom.js';
+import { addLog, resetLog, showAnnouncedStats, showDuelResult } from './ui/log.js';
 import {
-    updateXpDisplay, animateXpGain, getXpLabel, hideContinueButton, showContinueButton,
-    updateTurnMessage, resetCardsAnimations, updateDecksLength, updateImgs, updateNameAndType,
-    updateStatsButtons, disableYourButtons, revealCard, highlightStats, playEvolutionAnimation,
-    refreshDisplayedCard, updateChosenStatValue, applyCardsAnimations
+    hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, showDuelCard, showHiddenCard,
+    clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, emptyHandPlace
 } from './ui/table.js';
 import { getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker, setResumeVisible, showGameResult } from './ui/menu.js';
 import { setupBestiary, showOpenedPages } from './ui/bestiary.js';
@@ -21,17 +19,21 @@ import { setupSound, playEffect, playSong } from './ui/sound.js';
 import { pickCast } from './cutscene/cast.js';
 import { playCutscene, preloadCutscene } from './ui/cutscene.js';
 
-const OPPONENT_THINKING_DELAY = 600;
-const ROUND_EFFECTS = { you: 'roundWon', opponent: 'roundLost' };
-const ROUND_MESSAGES = { you: 'won', opponent: 'lost' };
-const SAVED_GAME_KEY = 'bestiario-de-brisalume:partida:v1';
+const OPPONENT_THINKING_DELAY = 900;
+const LANTERN_SOUND_DELAY = 350;
+const DUEL_EFFECTS = { you: 'roundWon', opponent: 'roundLost' };
+const LANTERN_EFFECTS = { you: 'lightLantern', opponent: 'rivalLantern' };
+const DUEL_MESSAGES = { you: 'won', opponent: 'lost' };
+const SAVED_GAME_KEY = 'bestiario-de-brisalume:partida:v2';
+// Games saved under the old rules can't continue under the current ones.
+const OLD_SAVED_GAME_KEY = 'bestiario-de-brisalume:partida:v1';
 const COLLECTION_KEY = 'bestiario-de-brisalume:colecao:v1';
 
 const collection = new Collection(localStorage, COLLECTION_KEY);
 
 let game = null;
-let roundResolving = false;
-let lastRound = null;
+let lastDuel = null;
+let answering = false;
 let openedPages = [];
 let gameTimeoutGeneration = 0;
 const pendingGameTimeouts = new Set();
@@ -78,156 +80,143 @@ function resumeSavedGame() {
     }
 
     cancelPendingGameTimeouts();
-    game = Game.fromSavedGame(savedGame, { difficulty: getOpponentDifficulty() });
+    game = Game.fromSavedGame(savedGame);
     setOpponentDifficulty(game.difficulty);
-    roundResolving = false;
+    openTable();
+    mountDuel();
+}
 
+function openTable() {
     hideElements('.menu', 'header');
     showElement('table');
     playSong('match');
-
-    if (game.yourCard && game.opponentCard) {
-        mountCurrentRound();
-    } else {
-        popCards();
-    }
 }
 
 // Game flow
-function selectPack(pack, evolutionMode = false) {
+function startGame() {
     clearSavedGame();
     cancelPendingGameTimeouts();
-    hideElements('.menu', 'header');
-    showElement('table');
     playEffect('openPack');
-    playSong('match');
-    game = new Game({ pack, evolutionMode, difficulty: getOpponentDifficulty() });
+    openTable();
+    game = new Game({ difficulty: getOpponentDifficulty() });
     game.deal();
-    saveGame();
-    popCards();
+    mountDuel();
 }
 
-function popCards() {
+// Shows the start of a duel, or the middle of it in a saved game.
+function mountDuel() {
     cancelPendingGameTimeouts();
-    if (!game.drawCards()) {
-        return handleGameOver();
-    }
-
-    mountCurrentRound();
-}
-
-function mountCurrentRound() {
-    roundResolving = false;
-    game.roundPhase = 'idle';
-
+    answering = false;
     hideContinueButton();
     resetLog();
-    resetCardsAnimations();
-    updateDecksLength(game);
-    updateImgs(game);
-    updateNameAndType(game);
-    updateStatsButtons(game, chooseStat);
-    updateXpDisplay(game);
-    updateTurnMessage(game.yourTurn ? 'human' : 'opponent');
+    clearDuelCards();
+    updateLanterns(game);
     playEffect('dealCards');
     saveGame();
 
-    if (!game.yourTurn) {
-        scheduleGameTimeout(opponentChooseStat, OPPONENT_THINKING_DELAY);
+    if (game.attacker === 'you') {
+        if (game.attack) return awaitOpponentAnswer();
+        updateTurnMessage('attack');
+        addLog('Toque em um atributo de uma das suas criaturas.');
+        renderHand(game, attack);
+    } else {
+        if (game.attack) return showOpponentAttack();
+        updateTurnMessage('opponent');
+        renderHand(game);
+        scheduleGameTimeout(opponentAttack, OPPONENT_THINKING_DELAY);
     }
 }
 
-function chooseStat(stat) {
-    if (!game.yourTurn || roundResolving) return;
-    roundResolving = true;
-    game.chooseStat(stat);
+function attack(card, stat) {
+    if (game.attack) return;
+    game.declareAttack(card, stat);
     saveGame();
     playEffect('choose');
-
-    disableYourButtons();
-    revealCard(game, scheduleGameTimeout, () => {
-        highlightStats(game);
-        resolveRound();
-    });
+    awaitOpponentAnswer();
 }
 
-function opponentChooseStat() {
-    if (game.yourTurn || roundResolving) return;
-    roundResolving = true;
-    game.chooseStat(game.pickOpponentStat());
+function awaitOpponentAnswer() {
+    const { card, stat } = game.attack;
+    resetLog();
+    renderHand(game);
+    emptyHandPlace(card);
+    showDuelCard('you', card);
+    showAnnouncedStats({ you: stat, opponent: getOpponentStat(stat) });
+    updateTurnMessage('opponent');
+    scheduleGameTimeout(() => {
+        const answer = game.pickOpponentAnswer();
+        playEffect('opponentChoose');
+        showHiddenCard('opponent', answer);
+        settleDuel(answer);
+    }, OPPONENT_THINKING_DELAY);
+}
+
+function opponentAttack() {
+    const { card, stat } = game.pickOpponentAttack();
+    game.declareAttack(card, stat);
     saveGame();
     playEffect('opponentChoose');
+    showOpponentAttack();
+}
 
-    revealCard(game, scheduleGameTimeout, () => {
-        highlightStats(game);
-        resolveRound();
+function showOpponentAttack() {
+    const { card, stat } = game.attack;
+    const answerStat = getOpponentStat(stat);
+    resetLog();
+    showHiddenCard('opponent', card);
+    showAnnouncedStats({ you: answerStat, opponent: stat });
+    updateTurnMessage('answer');
+    addLog(`O oponente atacou com ${statLabels[stat]}. Escolha quem responde com ${statLabels[answerStat]}.`);
+    renderHand(game, answer);
+}
+
+function answer(card) {
+    if (answering) return;
+    answering = true;
+    playEffect('choose');
+    emptyHandPlace(card);
+    showDuelCard('you', card);
+    settleDuel(card);
+}
+
+// Turns the opponent's card over and shows who won. The rules are applied only
+// then, so a game left in the middle is resumed with the answer still open.
+function settleDuel(answerCard) {
+    const opponentCard = game.attacker === 'opponent' ? game.attack.card : answerCard;
+    revealOpponentCard(opponentCard, scheduleGameTimeout, () => {
+        lastDuel = game.answerAttack(answerCard);
+        const { winner, lantern } = lastDuel;
+        showDuelResult(lastDuel);
+        markDuelWinner(winner);
+        updateLanterns(game, lantern);
+        updateTurnMessage(DUEL_MESSAGES[winner] ?? 'tied');
+        playEffect(DUEL_EFFECTS[winner] ?? 'roundTied');
+        if (lantern) scheduleGameTimeout(() => playEffect(LANTERN_EFFECTS[winner]), LANTERN_SOUND_DELAY);
+        finishDuel();
     });
 }
 
-function resolveRound() {
-    const round = game.resolveRound();
-    lastRound = round;
-    const { yourBattle, opponentBattle } = round;
-
-    updateChosenStatValue(round.yourStat, yourBattle.baseValue, yourBattle.value);
-    updateChosenStatValue(`opp-${round.opponentStat}`, opponentBattle.baseValue, opponentBattle.value);
-    showRoundScore(round);
-    updateTurnMessage(ROUND_MESSAGES[round.winner] ?? 'tied');
-    applyCardsAnimations(round.winner);
-    playEffect(ROUND_EFFECTS[round.winner] ?? 'roundTied');
-    showRoundOutcome(round);
-}
-
-function showRoundOutcome(round) {
-    if (round.knockedOut.length === 2) {
-        addLog('As duas cartas saíram do jogo.');
-    } else {
-        addLog(`${round.knockedOut[0].name} saiu do jogo.`);
-    }
-
-    const evolutionAnimating = round.evolution ? showEvolution(round.evolution, round.winner === 'you') : false;
-
-    updateDecksLength(game);
+function finishDuel() {
     if (game.isOver) {
         clearSavedGame();
         // Saved now, so leaving before the cutscene doesn't lose the prize.
         openedPages = collection.openPagesFor(game);
-        preloadCutscene(pickCast(game, round));
+        preloadCutscene(pickCast(game, lastDuel));
     } else {
         saveGame();
     }
-
-    if (evolutionAnimating) {
-        scheduleGameTimeout(() => showContinueButton(game), 2200);
-    } else {
-        showContinueButton(game);
-    }
+    showContinueButton(game);
+    elements.continueButton.focus({ preventScroll: true });
 }
 
-// Shows the XP a winning card gained and, when it evolved, its evolution.
-// Returns true while an evolution animation is playing.
-function showEvolution({ card, evolvedFrom }, isYourCard) {
-    const xpElement = isYourCard ? elements.yourXp : elements.opponentXp;
-    if (!evolvedFrom) {
-        animateXpGain(xpElement, getXpLabel(card));
-        addXpProgressLog(card);
-        return false;
-    }
-
-    animateXpGain(xpElement, `XP ${EVOLUTION_XP}/${EVOLUTION_XP}`);
-    addLog(`${evolvedFrom} evoluiu para ${card.name}!`);
-    if (prefersReducedMotion()) {
-        refreshDisplayedCard(card, isYourCard, true);
-        return false;
-    }
-    playEvolutionAnimation(card, evolvedFrom, isYourCard, scheduleGameTimeout);
-    return true;
+function continueGame() {
+    if (game.isOver) handleGameOver();
+    else mountDuel();
 }
 
 async function handleGameOver() {
-    clearSavedGame();
-    updateDecksLength(game);
-    const cast = pickCast(game, lastRound);
+    cancelPendingGameTimeouts();
+    const cast = pickCast(game, lastDuel);
     if (cast) await playCutscene(cast);
     hideElements('.table');
     showElement('header');
@@ -240,10 +229,11 @@ async function handleGameOver() {
 }
 
 // Start-up
-getElement('bestiary-pack').addEventListener('click', () => selectPack(bestiaryPack));
-getElement('next-turn').addEventListener('click', () => popCards());
+getElement('bestiary-pack').addEventListener('click', startGame);
+getElement('next-turn').addEventListener('click', continueGame);
 elements.resumeButton.addEventListener('click', resumeSavedGame);
 
+SavedGameStore.remove(localStorage, OLD_SAVED_GAME_KEY);
 setupDifficultyPicker();
 setupBestiary(collection);
 updateResumeOption();

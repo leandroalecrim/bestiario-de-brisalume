@@ -4,23 +4,23 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const repoRoot = path.join(import.meta.dirname, '..');
-import { bestiaryPack, allCards, cardCatalog, evolutionMap, getEvolutionPack } from '../js/CardData.js';
+import { bestiaryPack, cardCatalog } from '../js/CardData.js';
 import { elementCircle } from '../js/Type.js';
-import { HAND_SIZE } from '../js/GameEngine.js';
+import { DECK_SIZE } from '../js/GameEngine.js';
 
 const statProperties = ['health', 'agility', 'strength', 'armor', 'magic', 'will'];
 
 test('every creature has its own name and image name', () => {
-    assert.equal(cardCatalog.size, allCards.length);
-    assert.equal(new Set(allCards.map(card => card.slug)).size, allCards.length);
+    assert.equal(cardCatalog.size, bestiaryPack.length);
+    assert.equal(new Set(bestiaryPack.map(card => card.slug)).size, bestiaryPack.length);
 });
 
 test('the pack has cards for both players', () => {
-    assert.ok(bestiaryPack.length >= HAND_SIZE * 2);
+    assert.ok(bestiaryPack.length >= DECK_SIZE * 2);
 });
 
 test('every creature has stats from 1 to 99 and a known element', () => {
-    for (const card of allCards) {
+    for (const card of bestiaryPack) {
         for (const property of statProperties) {
             assert.ok(Number.isInteger(card[property]) && card[property] > 0 && card[property] < 100, `${card.name}.${property} = ${card[property]}`);
         }
@@ -31,18 +31,13 @@ test('every creature has stats from 1 to 99 and a known element', () => {
 
 test('every element has at least five creatures', () => {
     for (const element of elementCircle) {
-        assert.ok(allCards.filter(card => card.type === element).length >= 5, element);
+        assert.ok(bestiaryPack.filter(card => card.type === element).length >= 5, element);
     }
-});
-
-test('no creature evolves while Evolution Mode is off', () => {
-    assert.deepEqual(evolutionMap, {});
-    assert.deepEqual(getEvolutionPack(), []);
 });
 
 test('every creature and element has an image', () => {
     const images = [
-        ...allCards.map(card => path.join('img', 'criaturas', `${card.slug}.png`)),
+        ...bestiaryPack.map(card => path.join('img', 'criaturas', `${card.slug}.png`)),
         ...elementCircle.map(element => path.join('img', 'elementos', `${element.toLowerCase()}.png`)),
         path.join('img', 'emblema.png')
     ];

@@ -1,118 +1,78 @@
 #!/usr/bin/env node
-// Balance report for the battle rules: how often each stat wins when chosen,
-// which cards almost never lose, and how long games last.
+// Balance report for the rules: how often each stat and each creature win, how
+// the opponent levels compare and how long games last.
 // Usage: node tools/simulate-balance.js [games-per-matchup]
 import { bestiaryPack } from '../js/CardData.js';
-import { stats, getOpponentStat, calculateBattleValue, calculateDefenseBonuses } from '../js/Stat.js';
-import { chooseOpponentStat, opponentDifficulties, getTypeHintKey } from '../js/OpponentAI.js';
-import { Game } from '../js/GameEngine.js';
-const GAMES = Number(process.argv[2]) || 2000;
+import { stats, calculateDefenseBonuses } from '../js/Stat.js';
+import { opponentDifficulties, getDuelScore, chooseAttack, chooseAnswer } from '../js/OpponentAI.js';
+import { Game, LANTERN_GOAL, getRival, players } from '../js/GameEngine.js';
+import { elementCircle } from '../js/Type.js';
+const GAMES = Number(process.argv[2]) || 1000;
 
-// 1 when the chooser wins, -1 when they lose, 0 on a tie.
-function resolveRound(chooser, stat, other, bonuses) {
-    const mine = calculateBattleValue(chooser, stat, other, true, bonuses).value;
-    const theirs = calculateBattleValue(other, getOpponentStat(stat), chooser, false, bonuses).value;
-    return Math.sign(mine - theirs);
-}
+const percent = (part, total) => Math.round(100 * part / total);
+const bonuses = calculateDefenseBonuses(bestiaryPack);
 
-function statWinRates(pack, bonuses) {
-    const rates = {};
-    for (const stat of stats) {
-        let wins = 0, total = 0;
-        for (const a of pack) for (const b of pack) {
-            if (a === b) continue;
-            total++;
-            if (resolveRound(a, stat, b, bonuses) > 0) wins++;
-        }
-        rates[stat] = Math.round(100 * wins / total);
-    }
-    return rates;
-}
-
-function bestStatAgainstPack(card, pack, bonuses) {
-    let best = null, bestScore = -Infinity;
-    for (const stat of stats) {
-        let score = 0;
-        for (const other of pack) if (other !== card) score += resolveRound(card, stat, other, bonuses);
-        if (score > bestScore) { bestScore = score; best = stat; }
-    }
-    return best;
-}
-
-function dominantCards(pack, bonuses) {
-    return pack.map(card => {
-        const stat = bestStatAgainstPack(card, pack, bonuses);
-        let wins = 0;
-        for (const other of pack) if (other !== card && resolveRound(card, stat, other, bonuses) > 0) wins++;
-        return { name: card.name, stat, rate: Math.round(100 * wins / (pack.length - 1)) };
-    }).filter(entry => entry.rate >= 95).sort((a, b) => b.rate - a.rate);
-}
-
-// Plays a whole game through the same engine as the page. Strategies get the
-// chooser's card, the hidden card's types (the hint shows them) and the cards
-// in the game.
-function playGame(pack, bonuses, yourStrategy, opponentStrategy) {
-    const game = new Game({ pack, defenseBonuses: bonuses });
-    game.deal();
-    let rounds = 0;
-    while (game.drawCards()) {
-        rounds++;
-        const { yourTurn, yourCard, opponentCard } = game;
-        game.chooseStat(yourTurn
-            ? yourStrategy(yourCard, opponentCard.types, game.getCardsInGame())
-            : opponentStrategy(opponentCard, yourCard.types, game.getCardsInGame()));
-        game.resolveRound();
-    }
-    return { winner: { win: 1, loss: -1, draw: 0 }[game.outcome], rounds };
-}
-
-function matchup(pack, bonuses, yourStrategy, opponentStrategy) {
-    let wins = 0, draws = 0;
-    const rounds = [];
-    for (let i = 0; i < GAMES; i++) {
-        const game = playGame(pack, bonuses, yourStrategy, opponentStrategy);
-        if (game.winner > 0) wins++;
-        if (game.winner === 0) draws++;
-        rounds.push(game.rounds);
-    }
-    rounds.sort((a, b) => a - b);
+// What a player knows, as Game shows it to the opponent.
+function getView(game, player, difficulty) {
     return {
-        win: Math.round(1000 * wins / GAMES) / 10,
-        draws: Math.round(1000 * draws / GAMES) / 10,
-        medianRounds: rounds[rounds.length >> 1],
-        p90Rounds: rounds[Math.floor(rounds.length * 0.9)]
+        hand: game.hands[player], player, goal: LANTERN_GOAL, difficulty, pack: game.pack, defenseBonuses: bonuses,
+        lanterns: Object.fromEntries(stats.map(stat => [stat, game.lanterns[stat]?.owner ?? null])),
+        hiddenCards: game.pack.filter(card => !game.played.includes(card) && !game.hands[player].includes(card))
     };
 }
 
-// The player's side uses the same levels as the opponent: "easy" is a player who
-// always takes the highest number, "hard" one who reads the type hint.
-// Choices are cached: the cards in a pack are fixed, so the answer only depends
-// on the chooser's card and the hint.
-function levelStrategy(difficulty, bonuses) {
-    const cache = new Map();
-    return (card, hiddenCardTypes, cardsInGame) => {
-        const key = `${card.name}|${difficulty === 'hard' ? getTypeHintKey(hiddenCardTypes) : ''}`;
-        if (!cache.has(key)) {
-            cache.set(key, chooseOpponentStat(card, { difficulty, hiddenCardTypes, cardsInGame, defenseBonuses: bonuses }));
-        }
-        return cache.get(key);
-    };
-}
-
-const packs = { 'Bestiário': bestiaryPack };
-for (const [name, pack] of Object.entries(packs)) {
-    const bonuses = calculateDefenseBonuses(pack);
-    console.log(`\n== ${name} (${pack.length} cards) · defense bonus ${JSON.stringify(bonuses)}`);
-    console.log('Chooser win rate by stat (%):', JSON.stringify(statWinRates(pack, bonuses)));
-    const dominant = dominantCards(pack, bonuses);
-    console.log(`Cards winning ≥95% with their best stat (${dominant.length}):`,
-        dominant.map(entry => `${entry.name} ${entry.stat} ${entry.rate}%`).join(', ') || 'none');
-    console.log('Player win rate (%) · rows: player plays like · columns: opponent level');
-    for (const player of opponentDifficulties) {
-        const row = opponentDifficulties.map(level => {
-            const result = matchup(pack, bonuses, levelStrategy(player, bonuses), levelStrategy(level, bonuses));
-            return `${level} ${result.win} (draws ${result.draws}%, median ${result.medianRounds} rounds, p90 ${result.p90Rounds})`;
-        });
-        console.log(`  ${player.padEnd(6)} → ${row.join(' · ')}`);
+// Plays a whole game with a level for each player, through the page's engine.
+function playGame(levels, onDuel = () => {}) {
+    const game = new Game();
+    game.deal();
+    while (!game.isOver) {
+        const { attacker } = game;
+        const defender = getRival(attacker);
+        const { card, stat } = chooseAttack(getView(game, attacker, levels[attacker]));
+        game.declareAttack(card, stat);
+        const answer = chooseAnswer({ ...getView(game, defender, levels[defender]), stat, hiddenCardTypes: card.types });
+        onDuel(game.answerAttack(answer));
     }
+    return game;
 }
+
+console.log(`${bestiaryPack.length} cards · defense bonus ${JSON.stringify(bonuses)}`);
+console.log('Attacker win rate by stat, over every pair of cards (%):', stats.map(stat => {
+    let score = 0;
+    for (const a of bestiaryPack) for (const b of bestiaryPack) if (a !== b) score += getDuelScore(a, stat, b, bonuses);
+    return `${stat} ${percent(score, bestiaryPack.length * (bestiaryPack.length - 1))}`;
+}).join(' · '));
+
+console.log('\nPlayer win rate (%) · rows: player plays like · columns: opponent level');
+for (const you of opponentDifficulties) {
+    console.log(`  ${you.padEnd(6)} → ${opponentDifficulties.map(opponent => {
+        const games = Array.from({ length: GAMES }, () => playGame({ you, opponent }));
+        const duels = games.map(game => game.duels).sort((a, b) => a - b);
+        const at = share => duels[Math.floor(GAMES * share)];
+        return `${opponent} ${percent(games.filter(game => game.outcome === 'win').length, GAMES)} (duels: median ${at(0.5)}, p10 ${at(0.1)}, p90 ${at(0.9)})`;
+    }).join(' · ')}`);
+}
+
+const records = new Map(bestiaryPack.map(card => [card, { wins: 0, duels: 0 }]));
+const attacks = Object.fromEntries(stats.map(stat => [stat, 0]));
+let duels = 0;
+for (let i = 0; i < GAMES * 2; i++) {
+    playGame({ you: 'hard', opponent: 'hard' }, ({ winner, attacker, cards, stats: used }) => {
+        duels += 1;
+        attacks[used[attacker]] += 1;
+        players.forEach(player => {
+            const record = records.get(cards[player]);
+            record.duels += 1;
+            if (winner === player) record.wins += 1;
+        });
+    });
+}
+const getRate = cards => {
+    const played = cards.map(card => records.get(card));
+    return percent(played.reduce((sum, { wins }) => sum + wins, 0), played.reduce((sum, record) => sum + record.duels, 0));
+};
+console.log('\nBetween two hard players');
+console.log('Attacks by stat (%):', stats.map(stat => `${stat} ${percent(attacks[stat], duels)}`).join(' · '));
+console.log('Duels won by element (%):', elementCircle.map(type => `${type} ${getRate(bestiaryPack.filter(card => card.type === type))}`).join(' · '));
+console.log('Duels won by creature (%):', bestiaryPack.map(card => [card.name, getRate([card])])
+    .sort((a, b) => b[1] - a[1]).map(entry => entry.join(' ')).join(', '));
