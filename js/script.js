@@ -12,7 +12,6 @@ import {
 } from './ui/table.js';
 import { getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker, setResumeVisible, showGameResult } from './ui/menu.js';
 import { setupBestiary, showOpenedPages } from './ui/bestiary.js';
-import { setupOrientationPrompt } from './ui/orientation.js';
 import { setupTypeChart } from './ui/typeChart.js';
 import { setupLayout } from './ui/layout.js';
 import { setupSound, playEffect, playSong } from './ui/sound.js';
@@ -239,6 +238,5 @@ setupBestiary(collection);
 updateResumeOption();
 setupSound();
 playSong('menu');
-setupOrientationPrompt();
 setupTypeChart();
 setupLayout();

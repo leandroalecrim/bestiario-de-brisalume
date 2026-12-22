@@ -49,71 +49,6 @@ img {
     display: block;
 }
 
-.orientation-prompt {
-    display: none;
-}
-
-.orientation-prompt-content {
-    width: min(90vw, 360px);
-    max-height: 100%;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 1.5rem;
-    border: 1px solid var(--card-border);
-    border-radius: var(--radius-lg);
-    background: var(--surface-strong);
-    box-shadow: var(--shadow-lg);
-    text-align: center;
-    backdrop-filter: blur(20px);
-}
-
-.orientation-prompt-content > img {
-    width: 72px;
-    height: 72px;
-    object-fit: contain;
-}
-
-.orientation-prompt-content h2 {
-    font-size: 1.5rem;
-}
-
-.orientation-prompt-content p {
-    color: var(--text-secondary);
-    line-height: 1.5;
-}
-
-.orientation-prompt .orientation-action {
-    visibility: visible;
-    min-height: 44px;
-}
-
-.orientation-dismiss {
-    min-height: 44px;
-    padding: 0.65rem 1rem;
-    border: 0;
-    background: transparent;
-    color: var(--text-secondary);
-    font: inherit;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    cursor: pointer;
-}
-
-.orientation-dismiss:focus-visible,
-.orientation-action:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-}
-
-.orientation-status:empty {
-    display: none;
-}
-
 .app-shell {
     width: min(100%, 800px);
     height: auto;
@@ -534,30 +469,6 @@ img {
     }
 }
 
-@media (max-width: 768px) and (orientation: portrait) {
-    .orientation-prompt[open] {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100dvh;
-        max-width: none;
-        max-height: none;
-        margin: 0;
-        border: 0;
-        color: var(--text-primary);
-        display: flex;
-        overflow: clip;
-        padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
-                 max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-        background: rgba(5, 10, 20, 0.88);
-    }
-
-    .orientation-prompt-content {
-        width: min(100%, 360px);
-        margin: auto;
-    }
-}
-
 @media (min-width: 540px) and (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
     .table {
         max-width: 52rem;
@@ -571,7 +482,7 @@ img {
 /* Fit the natural content size after reflow, including changes to the notes. */
 html, body { overflow: clip; }
 body { height: 100dvh; min-height: 0; }
-.app-shell, .orientation-prompt-content { transform: scale(var(--fit, 1)); }
+.app-shell { transform: scale(var(--fit, 1)); }
 .app-shell { flex: none; height: auto; min-height: 0; }
 
 @media (max-height: 650px) {
@@ -580,14 +491,6 @@ body { height: 100dvh; min-height: 0; }
     .creature-pack { padding: 0.45rem; gap: 0.25rem; }
     .creature-pack img { width: 84px; }
     .rules { line-height: 1.35; }
-}
-
-@media (max-width: 768px) and (orientation: portrait) {
-    .orientation-prompt-content { flex: none; margin: 0; }
-    .orientation-prompt[open] {
-        align-items: center;
-        justify-content: center;
-    }
 }
 
 /* ==========================================================================
@@ -670,8 +573,7 @@ body {
 }
 
 /* ---- Panels ---- */
-.menu,
-.orientation-prompt-content {
+.menu {
     background: linear-gradient(180deg, var(--panel-hi), var(--panel) 40%);
     border: 3px solid var(--ink);
     border-radius: 16px;
@@ -681,8 +583,7 @@ body {
 
 .menu-heading,
 .difficulty-picker legend,
-.menu-reference summary,
-.orientation-prompt-content h2 {
+.menu-reference summary {
     font-family: var(--pixel-font);
     letter-spacing: 0.04em;
 }

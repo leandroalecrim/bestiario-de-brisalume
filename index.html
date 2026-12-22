@@ -25,17 +25,6 @@
         <path id="icon-cross" d="M8 2h1v1H8zM12 2h1v1h-1zM9 3h1v1H9zM11 3h1v1h-1zM10 4h1v1h-1zM9 5h1v1H9zM11 5h1v1h-1zM8 6h1v1H8zM12 6h1v1h-1z" />
     </svg>
 
-    <dialog id="orientation-prompt" class="orientation-prompt" aria-labelledby="orientation-title" aria-describedby="orientation-description">
-        <div class="orientation-prompt-content">
-            <img src="img/emblema.png" alt="" aria-hidden="true">
-            <h2 id="orientation-title">Gire o aparelho</h2>
-            <p id="orientation-description">Para aproveitar melhor as cartas, jogue com o smartphone na horizontal.</p>
-            <button id="enter-landscape" class="primary-action orientation-action" type="button">Jogar em tela cheia</button>
-            <button id="continue-portrait" class="orientation-dismiss" type="button">Continuar assim</button>
-            <p id="orientation-status" class="orientation-status" role="status" aria-live="polite"></p>
-        </div>
-    </dialog>
-
     <dialog id="cutscene" class="cutscene" aria-label="Cena do fim da partida">
         <div id="cutscene-screen" class="cutscene-screen">
             <canvas id="cutscene-canvas" width="160" height="96" aria-hidden="true"></canvas>
@@ -84,7 +73,7 @@
     </dialog>
 
     <div class="app-shell">
-        <header id="header" class="header" tabindex="-1">
+        <header id="header" class="header">
             <h1 class="logo"><span class="logo-kicker">Bestiário de</span> <span class="logo-title">Brisalume</span></h1>
             <button class="sound-toggle" type="button">
                 <svg viewBox="0 0 14 10" aria-hidden="true">

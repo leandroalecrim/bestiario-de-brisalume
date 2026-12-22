@@ -18,11 +18,7 @@ export const elements = {
     cardsLeft: getElement('cards-left'),
     continueButton: getElement('next-turn'),
     resumeButton: getElement('resume-game'),
-    turnMessage: getElement('turn-message'),
-    orientationPrompt: getElement('orientation-prompt'),
-    orientationStatus: getElement('orientation-status'),
-    enterLandscapeButton: getElement('enter-landscape'),
-    continuePortraitButton: getElement('continue-portrait')
+    turnMessage: getElement('turn-message')
 };
 
 // Display Handling
