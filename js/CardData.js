@@ -46,27 +46,4 @@ export const bestiaryPack = [
     creature('Corvo Necromante', 'Sombra',    29, 80, 33, 28, 82, 57)
 ];
 
-export const allCards = [...bestiaryPack];
-
-// Evolution Mode is off: it is not in the menu and no creature evolves yet. The
-// engine still supports it, so filling this map ({ name: next name or names })
-// and adding a menu button is what it takes to bring it back.
-export const evolutionMap = {};
-
-export function getEvolutions(name) {
-    return [].concat(evolutionMap[name] ?? []);
-}
-
-export function canEvolveInto(fromName, toName) {
-    return fromName === toName ||
-        getEvolutions(fromName).some(next => canEvolveInto(next, toName));
-}
-
-export const cardCatalog = new Map(allCards.map(card => [card.name, card]));
-
-// Cards that start an Evolution Mode game: the ones that can evolve and that no
-// other card evolves into.
-export function getEvolutionPack() {
-    const evolved = new Set(Object.values(evolutionMap).flat());
-    return allCards.filter(card => evolutionMap[card.name] && !evolved.has(card.name));
-}
+export const cardCatalog = new Map(bestiaryPack.map(card => [card.name, card]));

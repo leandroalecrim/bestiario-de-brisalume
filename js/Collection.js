@@ -13,14 +13,14 @@ function isValidCollection(saved) {
     return saved?.version === 1 && Array.isArray(saved.opened);
 }
 
-// Every win opens new pages while there are sealed ones. The creatures still in
-// your deck come first, starting with the winner of the last round; when they
+// Every win opens new pages while there are sealed ones. The creatures
+// holding your lanterns come first, starting with the last one lit; when they
 // are not enough, random sealed pages complete the prize.
 export function pickPagesToOpen(game, opened, random = Math.random) {
     if (game.outcome !== 'win') return [];
     const prize = PAGES_PER_WIN[game.difficulty] ?? PAGES_PER_WIN[DEFAULT_OPPONENT_DIFFICULTY];
     const isSealed = name => knownNames.has(name) && !opened.has(name);
-    const pages = [...new Set(game.yourDeck.map(card => card.name))].filter(isSealed).slice(0, prize);
+    const pages = [...new Set(game.getLighters('you').map(card => card.name))].filter(isSealed).slice(0, prize);
     const others = bestiaryPack.map(card => card.name).filter(name => isSealed(name) && !pages.includes(name));
     while (pages.length < prize && others.length) {
         pages.push(...others.splice(Math.floor(random() * others.length), 1));

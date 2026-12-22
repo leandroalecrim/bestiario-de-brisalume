@@ -78,7 +78,7 @@ export function applyMultiplier(value, multiplier) {
     return Math.trunc(Math.round(value * multiplier * 100) / 100);
 }
 
-// Returns the value a card uses in a round and the multiplier applied to it.
+// Returns the value a card uses in a duel and the multiplier applied to it.
 // - Strength and Magic always get the element multiplier.
 // - Health and Agility get it only when the card's owner chose the stat.
 // - Armor and Will get the pack's defense bonus.
@@ -115,8 +115,4 @@ const facingStats = {
 
 export function getOpponentStat(selectedStat) {
     return facingStats[selectedStat] || '';
-}
-
-export function getHighestStat(card) {
-    return stats.reduce((best, stat) => getStatValue(card, stat) > getStatValue(card, best) ? stat : best);
 }

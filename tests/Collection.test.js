@@ -15,14 +15,14 @@ function memoryStorage(initial = {}) {
     };
 }
 
-const wonGame = (yourDeck, difficulty = 'normal') => ({ outcome: 'win', yourDeck, difficulty });
+const wonGame = (lighters, difficulty = 'normal') => ({ outcome: 'win', getLighters: () => lighters, difficulty });
 
 test('every creature has one sentence in the book, and no sentence is left over', () => {
     assert.deepEqual(Object.keys(lore).sort(), [...names].sort());
     Object.entries(lore).forEach(([name, text]) => assert.match(text, /^[^.!?]+\.$/, name));
 });
 
-test('a win opens the pages of the creatures still in your deck, winner first', () => {
+test('a win opens the pages of the creatures holding your lanterns, last one lit first', () => {
     assert.deepEqual(pickPagesToOpen(wonGame(bestiaryPack.slice(4, 10)), new Set()), names.slice(4, 7));
 });
 
@@ -40,8 +40,8 @@ test('a win skips open pages and completes the prize with other sealed ones', ()
 });
 
 test('a loss or a draw opens nothing', () => {
-    assert.deepEqual(pickPagesToOpen({ outcome: 'loss', yourDeck: [] }, new Set()), []);
-    assert.deepEqual(pickPagesToOpen({ outcome: 'draw', yourDeck: [] }, new Set()), []);
+    assert.deepEqual(pickPagesToOpen({ outcome: 'loss' }, new Set()), []);
+    assert.deepEqual(pickPagesToOpen({ outcome: 'draw' }, new Set()), []);
 });
 
 test('wins always complete the book, and then open nothing more', () => {

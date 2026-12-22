@@ -5,9 +5,9 @@ import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY } from '../OpponentAI
 
 const DIFFICULTY_KEY = 'bestiario-de-brisalume:dificuldade';
 const difficultyDescriptions = {
-    easy: 'Sempre joga o maior número da carta.',
-    normal: 'Joga o atributo que mais vence neste pacote.',
-    hard: 'Também usa a dica de elemento da sua carta, como você.'
+    easy: 'Sempre joga o maior número da mão.',
+    normal: 'Metade das vezes, planeja quais lampiões acender.',
+    hard: 'Planeja os lampiões e usa a dica de elemento da sua carta.'
 };
 const difficultyInputs = document.querySelectorAll('input[name="difficulty"]');
 let opponentDifficulty = DEFAULT_OPPONENT_DIFFICULTY;

@@ -2,10 +2,14 @@
 
 ## Próxima versão
 
+- Regras novas: os seis lampiões. Cada atributo é um lampião da vila, e vence quem acender 4 dos 6. Você segura 3 criaturas, escolhe com qual atacar e também com qual responder. Cada criatura luta uma vez só.
+- O oponente segue as mesmas regras, sem ver a sua mão nem a carta fechada. No Difícil, ele planeja quais lampiões acender.
+- O jogo cabe na tela do celular em pé, então o aviso para girar o aparelho saiu.
+- Uma partida salva nas regras antigas não pode ser continuada. O Bestiário já aberto continua igual.
 - Cutscenes de vitória e de derrota no fim da partida, com as criaturas do último duelo. Dá para pular, e quem prefere menos movimento vê só o quadro final.
 - Bestiário: um livro com uma página para cada criatura. Cada vitória abre 2, 3 ou 4 páginas, conforme o nível do oponente.
-- Sons e música originais, em estilo chiptune: menu, partida, rodadas, Bestiário e cutscenes. O botão de alto-falante ou a tecla M silencia tudo, e a escolha fica salva.
-- O resultado da rodada aparece entre as cartas, em volta do "VS" (ou logo abaixo delas, no celular em pé). As cartas não mudam mais de tamanho nem de lugar.
+- Sons e música originais, em estilo chiptune: menu, partida, duelos, lampiões, Bestiário e cutscenes. O botão de alto-falante ou a tecla M silencia tudo, e a escolha fica salva.
+- O resultado do duelo aparece entre as cartas, em volta do "VS". As cartas não mudam mais de tamanho nem de lugar.
 
 ## 1.0.0
 

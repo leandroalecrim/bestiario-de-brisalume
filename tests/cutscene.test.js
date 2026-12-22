@@ -13,24 +13,28 @@ function image(width, height, colorAt) {
     return { width, height, data };
 }
 
-test('a win stars the card of the last round and up to three survivors', () => {
-    const cast = pickCast({ outcome: 'win', yourDeck: [hero, ...others.slice(0, 6)] }, { yourCard: hero, opponentCard: rival });
-    assert.equal(cast.hero, hero);
-    assert.deepEqual(cast.companions, others.slice(0, 3));
+// A finished game with the creatures that hold each side's lanterns.
+const finished = (outcome, lighters) => ({ outcome, getLighters: player => lighters[player] ?? [] });
+const lastDuel = { cards: { you: hero, opponent: rival } };
+
+test('a win stars the creature of your last lantern and up to three others', () => {
+    const cast = pickCast(finished('win', { you: [others[0], ...others.slice(1, 6)] }), lastDuel);
+    assert.equal(cast.hero, others[0]);
+    assert.deepEqual(cast.companions, others.slice(1, 4));
 });
 
-test('a win with a single survivor has no companions', () => {
-    assert.deepEqual(pickCast({ outcome: 'win', yourDeck: [hero] }, { yourCard: hero }).companions, []);
+test('a win with a single lantern has no companions', () => {
+    assert.deepEqual(pickCast(finished('win', { you: [hero] }), lastDuel).companions, []);
 });
 
-test('a loss stars your last card and the card that beat it', () => {
-    const cast = pickCast({ outcome: 'loss', yourDeck: [], opponentDeck: [rival] }, { yourCard: hero, opponentCard: rival });
+test('a loss stars your last creature and the one of the last rival lantern', () => {
+    const cast = pickCast(finished('loss', { opponent: [others[2], rival] }), lastDuel);
     assert.equal(cast.hero, hero);
-    assert.equal(cast.rival, rival);
+    assert.equal(cast.rival, others[2]);
 });
 
 test('a draw has no cutscene', () => {
-    assert.equal(pickCast({ outcome: 'draw' }, { yourCard: hero, opponentCard: rival }), null);
+    assert.equal(pickCast(finished('draw', {}), lastDuel), null);
 });
 
 test('createSprite sorts the colors of a creature from darkest to lightest', () => {
