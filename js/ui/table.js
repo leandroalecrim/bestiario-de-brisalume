@@ -1,5 +1,6 @@
 // The two cards on the table: names, types, stats, flips, XP and evolutions.
 import { elements, getElement, prefersReducedMotion } from './dom.js';
+import { playEffect } from './sound.js';
 import { getTypeHint, formatTypes } from '../Type.js';
 import { stats, statLabels, getStatValue } from '../Stat.js';
 import { evolutionMap } from '../CardData.js';
@@ -166,6 +167,7 @@ export function revealCard(game, schedule, onRevealed) {
     const halfFlipDuration = prefersReducedMotion() ? 0 : 300;
 
     hiddenCardElement.classList.add('card-flipping');
+    playEffect('flipCard');
 
     schedule(() => {
         if (yourTurn) {

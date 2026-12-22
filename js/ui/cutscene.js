@@ -1,11 +1,14 @@
 // Plays a cutscene over the page: loads its art, runs it on the canvas and
-// closes when the player skips or continues.
+// closes when the player skips or continues. The shots choose the sound.
 import { getElement, prefersReducedMotion } from './dom.js';
 import { Stage, WIDTH, HEIGHT, createSprite, doubleSprite } from '../cutscene/Stage.js';
-import { scenes, findShot, getStillTime, drawScene } from '../cutscene/scenes.js';
+import { scenes, findShot, findEffects, getStillTime, drawScene } from '../cutscene/scenes.js';
+import { playEffect, playSong } from './sound.js';
 
 const FRAMES_PER_SECOND = 20;
 const LOADING_LIMIT = 4000;
+// After a pause longer than this, in seconds, the effects missed stay silent.
+const LATE_EFFECT = 0.3;
 const scenery = ['vila', 'vila-janelas', 'catavento', 'catavento-pequeno', 'nuvens', 'mureta', 'colina', 'lampiao'];
 const loadedSprites = new Map();
 
@@ -81,15 +84,20 @@ export function playCutscene(cast) {
         let animation = 0;
         let shownShot = null;
         let lastFrame = -1;
+        let soundTime = 0;
 
         function draw(art, time) {
-            const { shot, isLast } = findShot(scene, cast, time);
+            const { shot, time: shotTime, isLast } = findShot(scene, cast, time);
             if (shot !== shownShot) {
                 shownShot = shot;
+                soundTime = -1;
+                playSong(shot.song);
                 caption.innerText = shot.caption(cast);
                 title.hidden = !isLast;
                 button.innerText = isLast ? 'Continuar' : 'Pular';
             }
+            findEffects(shot, Math.max(soundTime, shotTime - LATE_EFFECT), shotTime).forEach(playEffect);
+            soundTime = shotTime;
             drawScene(scene, stage, { cast, art, time, pixels: picture.data });
             context.putImageData(picture, 0, 0);
         }
@@ -134,6 +142,7 @@ export function playCutscene(cast) {
         // Esc closes the dialog by itself, which also leaves the cutscene.
         dialog.addEventListener('close', leave);
         button.addEventListener('click', leave);
+        playSong(null);
         dialog.showModal();
         button.focus();
 

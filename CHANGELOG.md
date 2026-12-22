@@ -4,6 +4,7 @@
 
 - Cutscenes de vitória e de derrota no fim da partida, com as criaturas do último duelo. Dá para pular, e quem prefere menos movimento vê só o quadro final.
 - Bestiário: um livro com uma página para cada criatura. Cada vitória abre 2, 3 ou 4 páginas, conforme o nível do oponente.
+- Sons e música originais, em estilo chiptune: menu, partida, rodadas, Bestiário e cutscenes. O botão de alto-falante ou a tecla M silencia tudo, e a escolha fica salva.
 
 ## 1.0.0
 

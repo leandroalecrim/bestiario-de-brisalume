@@ -1,6 +1,8 @@
 // The two cutscenes: what each shot shows, for how long, and its caption.
 // art holds the sprites: the scenery by file name, plus hero, rival and
 // companions. The last shot of a scene goes on until the player leaves.
+// Each shot also names its song and the sound effects that follow the drawing:
+// at is the time in the shot, and every repeats the effect from then on.
 import { WIDTH, HEIGHT } from './Stage.js';
 import {
     clamp, progress, easeOut, spring,
@@ -54,6 +56,8 @@ const victory = {
         {
             length: () => 4.4,
             caption: () => 'A brisa voltou a soprar em Brisalume...',
+            song: 'victoryDawn',
+            effects: [{ at: 0.4, name: 'wind' }, { at: 2.3, name: 'lights' }],
             draw(stage, time, art) {
                 const turning = Math.max(0, time - 0.9);
                 const angle = turning < 1.5 ? turning ** 2 * 5 : 11.25 + (turning - 1.5) * 15;
@@ -66,6 +70,7 @@ const victory = {
             caption: ({ hero, companions }) => companions.length
                 ? `${hero.name} e companhia voltaram para a festa.`
                 : `${hero.name} voltou para a festa.`,
+            song: 'victoryParade',
             draw(stage, time, art) {
                 const sun = { x: 80, y: 66 };
                 stage.fill((x, y) => {
@@ -84,6 +89,8 @@ const victory = {
             length: () => Infinity,
             still: 2.2,
             caption: ({ hero }) => `Você venceu a partida com ${hero.name}!`,
+            song: 'victoryParty',
+            effects: [{ at: 0, every: 3.6, name: 'firework' }],
             draw(stage, time, art) {
                 const center = { x: 80, y: 56 };
                 stage.fill((x, y) => {
@@ -105,7 +112,8 @@ const victory = {
 };
 
 // How bright the lightning is: two short flashes in the second shot.
-const lightning = time => Math.max(0, ...[0.9, 2.1].map(start => time < start ? 0 : 1 - (time - start) / 0.45));
+const LIGHTNING = [0.9, 2.1];
+const lightning = time => Math.max(0, ...LIGHTNING.map(start => time < start ? 0 : 1 - (time - start) / 0.45));
 
 const defeat = {
     title: 'Derrota',
@@ -114,6 +122,7 @@ const defeat = {
         {
             length: () => 4.4,
             caption: () => 'O cata-vento parou, e a chuva chegou a Brisalume.',
+            song: 'defeatStill',
             draw(stage, time, art) {
                 const slowing = Math.min(time, 2.6);
                 const angle = slowing * 12 - slowing ** 2 * 12 / 5.2;
@@ -125,6 +134,8 @@ const defeat = {
         {
             length: () => 3.9,
             caption: ({ rival }) => `${rival.name} venceu o último duelo.`,
+            song: 'defeatStorm',
+            effects: LIGHTNING.map(at => ({ at, name: 'thunder' })),
             draw(stage, time, art) {
                 const flash = lightning(time);
                 stage.fill((x, y) => 0.3 + y / 75 + flash * 1.9, COLD);
@@ -142,6 +153,7 @@ const defeat = {
             length: () => Infinity,
             still: 6,
             caption: () => 'Você perdeu a partida, mas a brisa sempre volta.',
+            song: 'defeatLamp',
             draw(stage, time, art) {
                 const lamp = { x: 109, y: 71 };
                 const toy = { x: 133, y: 48 };
@@ -178,6 +190,14 @@ export function findShot(scene, cast, time) {
         index += 1;
     }
     return { shot: scene.shots[index], start, time: time - start, isLast: index === scene.shots.length - 1 };
+}
+
+// The sound effects of a shot that start after one time and up to another.
+export function findEffects(shot, after, until) {
+    return (shot.effects ?? []).filter(({ at, every }) => {
+        const latest = every && until > at ? at + Math.floor((until - at) / every) * every : at;
+        return latest > after && latest <= until;
+    }).map(({ name }) => name);
 }
 
 // When to stop for players who prefer no motion: the last shot, all in place.

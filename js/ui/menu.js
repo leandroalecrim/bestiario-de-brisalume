@@ -1,5 +1,6 @@
 // The menu: opponent level, the resume button and the last game's result.
 import { elements, getElement } from './dom.js';
+import { playEffect } from './sound.js';
 import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY } from '../OpponentAI.js';
 
 const DIFFICULTY_KEY = 'bestiario-de-brisalume:dificuldade';
@@ -33,6 +34,7 @@ function readStoredDifficulty() {
 export function setupDifficultyPicker() {
     difficultyInputs.forEach(input => input.addEventListener('change', () => {
         setOpponentDifficulty(input.value);
+        playEffect('select');
         try {
             localStorage.setItem(DIFFICULTY_KEY, opponentDifficulty);
         } catch {
