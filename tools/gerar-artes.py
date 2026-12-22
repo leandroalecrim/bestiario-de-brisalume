@@ -35,6 +35,10 @@ def lin(x0, y0, x1, y1, a, b):
     return a+(b-a)*np.clip(t, 0, 1)
 def rad(cx, cy, r, a, b): return a+(b-a)*np.clip(np.hypot(X-cx, Y-cy)/r, 0, 1)
 
+def recorte(lv, m, pal):
+    """A imagem só onde m é verdadeiro; o resto fica transparente."""
+    return Image.fromarray(np.dstack([np.array(pal, 'uint8')[lv], np.where(m, 255, 0).astype('uint8')]))
+
 class Art:
     def __init__(s, bg): s.c = np.zeros((H, W))+bg; s.body = np.zeros((H, W), bool)
     def bg(s, m, t): s.c = np.where(m, t, s.c)
@@ -47,7 +51,9 @@ class Art:
     def save(s, name, pal):
         lv = np.clip(np.floor(s.c)+((s.c % 1) > np.tile(BAYER, (H//4, W//4))), 0, 3).astype(int)
         lv[0] = lv[-1] = 0; lv[:, 0] = lv[:, -1] = 0
-        im = Image.fromarray(np.array(pal, 'uint8')[lv]); im.save(f'{out}/{name}.png'); return im
+        im = Image.fromarray(np.array(pal, 'uint8')[lv]); im.save(f'{out}/{name}.png')
+        if out.endswith('criaturas'): recorte(lv, grow(s.body), pal).save(f'{raiz}/criaturas/recortes/{name}.png')
+        return im
 
 def stars(a, pts, t=3):
     for x, y, big in pts:
@@ -546,10 +552,120 @@ def emblema():
     a = Art(np.where((X+Y) % 6 < 3, .8, 1.2)); pinwheel(a, 24, 24, 21, 2.9, 1.9, 8); a.ink(ell(24, 24, 1.6, 1.6), 0); a.halo()
     return a.save('emblema', [(24,12,56),(96,56,168),(248,176,56),(255,248,216)])
 
+# Peças das cutscenes. Saem em 4 tons de cinza, do mais escuro ao mais claro, e
+# js/cutscene/ troca os tons pela paleta de cada cena. A cena tem 160x96.
+CINZAS = [(0,0,0),(85,85,85),(170,170,170),(255,255,255)]
+
+def tela(w, h):
+    global W, H, X, Y
+    W, H = w, h; Y, X = np.mgrid[0:H, 0:W].astype(float)
+
+def peca(a, m=None):
+    lv = np.clip(np.floor(a.c)+((a.c % 1) > np.tile(BAYER, (H//4, W//4))), 0, 3).astype(int)
+    return recorte(lv, grow(a.body) if m is None else m, CINZAS)
+
+def tiras(quadros):
+    """Junta os quadros de uma animação lado a lado."""
+    im = Image.new('RGBA', (sum(q.width for q in quadros), quadros[0].height))
+    for i, q in enumerate(quadros): im.paste(q, (i*q.width, 0))
+    return im
+
+CASAS = [(2,70,20,11), (24,65,17,14), (44,71,21,10), (129,69,18,12), (149,74,19,9)]   # x, y, largura, telhado
+
+def vila():
+    """Colina com o moinho e as casas, de janelas apagadas."""
+    tela(160, 96); a = Art(0)
+    chao = Y > 84-10*np.exp(-((X-98)/34)**2)+1.4*np.sin(X/9)
+    a.part(chao, lin(0,72,0,96,1.3,.2))
+    a.part(poly((90,78),(93,36),(107,36),(111,78)), lin(90,0,111,0,2.3,.9))           # torre
+    for y in (46, 56, 66): a.ink((np.abs(Y-y) < .5) & (X > 91) & (X < 110) & (X % 6 < 4), .3)
+    a.part(poly((90,37),(100,25),(110,37)), lin(90,0,110,0,1.7,.6))
+    a.part(poly((97,78),(97,70),(100,67),(104,70),(104,78)), .2)
+    for x, y, w, t in CASAS:
+        a.part(poly((x+2,y),(x+w-2,y),(x+w-2,y+17),(x+2,y+17)), lin(x,0,x+w,0,2,1))
+        a.part(poly((x+w-6,y-t+1),(x+w-3,y-t+1),(x+w-3,y),(x+w-6,y)), 1.5)            # chaminé
+        a.part(poly((x-1,y+1),(x+w*.45,y-t),(x+w+1,y+1)), lin(x,y-t,x+w,y+1,1.6,.6))
+    a.halo(2); a.ink(janelas_mascara(), 0)
+    a.part(Y > 90+1.5*np.sin(X/6+1), .4, edge=False)
+    return peca(a)
+
+def janelas_mascara():
+    m = np.zeros((H, W), bool)
+    for x, y, w, t in CASAS:
+        for wx in (x+4, x+w-8): m[y+4:y+9, wx:wx+4] = True
+    m[42:47, 98:102] = True; m[59:63, 98:102] = True
+    return m
+
+def vila_janelas():
+    """Só as janelas acesas, para acender por cima da vila."""
+    tela(160, 96); a = Art(3); m = janelas_mascara()
+    for x, y, w, t in CASAS:
+        for wx in (x+4, x+w-8): a.ink((np.abs(Y-y-6) < .5) & (X >= wx) & (X < wx+4), 2)
+    return peca(a, m)
+
+def catavento(tam, r, quadros=8):
+    """As pás do emblema em um quarto de volta; depois disso o desenho se repete."""
+    tela(tam, tam); saida = []
+    for k in range(quadros):
+        a = Art(0); c = tam/2; g = k*math.pi/2/quadros
+        for i in [1,3,5,7,0,2,4,6]:
+            q = i*math.pi/4+g; p = lambda d, o: (c+d*math.cos(q+o), c+d*math.sin(q+o))
+            a.part(poly((c,c), p(r*.62,-.42), p(r,.02), p(r*.55,.42)), 2.9 if i % 2 else 1.9)
+        a.part(ell(c, c, r*.16+.6, r*.16+.6), 3)
+        if r > 12: a.ink(ell(c, c, 1.6, 1.6), 0)
+        a.halo(3); saida.append(peca(a))
+    return tiras(saida)
+
+def nuvens():
+    """Faixa de nuvens que se repete a cada 160 pixels."""
+    tela(160, 40); a = Art(0)
+    for x, y, rx, ry in ((14,14,20,11),(34,20,18,9),(58,12,22,12),(82,20,20,10),(106,13,21,12),(130,19,19,10),(150,12,19,11)):
+        for d in (-160, 0, 160): a.part(ell(x+d, y, rx, ry), rad(x+d-5, y-6, rx*1.3, 1.9, .7), edge=False)
+    a.part(Y < 14, .9, edge=False)
+    a.c = np.where(grow(a.body) & ~a.body, 2, a.c)
+    return peca(a)
+
+def mureta():
+    """Muro de pedra com bandeirinhas, que se repete a cada 160 pixels."""
+    tela(160, 28); a = Art(0)
+    a.part(Y > 5, lin(0,5,0,28,1.8,.7), edge=False)
+    for r, y in enumerate((6, 13, 20, 27)):
+        a.ink(np.abs(Y-y) < .5, 0)
+        for x in range((r % 2)*8, 160, 16): a.ink((X == x) & (Y > y) & (Y < y+7), 0)
+        for x in range((r % 2)*8+3, 160, 16): a.ink((np.abs(Y-y-1) < .5) & (X >= x) & (X < x+6), 2.4)
+    a.ink((Y > 1) & (Y < 6), 2.6); a.ink(np.abs(Y-1) < .5, 0); a.ink(np.abs(Y-2) < .5, 3)
+    for x in range(8, 160, 16):
+        c = 3 if (x//16) % 2 else 1.5
+        a.part(poly((x-5,7),(x+6,7),(x+.5,17)), c)
+    return peca(a, Y > 0)
+
+def colina():
+    """Barranco de capim com poças: o primeiro plano da derrota."""
+    tela(160, 40); a = Art(0)
+    a.part(Y > 9+3*np.sin(X/21+2)+1.2*np.sin(X/5), lin(0,6,0,40,1.5,.3))
+    for x in range(2, 160, 7):
+        y = 10+3*math.sin(x/21+2); a.part(poly((x-2,y+3),(x-3+(x % 3),y-4),(x,y),(x+2,y-5),(x+3,y+3)), 1.2)
+    for x, y, r in ((30,31,15),(112,33,19)): a.ink(ell(x, y, r, 3.2), 0); a.ink(ell(x, y, r-1.4, 2.2), 1.9)
+    a.halo(2)
+    return peca(a)
+
+def lampiao():
+    """Lampião pequeno, que fica aceso na chuva."""
+    tela(16, 24); a = Art(0)
+    a.part(poly((3,20),(13,20),(14,23),(2,23)), 1.4); a.part(poly((3,9),(13,9),(12,20),(4,20)), .6)
+    a.ink(poly((8,10),(11,16),(9.5,19),(6.5,19),(5,16)), 3); a.ink(ell(8, 17.5, 1, 1), 2)
+    a.part(poly((2,9),(8,4),(14,9)), 1.6); a.part(ell(8, 3, 2.4, 2) & ~ell(8, 3, 1, .8), 2)
+    a.halo(2); return peca(a)
+
+CENAS = {'vila': vila, 'vila-janelas': vila_janelas, 'nuvens': nuvens, 'mureta': mureta, 'colina': colina, 'lampiao': lampiao,
+         'catavento': lambda: catavento(56, 26), 'catavento-pequeno': lambda: catavento(20, 9)}
+
 CRIATURAS = [gosma, goblin, esqueleto, golem, dragao, cogumelo, lobisomem, armadura, salamandra, diabrete, cao, yeti, bruxa, cavaleiro, troll, arvore, centauro, javali, gargula, anao, minotauro, basilisco, grifo, harpia, mago, serpente, ciclope, vampiro, fantasma, aranha, mumia, corvo]
 ELEMENTOS = [icone_fogo, icone_gelo, icone_mata, icone_pedra, icone_raio, icone_sombra]
 
 if __name__ == '__main__':
+    for pasta in ('criaturas/recortes', 'cenas'): os.makedirs(os.path.join(raiz, pasta), exist_ok=True)
     for pasta, artes in (('criaturas', CRIATURAS), ('elementos', ELEMENTOS), ('', [emblema])):
         out = os.path.join(raiz, pasta)
         for arte in artes: assert len(arte().getcolors()) <= 4, arte.__name__
+    for nome, cena in CENAS.items(): cena().save(f'{raiz}/cenas/{nome}.png')

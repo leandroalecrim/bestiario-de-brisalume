@@ -15,12 +15,15 @@ import { getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker, se
 import { setupOrientationPrompt } from './ui/orientation.js';
 import { setupTypeChart } from './ui/typeChart.js';
 import { setupLayout } from './ui/layout.js';
+import { pickCast } from './cutscene/cast.js';
+import { playCutscene, preloadCutscene } from './ui/cutscene.js';
 
 const OPPONENT_THINKING_DELAY = 600;
 const SAVED_GAME_KEY = 'bestiario-de-brisalume:partida:v1';
 
 let game = null;
 let roundResolving = false;
+let lastRound = null;
 let gameTimeoutGeneration = 0;
 const pendingGameTimeouts = new Set();
 
@@ -148,6 +151,7 @@ function opponentChooseStat() {
 
 function resolveRound() {
     const round = game.resolveRound();
+    lastRound = round;
     const { yourBattle, opponentBattle } = round;
 
     updateChosenStatValue(round.yourStat, yourBattle.baseValue, yourBattle.value);
@@ -169,6 +173,7 @@ function showRoundOutcome(round) {
     updateDecksLength(game);
     if (game.isOver) {
         clearSavedGame();
+        preloadCutscene(pickCast(game, round));
     } else {
         saveGame();
     }
@@ -200,9 +205,11 @@ function showEvolution({ card, evolvedFrom }, isYourCard) {
     return true;
 }
 
-function handleGameOver() {
+async function handleGameOver() {
     clearSavedGame();
     updateDecksLength(game);
+    const cast = pickCast(game, lastRound);
+    if (cast) await playCutscene(cast);
     hideElements('.table');
     showElement('header');
     showElement('menu');

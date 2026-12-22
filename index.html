@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <link rel="stylesheet" href="style.css?v=1.0.0">
-    <script type="module" src="js/script.js?v=1.0.0"></script>
+    <link rel="stylesheet" href="style.css?v=1.1.0-dev">
+    <script type="module" src="js/script.js?v=1.1.0-dev"></script>
     <title>Bestiário de Brisalume</title>
     <meta name="description" content="Jogo de cartas de comparar atributos com criaturas de fantasia.">
     <link rel="icon" href="img/emblema.png">
@@ -21,6 +21,15 @@
             <button id="continue-portrait" class="orientation-dismiss" type="button">Continuar assim</button>
             <p id="orientation-status" class="orientation-status" role="status" aria-live="polite"></p>
         </div>
+    </dialog>
+
+    <dialog id="cutscene" class="cutscene" aria-label="Cena do fim da partida">
+        <div id="cutscene-screen" class="cutscene-screen">
+            <canvas id="cutscene-canvas" width="160" height="96" aria-hidden="true"></canvas>
+            <h2 id="cutscene-title" class="cutscene-title" hidden></h2>
+        </div>
+        <p id="cutscene-caption" class="cutscene-caption" role="status" aria-live="polite"></p>
+        <button id="cutscene-leave" class="primary-action cutscene-leave" type="button">Pular</button>
     </dialog>
 
     <div class="app-shell">

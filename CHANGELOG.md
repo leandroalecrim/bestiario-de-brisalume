@@ -1,5 +1,9 @@
 # Versões
 
+## Próxima versão
+
+- Cutscenes de vitória e de derrota no fim da partida, com as criaturas do último duelo. Dá para pular, e quem prefere menos movimento vê só o quadro final.
+
 ## 1.0.0
 
 Primeira versão.

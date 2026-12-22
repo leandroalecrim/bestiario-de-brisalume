@@ -1588,8 +1588,80 @@ body {
     .badge { font-size: 0.9rem; padding-inline: 0.6rem; }
 }
 
+/* ---- Cutscenes ---- */
+.cutscene {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    padding: 0.5rem;
+    border: 0;
+    background: #0a0618;
+    color: #fff;
+}
+
+.cutscene[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+}
+
+.cutscene-screen {
+    position: relative;
+    flex: none;
+    container-type: size;
+    outline: 3px solid var(--ink);
+    box-shadow: 0 0 0 6px #4b3a85, 0 9px 0 6px var(--ink);
+}
+
+.cutscene-screen canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+}
+
+.cutscene-title {
+    position: absolute;
+    inset: 3% 0 auto;
+    margin: 0;
+    color: var(--amber);
+    font-family: var(--pixel-font);
+    font-size: 15cqw;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-shadow: 0.05em 0 var(--ink), -0.05em 0 var(--ink), 0 0.05em var(--ink), 0 -0.05em var(--ink),
+                 0 0.11em 0 var(--coral-deep), 0 0.16em 0 var(--ink);
+    animation: cutscene-title-in 0.5s steps(6) both;
+}
+
+.cutscene[data-outcome="loss"] .cutscene-title {
+    color: #a9c4e6;
+    text-shadow: 0.05em 0 var(--ink), -0.05em 0 var(--ink), 0 0.05em var(--ink), 0 -0.05em var(--ink),
+                 0 0.11em 0 #2e4676, 0 0.16em 0 var(--ink);
+}
+
+.cutscene-caption {
+    min-height: 1.3em;
+    margin: 0.5rem 0 0;
+    font-family: var(--pixel-font);
+    font-size: clamp(1.1rem, 3vw, 1.6rem);
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+}
+
+@keyframes cutscene-title-in {
+    from { transform: translateY(-140%); }
+    to { transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .creature-pack:hover, .creature-pack:focus-visible,
     .primary-action:hover, .primary-action:active,
     .stat-options button:enabled:hover { transform: none; transition: none; }
+    .cutscene-title { animation: none; }
 }
