@@ -2,6 +2,8 @@
 
 Jogo de cartas com criaturas de fantasia geradas por IA. Compare atributos com 32 criaturas de 6 elementos. Funciona no navegador, sem instalação nem etapa de build.
 
+**[Jogar no navegador](https://leandroalecrim.github.io/bestiario-de-brisalume/)**
+
 ## Rodar
 
 O jogo usa módulos JavaScript, então precisa de um servidor local:
