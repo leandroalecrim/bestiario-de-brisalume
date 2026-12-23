@@ -85,3 +85,9 @@ test('without storage the book still works for the visit', t => {
     collection.openPagesFor(wonGame(bestiaryPack.slice(0, 3)));
     assert.equal(collection.size, 3);
 });
+
+test('beating a rival of the journey opens its page first', () => {
+    const [rival] = bestiaryPack.slice(-1);
+    assert.equal(pickPagesToOpen(wonGame(bestiaryPack.slice(0, 6)), new Set(), Math.random, rival.name)[0], rival.name);
+    assert.ok(!pickPagesToOpen(wonGame(bestiaryPack.slice(0, 6)), new Set([rival.name]), Math.random, rival.name).includes(rival.name));
+});

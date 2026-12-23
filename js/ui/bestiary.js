@@ -143,12 +143,14 @@ function updateMenuButton() {
     getElement('bestiary-count').innerText = `${collection.size}/${bestiaryPack.length}`;
 }
 
-// Shows in the menu the pages opened by the last game; none hides the notice.
-export function showOpenedPages(names) {
+// Shows the pages opened by the last game, before an element of the menu or of
+// the journey; none hides the notice.
+export function showOpenedPages(names, place) {
     const cards = names.map(name => bestiaryPack.find(card => card.name === name));
     names.forEach(name => unread.add(name));
     updateMenuButton();
 
+    place.before(news);
     news.hidden = !cards.length;
     if (cards.length) playEffect('newPages');
     getElement('bestiary-news-title').innerText = collection.isComplete

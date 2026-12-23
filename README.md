@@ -1,6 +1,6 @@
 # Bestiário de Brisalume
 
-Jogo de cartas com criaturas de fantasia geradas por IA. Vença duelos com 38 criaturas de 6 elementos e acenda 4 dos 6 lampiões da vila antes do oponente. Funciona no navegador, sem instalação nem etapa de build.
+Jogo de cartas com criaturas de fantasia geradas por IA. Vença duelos com 38 criaturas de 6 elementos e acenda 4 dos 6 lampiões da vila antes do oponente. Na Jornada por Brisalume, enfrente seis rivais pelos lugares da vila. Funciona no navegador, sem instalação nem etapa de build.
 
 **[Jogar no navegador](https://leandroalecrim.github.io/bestiario-de-brisalume/)**
 
@@ -13,10 +13,10 @@ O jogo usa módulos JavaScript, então precisa de um servidor local:
 ## Desenvolver
 
 - `npm test` roda os testes.
-- `npm run simulate` mede o equilíbrio das cartas e a duração das partidas. Para outro modo, use `npm run simulate -- 1000 wind` (ou `keepsake`, ou `helpers`).
-- `python3 tools/gerar-artes.py` desenha de novo todas as imagens (precisa de numpy, scipy e Pillow). As criaturas estão em `tools/criaturas.py`.
+- `npm run simulate` mede o equilíbrio das cartas e a duração das partidas. Com `-- 1000 journey`, mede cada parada da Jornada. Para outro modo, use `npm run simulate -- 1000 wind` (ou `keepsake`, ou `helpers`).
+- `python3 tools/gerar-artes.py` desenha de novo todas as imagens (precisa de numpy, scipy e Pillow). As criaturas estão em `tools/criaturas.py` e o mapa da Jornada em `tools/mapa.py`.
 
-As cartas ficam em `js/CardData.js`, os elementos em `js/Type.js` e as regras em `js/GameEngine.js` e `js/Stat.js`. Os modos do menu ficam em `js/Modes.js`, e as regras de cada um em `js/Wind.js` (Vento na vila), `js/Keepsake.js` (Lembrança) e `js/Helper.js` (Mutirão). O oponente fica em `js/OpponentAI.js`. As frases do Bestiário ficam em `js/Lore.js`, e as páginas que cada vitória abre em `js/Collection.js`. As cutscenes do fim da partida ficam em `js/cutscene/`: o roteiro em `scenes.js` e o desenho em `Stage.js`.
+As cartas ficam em `js/CardData.js`, os elementos em `js/Type.js` e as regras em `js/GameEngine.js` e `js/Stat.js`. Os modos do menu ficam em `js/Modes.js`, e as regras de cada um em `js/Wind.js` (Vento na vila), `js/Keepsake.js` (Lembrança) e `js/Helper.js` (Mutirão). O oponente fica em `js/OpponentAI.js`. As frases do Bestiário ficam em `js/Lore.js`, e as páginas que cada vitória abre em `js/Collection.js`. Os rivais, os lugares e as falas da Jornada ficam em `js/Journey.js`. As cutscenes do fim da partida ficam em `js/cutscene/`: o roteiro em `scenes.js` e o desenho em `Stage.js`.
 
 Os sons ficam em `js/audio/` e são tocados pelo próprio navegador, sem arquivos de áudio. As músicas são escritas como texto em `songs.js`, os efeitos em `effects.js` e os timbres em `instruments.js`.
 

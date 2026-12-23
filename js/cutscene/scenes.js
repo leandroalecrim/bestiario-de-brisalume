@@ -1,4 +1,4 @@
-// The two cutscenes: what each shot shows, for how long, and its caption.
+// The cutscenes of a win, of a loss and of the end of the journey: what each shot shows, for how long, and its caption.
 // art holds the sprites: the scenery by file name, plus hero, rival and
 // companions. The last shot of a scene goes on until the player leaves.
 // Each shot also names its song and the sound effects that follow the drawing:
@@ -23,6 +23,9 @@ const HERO = 2;
 const COMPANIONS = 3;
 const PARTY = 6;
 const partyPaints = PARTY_COLORS.map((_, i) => PARTY + i);
+const partyPalettes = PARTY_COLORS.map(color => [INK, INK, color, color]);
+// The other rivals, at the end of the journey.
+const RIVALS = PARTY + PARTY_COLORS.length;
 
 const MILL = { x: 100, y: 30 };
 const FADE = 0.35;
@@ -45,12 +48,39 @@ function drawVillage(stage, art, { time, angle, light, clouds = null }) {
     stage.recolor(COLD, WARM, (x, y) => (light - distance(x, y, MILL)) / 26);
 }
 
+// The creatures cross the screen in a line, each with its palette number.
+const getParadeLength = count => (WIDTH + 8 + PARADE_GAP * count) / PARADE_SPEED + 0.2;
+
+function drawParade(stage, time, art, creatures) {
+    const sun = { x: 80, y: 66 };
+    stage.fill((x, y) => {
+        const d = distance(x, y, sun);
+        return d < 34 ? 3 : Math.max(0.5 + y / 60, 2.6 - (d - 34) / 22);
+    }, WARM);
+    drawConfetti(stage, time, partyPaints, 30);
+    creatures.forEach(({ sprite, paint }, i) => {
+        const x = WIDTH + i * PARADE_GAP - time * PARADE_SPEED;
+        stage.sprite(sprite, x, 27 - hop(time * 9 + i, 6), { paint });
+    });
+    stage.sprite(art.mureta, 0, HEIGHT - 28, { paint: WARM });
+}
+
+// The turning rays and the fireworks behind the party.
+function drawPartySky(stage, time) {
+    const center = { x: 80, y: 56 };
+    stage.fill((x, y) => {
+        const ray = (Math.atan2(y - center.y, x - center.x) / Math.PI * 9 + time * 0.6 + 100) % 2;
+        return (ray < 1 ? 1.15 : 0.35) + 1.5 * clamp(1 - distance(x, y, center) / 62);
+    }, WARM);
+    drawFireworks(stage, time, partyPaints);
+}
+
 const victory = {
     title: 'Vitória!',
     palettes: art => [
         NIGHT, FESTIVE, art.hero.palette,
         ...[0, 1, 2].map(i => art.companions[i]?.palette ?? FESTIVE),
-        ...PARTY_COLORS.map(color => [INK, INK, color, color])
+        ...partyPalettes
     ],
     shots: [
         {
@@ -66,23 +96,13 @@ const victory = {
             }
         },
         {
-            length: cast => (WIDTH + 64 + PARADE_GAP * cast.companions.length) / PARADE_SPEED + 0.2,
+            length: cast => getParadeLength(cast.companions.length + 1),
             caption: ({ hero, companions }) => companions.length
                 ? `${hero.name} e companhia voltaram para a festa.`
                 : `${hero.name} voltou para a festa.`,
             song: 'victoryParade',
             draw(stage, time, art) {
-                const sun = { x: 80, y: 66 };
-                stage.fill((x, y) => {
-                    const d = distance(x, y, sun);
-                    return d < 34 ? 3 : Math.max(0.5 + y / 60, 2.6 - (d - 34) / 22);
-                }, WARM);
-                drawConfetti(stage, time, partyPaints, 30);
-                [art.hero, ...art.companions].forEach((creature, i) => {
-                    const x = WIDTH + i * PARADE_GAP - time * PARADE_SPEED;
-                    stage.sprite(creature, x, 27 - hop(time * 9 + i, 6), { paint: HERO + i });
-                });
-                stage.sprite(art.mureta, 0, HEIGHT - 28, { paint: WARM });
+                drawParade(stage, time, art, [art.hero, ...art.companions].map((sprite, i) => ({ sprite, paint: HERO + i })));
             }
         },
         {
@@ -92,12 +112,7 @@ const victory = {
             song: 'victoryParty',
             effects: [{ at: 0, every: 3.6, name: 'firework' }],
             draw(stage, time, art) {
-                const center = { x: 80, y: 56 };
-                stage.fill((x, y) => {
-                    const ray = (Math.atan2(y - center.y, x - center.x) / Math.PI * 9 + time * 0.6 + 100) % 2;
-                    return (ray < 1 ? 1.15 : 0.35) + 1.5 * clamp(1 - distance(x, y, center) / 62);
-                }, WARM);
-                drawFireworks(stage, time, partyPaints);
+                drawPartySky(stage, time);
                 art.companions.slice(0, 2).forEach((creature, i) => {
                     const rise = spring(progress(time, 0.6 + i * 0.2, 1.1 + i * 0.2));
                     stage.sprite(creature, i ? 99 : -3, HEIGHT - rise * 63 - hop(time * 4 + i * 1.5, 3) * rise, { paint: COMPANIONS + i });
@@ -179,7 +194,69 @@ const defeat = {
     ]
 };
 
-export const scenes = { win: victory, loss: defeat };
+// The end of the journey: the last rival gives the fire back, and all six go to
+// the party. Where each of the others stands in the last shot, back row first.
+const PARTY_PLACES = [{ x: 4, top: 74 }, { x: 92, top: 74 }, { x: 48, top: 80 }, { x: -12, top: 52 }, { x: 108, top: 52 }];
+const EMBERS = 6;
+
+const festival = {
+    title: 'Festa!',
+    palettes: art => [
+        NIGHT, FESTIVE, art.hero.palette, FESTIVE, FESTIVE, FESTIVE, ...partyPalettes,
+        ...art.companions.map(({ palette }) => palette)
+    ],
+    shots: [
+        {
+            length: () => 4.4,
+            caption: ({ rival }) => `${rival.name} devolveu o fogo dos seis lampiões.`,
+            song: 'victoryDawn',
+            effects: [{ at: 2.3, name: 'lights' }],
+            draw(stage, time, art) {
+                drawVillage(stage, art, { time, angle: time * 6, light: Math.max(0, time - 2.3) * 125 });
+                // One flame for each lantern comes down from the chimney to the mill.
+                for (let i = 0; i < EMBERS; i++) {
+                    const fall = progress(time, 0.3 + i * 0.22, 1.4 + i * 0.22);
+                    if (fall === 0 || fall === 1) continue;
+                    const x = WIDTH - 4 - (WIDTH - 4 - MILL.x) * fall;
+                    const y = 4 + i * 3 + (MILL.y - 4 - i * 3) * fall ** 2 - Math.sin(fall * Math.PI) * 8;
+                    [[0, -2], [-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0], [0, 1]].forEach(([dx, dy]) =>
+                        stage.dot(x + dx, y + dy, dy < 0 ? 2 : 3, WARM));
+                }
+            }
+        },
+        {
+            length: cast => getParadeLength(cast.companions.length + 1),
+            caption: () => 'Os rivais vieram para a festa, e nenhum chegou de mãos vazias.',
+            song: 'victoryParade',
+            draw(stage, time, art) {
+                drawParade(stage, time, art, [
+                    ...art.companions.map((sprite, i) => ({ sprite, paint: RIVALS + i })), { sprite: art.hero, paint: HERO }
+                ]);
+            }
+        },
+        {
+            length: () => Infinity,
+            still: 2.6,
+            caption: ({ rival }) => `${rival.name} ganhou o lugar mais quentinho da vila.`,
+            song: 'victoryParty',
+            effects: [{ at: 0, every: 3.6, name: 'firework' }],
+            draw(stage, time, art) {
+                drawPartySky(stage, time);
+                art.companions.forEach((sprite, i) => {
+                    const { x, top } = PARTY_PLACES[i % PARTY_PLACES.length];
+                    const rise = spring(progress(time, 0.5 + i * 0.15, 1.1 + i * 0.15));
+                    stage.sprite(sprite, x, HEIGHT - rise * top - hop(time * 4 + i * 1.3, 3) * rise, { paint: RIVALS + i });
+                });
+                const rise = spring(progress(time, 0.1, 0.7));
+                stage.sprite(art.hero, 48, HEIGHT - rise * 58 - hop(time * 4, 3) * rise, { paint: HERO });
+                stage.sprite(art.mureta, 0, HEIGHT - 18, { paint: WARM });
+                drawConfetti(stage, time, partyPaints);
+            }
+        }
+    ]
+};
+
+export const scenes = { win: victory, loss: defeat, journey: festival };
 
 // The shot on screen at a time, and the time since it began.
 export function findShot(scene, cast, time) {

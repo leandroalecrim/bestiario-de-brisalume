@@ -99,7 +99,7 @@
             <div class="lantern-panel">
                 <p class="lantern-count" data-owner="you"><span>Você</span> <strong id="your-lanterns"></strong></p>
                 <ul id="lanterns" class="lanterns" aria-label="Lampiões"></ul>
-                <p class="lantern-count" data-owner="opponent"><span>Oponente</span> <strong id="opponent-lanterns"></strong></p>
+                <p class="lantern-count" data-owner="opponent"><span id="opponent-name">Oponente</span> <strong id="opponent-lanterns"></strong></p>
             </div>
 
             <div class="duel">
@@ -134,6 +134,11 @@
 
             <button id="resume-game" class="primary-action resume-game" type="button" hidden>
                 Continuar partida salva
+            </button>
+
+            <button id="open-journey" class="open-journey" type="button">
+                <span class="open-journey-title">Jornada por Brisalume</span>
+                <span id="journey-summary" class="open-journey-summary"></span>
             </button>
 
             <fieldset id="mode-picker" class="difficulty-picker">
@@ -186,6 +191,8 @@
                         <p>No modo Vento na vila, o cata-vento aponta para um elemento, e as criaturas dele somam 20 ao valor final. Quem perde o duelo escolhe se o vento fica ou anda uma casa no círculo dos elementos: Fogo, Gelo, Mata, Pedra, Raio, Sombra e Fogo de novo. No empate, ele anda uma casa sozinho.</p>
                         <p>No modo Lembrança, a criatura que perde deixa uma lembrança para uma companheira da sua mão, à escolha do dono. Ela soma 30 quando lutar com o atributo que a derrotada usou. Cada criatura carrega uma lembrança só.</p>
                         <p>No modo Mutirão, cada jogador pode chamar uma ajudante em dois duelos da partida, atacando ou respondendo. Ela entra aberta, soma metade do valor dela no atributo do duelo e sai do jogo junto com a principal. Se um dos dois ficar sem cartas, a partida acaba.</p>
+                        <p>Na Jornada por Brisalume, você enfrenta seis rivais, um em cada lugar da vila. Cada um joga com as criaturas do elemento dele e escolhe o modo da partida. Vencer acende o lampião do lugar e abre o próximo. Pode tentar quantas vezes quiser e jogar de novo com quem já venceu. No fim, o modo Festa entra no menu.</p>
+                        <p>No modo Festa, valem o vento, as lembranças e as ajudantes na mesma partida.</p>
                         <p>Cada vitória abre páginas do Bestiário, começando pelas criaturas que acenderam os seus lampiões: 2 no Fácil, 3 no Normal e 4 no Difícil.</p>
                     </div>
                 </details>
@@ -199,6 +206,27 @@
                 </details>
             </div>
         </main>
+
+        <section id="journey" class="menu journey" aria-labelledby="journey-title" hidden>
+            <div class="menu-heading-row">
+                <h2 id="journey-title" class="menu-heading">Jornada por Brisalume</h2>
+                <button id="journey-leave" class="primary-action" type="button">Menu</button>
+            </div>
+            <div id="journey-map" class="journey-map"></div>
+            <div class="journey-side">
+                <article id="journey-rival" class="journey-rival" aria-live="polite">
+                    <img id="journey-art" class="journey-art" src="img/emblema.png" alt="">
+                    <div class="journey-names">
+                        <p id="journey-place" class="journey-place"></p>
+                        <h3 id="journey-name"></h3>
+                        <p id="journey-tags" class="journey-tags"></p>
+                    </div>
+                    <p id="journey-speech" class="journey-speech"></p>
+                    <p id="journey-rules" class="journey-rules"></p>
+                </article>
+                <button id="journey-play" class="primary-action" type="button"></button>
+            </div>
+        </section>
     </div>
 
     <div id="type-tip" class="type-tip" role="tooltip" hidden></div>

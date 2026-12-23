@@ -3,8 +3,9 @@
 import { Game, isValidSavedGame } from './GameEngine.js';
 import { getOpponentStat, statLabels } from './Stat.js';
 import { WIND_BONUS } from './Wind.js';
-import { KEEPSAKE_BONUS, getKeepsakeHeirs } from './Keepsake.js';
+import { KEEPSAKE_BONUS, getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
 import { Collection } from './Collection.js';
+import { Journey, getChosenCards, getStop, getStopCard, journeyStops } from './Journey.js';
 import * as SavedGameStore from './SavedGameStore.js';
 import { elements, getElement, hideElements, showElement } from './ui/dom.js';
 import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult } from './ui/log.js';
@@ -14,14 +15,16 @@ import {
 } from './ui/table.js';
 import {
     getGameMode, setGameMode, setupModePicker, getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker,
-    setResumeVisible, showGameResult
+    setResumeVisible, showGameResult, openPrizeMode
 } from './ui/menu.js';
 import { setupBestiary, showOpenedPages } from './ui/bestiary.js';
+import { setupJourney, showJourney, updateJourneyButton } from './ui/journey.js';
+import { getOpponentName, setOpponentName } from './ui/opponent.js';
 import { setupTypeChart } from './ui/typeChart.js';
 import { setupTypeTip } from './ui/typeTip.js';
 import { setupLayout } from './ui/layout.js';
 import { setupSound, playEffect, playSong } from './ui/sound.js';
-import { pickCast } from './cutscene/cast.js';
+import { getJourneyCast, pickCast } from './cutscene/cast.js';
 import { playCutscene, preloadCutscene } from './ui/cutscene.js';
 
 const OPPONENT_THINKING_DELAY = 900;
@@ -34,9 +37,14 @@ const SAVED_GAME_KEY = 'bestiario-de-brisalume:partida:v2';
 const OLD_SAVED_GAME_KEY = 'bestiario-de-brisalume:partida:v1';
 const COLLECTION_KEY = 'bestiario-de-brisalume:colecao:v1';
 
+const JOURNEY_KEY = 'bestiario-de-brisalume:jornada:v1';
+
 const collection = new Collection(localStorage, COLLECTION_KEY);
+const journey = new Journey(localStorage, JOURNEY_KEY);
 
 let game = null;
+// The stop of the journey being played, or null in a game started from the menu.
+let stop = null;
 let lastDuel = null;
 let answering = false;
 // Your turn: what choosing a stat does and the notes of the table.
@@ -73,7 +81,7 @@ function updateResumeOption() {
 }
 
 function saveGame() {
-    SavedGameStore.write(localStorage, SAVED_GAME_KEY, game.toSavedGame());
+    SavedGameStore.write(localStorage, SAVED_GAME_KEY, { ...game.toSavedGame(), stop: stop?.id ?? null });
 }
 
 function clearSavedGame() {
@@ -90,26 +98,32 @@ function resumeSavedGame() {
 
     cancelPendingGameTimeouts();
     game = Game.fromSavedGame(savedGame);
-    setOpponentDifficulty(game.difficulty);
-    setGameMode(game.mode);
+    stop = getStop(savedGame.stop);
+    if (!stop) {
+        setOpponentDifficulty(game.difficulty);
+        setGameMode(game.mode);
+    }
     openTable();
     mountDuel();
 }
 
 function openTable() {
-    hideElements('.menu', 'header');
+    hideElements('.menu', '.journey', 'header');
     showElement('table');
+    setOpponentName(stop?.nickname);
     playSong('match');
 }
 
 // Game flow
-function startGame() {
+// journeyStop: where the game is played, in the journey.
+function startGame(journeyStop = null) {
+    stop = journeyStop;
     clearSavedGame();
     cancelPendingGameTimeouts();
     playEffect('openPack');
     openTable();
-    game = new Game({ mode: getGameMode(), difficulty: getOpponentDifficulty() });
-    game.deal();
+    game = new Game(stop ?? { mode: getGameMode(), difficulty: getOpponentDifficulty() });
+    game.deal(stop ? getChosenCards(stop) : {});
     mountDuel();
 }
 
@@ -127,21 +141,31 @@ function mountDuel() {
     updateWind(game);
     playEffect('dealCards');
     saveGame();
-    if (game.windTurner === 'you') return awaitWindChoice();
-    if (game.pendingKeepsake?.player === 'you') return awaitHeirChoice();
-    startAttack(settleOpponentChoice());
+    if (awaitYourChoice()) return;
+    startAttack(...settleOpponentChoices());
+}
+
+// What you choose after losing a duel: the wind, then the keepsake, when the mode
+// has them. Returns whether there is something to choose.
+function awaitYourChoice() {
+    if (game.windTurner === 'you') awaitWindChoice();
+    else if (game.pendingKeepsake?.player === 'you') awaitHeirChoice();
+    else return false;
+    return true;
 }
 
 // What the opponent does after losing a duel, when the mode lets it choose
-// something. Returns a note about it.
-function settleOpponentChoice() {
-    if (game.windTurner) return turnOpponentWind();
+// something. Returns the notes about it.
+function settleOpponentChoices() {
+    const notes = [];
+    if (game.windTurner) notes.push(turnOpponentWind());
     if (game.pendingKeepsake) {
         const { stat } = game.pendingKeepsake;
         giveKeepsake(game.pickOpponentHeir());
-        return `O oponente guardou uma lembrança de ${statLabels[stat]}.`;
+        notes.push(`O ${getOpponentName()} guardou uma lembrança de ${statLabels[stat]}.`);
     }
-    return game.wind && `Vento em ${game.wind}: esse elemento soma ${WIND_BONUS}.`;
+    if (!notes.length && game.wind) notes.push(`Vento em ${game.wind}: esse elemento soma ${WIND_BONUS}.`);
+    return notes;
 }
 
 // The loser of the last duel chooses where the wind goes before the next one.
@@ -153,7 +177,7 @@ function awaitWindChoice() {
         turnWind(element);
         hideWindOptions();
         resetLog();
-        startAttack();
+        if (!awaitYourChoice()) startAttack();
     });
 }
 
@@ -183,8 +207,8 @@ function giveKeepsake(card) {
 function turnOpponentWind() {
     const previous = game.wind;
     turnWind(game.pickOpponentWind());
-    return game.wind === previous ? `O oponente deixou o vento em ${game.wind}.`
-        : `O oponente girou o vento para ${game.wind}.`;
+    return game.wind === previous ? `O ${getOpponentName()} deixou o vento em ${game.wind}.`
+        : `O ${getOpponentName()} girou o vento para ${game.wind}.`;
 }
 
 function turnWind(element) {
@@ -230,16 +254,16 @@ function chooseHelper(card) {
     renderTurn();
 }
 
-// note: what happened between the last duel and this one.
-function startAttack(note = null) {
+// notes: what happened between the last duel and this one.
+function startAttack(...notes) {
     if (game.attacker === 'you') {
         if (game.attack) return awaitOpponentAnswer();
         updateTurnMessage('attack');
-        openTurn(attack, 'Toque em um atributo de uma das suas criaturas.', note);
+        openTurn(attack, 'Toque em um atributo de uma das suas criaturas.', ...notes);
     } else {
         if (game.attack) return showOpponentAttack();
         updateTurnMessage('opponent');
-        setNotes(note);
+        setNotes(...notes);
         renderHand(game);
         scheduleGameTimeout(opponentAttack, OPPONENT_THINKING_DELAY);
     }
@@ -282,12 +306,13 @@ function showOpponentAttack() {
     const { card, stat, helper: rivalHelper } = game.attack;
     const answerStat = getOpponentStat(stat);
     const bonus = game.getShownBonus(card, stat, rivalHelper);
-    const source = rivalHelper ? rivalHelper.name : 'uma lembrança';
+    const keepsake = getKeepsakeBonus(card, stat, game.keepsakes) ? 'uma lembrança' : null;
+    const source = [rivalHelper?.name, keepsake].filter(Boolean).join(' e ');
     resetLog();
     showHiddenCard('opponent', card, rivalHelper);
     showAnnouncedStats({ you: answerStat, opponent: stat });
     updateTurnMessage('answer');
-    openTurn(answer, `O oponente atacou com ${statLabels[stat]}${bonus ? ` (+${bonus} de ${source})` : ''}. Escolha quem responde com ${statLabels[answerStat]}.`);
+    openTurn(answer, `O ${getOpponentName()} atacou com ${statLabels[stat]}${bonus ? ` (+${bonus} de ${source})` : ''}. Escolha quem responde com ${statLabels[answerStat]}.`);
 }
 
 function answer(card) {
@@ -322,13 +347,20 @@ function finishDuel() {
     if (game.isOver) {
         clearSavedGame();
         // Saved now, so leaving before the cutscene doesn't lose the prize.
-        openedPages = collection.openPagesFor(game);
-        preloadCutscene(pickCast(game, lastDuel));
+        openedPages = collection.openPagesFor(game, stop?.rival);
+        if (stop && game.outcome === 'win') journey.win(stop.id);
+        preloadCutscene(getCast());
     } else {
         saveGame();
     }
     showContinueButton(game);
     elements.continueButton.focus({ preventScroll: true });
+}
+
+// The last win of the journey has a cutscene of its own.
+function getCast() {
+    const isEnding = stop === journeyStops.at(-1) && game.outcome === 'win';
+    return isEnding ? getJourneyCast(journeyStops.map(getStopCard)) : pickCast(game, lastDuel);
 }
 
 function continueGame() {
@@ -338,27 +370,51 @@ function continueGame() {
 
 async function handleGameOver() {
     cancelPendingGameTimeouts();
-    const cast = pickCast(game, lastDuel);
+    const cast = getCast();
     if (cast) await playCutscene(cast);
     hideElements('.table');
     showElement('header');
-    showElement('menu');
-    showGameResult(game.outcome);
     playSong('menu');
     if (game.outcome === 'draw') playEffect('gameTied');
-    showOpenedPages(openedPages);
+    if (journey.isComplete) openPrizeMode();
+    if (stop) {
+        showElement('journey');
+        showJourney(stop, game.outcome);
+        showOpenedPages(openedPages, getElement('journey-play'));
+    } else {
+        openMenu();
+        showGameResult(game.outcome);
+        showOpenedPages(openedPages, elements.resumeButton);
+    }
     openedPages = [];
 }
 
+function openMenu() {
+    hideElements('.journey');
+    showElement('menu');
+    showGameResult();
+    showOpenedPages([], elements.resumeButton);
+    updateJourneyButton();
+}
+
+function openJourney() {
+    hideElements('.menu');
+    showElement('journey');
+    showOpenedPages([], getElement('journey-play'));
+    showJourney();
+}
+
 // Start-up
-getElement('bestiary-pack').addEventListener('click', startGame);
+getElement('bestiary-pack').addEventListener('click', () => startGame());
 getElement('next-turn').addEventListener('click', continueGame);
 elements.resumeButton.addEventListener('click', resumeSavedGame);
 
 SavedGameStore.remove(localStorage, OLD_SAVED_GAME_KEY);
-setupModePicker();
+setupModePicker(journey.isComplete);
 setupDifficultyPicker();
 setupBestiary(collection);
+setupJourney(journey, { onPlay: startGame, onLeave: openMenu });
+getElement('open-journey').addEventListener('click', openJourney);
 updateResumeOption();
 setupSound();
 playSong('menu');

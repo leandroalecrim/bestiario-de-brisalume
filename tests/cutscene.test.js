@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pickCast } from '../js/cutscene/cast.js';
+import { getJourneyCast, pickCast } from '../js/cutscene/cast.js';
 import { Stage, WIDTH, HEIGHT, createSprite, doubleSprite } from '../js/cutscene/Stage.js';
 import { scenes, findShot, getStillTime, drawScene } from '../js/cutscene/scenes.js';
 import { bestiaryPack } from '../js/CardData.js';
@@ -88,3 +88,20 @@ for (const outcome of ['win', 'loss']) {
         }
     });
 }
+
+test('the end of the journey shows its six rivals from start to finish', () => {
+    const cast = getJourneyCast(bestiaryPack.slice(0, 6));
+    assert.equal(cast.hero, bestiaryPack[5]);
+    assert.deepEqual(cast.companions, bestiaryPack.slice(0, 5));
+
+    const palette = [[0, 0, 0], [80, 80, 80], [160, 160, 160], [240, 240, 240]];
+    const sprite = { width: 8, height: 8, palette, tones: new Uint8Array(64).fill(2) };
+    const names = ['vila', 'vila-janelas', 'catavento', 'nuvens', 'mureta'];
+    const art = { ...Object.fromEntries(names.map(name => [name, sprite])), hero: sprite, companions: Array(5).fill(sprite) };
+    const pixels = new Uint8ClampedArray(WIDTH * HEIGHT * 4);
+    const end = getStillTime(scenes.journey, cast);
+    for (let time = 0; time <= end; time += 0.25) {
+        assert.doesNotThrow(() => drawScene(scenes.journey, new Stage(), { cast, art, time, pixels }), `at ${time}`);
+    }
+    assert.ok(findShot(scenes.journey, cast, end).isLast);
+});
