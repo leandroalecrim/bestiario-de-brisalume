@@ -114,6 +114,7 @@
                         <div id="game-log" class="log"></div>
                     </div>
                     <button id="next-turn" class="primary-action" type="button" hidden>Continuar</button>
+                    <button id="call-helper" class="primary-action" type="button" hidden></button>
                     <div id="wind-options" class="wind-options" role="group" aria-label="Para onde vai o vento" hidden></div>
                 </div>
                 <div id="opponent-card" class="duel-card"></div>
@@ -177,12 +178,14 @@
                             <li>Você começa atacando: toque em um atributo de uma das suas criaturas. O oponente responde com uma carta da mão dele.</li>
                             <li>Quando o oponente ataca, a carta dele fica fechada. Você vê o atributo e uma dica com dois elementos possíveis, e escolhe quem responde. Ele vê a mesma dica da sua carta.</li>
                             <li>Força enfrenta Armadura, e Magia enfrenta Vontade. Vida e Agilidade enfrentam o mesmo atributo.</li>
-                            <li>O elemento multiplica Força e Magia sempre, e Vida ou Agilidade só para quem ataca.</li>
+                            <li>O elemento multiplica Força e Magia sempre, e Vida ou Agilidade só para quem ataca. Passe o mouse ou toque no elemento de uma carta da mesa para ver as vantagens e desvantagens dele.</li>
                             <li>O maior valor vence e acende o lampião do atributo que usou, mesmo respondendo. Se o lampião era do outro, muda de dono. Quem vence ataca em seguida.</li>
                             <li>No empate, ninguém acende lampião e o ataque muda de lado. As duas cartas sempre saem do jogo.</li>
                             <li>Se as cartas acabarem, vence quem tiver mais lampiões. Com o mesmo número, vence quem acendeu o último.</li>
                         </ol>
                         <p>No modo Vento na vila, o cata-vento aponta para um elemento, e as criaturas dele somam 20 ao valor final. Quem perde o duelo escolhe se o vento fica ou anda uma casa no círculo dos elementos: Fogo, Gelo, Mata, Pedra, Raio, Sombra e Fogo de novo. No empate, ele anda uma casa sozinho.</p>
+                        <p>No modo Lembrança, a criatura que perde deixa uma lembrança para uma companheira da sua mão, à escolha do dono. Ela soma 30 quando lutar com o atributo que a derrotada usou. Cada criatura carrega uma lembrança só.</p>
+                        <p>No modo Mutirão, cada jogador pode chamar uma ajudante em dois duelos da partida, atacando ou respondendo. Ela entra aberta, soma metade do valor dela no atributo do duelo e sai do jogo junto com a principal. Se um dos dois ficar sem cartas, a partida acaba.</p>
                         <p>Cada vitória abre páginas do Bestiário, começando pelas criaturas que acenderam os seus lampiões: 2 no Fácil, 3 no Normal e 4 no Difícil.</p>
                     </div>
                 </details>
@@ -197,6 +200,8 @@
             </div>
         </main>
     </div>
+
+    <div id="type-tip" class="type-tip" role="tooltip" hidden></div>
 </body>
 
 </html>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { elementCircle, typeChart, typeHintGroups, calculateTypeMultiplier, getTypeHint } from '../js/Type.js';
+import { elementCircle, typeChart, typeHintGroups, calculateTypeMultiplier, getTypeHint, getTypeMatchups } from '../js/Type.js';
 
 test('each element beats two others and loses to two others', () => {
     for (const element of elementCircle) {
@@ -30,4 +30,9 @@ test('the hint names both elements of the group', () => {
 test('two elements stack when defending and use the better one when attacking', () => {
     assert.equal(calculateTypeMultiplier('Fogo', ['Gelo', 'Mata']), 2.25);
     assert.equal(calculateTypeMultiplier(['Fogo', 'Raio'], 'Gelo'), 1.5);
+});
+
+test('the matchups of an element follow the circle, also around its end', () => {
+    assert.deepEqual(getTypeMatchups('Fogo'), { strong: ['Gelo', 'Mata'], weak: ['Raio', 'Sombra'] });
+    assert.deepEqual(getTypeMatchups('Raio'), { strong: ['Sombra', 'Fogo'], weak: ['Mata', 'Pedra'] });
 });

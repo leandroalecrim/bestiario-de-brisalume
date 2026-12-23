@@ -1,5 +1,7 @@
 import { getHintByType } from './Type.js';
-import { getWindOptions } from './Wind.js';
+import { getWindBonus, getWindOptions } from './Wind.js';
+import { getKeepsakeBonus, getKeepsakeHeirs, KEEPSAKE_BONUS } from './Keepsake.js';
+import { canCallHelper, getHelperBonus } from './Helper.js';
 import { stats, calculateBattleValue, getOpponentStat, getStatValue } from './Stat.js';
 
 // Opponent choices. The opponent never looks at your hand or at a face-down
@@ -7,7 +9,7 @@ import { stats, calculateBattleValue, getOpponentStat, getStatValue } from './St
 // and the type hint, the same information the player has.
 //
 // - easy: always plays the highest number.
-// - hard: plays for the lanterns, reads the type hint and uses the wind.
+// - hard: plays for the lanterns, reads the type hint and uses what the mode adds.
 // - normal: plays like hard half of the time and like easy the other half.
 export const opponentDifficulties = ['easy', 'normal', 'hard'];
 export const DEFAULT_OPPONENT_DIFFICULTY = 'normal';
@@ -25,15 +27,16 @@ function pickBest(options, getScore) {
     return best;
 }
 
-// 1 when the attacker wins, 0 when it loses, 0.5 on a tie.
-export function getDuelScore(attacker, stat, defender, defenseBonuses = {}, wind = null) {
-    const attack = calculateBattleValue(attacker, stat, defender, true, defenseBonuses, wind).value;
-    const defense = calculateBattleValue(defender, getOpponentStat(stat), attacker, false, defenseBonuses, wind).value;
+// 1 when the attacker wins, 0 when it loses, 0.5 on a tie. bonuses: what the
+// mode adds to each side.
+export function getDuelScore(attacker, stat, defender, defenseBonuses = {}, bonuses = {}) {
+    const attack = calculateBattleValue(attacker, stat, defender, true, defenseBonuses, bonuses.attack).value;
+    const defense = calculateBattleValue(defender, getOpponentStat(stat), attacker, false, defenseBonuses, bonuses.defense).value;
     return (Math.sign(attack - defense) + 1) / 2;
 }
 
 // How often each card wins when it attacks with each stat, against the rest of
-// the pack and without wind. Kept for each pack, since it takes every pair of cards.
+// the pack and without bonuses. Kept for each pack, since it takes every pair of cards.
 const winRatesByPack = new WeakMap();
 function getWinRates({ pack, defenseBonuses }) {
     if (!winRatesByPack.has(pack)) {
@@ -69,18 +72,35 @@ function getWorths({ lanterns, player, goal }) {
 const plansAhead = ({ difficulty, random = Math.random }) =>
     difficulty === 'hard' || (difficulty === 'normal' && random() < NORMAL_PLANNING_RATE);
 
-// view: what the opponent knows, see Game. Returns { card, stat }.
+// The number a creature shows in the hand, with its keepsake.
+const getShownValue = (card, stat, { keepsakes }) => getStatValue(card, stat) + getKeepsakeBonus(card, stat, keepsakes);
+
+const getBonus = (card, stat, helper, { wind, keepsakes }) =>
+    getWindBonus(card, wind) + getKeepsakeBonus(card, stat, keepsakes) + getHelperBonus(helper, stat);
+
+// Who can help a card: nobody (null) or, with calls left, another of the hand.
+const getHelpers = (card, { hand, calls = 0 }) =>
+    [null, ...(canCallHelper(hand, calls) ? hand.filter(other => other !== card) : [])];
+
+// Calling a helper spends a call and a creature that could fight later.
+const getHelperCost = (helper, view, powerWeight) => helper ? 0.1 + getPower(helper, view) * powerWeight : 0;
+
+// view: what the opponent knows, see Game. Returns { card, stat, helper }.
 export function chooseAttack(view) {
     const { hand, hiddenCards, defenseBonuses, wind } = view;
-    const options = hand.flatMap(card => stats.map(stat => ({ card, stat })));
-    if (!plansAhead(view)) return pickBest(options, ({ card, stat }) => getStatValue(card, stat));
+    const options = hand.flatMap(card => stats.map(stat => ({ card, stat, helper: null })));
+    if (!plansAhead(view)) return pickBest(options, ({ card, stat }) => getShownValue(card, stat, view));
 
     const worth = getWorths(view);
-    return pickBest(options, ({ card, stat }) => {
+    const plans = options.flatMap(option => getHelpers(option.card, view).map(helper => ({ ...option, helper })));
+    return pickBest(plans, ({ card, stat, helper }) => {
+        const attack = getBonus(card, stat, helper, view);
         // The exponent lowers the chance, because the rival answers with the best of
         // its hand, not with a random card.
-        const chance = average(hiddenCards, other => getDuelScore(card, stat, other, defenseBonuses, wind)) ** 1.6;
-        return chance * worth.own(stat) - (1 - chance) * worth.rival(getOpponentStat(stat)) * 0.8 - getPower(card, view) * 0.1;
+        const chance = average(hiddenCards, other => getDuelScore(card, stat, other, defenseBonuses,
+            { attack, defense: getWindBonus(other, wind) })) ** 1.6;
+        return chance * worth.own(stat) - (1 - chance) * worth.rival(getOpponentStat(stat)) * 0.8 - getPower(card, view) * 0.1
+            - getHelperCost(helper, view, 0.1);
     });
 }
 
@@ -90,11 +110,13 @@ export function getPossibleCards(hiddenCards, hiddenCardTypes) {
     return hiddenCards.filter(card => card.types.some(type => hintedTypes.includes(type)));
 }
 
-// view also has the announced stat and the types behind the hint.
+// view also has the announced stat, the types behind the hint and the bonus the
+// attack shows, from a keepsake or a helper. Returns { card, helper }.
 export function chooseAnswer(view) {
-    const { hand, stat, hiddenCards, hiddenCardTypes, defenseBonuses, wind } = view;
+    const { hand, stat, hiddenCards, hiddenCardTypes, defenseBonuses, wind, attackBonus = 0 } = view;
     const answerStat = getOpponentStat(stat);
-    if (!plansAhead(view)) return pickBest(hand, card => getStatValue(card, answerStat));
+    const options = hand.map(card => ({ card, helper: null }));
+    if (!plansAhead(view)) return pickBest(options, ({ card }) => getShownValue(card, answerStat, view));
 
     const worth = getWorths(view);
     const rates = getWinRates(view);
@@ -102,11 +124,15 @@ export function chooseAnswer(view) {
     const likelihoods = getPossibleCards(hiddenCards, hiddenCardTypes)
         .map(card => ({ card, likelihood: rates.get(card)[stat] ** 2 }));
     const total = likelihoods.reduce((sum, { likelihood }) => sum + likelihood, 0) || 1;
-    return pickBest(hand, card => {
+    const plans = options.flatMap(({ card }) => getHelpers(card, view).map(helper => ({ card, helper })));
+    return pickBest(plans, ({ card, helper }) => {
+        const defense = getBonus(card, answerStat, helper, view);
         const chance = likelihoods.reduce((sum, { card: other, likelihood }) =>
-            sum + likelihood * (1 - getDuelScore(other, stat, card, defenseBonuses, wind)), 0) / total;
+            sum + likelihood * (1 - getDuelScore(other, stat, card, defenseBonuses,
+                { attack: getWindBonus(other, wind) + attackBonus, defense })), 0) / total;
         // A strong card is worth saving for later.
-        return chance * worth.own(answerStat) - (1 - chance) * worth.rival(stat) - getPower(card, view) * 0.25;
+        return chance * worth.own(answerStat) - (1 - chance) * worth.rival(stat) - getPower(card, view) * 0.25
+            - getHelperCost(helper, view, 0.15);
     });
 }
 
@@ -119,4 +145,15 @@ export function chooseWind(view) {
 
     const getShare = (cards, element) => average(cards, card => card.types.includes(element) ? 1 : 0);
     return pickBest(options, element => getShare(hand, element) - getShare(hiddenCards, element));
+}
+
+// Who gets the keepsake of a creature that lost with a stat. A planner looks for
+// the one that starts to win the most with it, and that had no better stat.
+export function chooseKeepsakeHeir(view, stat) {
+    const { hand, keepsakes, hiddenCards, defenseBonuses, random = Math.random } = view;
+    const heirs = getKeepsakeHeirs(hand, keepsakes);
+    if (!plansAhead(view)) return heirs[Math.floor(random() * heirs.length)];
+
+    return pickBest(heirs, card => average(hiddenCards, other =>
+        getDuelScore(card, stat, other, defenseBonuses, { attack: KEEPSAKE_BONUS })) - getPower(card, view) * 0.3);
 }

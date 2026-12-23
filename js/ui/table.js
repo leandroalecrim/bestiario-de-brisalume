@@ -1,7 +1,8 @@
 // The table: the lanterns, the two cards of the duel and your hand.
 import { elements, prefersReducedMotion } from './dom.js';
 import { playEffect } from './sound.js';
-import { getTypeHint, formatTypes } from '../Type.js';
+import { addTypeTip } from './typeTip.js';
+import { getHintByType, getTypeHint, formatTypes } from '../Type.js';
 import { stats, statLabels, getStatValue, getOpponentStat } from '../Stat.js';
 import { getWindBonus, getWindOptions } from '../Wind.js';
 import { LANTERN_GOAL } from '../GameEngine.js';
@@ -30,6 +31,15 @@ export function renderTypeIcons(container, card) {
     container.replaceChildren(...card.types.map(type => createImage(getElementImage(type))));
 }
 
+// The element of a card, as a button that opens its tip.
+function createTypeButton(className, types, label) {
+    const button = createElement('button', `type-button ${className}`);
+    button.type = 'button';
+    button.setAttribute('aria-label', `${label}: vantagens e desvantagens`);
+    addTypeTip(button, types);
+    return button;
+}
+
 export function hideContinueButton() {
     elements.continueButton.hidden = true;
 }
@@ -44,6 +54,8 @@ export function updateTurnMessage(state) {
         attack: 'Sua vez de atacar',
         answer: 'Sua vez de responder',
         wind: 'Escolha o vento',
+        keepsake: 'Deixe a lembrança',
+        helper: 'Escolha a ajudante',
         opponent: 'O oponente está escolhendo...',
         resolving: 'Revelando a carta...',
         won: 'Duelo vencido',
@@ -115,27 +127,40 @@ export function showWindOptions(wind, onChoose) {
 }
 
 // Duel
-function fillDuelCard(element, card) {
-    const type = createElement('span', 'duel-type');
+// The helper of a duel is a small picture over the card it helps.
+function createHelperMark(helper) {
+    const mark = createElement('span', 'duel-helper');
+    const image = createImage(getCardImage(helper));
+    image.alt = `Ajudante: ${helper.name}`;
+    mark.append(image);
+    return mark;
+}
+
+function fillDuelCard(element, card, helper) {
+    const type = createTypeButton('duel-type', card.types, formatTypes(card.types));
     const icons = createElement('span', 'type-icons');
     renderTypeIcons(icons, card);
     type.append(icons, formatTypes(card.types));
     element.dataset.type = card.type;
     element.dataset.face = 'up';
     element.replaceChildren(createElement('strong', 'duel-name', card.name), createImage(getCardImage(card)), type);
+    if (helper) element.append(createHelperMark(helper));
 }
 
-export function showDuelCard(player, card) {
-    fillDuelCard(getCardElement(player), card);
+export function showDuelCard(player, card, helper = null) {
+    fillDuelCard(getCardElement(player), card, helper);
 }
 
 // The back of a card shows only the hint of its element.
-export function showHiddenCard(player, card) {
+export function showHiddenCard(player, card, helper = null) {
     const element = getCardElement(player);
+    const hint = getTypeHint(card.types);
+    const type = createTypeButton('duel-type', [...new Set(card.types.flatMap(getHintByType))], hint);
+    type.append(hint);
     delete element.dataset.type;
     element.dataset.face = 'down';
-    element.replaceChildren(createElement('strong', 'duel-name', '???'), createImage('img/emblema.png'),
-        createElement('span', 'duel-type', getTypeHint(card.types)));
+    element.replaceChildren(createElement('strong', 'duel-name', '???'), createImage('img/emblema.png'), type);
+    if (helper) element.append(createHelperMark(helper));
 }
 
 export function clearDuelCards() {
@@ -149,14 +174,14 @@ export function clearDuelCards() {
 
 // Turns the opponent's card over. schedule runs a callback later and is
 // cancelled with the game's other timers.
-export function revealOpponentCard(card, schedule, onRevealed) {
+export function revealOpponentCard(card, helper, schedule, onRevealed) {
     const element = elements.opponentCard;
     const halfFlipDuration = prefersReducedMotion() ? 0 : 300;
 
     updateTurnMessage('resolving');
     element.classList.add('card-flipping');
     playEffect('flipCard');
-    schedule(() => fillDuelCard(element, card), halfFlipDuration);
+    schedule(() => fillDuelCard(element, card, helper), halfFlipDuration);
     schedule(() => {
         element.classList.remove('card-flipping');
         onRevealed();
@@ -169,31 +194,35 @@ export function markDuelWinner(winner) {
 }
 
 // Hand
-function createStatButton(card, stat, owner, onChoose) {
+// bonus: what a keepsake or the chosen helper adds to the stat.
+function createStatButton(card, stat, { owner, bonus, onChoose }) {
     const button = createElement('button', 'stat');
     const mark = createElement('span', 'stat-lantern');
-    const value = getStatValue(card, stat);
+    const value = createElement('span', 'stat-value', getStatValue(card, stat));
+    if (bonus) value.append(createElement('small', 'stat-bonus', `+${bonus}`));
     if (owner) mark.dataset.owner = owner;
     button.type = 'button';
     button.disabled = !onChoose;
-    button.setAttribute('aria-label', `${card.name}, ${statLabels[stat]} ${value}${owner ? `, lampião ${owner === 'you' ? 'seu' : 'do oponente'}` : ''}`);
-    button.append(createElement('span', 'stat-name', statLabels[stat]), mark, createElement('span', 'stat-value', value));
+    button.setAttribute('aria-label', `${card.name}, ${statLabels[stat]} ${getStatValue(card, stat)}${bonus ? ` mais ${bonus}` : ''}${owner ? `, lampião ${owner === 'you' ? 'seu' : 'do oponente'}` : ''}`);
+    button.append(createElement('span', 'stat-name', statLabels[stat]), mark, value);
     if (onChoose) button.addEventListener('click', () => onChoose(card, stat));
     return button;
 }
 
 // While you attack every stat can be chosen; while you answer, only the one
-// that faces the announced stat. Without onChoose the hand just waits.
-export function renderHand(game, onChoose = null) {
+// that faces the announced stat. With onPick you choose a whole creature, among
+// the ones in picks. Without either the hand just waits.
+export function renderHand(game, { onChoose = null, helper = null, picks = [], pickLabel = '', onPick } = {}) {
     const answerStat = game.attack && game.attacker === 'opponent' ? getOpponentStat(game.attack.stat) : null;
-    elements.hand.dataset.mode = !onChoose ? 'wait' : answerStat ? 'answer' : 'attack';
+    elements.hand.dataset.mode = onPick ? 'pick' : !onChoose ? 'wait' : answerStat ? 'answer' : 'attack';
     elements.hand.replaceChildren(...game.hands.you.map(card => {
         const element = createElement('article', 'hand-card');
         const label = createElement('h3', 'creature-label');
         const icons = createElement('span', 'type-icons');
         const options = createElement('div', 'stat-options');
-        renderTypeIcons(icons, card);
-        icons.title = formatTypes(card.types);
+        const type = createTypeButton('', card.types, formatTypes(card.types));
+        renderTypeIcons(type, card);
+        icons.append(type);
         const windBonus = getWindBonus(card, game.wind);
         if (windBonus) {
             const gust = createElement('span', 'wind-bonus', `+${windBonus}`);
@@ -201,23 +230,46 @@ export function renderHand(game, onChoose = null) {
             icons.prepend(gust);
         }
         label.append(createElement('span', '', card.name), icons);
-        options.append(...stats.map(stat => createStatButton(card, stat, game.lanterns[stat]?.owner,
-            onChoose && (!answerStat || stat === answerStat) ? onChoose : null)));
+        options.append(...stats.map(stat => createStatButton(card, stat, {
+            owner: game.lanterns[stat]?.owner,
+            bonus: card === helper ? 0 : game.getShownBonus(card, stat, answerStat && stat !== answerStat ? null : helper),
+            onChoose: card !== helper && (!answerStat || stat === answerStat) ? onChoose : null
+        })));
         element.dataset.type = card.type;
         element.dataset.card = card.name;
         element.append(label, createImage(getCardImage(card)), options);
+        if (card === helper) {
+            element.classList.add('helping');
+            element.append(createElement('span', 'hand-note', 'Ajudante'));
+        }
+        if (picks.includes(card)) {
+            const pick = createElement('button', 'hand-pick');
+            pick.type = 'button';
+            pick.setAttribute('aria-label', `${pickLabel} ${card.name}`);
+            pick.append(createElement('span', 'hand-note', pickLabel));
+            pick.addEventListener('click', () => onPick(card));
+            element.append(pick);
+        }
         return element;
     }));
     // The control that had the focus is gone; the keyboard goes on from the hand.
     if (document.activeElement === document.body) elements.hand.focus({ preventScroll: true });
-    const left = game.countCards('you');
-    elements.cardsLeft.innerText = left === 1 ? 'Última carta de cada um' : `${left} cartas para cada um`;
+    const [left, rivalLeft] = [game.countCards('you'), game.countCards('opponent')];
+    // Helpers can leave one player with fewer cards.
+    elements.cardsLeft.innerText = left !== rivalLeft ? `Cartas: você ${left}, oponente ${rivalLeft}` : left === 1 ? 'Última carta de cada um' : `${left} cartas para cada um`;
+}
+
+// The button that calls a helper: label is null when nobody can be called.
+export function showHelperButton(label, onClick) {
+    elements.helperButton.hidden = !label;
+    elements.helperButton.innerText = label ?? '';
+    elements.helperButton.onclick = onClick;
 }
 
 // Leaves the place of a played card empty until the next duel, so the others
 // don't move.
 export function emptyHandPlace(card) {
     elements.hand.dataset.mode = 'wait';
-    elements.hand.querySelectorAll('button').forEach(button => { button.disabled = true; });
+    elements.hand.querySelectorAll('.stat').forEach(button => { button.disabled = true; });
     [...elements.hand.children].find(element => element.dataset.card === card.name)?.classList.add('played');
 }

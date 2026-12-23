@@ -3,13 +3,14 @@
 import { Game, isValidSavedGame } from './GameEngine.js';
 import { getOpponentStat, statLabels } from './Stat.js';
 import { WIND_BONUS } from './Wind.js';
+import { KEEPSAKE_BONUS, getKeepsakeHeirs } from './Keepsake.js';
 import { Collection } from './Collection.js';
 import * as SavedGameStore from './SavedGameStore.js';
 import { elements, getElement, hideElements, showElement } from './ui/dom.js';
-import { addLog, resetLog, showAnnouncedStats, showDuelResult } from './ui/log.js';
+import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult } from './ui/log.js';
 import {
     hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, updateWind, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard,
-    clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, emptyHandPlace
+    clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, showHelperButton, emptyHandPlace
 } from './ui/table.js';
 import {
     getGameMode, setGameMode, setupModePicker, getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker,
@@ -17,6 +18,7 @@ import {
 } from './ui/menu.js';
 import { setupBestiary, showOpenedPages } from './ui/bestiary.js';
 import { setupTypeChart } from './ui/typeChart.js';
+import { setupTypeTip } from './ui/typeTip.js';
 import { setupLayout } from './ui/layout.js';
 import { setupSound, playEffect, playSong } from './ui/sound.js';
 import { pickCast } from './cutscene/cast.js';
@@ -37,6 +39,10 @@ const collection = new Collection(localStorage, COLLECTION_KEY);
 let game = null;
 let lastDuel = null;
 let answering = false;
+// Your turn: what choosing a stat does and the notes of the table.
+let turn = null;
+let helper = null;
+let choosingHelper = false;
 let openedPages = [];
 let gameTimeoutGeneration = 0;
 const pendingGameTimeouts = new Set();
@@ -113,6 +119,8 @@ function mountDuel() {
     answering = false;
     hideContinueButton();
     hideWindOptions();
+    showHelperButton(null);
+    elements.table.dataset.mode = game.mode;
     resetLog();
     clearDuelCards();
     updateLanterns(game);
@@ -120,11 +128,20 @@ function mountDuel() {
     playEffect('dealCards');
     saveGame();
     if (game.windTurner === 'you') return awaitWindChoice();
+    if (game.pendingKeepsake?.player === 'you') return awaitHeirChoice();
+    startAttack(settleOpponentChoice());
+}
 
-    const windMessage = game.windTurner ? turnOpponentWind()
-        : game.wind && `Vento em ${game.wind}: esse elemento soma ${WIND_BONUS}.`;
-    startAttack();
-    if (windMessage) addLog(windMessage);
+// What the opponent does after losing a duel, when the mode lets it choose
+// something. Returns a note about it.
+function settleOpponentChoice() {
+    if (game.windTurner) return turnOpponentWind();
+    if (game.pendingKeepsake) {
+        const { stat } = game.pendingKeepsake;
+        giveKeepsake(game.pickOpponentHeir());
+        return `O oponente guardou uma lembrança de ${statLabels[stat]}.`;
+    }
+    return game.wind && `Vento em ${game.wind}: esse elemento soma ${WIND_BONUS}.`;
 }
 
 // The loser of the last duel chooses where the wind goes before the next one.
@@ -138,6 +155,28 @@ function awaitWindChoice() {
         resetLog();
         startAttack();
     });
+}
+
+// Your creature that lost leaves a keepsake to one of the hand.
+function awaitHeirChoice() {
+    const { card, stat } = game.pendingKeepsake;
+    updateTurnMessage('keepsake');
+    addLog(`Lembrança de ${card.name}: +${KEEPSAKE_BONUS} em ${statLabels[stat]}. Quem fica com ela?`);
+    renderHand(game, {
+        picks: getKeepsakeHeirs(game.hands.you, game.keepsakes),
+        pickLabel: 'Escolher',
+        onPick: heir => {
+            giveKeepsake(heir);
+            resetLog();
+            startAttack();
+        }
+    });
+}
+
+function giveKeepsake(card) {
+    game.giveKeepsake(card);
+    playEffect('giveKeepsake');
+    saveGame();
 }
 
 // Returns what the opponent did, for the notes.
@@ -155,15 +194,52 @@ function turnWind(element) {
     saveGame();
 }
 
-function startAttack() {
+// Your turn to choose a stat and, in the helpers mode, who helps.
+function openTurn(onChoose, ...notes) {
+    turn = { onChoose, notes, state: elements.turnMessage.dataset.state };
+    helper = null;
+    choosingHelper = false;
+    renderTurn();
+}
+
+function renderTurn() {
+    updateTurnMessage(choosingHelper ? 'helper' : turn.state);
+    if (choosingHelper) {
+        setNotes('A ajudante soma metade do valor dela e sai do jogo junto.');
+        renderHand(game, { picks: game.hands.you, pickLabel: 'Chamar', onPick: chooseHelper });
+        showHelperButton('Voltar', () => chooseHelper(null));
+        return;
+    }
+    setNotes(...turn.notes);
+    renderHand(game, { onChoose: turn.onChoose, helper });
+    if (helper) showHelperButton('Dispensar ajudante', () => chooseHelper(null));
+    else if (game.canCallHelper('you')) showHelperButton(`Chamar ajudante (${game.calls.you})`, openHelperChoice);
+    else showHelperButton(null);
+}
+
+function openHelperChoice() {
+    choosingHelper = true;
+    playEffect('select');
+    renderTurn();
+}
+
+function chooseHelper(card) {
+    helper = card;
+    choosingHelper = false;
+    playEffect(card ? 'callHelper' : 'select');
+    renderTurn();
+}
+
+// note: what happened between the last duel and this one.
+function startAttack(note = null) {
     if (game.attacker === 'you') {
         if (game.attack) return awaitOpponentAnswer();
         updateTurnMessage('attack');
-        addLog('Toque em um atributo de uma das suas criaturas.');
-        renderHand(game, attack);
+        openTurn(attack, 'Toque em um atributo de uma das suas criaturas.', note);
     } else {
         if (game.attack) return showOpponentAttack();
         updateTurnMessage('opponent');
+        setNotes(note);
         renderHand(game);
         scheduleGameTimeout(opponentAttack, OPPONENT_THINKING_DELAY);
     }
@@ -171,64 +247,67 @@ function startAttack() {
 
 function attack(card, stat) {
     if (game.attack) return;
-    game.declareAttack(card, stat);
+    game.declareAttack(card, stat, helper);
     saveGame();
     playEffect('choose');
     awaitOpponentAnswer();
 }
 
 function awaitOpponentAnswer() {
-    const { card, stat } = game.attack;
+    const { card, stat, helper: yourHelper } = game.attack;
     resetLog();
+    showHelperButton(null);
     renderHand(game);
-    emptyHandPlace(card);
-    showDuelCard('you', card);
+    [card, yourHelper].filter(Boolean).forEach(emptyHandPlace);
+    showDuelCard('you', card, yourHelper);
     showAnnouncedStats({ you: stat, opponent: getOpponentStat(stat) });
     updateTurnMessage('opponent');
     scheduleGameTimeout(() => {
         const answer = game.pickOpponentAnswer();
         playEffect('opponentChoose');
-        showHiddenCard('opponent', answer);
-        settleDuel(answer);
+        showHiddenCard('opponent', answer.card, answer.helper);
+        settleDuel(answer.card, answer.helper);
     }, OPPONENT_THINKING_DELAY);
 }
 
 function opponentAttack() {
-    const { card, stat } = game.pickOpponentAttack();
-    game.declareAttack(card, stat);
+    const choice = game.pickOpponentAttack();
+    game.declareAttack(choice.card, choice.stat, choice.helper);
     saveGame();
     playEffect('opponentChoose');
     showOpponentAttack();
 }
 
 function showOpponentAttack() {
-    const { card, stat } = game.attack;
+    const { card, stat, helper: rivalHelper } = game.attack;
     const answerStat = getOpponentStat(stat);
+    const bonus = game.getShownBonus(card, stat, rivalHelper);
+    const source = rivalHelper ? rivalHelper.name : 'uma lembrança';
     resetLog();
-    showHiddenCard('opponent', card);
+    showHiddenCard('opponent', card, rivalHelper);
     showAnnouncedStats({ you: answerStat, opponent: stat });
     updateTurnMessage('answer');
-    addLog(`O oponente atacou com ${statLabels[stat]}. Escolha quem responde com ${statLabels[answerStat]}.`);
-    renderHand(game, answer);
+    openTurn(answer, `O oponente atacou com ${statLabels[stat]}${bonus ? ` (+${bonus} de ${source})` : ''}. Escolha quem responde com ${statLabels[answerStat]}.`);
 }
 
 function answer(card) {
     if (answering) return;
     answering = true;
     playEffect('choose');
-    emptyHandPlace(card);
-    showDuelCard('you', card);
-    settleDuel(card);
+    showHelperButton(null);
+    [card, helper].filter(Boolean).forEach(emptyHandPlace);
+    showDuelCard('you', card, helper);
+    settleDuel(card, helper);
 }
 
 // Turns the opponent's card over and shows who won. The rules are applied only
 // then, so a game left in the middle is resumed with the answer still open.
-function settleDuel(answerCard) {
-    const opponentCard = game.attacker === 'opponent' ? game.attack.card : answerCard;
-    revealOpponentCard(opponentCard, scheduleGameTimeout, () => {
-        lastDuel = game.answerAttack(answerCard);
+function settleDuel(answerCard, answerHelper) {
+    const opponent = game.attacker === 'opponent' ? game.attack : { card: answerCard, helper: answerHelper };
+    revealOpponentCard(opponent.card, opponent.helper, scheduleGameTimeout, () => {
+        lastDuel = game.answerAttack(answerCard, answerHelper);
         const { winner, lantern } = lastDuel;
-        showDuelResult(lastDuel, game.wind);
+        showDuelResult(lastDuel, game);
         markDuelWinner(winner);
         updateLanterns(game, lantern);
         updateWind(game);
@@ -284,4 +363,5 @@ updateResumeOption();
 setupSound();
 playSong('menu');
 setupTypeChart();
+setupTypeTip();
 setupLayout();

@@ -23,13 +23,13 @@ function createView({ hand, others, lanterns = {}, ...rest }) {
 test('easy attacks with the highest number of the hand', () => {
     const [weak, strong] = [card('Weak', 'Fogo', { armor: 70 }), card('Strong', 'Fogo', { health: 90 })];
     assert.deepEqual(chooseAttack(createView({ hand: [weak, strong], others: [card('Raio', 'Raio')], difficulty: 'easy' })),
-        { card: strong, stat: 'Health' });
+        { card: strong, stat: 'Health', helper: null });
 });
 
 test('easy answers with the highest number of the stat it has to use', () => {
     const hand = [card('A', 'Fogo', { armor: 60, health: 99 }), card('B', 'Fogo', { armor: 80 })];
     const view = createView({ hand, others: [card('C', 'Raio')], difficulty: 'easy', stat: 'Strength', hiddenCardTypes: ['Raio'] });
-    assert.equal(chooseAnswer(view), hand[1]);
+    assert.deepEqual(chooseAnswer(view), { card: hand[1], helper: null });
 });
 
 test('hard avoids a high number that elements make useless', () => {
@@ -58,7 +58,7 @@ test('hard answers for the type hint', () => {
     // Fogo beats Gelo, and Gelo beats Mata.
     const hand = [card('Fogo', 'Fogo', { health: 60 }), card('Mata', 'Mata', { health: 60 })];
     const others = [card('Gelo', 'Gelo', { health: 50 }), card('Raio', 'Raio', { health: 50 })];
-    const answerTo = type => chooseAnswer(createView({ hand, others, stat: 'Health', hiddenCardTypes: [type] })).name;
+    const answerTo = type => chooseAnswer(createView({ hand, others, stat: 'Health', hiddenCardTypes: [type] })).card.name;
     assert.equal(answerTo('Gelo'), 'Fogo');
 });
 
@@ -78,7 +78,7 @@ test('no level depends on your hand, the decks or which card is face down', () =
             game.decks = { you: [c], opponent: [rest[5]] };
             const attack = game.pickOpponentAttack();
             game.declareAttack(hidden, 'Strength');
-            return [attack.card.name, attack.stat, game.pickOpponentAnswer().name];
+            return [attack.card.name, attack.stat, game.pickOpponentAnswer().card.name];
         });
         assert.deepEqual(choices[0], choices[1]);
     }

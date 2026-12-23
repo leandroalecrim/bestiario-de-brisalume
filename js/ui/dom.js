@@ -5,6 +5,7 @@ export const getQuerySelector = (selector) => document.querySelector(selector);
 export const elements = {
     appShell: getQuerySelector('.app-shell'),
     header: getQuerySelector('header'),
+    table: getElement('table'),
     gameLog: getElement('game-log'),
     roundScore: getElement('round-score'),
     yourScore: getElement('your-score'),
@@ -20,7 +21,8 @@ export const elements = {
     resumeButton: getElement('resume-game'),
     turnMessage: getElement('turn-message'),
     wind: getElement('wind'),
-    windOptions: getElement('wind-options')
+    windOptions: getElement('wind-options'),
+    helperButton: getElement('call-helper')
 };
 
 // Display Handling
