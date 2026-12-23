@@ -1,27 +1,4 @@
-// Reads and writes the saved game in localStorage-like storage.
-export function serializeCard(card) {
-    if (!card) return null;
-    return {
-        name: card.name,
-        baseName: card.baseName,
-        xp: card.xp
-    };
-}
-
-export function createSavedGame(state) {
-    return {
-        version: 1,
-        yourDeck: state.yourDeck.map(serializeCard),
-        opponentDeck: state.opponentDeck.map(serializeCard),
-        yourTurn: state.yourTurn,
-        evolutionMode: state.evolutionMode,
-        yourCard: serializeCard(state.yourCard),
-        opponentCard: serializeCard(state.opponentCard),
-        roundPhase: state.roundPhase || 'idle',
-        difficulty: state.difficulty
-    };
-}
-
+// Reads and writes saved data in localStorage-like storage.
 export function read(storage, key, validate) {
     try {
         const raw = storage.getItem(key);

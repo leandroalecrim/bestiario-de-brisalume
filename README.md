@@ -1,6 +1,6 @@
 # Bestiário de Brisalume
 
-Jogo de cartas com criaturas de fantasia geradas por IA. Compare atributos com 32 criaturas de 6 elementos. Funciona no navegador, sem instalação nem etapa de build.
+Jogo de cartas com criaturas de fantasia geradas por IA. Vença duelos com 32 criaturas de 6 elementos e acenda 4 dos 6 lampiões da vila antes do oponente. Funciona no navegador, sem instalação nem etapa de build.
 
 **[Jogar no navegador](https://leandroalecrim.github.io/bestiario-de-brisalume/)**
 
@@ -14,12 +14,14 @@ O jogo usa módulos JavaScript, então precisa de um servidor local:
 
 - `npm test` roda os testes.
 - `npm run simulate` mede o equilíbrio das cartas e a duração das partidas.
-- `python3 tools/gerar-artes.py` desenha de novo todas as imagens (precisa de numpy e Pillow).
+- `python3 tools/gerar-artes.py` desenha de novo todas as imagens (precisa de numpy, scipy e Pillow). As criaturas estão em `tools/criaturas.py`.
 
-As cartas ficam em `js/CardData.js`, os elementos em `js/Type.js` e as regras em `js/GameEngine.js` e `js/Stat.js`.
+As cartas ficam em `js/CardData.js`, os elementos em `js/Type.js` e as regras em `js/GameEngine.js` e `js/Stat.js`. O oponente fica em `js/OpponentAI.js`. As frases do Bestiário ficam em `js/Lore.js`, e as páginas que cada vitória abre em `js/Collection.js`. As cutscenes do fim da partida ficam em `js/cutscene/`: o roteiro em `scenes.js` e o desenho em `Stage.js`.
+
+Os sons ficam em `js/audio/` e são tocados pelo próprio navegador, sem arquivos de áudio. As músicas são escritas como texto em `songs.js`, os efeitos em `effects.js` e os timbres em `instruments.js`.
 
 O fluxo de branches está em [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Créditos
 
-Criaturas, nomes, atributos e artes foram criados para este jogo. As imagens são geradas por código em `tools/gerar-artes.py`. A fonte Jersey 15 usa a licença SIL Open Font License, em `fonts/OFL.txt`.
+Criaturas, nomes, atributos, artes, músicas e efeitos sonoros foram criados para este jogo. As imagens são geradas por código em `tools/gerar-artes.py`. A fonte Jersey 15 usa a licença SIL Open Font License, em `fonts/OFL.txt`.

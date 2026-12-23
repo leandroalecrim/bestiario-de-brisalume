@@ -1,12 +1,13 @@
 // The menu: opponent level, the resume button and the last game's result.
 import { elements, getElement } from './dom.js';
+import { playEffect } from './sound.js';
 import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY } from '../OpponentAI.js';
 
 const DIFFICULTY_KEY = 'bestiario-de-brisalume:dificuldade';
 const difficultyDescriptions = {
-    easy: 'Sempre joga o maior número da carta.',
-    normal: 'Joga o atributo que mais vence neste pacote.',
-    hard: 'Também usa a dica de elemento da sua carta, como você.'
+    easy: 'Sempre joga o maior número da mão.',
+    normal: 'Metade das vezes, planeja quais lampiões acender.',
+    hard: 'Planeja os lampiões e usa a dica de elemento da sua carta.'
 };
 const difficultyInputs = document.querySelectorAll('input[name="difficulty"]');
 let opponentDifficulty = DEFAULT_OPPONENT_DIFFICULTY;
@@ -33,6 +34,7 @@ function readStoredDifficulty() {
 export function setupDifficultyPicker() {
     difficultyInputs.forEach(input => input.addEventListener('change', () => {
         setOpponentDifficulty(input.value);
+        playEffect('select');
         try {
             localStorage.setItem(DIFFICULTY_KEY, opponentDifficulty);
         } catch {

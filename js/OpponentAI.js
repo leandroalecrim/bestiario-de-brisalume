@@ -1,67 +1,110 @@
-import { typeHintGroups, getHintByType } from './Type.js';
-import { stats, calculateBattleValue, getOpponentStat, getHighestStat } from './Stat.js';
+import { getHintByType } from './Type.js';
+import { stats, calculateBattleValue, getOpponentStat, getStatValue } from './Stat.js';
 
-// Opponent stat choice. The opponent never looks at the hidden card: it only
-// knows its own card, the type hint shown on the table and which cards are in
-// the game, the same information the player has.
+// Opponent choices. The opponent never looks at your hand or at a face-down
+// card: it only knows its own hand, the lanterns, the cards that already fought
+// and the type hint, the same information the player has.
+//
+// - easy: always plays the highest number.
+// - hard: plays for the lanterns and reads the type hint.
+// - normal: plays like hard half of the time and like easy the other half.
 export const opponentDifficulties = ['easy', 'normal', 'hard'];
 export const DEFAULT_OPPONENT_DIFFICULTY = 'normal';
+const NORMAL_PLANNING_RATE = 0.5;
 
-// 1 when the chooser wins, -1 when it loses, 0 on a tie.
-export function resolveStatChoice(chooser, stat, other, defenseBonuses = {}) {
-    const mine = calculateBattleValue(chooser, stat, other, true, defenseBonuses).value;
-    const theirs = calculateBattleValue(other, getOpponentStat(stat), chooser, false, defenseBonuses).value;
-    return Math.sign(mine - theirs);
-}
+const average = (list, getValue) => list.reduce((sum, item) => sum + getValue(item), 0) / (list.length || 1);
 
-// The hint groups a card shows, as a key that ignores type order.
-export function getTypeHintKey(types) {
-    return [...new Set([].concat(types).map(type => typeHintGroups.indexOf(getHintByType(type))))]
-        .sort((a, b) => a - b)
-        .join('+');
-}
-
-// Cards the hidden one could be: cards in the game, minus the chooser's own
-// current card, that show the same type hint. Falls back to every card in the
-// game when nothing matches (e.g. a card from outside the list).
-export function getPossibleOpponentCards(card, hiddenCardHint, cardsInGame) {
-    const others = cardsInGame.filter(other => other.name !== card.name);
-    if (hiddenCardHint == null) return others;
-    const matching = others.filter(other => getTypeHintKey(other.types) === hiddenCardHint);
-    return matching.length ? matching : others;
-}
-
-// Chance of winning with each stat against the possible cards. A tie keeps
-// both cards where they are, so it counts as half a win.
-export function scoreStats(card, possibleCards, defenseBonuses = {}) {
-    const scores = {};
-    for (const stat of stats) {
-        let score = 0;
-        for (const other of possibleCards) {
-            score += (resolveStatChoice(card, stat, other, defenseBonuses) + 1) / 2;
-        }
-        scores[stat] = possibleCards.length ? score / possibleCards.length : 0;
+function pickBest(options, getScore) {
+    let best = null;
+    let bestScore = -Infinity;
+    for (const option of options) {
+        const score = getScore(option);
+        if (score > bestScore) [best, bestScore] = [option, score];
     }
-    return scores;
+    return best;
 }
 
-export function getBestScoredStat(scores) {
-    let bestStat = stats[0];
-    for (const stat of stats) {
-        if (scores[stat] > scores[bestStat]) bestStat = stat;
-    }
-    return bestStat;
+// 1 when the attacker wins, 0 when it loses, 0.5 on a tie.
+export function getDuelScore(attacker, stat, defender, defenseBonuses = {}) {
+    const attack = calculateBattleValue(attacker, stat, defender, true, defenseBonuses).value;
+    const defense = calculateBattleValue(defender, getOpponentStat(stat), attacker, false, defenseBonuses).value;
+    return (Math.sign(attack - defense) + 1) / 2;
 }
 
-// - easy: picks its highest raw stat, ignoring types and pack balance.
-// - normal: picks the stat that wins most often against every card in the game.
-// - hard: like normal, but only against the cards that match the type hint.
-export function chooseOpponentStat(card, { difficulty = DEFAULT_OPPONENT_DIFFICULTY, hiddenCardTypes, cardsInGame = [], defenseBonuses = {} } = {}) {
-    if (difficulty === 'easy' || !cardsInGame.length) {
-        return getHighestStat(card);
+// How often each card wins when it attacks with each stat, against the rest of
+// the pack. Kept for each pack, since it takes every pair of cards.
+const winRatesByPack = new WeakMap();
+function getWinRates({ pack, defenseBonuses }) {
+    if (!winRatesByPack.has(pack)) {
+        winRatesByPack.set(pack, new Map(pack.map(card => [card, Object.fromEntries(stats.map(stat => [
+            stat, average(pack.filter(other => other !== card), other => getDuelScore(card, stat, other, defenseBonuses))
+        ]))])));
     }
+    return winRatesByPack.get(pack);
+}
 
-    const hint = difficulty === 'hard' && hiddenCardTypes ? getTypeHintKey(hiddenCardTypes) : null;
-    const possibleCards = getPossibleOpponentCards(card, hint, cardsInGame);
-    return getBestScoredStat(scoreStats(card, possibleCards, defenseBonuses));
+const getPower = (card, view) => Math.max(...Object.values(getWinRates(view).get(card)));
+
+// How much a player wants to win with a stat. A lantern of its own is worth
+// little, taking one from the rival is worth more than lighting a new one, and
+// the lantern that decides the game is worth the most.
+function getLanternWorth(owner, player, ownCount, rivalCount, goal) {
+    if (owner === player) return 0.12;
+    if (owner !== null) return 1.25 + (rivalCount >= goal - 1 ? 0.8 : 0);
+    return 1 + (ownCount >= goal - 1 ? 1 : 0);
+}
+
+// Functions that value a win for the player choosing and for its rival.
+function getWorths({ lanterns, player, goal }) {
+    const rival = player === 'you' ? 'opponent' : 'you';
+    const count = owner => Object.values(lanterns).filter(other => other === owner).length;
+    const [own, others] = [count(player), count(rival)];
+    return {
+        own: stat => getLanternWorth(lanterns[stat], player, own, others, goal),
+        rival: stat => getLanternWorth(lanterns[stat], rival, others, own, goal)
+    };
+}
+
+const plansAhead = ({ difficulty, random = Math.random }) =>
+    difficulty === 'hard' || (difficulty === 'normal' && random() < NORMAL_PLANNING_RATE);
+
+// view: what the opponent knows, see Game. Returns { card, stat }.
+export function chooseAttack(view) {
+    const { hand, hiddenCards, defenseBonuses } = view;
+    const options = hand.flatMap(card => stats.map(stat => ({ card, stat })));
+    if (!plansAhead(view)) return pickBest(options, ({ card, stat }) => getStatValue(card, stat));
+
+    const worth = getWorths(view);
+    return pickBest(options, ({ card, stat }) => {
+        // The exponent lowers the chance, because the rival answers with the best of
+        // its hand, not with a random card.
+        const chance = average(hiddenCards, other => getDuelScore(card, stat, other, defenseBonuses)) ** 1.6;
+        return chance * worth.own(stat) - (1 - chance) * worth.rival(getOpponentStat(stat)) * 0.8 - getPower(card, view) * 0.1;
+    });
+}
+
+// Cards the face-down one could be: the ones not seen yet with the same hint.
+export function getPossibleCards(hiddenCards, hiddenCardTypes) {
+    const hintedTypes = hiddenCardTypes.flatMap(getHintByType);
+    return hiddenCards.filter(card => card.types.some(type => hintedTypes.includes(type)));
+}
+
+// view also has the announced stat and the types behind the hint.
+export function chooseAnswer(view) {
+    const { hand, stat, hiddenCards, hiddenCardTypes, defenseBonuses } = view;
+    const answerStat = getOpponentStat(stat);
+    if (!plansAhead(view)) return pickBest(hand, card => getStatValue(card, answerStat));
+
+    const worth = getWorths(view);
+    const rates = getWinRates(view);
+    // Cards that are good at the announced stat are more likely to be the one.
+    const likelihoods = getPossibleCards(hiddenCards, hiddenCardTypes)
+        .map(card => ({ card, likelihood: rates.get(card)[stat] ** 2 }));
+    const total = likelihoods.reduce((sum, { likelihood }) => sum + likelihood, 0) || 1;
+    return pickBest(hand, card => {
+        const chance = likelihoods.reduce((sum, { card: other, likelihood }) =>
+            sum + likelihood * (1 - getDuelScore(other, stat, card, defenseBonuses)), 0) / total;
+        // A strong card is worth saving for later.
+        return chance * worth.own(answerStat) - (1 - chance) * worth.rival(stat) - getPower(card, view) * 0.25;
+    });
 }

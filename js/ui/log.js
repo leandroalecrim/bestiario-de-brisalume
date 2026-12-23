@@ -1,72 +1,62 @@
-// The round log under the cards.
+// The middle of the table: the score between the two cards and the notes.
 import { elements } from './dom.js';
 import { formatTypes, formatMultiplier } from '../Type.js';
 import { statLabels } from '../Stat.js';
-import { EVOLUTION_XP } from '../GameEngine.js';
+import { players, getRival } from '../GameEngine.js';
 
-export function addLog(message, result = '') {
+const owners = { you: 'Você', opponent: 'Oponente' };
+
+export function addLog(message) {
     const logElement = document.createElement('span');
     logElement.classList.add('round-message');
-    if (result) {
-        logElement.classList.add('round-result', `round-result-${result}`);
-    }
     logElement.innerText = message;
     elements.gameLog.append(logElement);
-    return logElement;
-}
-
-export function addXpProgressLog(card) {
-    const progress = Math.min((card.xp / EVOLUTION_XP) * 100, 100);
-    const progressElement = addLog('', 'xp');
-    const nameElement = document.createElement('span');
-    const valueElement = document.createElement('span');
-
-    progressElement.style.setProperty('--xp-progress', `${progress}%`);
-    progressElement.setAttribute('aria-label', `${card.name} ganhou 1 XP. ${card.xp} de ${EVOLUTION_XP}.`);
-
-    nameElement.classList.add('xp-progress-name');
-    nameElement.innerText = `XP de ${card.name}`;
-    valueElement.classList.add('xp-progress-value');
-    valueElement.innerText = `${card.xp}/${EVOLUTION_XP}`;
-
-    progressElement.append(nameElement, valueElement);
 }
 
 export function resetLog() {
-    elements.gameLog.innerHTML = '';
+    elements.gameLog.replaceChildren();
+    elements.yourScore.replaceChildren();
+    elements.opponentScore.replaceChildren();
+    delete elements.roundScore.dataset.winner;
 }
 
-export function updateCompareStatsLog({ winner, yourCard, opponentCard, yourStat, opponentStat, yourBattle, opponentBattle }) {
-    if (winner === 'you') {
-        addLog('Você venceu a rodada', 'win');
-    } else if (winner === 'opponent') {
-        addLog('O oponente venceu a rodada', 'loss');
-    } else {
-        addLog('Rodada empatada', 'draw');
-    }
+// Fills one side of the score, next to the "VS" that is always on the table.
+function showScore(player, stat, value) {
+    const score = document.createElement('strong');
+    const label = document.createElement('span');
+    score.textContent = value ?? '?';
+    score.setAttribute('aria-label', `${owners[player]}: ${value ?? 'ainda escondido'}`);
+    label.textContent = statLabels[stat];
+    (player === 'you' ? elements.yourScore : elements.opponentScore).replaceChildren(score, label);
+}
 
-    const comparison = addLog('', 'comparison');
-    function addScore(owner, stat, value) {
-        const side = document.createElement('span');
-        const label = document.createElement('span');
-        const score = document.createElement('strong');
-        label.textContent = owner;
-        score.textContent = value;
-        side.append(label, score, statLabels[stat]);
-        comparison.append(side);
-    }
-    addScore('Você', yourStat, yourBattle.value);
-    addScore('Oponente', opponentStat, opponentBattle.value);
+// The stats of an attack that is still waiting for its answer.
+export function showAnnouncedStats(usedStats) {
+    players.forEach(player => showScore(player, usedStats[player]));
+}
+
+function getLanternMessage({ winner, stats, lantern, stolen }) {
+    if (!winner) return 'Empate: nenhum lampião se acende, e o ataque muda de lado.';
+    const name = statLabels[stats[winner]];
+    if (!lantern) return `O lampião de ${name} já era ${winner === 'you' ? 'seu' : 'do oponente'}.`;
+    const subject = winner === 'you' ? 'Você' : 'O oponente';
+    return `${subject} ${stolen ? 'tomou' : 'acendeu'} o lampião de ${name}.`;
+}
+
+export function showDuelResult(result) {
+    elements.gameLog.replaceChildren();
+    elements.roundScore.dataset.winner = result.winner;
+    players.forEach(player => showScore(player, result.stats[player], result.battles[player].value));
+    addLog(getLanternMessage(result));
 
     // explain every multiplier that changed a value
-    [
-        [yourBattle, yourCard, opponentCard, yourStat],
-        [opponentBattle, opponentCard, yourCard, opponentStat]
-    ].forEach(([battle, card, otherCard, stat]) => {
-        if (battle.source === 'type') {
-            addLog(`${formatTypes(card.types)} contra ${formatTypes(otherCard.types)} · ${statLabels[stat]} ×${formatMultiplier(battle.multiplier)}`);
-        } else if (battle.source === 'defense') {
-            addLog(`Equilíbrio do pacote · ${statLabels[stat]} ×${formatMultiplier(battle.multiplier)}`);
+    players.forEach(player => {
+        const { source, multiplier, baseValue } = result.battles[player];
+        const change = `${statLabels[result.stats[player]]} ${baseValue}\u00a0×\u00a0${formatMultiplier(multiplier)}`;
+        if (source === 'type') {
+            addLog(`${formatTypes(result.cards[player].types)} contra ${formatTypes(result.cards[getRival(player)].types)}: ${change}`);
+        } else if (source === 'defense') {
+            addLog(`Equilíbrio do pacote: ${change}`);
         }
     });
 }

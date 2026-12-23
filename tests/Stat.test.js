@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CreatureCard } from '../js/CreatureCard.js';
 import { bestiaryPack } from '../js/CardData.js';
-import { stats, statLabels, getOpponentStat, getHighestStat, calculateBattleValue, calculateDefenseBonuses } from '../js/Stat.js';
+import { stats, statLabels, getOpponentStat, calculateBattleValue, calculateDefenseBonuses } from '../js/Stat.js';
 
 function card(type, values = {}) {
     return new CreatureCard('Test', type, { health: 50, agility: 50, strength: 50, armor: 50, magic: 50, will: 50, ...values });
@@ -44,10 +44,6 @@ test('defense bonuses are 1 when both sides are already even', () => {
 
 test('the bestiary needs no defense bonus', () => {
     assert.deepEqual(calculateDefenseBonuses(bestiaryPack), { Armor: 1, Will: 1 });
-});
-
-test('the highest stat of a card is found', () => {
-    assert.equal(getHighestStat(card('Mata', { will: 70 })), 'Will');
 });
 
 test('every stat wins between 40% and 60% of the time', () => {

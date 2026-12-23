@@ -12,7 +12,7 @@ export class CreatureCard {
         this.will = will;
     }
 
-    // File name of the card's art: "Gosma de Poço" → "gosma-de-poco".
+    // File name of the card's art: "Gosma Enxerida" → "gosma-enxerida".
     get slug() {
         return this.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
     }

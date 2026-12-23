@@ -1,35 +1,31 @@
-// The two cards on the table: names, types, stats, flips, XP and evolutions.
-import { elements, getElement, prefersReducedMotion } from './dom.js';
+// The table: the lanterns, the two cards of the duel and your hand.
+import { elements, prefersReducedMotion } from './dom.js';
+import { playEffect } from './sound.js';
 import { getTypeHint, formatTypes } from '../Type.js';
-import { stats, statLabels, getStatValue } from '../Stat.js';
-import { evolutionMap } from '../CardData.js';
-import { EVOLUTION_XP } from '../GameEngine.js';
+import { stats, statLabels, getStatValue, getOpponentStat } from '../Stat.js';
+import { LANTERN_GOAL } from '../GameEngine.js';
 
+const SVG = 'http://www.w3.org/2000/svg';
+const lanternOwners = { you: 'Seu', opponent: 'Rival' };
 const getCardImage = card => `img/criaturas/${card.slug}.png`;
+const getCardElement = player => player === 'you' ? elements.yourCard : elements.opponentCard;
 
-export function updateXpDisplay(game) {
-    [elements.yourXp, elements.opponentXp].forEach(element => element.hidden = !game.evolutionMode);
-    if (!game.evolutionMode) return;
-
-    // Between rounds the current cards are cleared; keep the last label shown.
-    if (game.yourCard) elements.yourXp.innerText = getXpLabel(game.yourCard);
-    if (game.opponentCard) elements.opponentXp.innerText = getXpLabel(game.opponentCard);
+function createElement(tag, className = '', text = '') {
+    const element = document.createElement(tag);
+    element.className = className;
+    element.textContent = text;
+    return element;
 }
 
-export function animateXpGain(xpElement, label) {
-    xpElement.innerText = label;
-    xpElement.classList.remove('xp-gained');
-    void xpElement.offsetWidth;
-    xpElement.classList.add('xp-gained');
-    xpElement.addEventListener('animationend', () => {
-        xpElement.classList.remove('xp-gained');
-    }, { once: true });
+function createImage(src) {
+    const image = document.createElement('img');
+    image.src = src;
+    image.alt = '';
+    return image;
 }
 
-export function getXpLabel(card) {
-    return evolutionMap[card.name]
-        ? `XP ${card.xp}/${EVOLUTION_XP}`
-        : 'FORMA FINAL';
+export function renderTypeIcons(container, card) {
+    container.replaceChildren(...card.types.map(type => createImage(`img/elementos/${type.toLowerCase()}.png`)));
 }
 
 export function hideContinueButton() {
@@ -38,227 +34,149 @@ export function hideContinueButton() {
 
 export function showContinueButton(game) {
     elements.continueButton.hidden = false;
-    updateTurnMessage(game.yourDeck.length && game.opponentDeck.length ? 'roundComplete' : 'gameComplete');
+    elements.continueButton.innerText = game.isOver ? 'Ver o final' : 'Continuar';
 }
 
 export function updateTurnMessage(state) {
     const messages = {
-        human: 'Sua vez: escolha um atributo',
+        attack: 'Sua vez de atacar',
+        answer: 'Sua vez de responder',
         opponent: 'O oponente está escolhendo...',
         resolving: 'Revelando a carta...',
-        roundComplete: 'Rodada encerrada',
-        gameComplete: 'Fim da partida'
+        won: 'Duelo vencido',
+        lost: 'Duelo perdido',
+        tied: 'Duelo empatado'
     };
 
     elements.turnMessage.dataset.state = state;
     elements.turnMessage.innerText = messages[state] || '';
 }
 
-export function resetCardsAnimations() {
-    ['your-current-card', 'opponent-current-card'].forEach(id => {
-        getElement(id).classList.remove('shake', 'fade', 'card-flipping');
+// Lanterns
+function createLantern(stat) {
+    const lantern = createElement('li', 'lantern');
+    const icon = document.createElementNS(SVG, 'svg');
+    const shape = document.createElementNS(SVG, 'use');
+    icon.setAttribute('viewBox', '0 0 16 20');
+    icon.setAttribute('aria-hidden', 'true');
+    shape.setAttribute('href', '#icon-lantern');
+    icon.append(shape);
+    lantern.append(icon, createElement('span', 'lantern-name', statLabels[stat]), createElement('span', 'lantern-owner'));
+    return lantern;
+}
+
+// changedStat: the lantern that was just lit or taken, to call attention to it.
+export function updateLanterns(game, changedStat = null) {
+    if (!elements.lanterns.children.length) elements.lanterns.append(...stats.map(createLantern));
+    stats.forEach((stat, i) => {
+        const lantern = elements.lanterns.children[i];
+        const owner = game.lanterns[stat]?.owner;
+        lantern.dataset.owner = owner ?? 'none';
+        lantern.classList.toggle('changed', stat === changedStat);
+        lantern.querySelector('.lantern-owner').innerText = lanternOwners[owner] ?? 'Apagado';
+    });
+    elements.yourLanterns.innerText = `${game.countLanterns('you')} de ${LANTERN_GOAL}`;
+    elements.opponentLanterns.innerText = `${game.countLanterns('opponent')} de ${LANTERN_GOAL}`;
+}
+
+// Duel
+function fillDuelCard(element, card) {
+    const type = createElement('span', 'duel-type');
+    const icons = createElement('span', 'type-icons');
+    renderTypeIcons(icons, card);
+    type.append(icons, formatTypes(card.types));
+    element.dataset.type = card.type;
+    element.dataset.face = 'up';
+    element.replaceChildren(createElement('strong', 'duel-name', card.name), createImage(getCardImage(card)), type);
+}
+
+export function showDuelCard(player, card) {
+    fillDuelCard(getCardElement(player), card);
+}
+
+// The back of a card shows only the hint of its element.
+export function showHiddenCard(player, card) {
+    const element = getCardElement(player);
+    delete element.dataset.type;
+    element.dataset.face = 'down';
+    element.replaceChildren(createElement('strong', 'duel-name', '???'), createImage('img/emblema.png'),
+        createElement('span', 'duel-type', getTypeHint(card.types)));
+}
+
+export function clearDuelCards() {
+    [elements.yourCard, elements.opponentCard].forEach(element => {
+        element.className = 'duel-card';
+        element.dataset.face = 'empty';
+        delete element.dataset.type;
+        element.replaceChildren();
     });
 }
 
-export function updateDecksLength(game) {
-    elements.yourCards.innerText = game.yourDeck.length;
-    elements.opponentCards.innerText = game.opponentDeck.length;
-}
-
-export function updateImgs(game) {
-    const yourCardElement = getElement('your-current-card');
-    const opponentCardElement = getElement('opponent-current-card');
-    yourCardElement.dataset.type = game.yourCard.type;
-    opponentCardElement.dataset.type = game.opponentCard.type;
-
-    if (game.yourTurn) {
-        yourCardElement.classList.remove('card-hidden');
-        opponentCardElement.classList.add('card-hidden');
-        elements.yourImg.src = getCardImage(game.yourCard);
-        elements.opponentImg.src = 'img/emblema.png';
-    } else {
-        yourCardElement.classList.add('card-hidden');
-        opponentCardElement.classList.remove('card-hidden');
-        elements.yourImg.src = 'img/emblema.png';
-        elements.opponentImg.src = getCardImage(game.opponentCard);
-    }
-}
-
-export function renderTypeIcons(container, card) {
-    container.replaceChildren(...card.types.map(type => {
-        const icon = document.createElement('img');
-        icon.src = `img/elementos/${type.toLowerCase()}.png`;
-        icon.alt = '';
-        return icon;
-    }));
-}
-
-export function updateNameAndType(game) {
-    let typeHint;
-
-    renderTypeIcons(elements.yourType, game.yourCard);
-    renderTypeIcons(elements.opponentType, game.opponentCard);
-
-    if (game.yourTurn) {
-        typeHint = getTypeHint(game.opponentCard.types);
-
-        elements.yourName.innerText = game.yourCard.name;
-        elements.yourTypeName.innerText = formatTypes(game.yourCard.types);
-        elements.opponentName.innerText = '???';
-        elements.opponentTypeName.innerText = typeHint;
-    } else {
-        typeHint = getTypeHint(game.yourCard.types);
-
-        elements.yourName.innerText = '???';
-        elements.yourTypeName.innerText = typeHint;
-        elements.opponentName.innerText = game.opponentCard.name;
-        elements.opponentTypeName.innerText = formatTypes(game.opponentCard.types);
-    }
-}
-
-// onChoose gets the id of the stat you pick on your turn.
-export function updateStatsButtons(game, onChoose) {
-    elements.yourOptions.innerHTML = '';
-    elements.opponentOptions.innerHTML = '';
-
-    stats.forEach(stat => {
-        const yourStatButton = createStatButton(stat, `${stat}`, game.yourCard, game.yourTurn, game.yourTurn ? onChoose : null);
-        elements.yourOptions.append(yourStatButton);
-
-        const opponentStatButton = createStatButton(stat, `opp-${stat}`, game.opponentCard, !game.yourTurn, null);
-        elements.opponentOptions.append(opponentStatButton);
-    });
-}
-
-export function createStatButton(stat, id, card, showStatValue, onClick) {
-    const statButton = document.createElement('button');
-    statButton.id = id;
-    statButton.disabled = !onClick;
-
-    const statDescription = document.createElement('span');
-    statDescription.innerText = statLabels[stat];
-
-    const statValue = document.createElement('span');
-    statValue.classList.add('stat-value');
-    statValue.innerText = showStatValue ? getStatValue(card, stat) : '???';
-
-    statButton.append(statDescription);
-    statButton.append(statValue);
-
-    if (onClick) {
-        statButton.addEventListener('click', e => onClick(e.currentTarget.id));
-    }
-
-    return statButton;
-}
-
-export function disableYourButtons() {
-    const yourButtons = elements.yourOptions.querySelectorAll('button');
-    yourButtons.forEach(button => { button.disabled = true; });
-}
-
-// Flips the hidden card. schedule runs a callback later and is cancelled
-// with the game's other timers.
-export function revealCard(game, schedule, onRevealed) {
-    updateTurnMessage('resolving');
-    const { yourTurn, yourCard, opponentCard } = game;
-    const hiddenCardElement = getElement(yourTurn ? 'opponent-current-card' : 'your-current-card');
+// Turns the opponent's card over. schedule runs a callback later and is
+// cancelled with the game's other timers.
+export function revealOpponentCard(card, schedule, onRevealed) {
+    const element = elements.opponentCard;
     const halfFlipDuration = prefersReducedMotion() ? 0 : 300;
 
-    hiddenCardElement.classList.add('card-flipping');
-
+    updateTurnMessage('resolving');
+    element.classList.add('card-flipping');
+    playEffect('flipCard');
+    schedule(() => fillDuelCard(element, card), halfFlipDuration);
     schedule(() => {
-        if (yourTurn) {
-            elements.opponentImg.src = getCardImage(opponentCard);
-            elements.opponentName.innerText = opponentCard.name;
-        } else {
-            elements.yourImg.src = getCardImage(yourCard);
-            elements.yourName.innerText = yourCard.name;
-        }
-
-        hiddenCardElement.classList.remove('card-hidden');
-        revealStats(yourTurn ? opponentCard : yourCard, !yourTurn);
-    }, halfFlipDuration);
-
-    schedule(() => {
-        hiddenCardElement.classList.remove('card-flipping');
-        if (typeof onRevealed === 'function') onRevealed();
+        element.classList.remove('card-flipping');
+        onRevealed();
     }, halfFlipDuration * 2);
 }
 
-export function revealStats(card, isYourCard) {
-    const optionsElement = isYourCard ? elements.yourOptions : elements.opponentOptions;
-    const typeNameElement = isYourCard ? elements.yourTypeName : elements.opponentTypeName;
-    const idPrefix = isYourCard ? '' : 'opp-';
-
-    optionsElement.innerHTML = '';
-    typeNameElement.innerText = formatTypes(card.types);
-    stats.forEach(stat => {
-        optionsElement.append(createStatButton(stat, `${idPrefix}${stat}`, card, true, null));
-    });
+export function markDuelWinner(winner) {
+    elements.yourCard.classList.add(winner === 'you' ? 'winner' : 'loser');
+    elements.opponentCard.classList.add(winner === 'opponent' ? 'winner' : 'loser');
 }
 
-export function highlightStats(game) {
-    [game.yourStat, `opp-${game.opponentStat}`].forEach(id => {
-        getElement(id).classList.add('active');
-    });
+// Hand
+function createStatButton(card, stat, owner, onChoose) {
+    const button = createElement('button', 'stat');
+    const mark = createElement('span', 'stat-lantern');
+    const value = getStatValue(card, stat);
+    if (owner) mark.dataset.owner = owner;
+    button.type = 'button';
+    button.disabled = !onChoose;
+    button.setAttribute('aria-label', `${card.name}, ${statLabels[stat]} ${value}${owner ? `, lampião ${owner === 'you' ? 'seu' : 'do oponente'}` : ''}`);
+    button.append(createElement('span', 'stat-name', statLabels[stat]), mark, createElement('span', 'stat-value', value));
+    if (onChoose) button.addEventListener('click', () => onChoose(card, stat));
+    return button;
 }
 
-export function playEvolutionAnimation(card, previousName, isYourCard, schedule) {
-    const cardElement = getElement(isYourCard ? 'your-current-card' : 'opponent-current-card');
-    const banner = isYourCard ? elements.yourEvolutionBanner : elements.opponentEvolutionBanner;
-
-    banner.innerText = `${previousName} está evoluindo...`;
-    cardElement.classList.add('evolving');
-
-    schedule(() => {
-        refreshDisplayedCard(card, isYourCard, true);
-        banner.innerText = `${card.name}!`;
-        cardElement.classList.add('evolution-revealed');
-    }, 700);
-
-    schedule(() => {
-        cardElement.classList.remove('evolving', 'evolution-revealed');
-        banner.innerText = '';
-    }, 2100);
+// While you attack every stat can be chosen; while you answer, only the one
+// that faces the announced stat. Without onChoose the hand just waits.
+export function renderHand(game, onChoose = null) {
+    const answerStat = game.attack && game.attacker === 'opponent' ? getOpponentStat(game.attack.stat) : null;
+    elements.hand.dataset.mode = !onChoose ? 'wait' : answerStat ? 'answer' : 'attack';
+    elements.hand.replaceChildren(...game.hands.you.map(card => {
+        const element = createElement('article', 'hand-card');
+        const label = createElement('h3', 'creature-label');
+        const icons = createElement('span', 'type-icons');
+        const options = createElement('div', 'stat-options');
+        renderTypeIcons(icons, card);
+        icons.title = formatTypes(card.types);
+        label.append(createElement('span', '', card.name), icons);
+        options.append(...stats.map(stat => createStatButton(card, stat, game.lanterns[stat]?.owner,
+            onChoose && (!answerStat || stat === answerStat) ? onChoose : null)));
+        element.dataset.type = card.type;
+        element.dataset.card = card.name;
+        element.append(label, createImage(getCardImage(card)), options);
+        return element;
+    }));
+    // The control that had the focus is gone; the keyboard goes on from the hand.
+    if (document.activeElement === document.body) elements.hand.focus({ preventScroll: true });
+    const left = game.countCards('you');
+    elements.cardsLeft.innerText = left === 1 ? 'Última carta de cada um' : `${left} cartas para cada um`;
 }
 
-export function refreshDisplayedCard(card, isYourCard, evolutionMode) {
-    const nameElement = isYourCard ? elements.yourName : elements.opponentName;
-    const typeElement = isYourCard ? elements.yourType : elements.opponentType;
-    const imageElement = isYourCard ? elements.yourImg : elements.opponentImg;
-
-    getElement(isYourCard ? 'your-current-card' : 'opponent-current-card').dataset.type = card.type;
-    nameElement.innerText = card.name;
-    renderTypeIcons(typeElement, card);
-    imageElement.src = getCardImage(card);
-    revealStats(card, isYourCard);
-
-    // The evolution reveal runs after the round ended and the current cards
-    // were cleared, so label the evolved card itself.
-    if (evolutionMode) {
-        (isYourCard ? elements.yourXp : elements.opponentXp).innerText = getXpLabel(card);
-    }
-}
-
-export function updateChosenStatValue(chosenStat, oldValue, newValue) {
-    if (oldValue === newValue) return;
-
-    const button = getElement(chosenStat);
-    const increased = newValue > oldValue;
-    const original = document.createElement('del');
-    const adjusted = document.createElement('strong');
-    original.textContent = oldValue;
-    adjusted.textContent = `${increased ? '↑' : '↓'}${newValue}`;
-    button.dataset.adjustment = increased ? 'increased' : 'reduced';
-    button.setAttribute('aria-label', `${button.firstElementChild.textContent} ${increased ? 'subiu' : 'caiu'} de ${oldValue} para ${newValue}`);
-    button.querySelector('.stat-value').replaceChildren(original, adjusted);
-}
-
-export function applyCardsAnimations(winner) {
-    const yourCardElement = getElement('your-current-card');
-    const opponentCardElement = getElement('opponent-current-card');
-
-    yourCardElement.classList.add(winner === 'you' ? 'shake' : 'fade');
-    opponentCardElement.classList.add(winner === 'opponent' ? 'shake' : 'fade');
+// Leaves the place of a played card empty until the next duel, so the others
+// don't move.
+export function emptyHandPlace(card) {
+    elements.hand.dataset.mode = 'wait';
+    elements.hand.querySelectorAll('button').forEach(button => { button.disabled = true; });
+    [...elements.hand.children].find(element => element.dataset.card === card.name)?.classList.add('played');
 }
