@@ -16,6 +16,16 @@ export const typeChart = Object.fromEntries(elementCircle.map(attacker =>
     [attacker, Object.fromEntries(elementCircle.map(defender =>
         [defender, getElementMultiplier(attacker, defender)]))]));
 
+// The elements that a type beats and the ones that beat it, following the circle.
+export function getTypeMatchups(type) {
+    const start = elementCircle.indexOf(type);
+    const others = elementCircle.map((_, i) => elementCircle[(start + i) % elementCircle.length]);
+    return {
+        strong: others.filter(other => typeChart[type][other] > 1),
+        weak: others.filter(other => typeChart[type][other] < 1)
+    };
+}
+
 // Each side can be one type or an array of two. Against two defending types the
 // multipliers stack (1.5 × 1.5 = 2.25). An attacker with two types uses the
 // better of them, like picking its strongest move.

@@ -17,6 +17,7 @@ import {
 } from './ui/menu.js';
 import { setupBestiary, showOpenedPages } from './ui/bestiary.js';
 import { setupTypeChart } from './ui/typeChart.js';
+import { setupTypeTip } from './ui/typeTip.js';
 import { setupLayout } from './ui/layout.js';
 import { setupSound, playEffect, playSong } from './ui/sound.js';
 import { pickCast } from './cutscene/cast.js';
@@ -284,4 +285,5 @@ updateResumeOption();
 setupSound();
 playSong('menu');
 setupTypeChart();
+setupTypeTip();
 setupLayout();

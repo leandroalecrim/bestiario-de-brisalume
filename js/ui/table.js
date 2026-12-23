@@ -1,7 +1,8 @@
 // The table: the lanterns, the two cards of the duel and your hand.
 import { elements, prefersReducedMotion } from './dom.js';
 import { playEffect } from './sound.js';
-import { getTypeHint, formatTypes } from '../Type.js';
+import { addTypeTip } from './typeTip.js';
+import { getHintByType, getTypeHint, formatTypes } from '../Type.js';
 import { stats, statLabels, getStatValue, getOpponentStat } from '../Stat.js';
 import { getWindBonus, getWindOptions } from '../Wind.js';
 import { LANTERN_GOAL } from '../GameEngine.js';
@@ -28,6 +29,15 @@ function createImage(src) {
 
 export function renderTypeIcons(container, card) {
     container.replaceChildren(...card.types.map(type => createImage(getElementImage(type))));
+}
+
+// The element of a card, as a button that opens its tip.
+function createTypeButton(className, types, label) {
+    const button = createElement('button', `type-button ${className}`);
+    button.type = 'button';
+    button.setAttribute('aria-label', `${label}: vantagens e desvantagens`);
+    addTypeTip(button, types);
+    return button;
 }
 
 export function hideContinueButton() {
@@ -116,7 +126,7 @@ export function showWindOptions(wind, onChoose) {
 
 // Duel
 function fillDuelCard(element, card) {
-    const type = createElement('span', 'duel-type');
+    const type = createTypeButton('duel-type', card.types, formatTypes(card.types));
     const icons = createElement('span', 'type-icons');
     renderTypeIcons(icons, card);
     type.append(icons, formatTypes(card.types));
@@ -132,10 +142,12 @@ export function showDuelCard(player, card) {
 // The back of a card shows only the hint of its element.
 export function showHiddenCard(player, card) {
     const element = getCardElement(player);
+    const hint = getTypeHint(card.types);
+    const type = createTypeButton('duel-type', [...new Set(card.types.flatMap(getHintByType))], hint);
+    type.append(hint);
     delete element.dataset.type;
     element.dataset.face = 'down';
-    element.replaceChildren(createElement('strong', 'duel-name', '???'), createImage('img/emblema.png'),
-        createElement('span', 'duel-type', getTypeHint(card.types)));
+    element.replaceChildren(createElement('strong', 'duel-name', '???'), createImage('img/emblema.png'), type);
 }
 
 export function clearDuelCards() {
@@ -192,8 +204,9 @@ export function renderHand(game, onChoose = null) {
         const label = createElement('h3', 'creature-label');
         const icons = createElement('span', 'type-icons');
         const options = createElement('div', 'stat-options');
-        renderTypeIcons(icons, card);
-        icons.title = formatTypes(card.types);
+        const type = createTypeButton('', card.types, formatTypes(card.types));
+        renderTypeIcons(type, card);
+        icons.append(type);
         const windBonus = getWindBonus(card, game.wind);
         if (windBonus) {
             const gust = createElement('span', 'wind-bonus', `+${windBonus}`);
@@ -218,6 +231,6 @@ export function renderHand(game, onChoose = null) {
 // don't move.
 export function emptyHandPlace(card) {
     elements.hand.dataset.mode = 'wait';
-    elements.hand.querySelectorAll('button').forEach(button => { button.disabled = true; });
+    elements.hand.querySelectorAll('.stat').forEach(button => { button.disabled = true; });
     [...elements.hand.children].find(element => element.dataset.card === card.name)?.classList.add('played');
 }
