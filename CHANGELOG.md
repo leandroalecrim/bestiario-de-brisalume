@@ -1,6 +1,6 @@
 # Versões
 
-## Próxima versão
+## 1.1.0
 
 - As 32 criaturas ganharam artes novas, em pixel art de 128×96 com muito mais cores, luz e um cenário para cada uma.
 - Nomes novos e bem-humorados para as criaturas, com as frases do Bestiário ajustadas a eles.
