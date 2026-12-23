@@ -6,6 +6,7 @@
 - Modo Lembrança: a criatura que perde deixa +30, no atributo que usou, para uma companheira da mão, à escolha do dono. Cada criatura carrega uma lembrança só.
 - Modo Mutirão: duas vezes por partida, uma segunda criatura entra aberta no duelo e soma metade do valor dela. As duas saem do jogo.
 - No Vento na vila, o oponente Difícil usa o vento, o Normal usa metade das vezes e o Fácil gira ao acaso. Na Lembrança, vale o mesmo para escolher quem fica com ela. No Mutirão, o Difícil e o Normal chamam ajudantes, e o Fácil não chama.
+- Um contorno tracejado marca, na sua mão, o lugar de onde saiu a carta escolhida.
 
 ## 1.1.0
 
