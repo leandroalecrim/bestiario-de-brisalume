@@ -2006,7 +2006,7 @@ body {
 @media (max-width: 600px) and (orientation: portrait) {
     .menu-heading-row:has(.menu-books) { flex-wrap: wrap; }
     .menu-books { width: 100%; }
-    .menu-books button { flex: 1; justify-content: center; }
+    .menu-books .open-bestiary { flex: 1 1 auto; justify-content: center; padding-inline: 0.4rem; }
 
     .deck .bestiary-book { grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
     .deck .bestiary-contents { overflow-y: auto; }
@@ -2029,7 +2029,6 @@ body {
 }
 
 @media (max-width: 380px) and (orientation: portrait) {
-    .menu-books .open-bestiary { padding-inline: 0.4rem; }
     .menu-books img { display: none; }
     .deck .bestiary-pairs dt { font-size: 0.56rem; }
 }
