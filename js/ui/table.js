@@ -2,6 +2,7 @@
 import { elements, getElement, prefersReducedMotion } from './dom.js';
 import { playEffect } from './sound.js';
 import { getOpponentName } from './opponent.js';
+import { arrangeHand, bringForwardAny } from './hand.js';
 import { addTypeTip } from './typeTip.js';
 import { getHintByType, getTypeHint, formatTypes } from '../Type.js';
 import { stats, statLabels, getStatValue, getOpponentStat } from '../Stat.js';
@@ -262,6 +263,19 @@ function createStatButton(card, stat, { owner, bonus, onChoose }) {
     return button;
 }
 
+// Shown on a card at the side of the fan (hand.js): brings it to the front. When
+// you answer, it says the value that counts, so you can compare the cards.
+function createTurnButton(card, answerStat) {
+    const button = createElement('button', 'hand-turn');
+    const tag = createElement('span', 'hand-turn-tag');
+    button.type = 'button';
+    button.setAttribute('aria-label', `Ver ${card.name}${answerStat ? `, ${statLabels[answerStat]} ${getStatValue(card, answerStat)}` : ''}`);
+    renderTypeIcons(tag, card);
+    if (answerStat) tag.append(createElement('strong', '', getStatValue(card, answerStat)));
+    button.append(tag);
+    return button;
+}
+
 // While you attack every stat can be chosen; while you answer, only the one
 // that faces the announced stat. With onPick you choose a whole creature, among
 // the ones in picks. Without either the hand just waits.
@@ -306,8 +320,12 @@ export function renderHand(game, { onChoose = null, helper = null, picks = [], p
             pick.addEventListener('click', () => onPick(card));
             element.append(pick);
         }
+        element.append(createTurnButton(card, answerStat));
         return element;
     }));
+    arrangeHand();
+    // The card in front may be one that can't be chosen now.
+    if (onPick || onChoose) bringForwardAny(onPick ? picks : game.hands.you.filter(card => card !== helper));
     // The control that had the focus is gone; the keyboard goes on from the hand.
     if (document.activeElement === document.body) elements.hand.focus({ preventScroll: true });
     const [left, rivalLeft] = [game.countCards('you'), game.countCards('opponent')];
@@ -324,6 +342,7 @@ export function showHelperButton(label, onClick) {
 
 // Calls attention to a creature that was just given to you.
 export function showArrival(card) {
+    bringForwardAny([card]);
     [...elements.hand.children].find(element => element.dataset.card === card.name)?.classList.add('arrived');
 }
 
