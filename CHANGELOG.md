@@ -4,6 +4,7 @@
 
 - Modo Vento na vila, escolhido no menu: o cata-vento aponta para um elemento, e as criaturas dele somam 20 ao valor final. Quem perde o duelo deixa o vento onde está ou gira uma casa no círculo dos elementos. O modo Clássico continua igual.
 - No Vento na vila, o oponente Difícil usa o vento, o Normal usa metade das vezes e o Fácil gira ao acaso.
+- Um contorno tracejado marca, na sua mão, o lugar de onde saiu a carta escolhida.
 
 ## 1.1.0
 
