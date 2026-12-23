@@ -6,6 +6,8 @@
 - Modo Lembrança: a criatura que perde deixa +30, no atributo que usou, para uma companheira da mão, à escolha do dono. Cada criatura carrega uma lembrança só.
 - Modo Mutirão: duas vezes por partida, uma segunda criatura entra aberta no duelo e soma metade do valor dela. As duas saem do jogo.
 - No Vento na vila, o oponente Difícil usa o vento, o Normal usa metade das vezes e o Fácil gira ao acaso. Na Lembrança, vale o mesmo para escolher quem fica com ela. No Mutirão, o Difícil e o Normal chamam ajudantes, e o Fácil não chama.
+- Seis criaturas novas, uma por elemento: Fênix Atrasada, Mamute Esquecido, Unicórnio Vaidoso, Mímico Guloso, Gênio Desligado e Gata Supersticiosa. Agora são 38, e o Bestiário ganhou seis páginas.
+- Atributos ajustados do Mago Descabelado, da Múmia Enrolada e do Centauro Apressado. Na Lembrança, cada criatura vence de 42% a 54% dos duelos entre dois jogadores no Difícil. Antes, ia de 38% a 60%.
 - Um contorno tracejado marca, na sua mão, o lugar de onde saiu a carta escolhida.
 - O elemento de cada carta da mesa mostra as vantagens e desvantagens dele com o mouse, o teclado ou um toque. Na carta fechada do oponente, mostra as dos dois elementos da dica.
 
