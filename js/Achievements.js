@@ -3,8 +3,8 @@
 // tools/selos.py, with the achievement's id as the name of the image.
 import { bestiaryPack, cardCatalog } from './CardData.js';
 import { DECK_SIZE, LANTERN_GOAL, getRival } from './GameEngine.js';
-import { journeyStops } from './Journey.js';
-import { JOURNEY_PRIZE_MODE, hasRule, isGameMode } from './Modes.js';
+import { journeyChapters, journeyStops } from './Journey.js';
+import { hasRule, isGameMode } from './Modes.js';
 import * as SavedGameStore from './SavedGameStore.js';
 import { elementCircle } from './Type.js';
 
@@ -45,6 +45,9 @@ function getFullestElement(collection) {
         return [cards.filter(card => collection.has(card.name)).length, cards.length];
     }).reduce((best, pages) => pages[0] / pages[1] > best[0] / best[1] ? pages : best);
 }
+
+// [done, total] of the rivals of a chapter of the journey.
+const countRivals = (journey, { stops }) => [stops.filter(({ id }) => journey.has(id)).length, stops.length];
 
 const countTypes = names => new Set(names.map(name => cardCatalog.get(name)?.type)).size;
 
@@ -115,14 +118,24 @@ export const achievements = [
         getProgress: ({ journey }) => [Math.min(journey.size, 3), 3]
     },
     {
-        id: 'lugar-na-fogueira', chapter: 'journey', name: 'Lugar na Fogueira', goal: 'Vença os 6 rivais da Jornada.',
+        id: 'lugar-na-fogueira', chapter: 'journey', name: 'Lugar na Fogueira', goal: 'Vença os 6 rivais do capítulo 1 da Jornada.',
         phrase: 'Guardaram para você o melhor lugar, bem ao lado de um dragão enrolado no cobertor.',
-        getProgress: ({ journey }) => [journey.size, journeyStops.length]
+        getProgress: ({ journey }) => countRivals(journey, journeyChapters[0])
     },
     {
-        id: 'arroz-de-festa', chapter: 'journey', name: 'Arroz de Festa', goal: 'Termine a Jornada e vença uma partida da Festa pelo menu.',
+        id: 'arroz-de-festa', chapter: 'journey', name: 'Arroz de Festa', goal: 'Termine o capítulo 1 da Jornada e vença uma partida da Festa pelo menu.',
         phrase: 'Ninguém lembra de ter convidado, mas ninguém imagina a festa sem você.',
-        isEarned: facts => isWin(facts) && facts.game.mode === JOURNEY_PRIZE_MODE && !facts.stop
+        isEarned: facts => isWin(facts) && facts.game.mode === 'festival' && !facts.stop
+    },
+    {
+        id: 'bom-de-rumo', chapter: 'journey', name: 'Bom de Rumo', goal: 'Vença os 6 rivais do capítulo 2 da Jornada.',
+        phrase: 'Agora até quem se perde de propósito chega na hora do jantar.',
+        getProgress: ({ journey }) => countRivals(journey, journeyChapters[1])
+    },
+    {
+        id: 'abre-alas', chapter: 'journey', name: 'Abre-Alas', goal: 'Termine o capítulo 2 da Jornada e vença uma partida do Cortejo pelo menu.',
+        phrase: 'Você foi na frente, e a vila inteira veio atrás pisando no seu calcanhar.',
+        isEarned: facts => isWin(facts) && facts.game.mode === 'parade' && !facts.stop
     },
 
     {

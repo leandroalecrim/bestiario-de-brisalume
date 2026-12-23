@@ -6,7 +6,7 @@ import { stats, calculateDefenseBonuses, calculateBattleValue, getOpponentStat }
 import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY, chooseAttack, chooseAnswer, chooseWind, chooseKeepsakeHeir, chooseGift } from './OpponentAI.js';
 import { DEFAULT_GAME_MODE, hasRule, isGameMode } from './Modes.js';
 import { getNextWind, getWindBonus, getWindOptions } from './Wind.js';
-import { DUELS_PER_PLACE, getPlaceBonus, isValidRoute, places } from './Places.js';
+import { DUELS_PER_PLACE, completeRoute, getPlaceBonus, isValidRoute, places } from './Places.js';
 import { getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
 import { HELPER_CALLS, canCallHelper, getHelperBonus } from './Helper.js';
 import { DUELS_PER_SWAP, getGiftBonus, getGiftOptions } from './Gifts.js';
@@ -101,8 +101,9 @@ export function isValidSavedGame(saved) {
 }
 
 export class Game {
-    // pack: the cards to deal from. mode: one of the ids in Modes.js.
-    constructor({ pack = bestiaryPack, mode = DEFAULT_GAME_MODE, difficulty = DEFAULT_OPPONENT_DIFFICULTY, random = Math.random } = {}) {
+    // pack: the cards to deal from. mode: one of the ids in Modes.js. route: in a mode
+    // with places, the ids of the first ones, or null to draw them all.
+    constructor({ pack = bestiaryPack, mode = DEFAULT_GAME_MODE, route = null, difficulty = DEFAULT_OPPONENT_DIFFICULTY, random = Math.random } = {}) {
         this.pack = pack;
         this.mode = mode;
         this.difficulty = difficulty;
@@ -128,6 +129,7 @@ export class Game {
         this.windTurner = null;
         // In the places mode, the ids of the places in the order the game visits them.
         this.route = null;
+        this.firstPlaces = route;
         // In the keepsake mode, the stat of each creature's keepsake by name and,
         // after a duel, the { player, stat, card } of the one still to be given.
         this.keepsakes = {};
@@ -225,7 +227,9 @@ export class Game {
             this.hands[player] = this.decks[player].splice(-HAND_SIZE);
         });
         if (hasRule(this.mode, 'wind')) this.wind = elementCircle[Math.floor(this.random() * elementCircle.length)];
-        if (hasRule(this.mode, 'places')) this.route = this.#shuffle(places.map(({ id }) => id));
+        if (hasRule(this.mode, 'places')) {
+            this.route = this.firstPlaces ? completeRoute(this.firstPlaces) : this.#shuffle(places.map(({ id }) => id));
+        }
     }
 
     // Where the next duel is, and the place after that one. null in the other modes.

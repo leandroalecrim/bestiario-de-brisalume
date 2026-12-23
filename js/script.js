@@ -13,7 +13,7 @@ import { Deck } from './Deck.js';
 import { getEvent, getEventCards, getEventPack, getNextVisitor } from './Events.js';
 import { GIFT_BONUS, getGiftOptions } from './Gifts.js';
 import { eventModes } from './Modes.js';
-import { Journey, getChosenCards, getStop, getStopCard, journeyStops } from './Journey.js';
+import { Journey, getChosenCards, getChapter, getStop, getStopCard, isLastStop } from './Journey.js';
 import { TutorialGame } from './Tutorial.js';
 import * as SavedGameStore from './SavedGameStore.js';
 import { elements, getElement, hideElements, showElement } from './ui/dom.js';
@@ -24,7 +24,7 @@ import {
 } from './ui/table.js';
 import {
     getGameMode, setGameMode, setupModePicker, getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker,
-    setResumeVisible, showGameResult, openPrizeMode
+    setResumeVisible, showGameResult, openPrizeModes, setupMenuViews, showMenuView
 } from './ui/menu.js';
 import { setupBestiary, showBookNews } from './ui/bestiary.js';
 import { setupDaily, showDailyResult, updateDailyButton } from './ui/daily.js';
@@ -244,7 +244,7 @@ function leaveTutorial() {
     showElement('header');
     playSong('menu');
     openMenu();
-    getElement('open-tutorial').focus({ preventScroll: true });
+    getElement('open-help').focus({ preventScroll: true });
 }
 
 // What the guide says before the duel, one step at a time.
@@ -296,7 +296,7 @@ function endTutorial(pages) {
     const prize = pages.length ? ' A vitória abriu as primeiras páginas do seu Bestiário.' : '';
     openGuideDialog({
         title: 'Você aprendeu a jogar!',
-        text: `Agora a vila é toda sua.${prize} Na Jornada, seis rivais esperam por você. No menu, há outros modos, o baralho e as conquistas.`,
+        text: `Agora a vila é toda sua.${prize} Na Jornada, os rivais esperam por você. No menu, há outros modos, o baralho e as conquistas.`,
         actions: [{ label: 'Ir para a Jornada', onClick: openJourney }, repeat, toMenu]
     });
 }
@@ -573,10 +573,11 @@ function finishDuel() {
     showContinueButton(game.isOver ? 'Ver o final' : 'Continuar');
 }
 
-// The last win of the journey has a cutscene of its own.
+// The last win of each chapter of the journey has a cutscene of its own.
 function getCast() {
-    const isEnding = stop === journeyStops.at(-1) && game.outcome === 'win';
-    return isEnding ? getJourneyCast(journeyStops.map(getStopCard)) : pickCast(game, lastDuel);
+    if (!stop || !isLastStop(stop) || game.outcome !== 'win') return pickCast(game, lastDuel);
+    const { stops, scene } = getChapter(stop);
+    return getJourneyCast(stops.map(getStopCard), scene);
 }
 
 function continueGame() {
@@ -593,7 +594,7 @@ async function handleGameOver() {
     showElement('header');
     playSong('menu');
     if (game.outcome === 'draw') playEffect('gameTied');
-    if (journey.isComplete) openPrizeMode();
+    openPrizeModes(journey.prizes);
     if (stop) {
         showElement('journey');
         showJourney(stop, game.outcome);
@@ -611,6 +612,7 @@ async function handleGameOver() {
 function openMenu() {
     hideElements('.journey');
     showElement('menu');
+    showMenuView();
     showGameResult();
     showBookNews({}, elements.resumeButton);
     updateJourneyButton();
@@ -626,12 +628,13 @@ function openJourney() {
 }
 
 // Start-up
-getElement('bestiary-pack').addEventListener('click', () => startGame());
+['bestiary-pack', 'setup-play'].forEach(id => getElement(id).addEventListener('click', () => startGame()));
 getElement('next-turn').addEventListener('click', continueGame);
 elements.resumeButton.addEventListener('click', resumeSavedGame);
 
 SavedGameStore.remove(localStorage, OLD_SAVED_GAME_KEY);
-setupModePicker(journey.isComplete);
+setupMenuViews();
+setupModePicker(journey.prizes);
 setupDifficultyPicker();
 setupBestiary(collection, achievements);
 // What was done before the achievements existed counts too.

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game, DECK_SIZE, HAND_SIZE, LANTERN_GOAL, isValidSavedGame, players } from '../js/GameEngine.js';
-import { gameModes } from '../js/Modes.js';
+import { gameModes, journeyModes } from '../js/Modes.js';
 import { getKeepsakeHeirs } from '../js/Keepsake.js';
 import { bestiaryPack, cardCatalog } from '../js/CardData.js';
 import { stats } from '../js/Stat.js';
@@ -167,7 +167,7 @@ test('every level finishes whole games within one duel for each card', () => {
     }
 });
 
-for (const { id: mode } of gameModes) test(`a saved game continues exactly where it was, at every step (${mode})`, () => {
+for (const { id: mode } of [...gameModes, ...journeyModes]) test(`a saved game continues exactly where it was, at every step (${mode})`, () => {
     const game = new Game({ mode, difficulty: 'hard', random: createRandom(5) });
     game.deal();
     const check = () => {

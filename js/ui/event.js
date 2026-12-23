@@ -28,7 +28,7 @@ export function updateEventButton() {
     document.body.dataset.event = event.id;
     button.style.setProperty('--scene', `url("${new URL(getSceneImage(event), document.baseURI)}")`);
     getElement('event-button-title').innerText = event.name;
-    getElement('event-summary').innerText = `Até ${formatEventEnd(event)} · ${getMode(event.mode).name} · ${open} de ${event.visitors.length} visitas no Bestiário`;
+    getElement('event-summary').innerText = `Até ${formatEventEnd(event)} · ${getMode(event.mode).name} · ${open} de ${event.visitors.length} visitas`;
 }
 
 function createVisitor(name) {

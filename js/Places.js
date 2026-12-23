@@ -27,6 +27,9 @@ export const getHinderedElement = ({ element }) =>
 export const isValidRoute = route => Array.isArray(route) && route.length === places.length &&
     new Set(route).size === places.length && route.every(getPlace);
 
+// A route that starts with the given places and goes on through the others.
+export const completeRoute = start => [...new Set([...start, ...places.map(({ id }) => id)])];
+
 // id is null in the other modes.
 export function getPlaceBonus(card, id) {
     const place = getPlace(id);

@@ -67,7 +67,7 @@ async function bringProgress() {
     }
     openGuideDialog({
         title: 'Não achei o seu progresso',
-        text: 'Abra o jogo no Safari, toque em Instalar e em Copiar meu progresso. Depois volte aqui e tente de novo. Se o aparelho perguntar, permita colar.',
+        text: 'Abra o jogo no Safari, abra a Ajuda, toque em Instalar e em Copiar meu progresso. Depois volte aqui e tente de novo. Se o aparelho perguntar, permita colar.',
         actions: [{ label: 'Tentar de novo', onClick: bringProgress }, close]
     });
 }
@@ -86,7 +86,7 @@ export function welcomeToApp(onSkip) {
     if (!isInstalled || !isApple) return false;
     openGuideDialog({
         title: 'Já jogava no Safari?',
-        text: 'Traga as suas criaturas, conquistas e partidas para cá. Antes, no Safari, toque em Instalar e em Copiar meu progresso.',
+        text: 'Traga as suas criaturas, conquistas e partidas para cá. Antes, no Safari, abra a Ajuda, toque em Instalar e em Copiar meu progresso.',
         actions: [{ label: 'Trazer meu progresso', onClick: bringProgress }, { label: 'Começar do zero', onClick: onSkip }],
         dismiss: onSkip
     });

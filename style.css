@@ -232,70 +232,6 @@ img {
     display: none;
 }
 
-.difficulty-picker {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    border: 0;
-    padding: 0;
-    margin: 0;
-}
-
-.difficulty-picker legend {
-    float: left;
-    margin-right: 0.5rem;
-    font-weight: 650;
-}
-
-.difficulty-picker label {
-    position: relative;
-}
-
-.difficulty-picker input {
-    position: absolute;
-    opacity: 0;
-    inset: 0;
-    margin: 0;
-    cursor: pointer;
-}
-
-.difficulty-picker span {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 1rem;
-    border-radius: 999px;
-    border: 1px solid var(--card-border);
-    background: rgba(12, 20, 35, 0.7);
-    color: var(--text-secondary);
-    transition: var(--transition);
-}
-
-.difficulty-picker input:checked + span {
-    border-color: var(--accent);
-    background: rgba(56, 189, 248, 0.18);
-    color: var(--text-primary);
-    font-weight: 650;
-}
-
-.difficulty-picker input:focus-visible + span {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-}
-
-.difficulty-description {
-    flex-basis: 100%;
-    margin: 0;
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-}
-
-.packs {
-    display: flex;
-    justify-content: center;
-}
-
 .creature-pack {
     display: flex;
     flex-direction: column;
@@ -325,6 +261,7 @@ img {
 }
 
 .pack-art {
+    width: 100%;
     display: flex;
     justify-content: center;
 }
@@ -338,13 +275,6 @@ img {
 .creature-pack small {
     color: var(--text-secondary);
     font-size: 0.75rem;
-}
-
-.menu-reference {
-    display: grid;
-    gap: 0.4rem;
-    border-top: 1px solid var(--card-border);
-    padding-top: 0.75rem;
 }
 
 .menu-reference details {
@@ -386,11 +316,6 @@ img {
 
 .rules li {
     padding-left: 0.25rem;
-}
-
-.menu:has(details[open]) > :not(.menu-reference),
-.menu-reference:has(details[open]) details:not([open]) {
-    display: none;
 }
 
 .attacker-picker, #type-chart > div {
@@ -488,7 +413,6 @@ body { height: 100dvh; min-height: 0; }
 
 @media (max-height: 650px) {
     .menu { gap: 0.4rem; }
-    .menu-reference { padding-top: 0.35rem; }
     .creature-pack { padding: 0.45rem; gap: 0.25rem; }
     .creature-pack img { width: 84px; }
     .rules { line-height: 1.35; }
@@ -583,7 +507,6 @@ body {
 }
 
 .menu-heading,
-.difficulty-picker legend,
 .menu-reference summary {
     font-family: var(--pixel-font);
     letter-spacing: 0.04em;
@@ -615,28 +538,6 @@ body {
 .primary-action:active {
     transform: translateY(4px);
     box-shadow: inset 0 -2px 0 #e0a325, 0 1px 0 var(--ink);
-}
-
-.difficulty-picker span {
-    border: 3px solid var(--ink);
-    border-radius: 10px;
-    background: #1a1236;
-    box-shadow: 0 4px 0 var(--ink);
-    font-family: var(--pixel-font);
-    font-size: 1.05rem;
-}
-
-.difficulty-picker input:checked + span {
-    border-color: var(--ink);
-    background: var(--mint);
-    color: var(--ink);
-    transform: translateY(2px);
-    box-shadow: 0 2px 0 var(--ink);
-}
-
-.difficulty-picker input:focus-visible + span {
-    outline: 3px solid #fff;
-    outline-offset: 3px;
 }
 
 /* ---- Card pack ---- */
@@ -706,8 +607,6 @@ body {
 }
 
 /* ---- Reference drawers ---- */
-.menu-reference { border-top: 3px dashed #4b3a85; }
-
 .menu-reference details {
     border: 3px solid var(--ink);
     border-radius: 10px;
@@ -1478,8 +1377,8 @@ body {
 
 /* The opponent's choices take two lines when the mode has wind and keepsakes */
 @media (max-width: 600px) and (min-height: 721px) and (orientation: portrait) {
-    .table[data-mode="festival"] .log { gap: 0; font-size: 0.75rem; }
-    .table[data-mode="festival"] .round-message:first-child { font-size: 0.85rem; }
+    .table:is([data-mode="festival"], [data-mode="parade"]) .log { gap: 0; font-size: 0.75rem; }
+    .table:is([data-mode="festival"], [data-mode="parade"]) .round-message:first-child { font-size: 0.85rem; }
 }
 
 @media (max-width: 380px) and (orientation: portrait) {
@@ -1557,6 +1456,7 @@ body {
     .turn-row .badge { padding-inline: 0.4rem; }
     .wind:not([hidden]) ~ .badge { gap: 0.3rem; font-size: 0.74rem; letter-spacing: 0; }
     .table:not([data-mode="classic"]) .log { gap: 0; font-size: 0.68rem; line-height: 1.15; }
+    .table[data-mode="parade"] .log { font-size: 0.62rem; line-height: 1.1; }
     .wind-options small { display: none; }
     .duel .wind-options .primary-action { font-size: 0.85rem; }
     .element-bonus { position: static; }
@@ -1581,11 +1481,6 @@ body {
     .stat-bonus { margin: 0; font-size: 0.66em; line-height: 1.1; }
     .hand-note { top: 2.7rem; padding: 0.15rem 0.3rem; font-size: 0.85rem; }
     .stat-lantern { position: static; flex: none; width: 8px; height: 8px; margin: 0 auto 0 0.15rem; }
-}
-
-/* Narrow phones: the three levels fit in one row under the title */
-@media (max-width: 480px) {
-    .difficulty-picker legend { float: none; margin-bottom: 0.4rem; }
 }
 
 @media (max-width: 768px), (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
@@ -1692,12 +1587,6 @@ body {
     font-family: var(--pixel-font);
     font-size: 1.05rem;
     cursor: pointer;
-}
-
-.open-bestiary img {
-    width: 28px;
-    border-radius: 4px;
-    image-rendering: pixelated;
 }
 
 .bestiary-count {
@@ -2149,8 +2038,6 @@ body {
 
 /* ---- Journey: the map of the village and the rival of each stop ---- */
 /* ---- The player's own deck: the same book, with places for the chosen ones ---- */
-.menu-books { display: flex; gap: 0.6rem; }
-.open-deck { background: var(--sky); }
 
 .deck-heading {
     display: flex;
@@ -2236,10 +2123,6 @@ body {
 
 /* Upright phones: the creature and the places stay on top while the index scrolls */
 @media (max-width: 600px) and (orientation: portrait) {
-    .menu-heading-row:has(.menu-books) { flex-wrap: wrap; }
-    .menu-books { width: 100%; }
-    .menu-books .open-bestiary { flex: 1 1 auto; justify-content: center; padding-inline: 0.4rem; }
-
     .deck .bestiary-book { grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
     .deck .bestiary-contents { overflow-y: auto; }
     .deck .bestiary-page {
@@ -2261,15 +2144,12 @@ body {
 }
 
 @media (max-width: 380px) and (orientation: portrait) {
-    .menu-books { gap: 0.4rem; }
     .book-tabs { gap: 0.3rem; padding-inline: 0.4rem; }
     .book-tabs button { min-width: 0; gap: 0.25rem; padding-inline: 0.2rem; font-size: 1rem; }
     .book-tabs .bestiary-count { padding-inline: 0.25rem; font-size: 0.75rem; }
     .seal-page { min-height: 19rem; }
     .bestiary-controls { gap: 0.3rem; }
     .bestiary-controls .primary-action { padding-inline: 0.5rem; }
-    .menu-books .open-bestiary { gap: 0.3rem; padding-inline: 0.25rem; font-size: 0.95rem; }
-    .menu-books img { display: none; }
     .deck .bestiary-pairs dt { font-size: 0.56rem; }
 }
 
@@ -2287,19 +2167,22 @@ body {
 .journey-actions .primary-action { flex: 1; }
 
 .open-journey {
+    --map: url("img/jornada/mapa.png");
     display: grid;
     gap: 0.15rem;
     min-height: 44px;
     padding: 0.7rem 1rem;
     border: 3px solid var(--ink);
     border-radius: 12px;
-    background: linear-gradient(90deg, #17114a 45%, #17114a00 75%), url("img/jornada/mapa.png") 100% 66% / 62% auto;
+    background: linear-gradient(90deg, #17114a 45%, #17114a00 75%), var(--map) 100% 66% / 62% auto;
     box-shadow: 0 5px 0 var(--ink);
     color: #fff;
     text-align: left;
     image-rendering: pixelated;
     cursor: pointer;
 }
+
+.open-journey[data-chapter="placas"] { --map: url("img/jornada/mapa-dia.png"); }
 
 .open-journey-title {
     color: var(--amber);
@@ -2342,6 +2225,28 @@ body {
 
 @keyframes journey-light-in { from { opacity: 0; } }
 
+.journey-main { display: grid; gap: 0.6rem; min-width: 0; }
+.journey-chapters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+
+.journey-chapters button {
+    min-height: 40px;
+    padding: 0.2rem 0.6rem;
+    border: 3px solid var(--ink);
+    border-radius: 9px;
+    background: #2f2358;
+    color: #fff;
+    font-family: var(--pixel-font);
+    font-size: 1.15rem;
+    line-height: 1.1;
+    cursor: pointer;
+}
+
+.journey-chapters button[aria-current] { background: var(--amber); color: var(--ink); }
+.journey-chapters button:disabled { opacity: 0.55; cursor: default; }
+.journey-chapters button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.journey-stop[hidden] { display: none; }
+
 .journey-stop {
     --glass: #150c2b;
     --flame: #4b3a85;
@@ -2362,6 +2267,22 @@ body {
 .journey-stop[data-state="won"] svg { filter: drop-shadow(0 0 5px #ffb52e); }
 .journey-stop[data-state="locked"] { opacity: 0.6; cursor: default; }
 .journey-stop[data-state="next"] svg { animation: journey-next 1.2s steps(4) infinite alternate; }
+
+/* Chapter 2: the village by day, with a sign at each stop. Only the ones already won stand straight. */
+.journey-map:not([data-chapter="placas"]) .journey-day { display: none; }
+.sign-post { fill: #744434; }
+.sign-edge { fill: #2e1a24; }
+.sign-board { fill: var(--board, #a89a90); }
+.sign-text { fill: var(--letters, #5c4a50); }
+.journey-map[data-chapter="placas"] .journey-stop svg { width: 30px; transform: rotate(-24deg); transform-origin: 50% 90%; }
+.journey-map[data-chapter="placas"] .journey-stop[data-state="locked"] { opacity: 0.85; }
+.journey-map[data-chapter="placas"] .journey-stop[data-state="next"] { --board: #f7eed4; --letters: #b3303a; }
+.journey-map[data-chapter="placas"] .journey-stop[data-state="next"] svg { animation-name: journey-sign; }
+.journey-map[data-chapter="placas"] .journey-stop[data-state="won"] { --board: #ffc83d; --letters: #744434; }
+.journey-map[data-chapter="placas"] .journey-stop[data-state="won"] svg { transform: none; filter: drop-shadow(0 2px 0 var(--ink)); }
+
+@keyframes journey-sign { from { transform: rotate(-30deg); } to { transform: rotate(16deg); } }
+
 .journey-stop[aria-current]::before {
     content: "";
     position: absolute;
@@ -2421,6 +2342,39 @@ body {
 .journey-speech { font-size: 1rem; }
 .journey-rules { padding-top: 0.5rem; border-top: 2px dashed #0003; font-size: 0.85rem; }
 
+.journey-route {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: place;
+}
+
+.journey-route[hidden] { display: none; }
+
+.journey-route li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.5rem;
+    padding: 0.25rem 0.45rem;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: #f7eed4;
+    color: var(--ink);
+    font-size: 0.8rem;
+    counter-increment: place;
+}
+
+.journey-route strong { flex-basis: 100%; }
+.journey-route strong::before { content: counter(place) ". "; }
+.journey-route span { display: flex; align-items: center; gap: 0.2rem; font-weight: 700; }
+.journey-route [data-sign="more"] { color: #1c6a42; }
+.journey-route [data-sign="less"] { color: #a02832; }
+.journey-route img { width: 20px; border: 1px solid var(--ink); border-radius: 4px; image-rendering: pixelated; }
+
 /* Wide screens: the map at the left of the rival */
 @media (min-width: 540px) and (orientation: landscape) {
     .app-shell:has(.journey:not([hidden])) { width: min(100%, 68rem); }
@@ -2430,7 +2384,6 @@ body {
 
 @media (max-height: 560px) and (orientation: landscape) {
     .journey-speech { font-size: 0.9rem; }
-    .open-journey { grid-template-columns: auto 1fr; align-items: center; gap: 1rem; padding-block: 0.3rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2520,40 +2473,20 @@ body {
 .guide-dialog-actions .primary-action { min-height: 44px; padding-inline: 0.5rem; }
 .guide-dialog-actions .primary-action:focus-visible { outline-color: var(--coral-deep); }
 
+.open-deck { background: var(--sky); }
+
 .primary-action.secondary {
     background: var(--panel-hi);
     color: #fff;
     box-shadow: inset 0 -4px 0 #0003, 0 5px 0 var(--ink);
 }
 
-/* Closed, the references and the guided game share the rows; an open one takes them all */
-.menu-reference:not(:has(details[open])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.menu-reference:not(:has(details[open])):has(#install-app:not([hidden])) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.menu-reference:has(details[open]) .open-tutorial { display: none; }
-
-.open-tutorial {
-    min-height: 44px;
-    border: 3px solid var(--ink);
-    border-radius: 10px;
-    background: #1a1236;
-    color: var(--amber);
-    font: 650 1rem var(--pixel-font);
-    letter-spacing: 0.04em;
-    box-shadow: 0 4px 0 var(--ink);
-    cursor: pointer;
-}
-
-.open-tutorial:hover { filter: brightness(1.3); }
-:is(.open-tutorial, .guide-leave):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.guide-leave:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 @media (max-width: 600px) and (orientation: portrait) {
     .guide { height: 5.6rem; font-size: 0.86rem; line-height: 1.25; }
     .guide .guide-art { width: 3.6rem; height: 4.4rem; }
     .table:has(.guide:not([hidden])) .cards-left { display: none; }
-    .menu-reference:not(:has(details[open])) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .menu-reference:not(:has(details[open])):has(#install-app:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .open-tutorial { grid-row: 1; }
-    #open-tutorial:has(+ [hidden]) { grid-column: 1 / -1; }
 }
 
 @media (max-width: 380px) and (orientation: portrait) {
@@ -2588,10 +2521,9 @@ body {
 }
 
 /* ---- Challenge of the day: its button in the menu and the result ---- */
-.menu-adventures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
 .menu-adventures .open-journey { align-content: start; }
-.menu-adventures .open-journey { background: linear-gradient(90deg, #17114a 45%, #17114a99 80%), url("img/jornada/mapa.png") 100% 66% / 62% auto; }
-.menu-adventures .open-daily { background: linear-gradient(90deg, #5c1f3a 68%, #5c1f3a00 88%), url("img/criaturas/gata-supersticiosa.png") 100% 40% / 34% auto no-repeat #5c1f3a; }
+.menu-adventures .open-journey { background: linear-gradient(90deg, #17114a 45%, #17114a99 80%), var(--map) 100% 66% / 62% auto; }
+.menu-adventures .open-daily { padding-right: 32%; background: linear-gradient(90deg, #5c1f3a 68%, #5c1f3a00 88%), url("img/criaturas/gata-supersticiosa.png") 100% 40% / 34% auto no-repeat #5c1f3a; }
 
 .daily-result { font-weight: 700; }
 .guide-dialog .daily-result { margin-bottom: 0.7rem; }
@@ -2629,20 +2561,8 @@ body {
     .daily-dialog:has(.daily-share-text:not([hidden])) :is(.daily-marks, .daily-record, #daily-wait) { display: none; }
 }
 
-@media (max-width: 600px) and (orientation: portrait) {
-    .menu-adventures .open-journey { padding: 0.5rem 0.6rem; background: linear-gradient(#17114acc, #17114acc), url("img/jornada/mapa.png") 80% 66% / 200% auto; }
-    .menu-adventures .open-daily { background: linear-gradient(#5c1f3acc, #5c1f3acc), url("img/criaturas/gata-supersticiosa.png") 50% 30% / cover; }
-    .menu-adventures .open-journey-title { font-size: 1.25rem; }
-    .menu-adventures .open-journey-summary { font-size: 0.8rem; }
-}
-
-@media (max-height: 560px) and (orientation: landscape) {
-    .menu-adventures .open-journey { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .menu-adventures .open-daily { padding-right: 30%; }
-}
-
 /* ---- Events of the village: the button, the dialog and the decoration of the menu ---- */
-.menu-adventures .open-event { grid-column: 1 / -1; background: linear-gradient(90deg, #17114ae6 30%, #17114a66 75%), var(--scene) 50% 42% / cover; }
+.menu-adventures .open-event { background: linear-gradient(90deg, #17114ae6 30%, #17114a66 75%), var(--scene) 50% 42% / cover; }
 .open-event[hidden] { display: none; }
 .open-event .open-journey-summary { text-shadow: 0 1px 2px #000; }
 
@@ -2696,10 +2616,6 @@ body[data-event="virada"] {
 
 @keyframes event-falling { to { transform: translateY(240px); } }
 
-@media (max-width: 600px) and (orientation: portrait) {
-    .menu-adventures .open-event { background: linear-gradient(#17114a99, #17114acc), var(--scene) 50% 42% / cover; }
-}
-
 /* Short screens: the picture leaves room for the text */
 @media (max-height: 650px) {
     .event-dialog .event-art { max-height: 4.5rem; }
@@ -2708,6 +2624,131 @@ body[data-event="virada"] {
 
 @media (prefers-reduced-motion: reduce) {
     body[data-event]::before, .hand-card.arrived { animation: none !important; }
+}
+
+/* ---- Views of the menu: the first one leads to the others ---- */
+.menu-view { display: flex; flex-direction: column; gap: 0.8rem; }
+.menu-view[hidden] { display: none; }
+.menu-view > * { flex-shrink: 0; }
+
+.menu-match { display: grid; gap: 0.6rem; }
+.menu-match .creature-pack { width: 100%; }
+.menu-match .creature-pack { gap: 0.8rem; }
+.menu-match .creature-pack img { width: clamp(96px, 30%, 136px); }
+
+/* The main action of the menu: the only golden button in the first view */
+.menu-match .pack-name {
+    z-index: 2;
+    width: min(100%, 17rem);
+    margin-top: -0.4rem;
+    padding: 0.35rem 1rem 0.55rem;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    background: linear-gradient(180deg, #ffe07a, var(--amber) 55%);
+    box-shadow: inset 0 -5px 0 #e0a325, 0 5px 0 var(--ink);
+    color: var(--ink);
+    font-size: 2.6rem;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    animation: play-call 2.4s steps(4) infinite;
+}
+
+.creature-pack:is(:hover, :focus-visible) .pack-name { filter: brightness(1.08); animation: none; }
+@keyframes play-call { 50% { transform: translateY(-4px); box-shadow: inset 0 -5px 0 #e0a325, 0 9px 0 var(--ink); } }
+.menu-match small { font-size: 0.9rem; font-weight: 650; }
+
+.menu-link {
+    min-height: 44px;
+    padding: 0.4rem 0.75rem;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: #1a1236;
+    color: var(--amber);
+    font: 650 1.05rem var(--pixel-font);
+    letter-spacing: 0.04em;
+    box-shadow: 0 4px 0 var(--ink);
+    cursor: pointer;
+}
+
+.menu-link[hidden] { display: none; }
+.menu-link:hover { filter: brightness(1.3); }
+.menu-link:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.menu-adventures { display: grid; align-content: stretch; gap: 0.7rem; }
+
+.menu-books { display: flex; gap: 0.6rem; }
+.menu-books .open-bestiary { flex: 1 1 auto; justify-content: center; padding-inline: 0.4rem; }
+.open-help { background: #b79cf2; }
+
+/* Each choice of the match, with what it does */
+.choice-list { display: grid; gap: 0.55rem; border: 0; }
+.choice-list legend { margin-bottom: 0.4rem; color: #fff; font: 650 1.15rem var(--pixel-font); letter-spacing: 0.04em; }
+.choice-list label { position: relative; display: grid; }
+.choice-list label[hidden] { display: none; }
+.choice-list input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+.choice-list span {
+    min-height: 44px;
+    padding: 0.3rem 0.7rem 0.4rem;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: #1a1236;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.25;
+    box-shadow: 0 4px 0 var(--ink);
+}
+
+.choice-list strong { display: block; color: #fff; font: 650 1.1rem/1.2 var(--pixel-font); letter-spacing: 0.03em; }
+.choice-list input:checked + span { background: var(--mint); color: var(--ink); transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+.choice-list input:checked + span strong { color: var(--ink); }
+.choice-list input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* An open topic of the help takes the place of the others */
+.menu-reference { display: grid; gap: 0.6rem; }
+.menu-reference:has(details[open]) > :not([open]) { display: none; }
+
+@media (min-width: 540px) {
+    .choice-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #difficulty-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+    .menu-books { gap: 0.4rem; }
+    .menu-books .open-bestiary { min-width: 0; gap: 0.3rem; padding-inline: 0.2rem; font-size: 1rem; }
+    .menu-books .bestiary-count { padding-inline: 0.3rem; font-size: 0.8rem; }
+    .rules { line-height: 1.4; }
+}
+
+/* Short phones: only the chosen option tells what it does */
+@media (max-width: 600px) and (max-height: 720px) and (orientation: portrait) {
+    .choice-list { gap: 0.4rem; }
+    #difficulty-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #difficulty-picker span, .choice-list input:not(:checked) + span { display: grid; align-items: center; font-size: 0; }
+}
+
+@media (max-width: 380px) and (orientation: portrait) {
+    .menu-books .open-bestiary { font-size: 0.9rem; }
+    .menu-books .bestiary-count { font-size: 0.72rem; }
+}
+
+/* Wide screens: the match in the middle, over a row with the adventures */
+@media (min-width: 540px) and (orientation: landscape) {
+    .app-shell:has(#menu-home:not([hidden])):has(.menu:not([hidden])) { width: min(100%, 60rem); }
+    .menu-match { width: min(100%, 32rem); margin-inline: auto; }
+    .menu-adventures { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .menu-adventures .open-journey { padding-left: 0.8rem; }
+    .menu-adventures .open-journey-title { font-size: 1.35rem; }
+    .menu-adventures .open-journey-summary { font-size: 0.85rem; }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+    .menu-view { gap: 0.6rem; }
+    .menu-match { gap: 0.5rem; }
+    .menu-match .creature-pack { gap: 0.5rem; padding-block: 0.8rem 0.6rem; }
+    .menu-match .creature-pack img { width: 84px; }
+    .menu-match .pack-name { font-size: 2rem; }
+    #mode-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ---- Sound buttons: in the menu, on the table, in the book and in the cutscenes ---- */
@@ -2758,6 +2799,7 @@ body[data-event="virada"] {
 @media (prefers-reduced-motion: reduce) {
     .creature-pack:hover, .creature-pack:focus-visible,
     .primary-action:hover, .primary-action:active { transform: none; transition: none; }
+    .menu-match .pack-name { animation: none; }
     .cutscene-title, .score-side > *, .lantern.changed svg, .duel-card.card-flipping, .wind-vane::before { animation: none; }
     .bestiary-page.turning > * { animation: none; }
     .hand-card { transition: none; }

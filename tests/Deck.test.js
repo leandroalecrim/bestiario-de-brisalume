@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Deck } from '../js/Deck.js';
 import { bestiaryPack } from '../js/CardData.js';
 import { Game, DECK_SIZE, isValidSavedGame } from '../js/GameEngine.js';
-import { getAllies, getChosenCards, getRivalCards, journeyStops } from '../js/Journey.js';
+import { getAllies, getChosenCards, getRivalCards, journeyChapters, journeyStops } from '../js/Journey.js';
 
 const KEY = 'baralho';
 const names = bestiaryPack.map(card => card.name);
@@ -95,11 +95,11 @@ test('in the journey the rival keeps its element, even the creatures of your dec
     });
 });
 
-test('in the last game the allies take the places left in your deck', () => {
-    const final = journeyStops.at(-1);
+test('in the last game of each chapter the allies take the places left in your deck', () => journeyChapters.forEach(({ stops }) => {
+    const final = stops.at(-1);
     const allies = getAllies(final);
     const others = bestiaryPack.filter(card => !allies.includes(card) && !getRivalCards(final).includes(card));
     const half = getChosenCards(final, others.slice(0, 5)).you;
     assert.deepEqual(half, [...others.slice(0, 5), ...allies]);
     assert.deepEqual(getChosenCards(final, others.slice(0, DECK_SIZE)).you, others.slice(0, DECK_SIZE));
-});
+}));

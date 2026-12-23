@@ -1,5 +1,15 @@
 # Versões
 
+## 1.5.0
+
+- Tela inicial mais enxuta: o pacote Jogar, no centro e em destaque, mostra o modo e o oponente escolhidos e começa a partida com um toque. Abaixo dele ficam o evento da vila, a Jornada e o Desafio do dia, e depois o Baralho, o Bestiário e a Ajuda.
+- O modo e o oponente são escolhidos em uma tela própria, com a explicação de cada um. As escolhas salvas continuam.
+- A Ajuda reúne a Partida guiada, as regras divididas por assunto, os elementos e o botão Instalar.
+- Jornada, capítulo 2: As placas. Depois da festa, alguém trocou as placas da vila, e seis rivais novos foram parar nos lugares errados. O capítulo abre para quem termina o primeiro, e o progresso de antes continua. O mapa agora é de dia, e cada vitória põe uma placa no lugar.
+- Nesse capítulo, cada partida anda por quatro lugares, três duelos em cada um, e o caminho aparece antes de começar. Cada lugar soma 10 a um elemento e tira 10 de outro, como no Passeio pela vila. Todo caminho passa uma vez pelo lugar que ajuda o rival e uma vez pelo que atrapalha.
+- Terminar o capítulo 2 libera no menu o modo Cortejo, que junta os lugares, as lembranças e os ajudantes. O fim do capítulo tem uma cena própria.
+- Dois selos novos: Bom de Rumo, por vencer os seis rivais do capítulo 2, e Abre-Alas, por vencer uma partida do Cortejo pelo menu.
+
 ## 1.4.0
 
 - Eventos da vila: em algumas datas, o menu ganha enfeites e um botão com uma partida especial, que tem modo, cenário e música próprios. Duas criaturas vêm de visita, uma para cada jogador. Cada vitória abre a página de uma delas no Bestiário, além das páginas de sempre. As visitas só jogam no evento, não entram no baralho próprio e não contam para completar o livro.
