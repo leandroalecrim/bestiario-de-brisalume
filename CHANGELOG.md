@@ -7,6 +7,7 @@
 - Modo Mutirão: duas vezes por partida, uma segunda criatura entra aberta no duelo e soma metade do valor dela. As duas saem do jogo.
 - No Vento na vila, o oponente Difícil usa o vento, o Normal usa metade das vezes e o Fácil gira ao acaso. Na Lembrança, vale o mesmo para escolher quem fica com ela. No Mutirão, o Difícil e o Normal chamam ajudantes, e o Fácil não chama.
 - Um contorno tracejado marca, na sua mão, o lugar de onde saiu a carta escolhida.
+- O elemento de cada carta da mesa mostra as vantagens e desvantagens dele com o mouse, o teclado ou um toque. Na carta fechada do oponente, mostra as dos dois elementos da dica.
 
 ## 1.1.0
 

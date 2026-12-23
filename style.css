@@ -852,7 +852,7 @@ body {
 }
 
 .hand-card { position: relative; }
-.hand-card.helping { outline: 4px solid var(--amber); }
+.hand-card.helping:not(.played) { outline: 4px solid var(--amber); }
 
 .hand-pick {
     position: absolute;
@@ -864,6 +864,10 @@ body {
     box-shadow: inset 0 0 0 4px var(--amber);
     cursor: pointer;
 }
+
+/* The element keeps its tip while you choose a creature */
+.hand .type-button { z-index: 1; }
+.hand[data-mode="pick"] .type-button::after { inset: -6px; }
 
 .hand-pick:hover { background: #ffc83d40; }
 .hand-pick:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
@@ -894,6 +898,7 @@ body {
     border-radius: 8px;
     background: var(--amber);
     overflow: hidden;
+    pointer-events: none;
 }
 
 .duel-helper img { display: block; width: 100%; image-rendering: pixelated; }
@@ -956,6 +961,64 @@ body {
     50% { transform: scale(1.35); opacity: 1; }
     100% { transform: none; }
 }
+
+/* ---- Elements ----
+   The button of an element looks like plain text, and its touch area grows over
+   the picture. The stats are drawn after it, so they always get their taps. */
+.type-button {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: help;
+    touch-action: manipulation;
+}
+
+.type-button::after { content: ""; position: absolute; inset: -11px; }
+.duel-type.type-button::after { inset: -22px 0 -6px; }
+.type-button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+.type-tip {
+    position: fixed;
+    z-index: 10;
+    width: max-content;
+    max-width: min(24rem, 100vw - 16px);
+    padding: 0.6rem 0.7rem;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: #fff6dc;
+    color: var(--ink);
+    font-size: 0.85rem;
+    line-height: 1.25;
+    box-shadow: 0 5px 0 var(--ink);
+}
+
+.type-tip-sections { display: flex; }
+.type-tip-section { flex: 1; }
+.type-tip-section + .type-tip-section { margin-left: 0.5rem; padding-left: 0.5rem; border-left: 2px dashed #120a2640; }
+.type-tip-title { font-family: var(--pixel-font); font-size: 1.2rem; line-height: 1; }
+.type-tip-name { display: inline-flex; align-items: center; gap: 0.25rem; vertical-align: middle; white-space: nowrap; }
+.type-tip-name img { width: 20px; border-radius: 3px; image-rendering: pixelated; }
+
+.type-tip-matchup {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.1rem 0.5rem;
+    margin-top: 0.35rem;
+    padding-left: 0.5rem;
+    border-left: 4px solid var(--matchup);
+}
+
+.type-tip-matchup[data-kind="strong"] { --matchup: #1c7a4c; }
+.type-tip-matchup[data-kind="weak"] { --matchup: #b3303a; }
+.type-tip-label, .type-tip-multiplier { color: var(--matchup); font-weight: 700; }
+.type-tip-names { grid-column: 1 / -1; font-weight: 600; }
+.type-tip-note { width: 0; min-width: 100%; margin-top: 0.5rem; font-size: 0.75rem; }
 
 /* ---- Duel ----
    Both cards, the score and the notes have a fixed place during the whole duel,
@@ -1282,6 +1345,7 @@ body {
     /* The names need the whole line, so the element goes on the picture */
     .creature-label .type-icons { position: absolute; top: calc(6.3rem - 8px); right: 7px; }
     .creature-label .type-icons img { width: 22px; border-color: var(--ink); }
+    .creature-label .type-button::after { inset: -24px -7px -3px -24px; }
     .stat-options { grid-template-columns: minmax(0, 1fr); gap: 2px; }
     .stat { flex-direction: row; justify-content: space-between; height: 36px; }
     .stat-name { font-size: min(0.75rem, 3.1vw); }
@@ -1384,6 +1448,7 @@ body {
     .hand-card > img { flex: none; height: 4rem; }
     .creature-label { justify-content: center; height: 2.2rem; min-height: 0; font-size: 0.82rem; text-align: center; }
     .creature-label .type-icons { position: absolute; top: calc(6.2rem - 8px); right: 7px; }
+    .creature-label .type-button::after { inset: -24px -7px -3px -24px; }
     .stat-options { grid-template-columns: minmax(0, 1fr); gap: 2px; }
     .stat { flex-direction: row; justify-content: space-between; min-height: 34px; padding: 0 0.25rem; }
     .stat-name { font-size: 0.68rem; }
