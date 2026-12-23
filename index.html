@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <link rel="stylesheet" href="style.css?v=1.1.0">
-    <script type="module" src="js/script.js?v=1.1.0"></script>
+    <link rel="stylesheet" href="style.css?v=1.2.0-dev">
+    <script type="module" src="js/script.js?v=1.2.0-dev"></script>
     <title>Bestiário de Brisalume</title>
     <meta name="description" content="Jogo de cartas com criaturas de fantasia: vença duelos e acenda os lampiões da vila.">
     <link rel="icon" href="img/emblema.png">
@@ -84,6 +84,10 @@
 
         <section id="table" class="table" aria-label="Mesa de jogo" hidden>
             <div class="turn-row">
+                <div id="wind" class="wind" role="img" hidden>
+                    <span class="wind-vane"></span>
+                    <span id="wind-name" class="wind-name"></span>
+                </div>
                 <span id="turn-message" class="badge" role="status" aria-live="polite"></span>
                 <button class="sound-toggle" type="button">
                     <svg viewBox="0 0 14 10" aria-hidden="true">
@@ -110,6 +114,7 @@
                         <div id="game-log" class="log"></div>
                     </div>
                     <button id="next-turn" class="primary-action" type="button" hidden>Continuar</button>
+                    <div id="wind-options" class="wind-options" role="group" aria-label="Para onde vai o vento" hidden></div>
                 </div>
                 <div id="opponent-card" class="duel-card"></div>
             </div>
@@ -129,6 +134,11 @@
             <button id="resume-game" class="primary-action resume-game" type="button" hidden>
                 Continuar partida salva
             </button>
+
+            <fieldset id="mode-picker" class="difficulty-picker">
+                <legend>Modo</legend>
+                <p id="mode-description" class="difficulty-description" aria-live="polite"></p>
+            </fieldset>
 
             <fieldset class="difficulty-picker">
                 <legend>Oponente</legend>
@@ -172,6 +182,7 @@
                             <li>No empate, ninguém acende lampião e o ataque muda de lado. As duas cartas sempre saem do jogo.</li>
                             <li>Se as cartas acabarem, vence quem tiver mais lampiões. Com o mesmo número, vence quem acendeu o último.</li>
                         </ol>
+                        <p>No modo Vento na vila, o cata-vento aponta para um elemento, e as criaturas dele somam 20 ao valor final. Quem perde o duelo escolhe se o vento fica ou anda uma casa no círculo dos elementos: Fogo, Gelo, Mata, Pedra, Raio, Sombra e Fogo de novo. No empate, ele anda uma casa sozinho.</p>
                         <p>Cada vitória abre páginas do Bestiário, começando pelas criaturas que acenderam os seus lampiões: 2 no Fácil, 3 no Normal e 4 no Difícil.</p>
                     </div>
                 </details>

@@ -3,10 +3,12 @@ import { elements, prefersReducedMotion } from './dom.js';
 import { playEffect } from './sound.js';
 import { getTypeHint, formatTypes } from '../Type.js';
 import { stats, statLabels, getStatValue, getOpponentStat } from '../Stat.js';
+import { getWindBonus, getWindOptions } from '../Wind.js';
 import { LANTERN_GOAL } from '../GameEngine.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const lanternOwners = { you: 'Seu', opponent: 'Rival' };
+const getElementImage = type => `img/elementos/${type.toLowerCase()}.png`;
 const getCardImage = card => `img/criaturas/${card.slug}.png`;
 const getCardElement = player => player === 'you' ? elements.yourCard : elements.opponentCard;
 
@@ -25,7 +27,7 @@ function createImage(src) {
 }
 
 export function renderTypeIcons(container, card) {
-    container.replaceChildren(...card.types.map(type => createImage(`img/elementos/${type.toLowerCase()}.png`)));
+    container.replaceChildren(...card.types.map(type => createImage(getElementImage(type))));
 }
 
 export function hideContinueButton() {
@@ -41,6 +43,7 @@ export function updateTurnMessage(state) {
     const messages = {
         attack: 'Sua vez de atacar',
         answer: 'Sua vez de responder',
+        wind: 'Escolha o vento',
         opponent: 'O oponente está escolhendo...',
         resolving: 'Revelando a carta...',
         won: 'Duelo vencido',
@@ -77,6 +80,38 @@ export function updateLanterns(game, changedStat = null) {
     });
     elements.yourLanterns.innerText = `${game.countLanterns('you')} de ${LANTERN_GOAL}`;
     elements.opponentLanterns.innerText = `${game.countLanterns('opponent')} de ${LANTERN_GOAL}`;
+}
+
+// Wind
+export function updateWind(game) {
+    const { wind } = game;
+    const vane = elements.wind.querySelector('.wind-vane');
+    elements.wind.hidden = !wind;
+    if (!wind || elements.wind.dataset.type === wind) return;
+    elements.wind.dataset.type = wind;
+    elements.wind.setAttribute('aria-label', `Vento em ${wind}`);
+    elements.wind.querySelector('.wind-name').innerText = `Vento em ${wind}`;
+    // A new icon starts the turning animation again.
+    vane.replaceWith(createElement('span', 'wind-vane'));
+    elements.wind.querySelector('.wind-vane').append(createImage(getElementImage(wind)));
+}
+
+export function hideWindOptions() {
+    elements.windOptions.hidden = true;
+}
+
+// One button for each place the wind can go, in the order of the circle.
+export function showWindOptions(wind, onChoose) {
+    const labels = ['Volta para', 'Fica em', 'Avança para'];
+    elements.windOptions.hidden = false;
+    elements.windOptions.replaceChildren(...getWindOptions(wind).map((type, i) => {
+        const button = createElement('button', 'primary-action');
+        button.type = 'button';
+        button.append(createElement('small', '', labels[i]), createImage(getElementImage(type)), ` ${type}`);
+        button.addEventListener('click', () => onChoose(type));
+        return button;
+    }));
+    elements.windOptions.children[1].focus({ preventScroll: true });
 }
 
 // Duel
@@ -159,6 +194,12 @@ export function renderHand(game, onChoose = null) {
         const options = createElement('div', 'stat-options');
         renderTypeIcons(icons, card);
         icons.title = formatTypes(card.types);
+        const windBonus = getWindBonus(card, game.wind);
+        if (windBonus) {
+            const gust = createElement('span', 'wind-bonus', `+${windBonus}`);
+            gust.setAttribute('aria-label', `mais ${windBonus} do vento`);
+            icons.prepend(gust);
+        }
         label.append(createElement('span', '', card.name), icons);
         options.append(...stats.map(stat => createStatButton(card, stat, game.lanterns[stat]?.owner,
             onChoose && (!answerStat || stat === answerStat) ? onChoose : null)));

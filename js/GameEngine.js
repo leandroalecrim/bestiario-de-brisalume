@@ -3,7 +3,10 @@
 // this class, so they always follow the same rules.
 import { bestiaryPack, cardCatalog } from './CardData.js';
 import { stats, calculateDefenseBonuses, calculateBattleValue, getOpponentStat } from './Stat.js';
-import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY, chooseAttack, chooseAnswer } from './OpponentAI.js';
+import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY, chooseAttack, chooseAnswer, chooseWind } from './OpponentAI.js';
+import { DEFAULT_GAME_MODE, isGameMode } from './Modes.js';
+import { getNextWind, getWindOptions } from './Wind.js';
+import { elementCircle } from './Type.js';
 
 // Lanterns that win the game, out of one for each stat.
 export const LANTERN_GOAL = 4;
@@ -17,9 +20,16 @@ export const getRival = player => player === 'you' ? 'opponent' : 'you';
 const SAVE_VERSION = 2;
 const isCount = value => Number.isInteger(value) && value >= 0;
 
+// Games saved before there were modes have none of these fields.
+function isValidMode({ mode = DEFAULT_GAME_MODE, wind = null, windTurner = null }) {
+    if (!isGameMode(mode)) return false;
+    if (mode !== 'wind') return wind === null && windTurner === null;
+    return elementCircle.includes(wind) && (windTurner === null || players.includes(windTurner));
+}
+
 export function isValidSavedGame(saved) {
     if (saved?.version !== SAVE_VERSION || !players.includes(saved.attacker) ||
-        !opponentDifficulties.includes(saved.difficulty) || !isCount(saved.duels)) return false;
+        !opponentDifficulties.includes(saved.difficulty) || !isCount(saved.duels) || !isValidMode(saved)) return false;
 
     const lists = [saved.played, ...players.flatMap(player => [saved.decks?.[player], saved.hands?.[player]])];
     if (!lists.every(Array.isArray)) return false;
@@ -36,14 +46,17 @@ export function isValidSavedGame(saved) {
     if (!saved.lanterns || !stats.every(stat => isValidLantern(saved.lanterns[stat]))) return false;
     if (players.some(player => stats.filter(stat => saved.lanterns[stat]?.owner === player).length >= LANTERN_GOAL)) return false;
 
+    // The wind is settled before the next attack.
+    if (saved.windTurner && saved.attack) return false;
     return saved.attack === null ||
         (stats.includes(saved.attack?.stat) && saved.hands[saved.attacker].includes(saved.attack.card));
 }
 
 export class Game {
-    // pack: the cards to deal from.
-    constructor({ pack = bestiaryPack, difficulty = DEFAULT_OPPONENT_DIFFICULTY, random = Math.random } = {}) {
+    // pack: the cards to deal from. mode: one of the ids in Modes.js.
+    constructor({ pack = bestiaryPack, mode = DEFAULT_GAME_MODE, difficulty = DEFAULT_OPPONENT_DIFFICULTY, random = Math.random } = {}) {
         this.pack = pack;
+        this.mode = mode;
         this.difficulty = difficulty;
         this.random = random;
         this.decks = { you: [], opponent: [] };
@@ -57,6 +70,10 @@ export class Game {
         this.attacker = 'you';
         // The face-down card and the announced stat, while the answer is awaited.
         this.attack = null;
+        // In the wind mode, the element it blows for and, after a duel, the player
+        // who still has to choose where it goes.
+        this.wind = null;
+        this.windTurner = null;
         this.defenseBonuses = calculateDefenseBonuses(this.pack);
     }
 
@@ -65,7 +82,7 @@ export class Game {
         if (!isValidSavedGame(saved)) return null;
         const getCard = name => cardCatalog.get(name);
         const getCards = names => names.map(getCard);
-        const game = new Game({ ...options, difficulty: saved.difficulty });
+        const game = new Game({ ...options, mode: saved.mode, difficulty: saved.difficulty });
         players.forEach(player => {
             game.decks[player] = getCards(saved.decks[player]);
             game.hands[player] = getCards(saved.hands[player]);
@@ -77,6 +94,8 @@ export class Game {
         game.played = getCards(saved.played);
         game.duels = saved.duels;
         game.attacker = saved.attacker;
+        game.wind = saved.wind ?? null;
+        game.windTurner = saved.windTurner ?? null;
         game.attack = saved.attack && { card: getCard(saved.attack.card), stat: saved.attack.stat };
         return game;
     }
@@ -85,6 +104,9 @@ export class Game {
         const getNames = cards => cards.map(card => card.name);
         return {
             version: SAVE_VERSION,
+            mode: this.mode,
+            wind: this.wind,
+            windTurner: this.windTurner,
             difficulty: this.difficulty,
             decks: { you: getNames(this.decks.you), opponent: getNames(this.decks.opponent) },
             hands: { you: getNames(this.hands.you), opponent: getNames(this.hands.opponent) },
@@ -111,6 +133,7 @@ export class Game {
             this.decks[player] = cards.slice(size * i, size * (i + 1));
             this.hands[player] = this.decks[player].splice(-HAND_SIZE);
         });
+        if (this.mode === 'wind') this.wind = elementCircle[Math.floor(this.random() * elementCircle.length)];
     }
 
     // Creatures holding a player's lanterns, starting with the last one lit.
@@ -161,6 +184,7 @@ export class Game {
             hiddenCards: this.pack.filter(card => !this.played.includes(card) && !this.hands.opponent.includes(card)),
             pack: this.pack,
             defenseBonuses: this.defenseBonuses,
+            wind: this.wind,
             difficulty: this.difficulty,
             random: this.random
         };
@@ -178,17 +202,30 @@ export class Game {
         return chooseAnswer({ ...this.#getOpponentView(), stat, hiddenCardTypes: card.types });
     }
 
+    // Where the opponent leaves the wind after losing a duel.
+    pickOpponentWind() {
+        return chooseWind(this.#getOpponentView());
+    }
+
+    // The loser of the last duel leaves the wind on one of getWindOptions.
+    turnWind(element) {
+        if (!this.windTurner || !getWindOptions(this.wind).includes(element)) return;
+        this.wind = element;
+        this.windTurner = null;
+    }
+
     // Answers the attack and settles the duel. The winner lights the lantern of
     // the stat it used, even if it was the other player's, and attacks next. On
     // a tie no lantern is lit and the attack changes sides. Both cards leave the
-    // game. Returns what happened, for the page to show.
+    // game. With wind, the loser chooses next where it goes; on a tie it moves by
+    // itself. Returns what happened, for the page to show.
     answerAttack(answer) {
         const { attacker } = this;
         const defender = getRival(attacker);
         const cards = { [attacker]: this.attack.card, [defender]: answer };
         const usedStats = { [attacker]: this.attack.stat, [defender]: getOpponentStat(this.attack.stat) };
         const battles = Object.fromEntries(players.map(player => [player, calculateBattleValue(
-            cards[player], usedStats[player], cards[getRival(player)], player === attacker, this.defenseBonuses
+            cards[player], usedStats[player], cards[getRival(player)], player === attacker, this.defenseBonuses, this.wind
         )]));
         const difference = battles.you.value - battles.opponent.value;
         const winner = difference > 0 ? 'you' : difference < 0 ? 'opponent' : null;
@@ -206,9 +243,16 @@ export class Game {
         this.played.push(cards.you, cards.opponent);
         this.attacker = winner ?? defender;
         this.attack = null;
+        const { wind } = this;
+        if (wind && !this.isOver) {
+            if (winner) this.windTurner = getRival(winner);
+            else this.wind = getNextWind(wind);
+        }
 
         return {
             winner, attacker, cards, stats: usedStats, battles,
+            // The element the wind blew for in this duel, or null.
+            wind,
             // The stat of the lantern that was lit or changed hands, if any.
             lantern: winner && previousOwner !== winner ? usedStats[winner] : null,
             stolen: previousOwner !== null && previousOwner !== winner
