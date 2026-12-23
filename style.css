@@ -2029,6 +2029,8 @@ body {
 }
 
 @media (max-width: 380px) and (orientation: portrait) {
+    .menu-books { gap: 0.4rem; }
+    .menu-books .open-bestiary { gap: 0.3rem; padding-inline: 0.25rem; font-size: 0.95rem; }
     .menu-books img { display: none; }
     .deck .bestiary-pairs dt { font-size: 0.56rem; }
 }
