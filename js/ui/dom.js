@@ -20,7 +20,9 @@ export const elements = {
     resumeButton: getElement('resume-game'),
     turnMessage: getElement('turn-message'),
     wind: getElement('wind'),
-    windOptions: getElement('wind-options')
+    windOptions: getElement('wind-options'),
+    table: getElement('table'),
+    helperButton: getElement('call-helper')
 };
 
 // Display Handling

@@ -4,7 +4,7 @@
 // Usage: node tools/simulate-balance.js [games-per-matchup] [mode]
 import { bestiaryPack } from '../js/CardData.js';
 import { stats, calculateDefenseBonuses } from '../js/Stat.js';
-import { opponentDifficulties, getDuelScore, chooseAttack, chooseAnswer, chooseWind } from '../js/OpponentAI.js';
+import { opponentDifficulties, getDuelScore, chooseAttack, chooseAnswer, chooseWind, chooseKeepsakeHeir } from '../js/OpponentAI.js';
 import { Game, LANTERN_GOAL, getRival, players } from '../js/GameEngine.js';
 import { elementCircle } from '../js/Type.js';
 import { DEFAULT_GAME_MODE, gameModes, isGameMode } from '../js/Modes.js';
@@ -19,8 +19,9 @@ const bonuses = calculateDefenseBonuses(bestiaryPack);
 function getView(game, player, difficulty) {
     return {
         hand: game.hands[player], player, goal: LANTERN_GOAL, difficulty, pack: game.pack, defenseBonuses: bonuses, wind: game.wind,
+        keepsakes: game.keepsakes, calls: game.calls[player],
         lanterns: Object.fromEntries(stats.map(stat => [stat, game.lanterns[stat]?.owner ?? null])),
-        hiddenCards: game.pack.filter(card => !game.played.includes(card) && !game.hands[player].includes(card))
+        hiddenCards: game.pack.filter(card => card !== game.attack?.helper && !game.played.includes(card) && !game.hands[player].includes(card))
     };
 }
 
@@ -31,12 +32,15 @@ function playGame(levels, onDuel = () => {}) {
     while (!game.isOver) {
         const { windTurner } = game;
         if (windTurner) game.turnWind(chooseWind(getView(game, windTurner, levels[windTurner])));
+        const gift = game.pendingKeepsake;
+        if (gift) game.giveKeepsake(chooseKeepsakeHeir(getView(game, gift.player, levels[gift.player]), gift.stat));
         const { attacker } = game;
         const defender = getRival(attacker);
-        const { card, stat } = chooseAttack(getView(game, attacker, levels[attacker]));
-        game.declareAttack(card, stat);
-        const answer = chooseAnswer({ ...getView(game, defender, levels[defender]), stat, hiddenCardTypes: card.types });
-        onDuel(game.answerAttack(answer));
+        const { card, stat, helper } = chooseAttack(getView(game, attacker, levels[attacker]));
+        game.declareAttack(card, stat, helper);
+        const answer = chooseAnswer({ ...getView(game, defender, levels[defender]), stat, hiddenCardTypes: card.types,
+            attackBonus: game.getShownBonus(card, stat, helper) });
+        onDuel(game.answerAttack(answer.card, answer.helper));
     }
     return game;
 }

@@ -759,6 +759,8 @@ body {
 .badge[data-state="attack"],
 .badge[data-state="answer"],
 .badge[data-state="wind"],
+.badge[data-state="keepsake"],
+.badge[data-state="helper"],
 .badge[data-state="won"]       { background: var(--mint);  color: var(--ink); }
 .badge[data-state="opponent"]  { background: #b48cff;      color: var(--ink); }
 .badge[data-state="resolving"],
@@ -838,6 +840,63 @@ body {
     font-size: 0.95rem;
     line-height: 1;
 }
+
+/* ---- Keepsakes and helpers ---- */
+.stat-bonus {
+    margin-left: 0.15rem;
+    padding: 0 0.15rem;
+    border-radius: 4px;
+    background: var(--amber);
+    color: var(--ink);
+    font-size: 0.72em;
+}
+
+.hand-card { position: relative; }
+.hand-card.helping { outline: 4px solid var(--amber); }
+
+.hand-pick {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    box-shadow: inset 0 0 0 4px var(--amber);
+    cursor: pointer;
+}
+
+.hand-pick:hover { background: #ffc83d40; }
+.hand-pick:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.hand-note {
+    position: absolute;
+    top: 3.6rem;
+    left: 50%;
+    padding: 0.25rem 0.5rem;
+    border: 2px solid var(--ink);
+    border-radius: 7px;
+    background: var(--amber);
+    color: var(--ink);
+    font-family: var(--pixel-font);
+    font-size: 1rem;
+    line-height: 1;
+    transform: translateX(-50%);
+}
+
+.duel-card { position: relative; }
+
+.duel-helper {
+    position: absolute;
+    right: -6px;
+    bottom: 1.7rem;
+    width: 46%;
+    border: 3px solid var(--ink);
+    border-radius: 8px;
+    background: var(--amber);
+    overflow: hidden;
+}
+
+.duel-helper img { display: block; width: 100%; image-rendering: pixelated; }
 
 /* ---- Lanterns ---- */
 .lantern-panel {
@@ -1211,6 +1270,7 @@ body {
     .hand-card { position: relative; gap: 3px; padding: 3px; border-width: 3px; border-radius: 10px; }
     .hand-card > img { height: 4rem; border-width: 2px; }
     .creature-label { justify-content: center; height: 2.3rem; min-height: 0; padding: 0.1rem; font-size: min(0.92rem, 3.8vw); text-align: center; }
+    .hand-note { top: 2.7rem; padding: 0.15rem 0.3rem; font-size: 0.9rem; }
     /* The names need the whole line, so the element goes on the picture */
     .creature-label .type-icons { position: absolute; top: calc(6.3rem - 8px); right: 7px; }
     .creature-label .type-icons img { width: 22px; border-color: var(--ink); }
@@ -1219,12 +1279,14 @@ body {
     .stat-name { font-size: min(0.75rem, 3.1vw); }
     .stat-lantern { position: static; flex: none; width: 8px; height: 8px; margin: 0 auto 0 0.15rem; }
     .stat-value { font-size: 1rem; }
+    .stat-value:has(.stat-bonus) { display: grid; justify-items: end; line-height: 1; }
+    .stat-bonus { margin: 0; font-size: 0.66em; line-height: 1.1; }
 }
 
-/* The wind can add a line to the notes */
+/* The modes can add a line to the notes */
 @media (max-width: 600px) and (max-height: 720px) and (orientation: portrait) {
-    .table:has(.wind:not([hidden])) .log { gap: 0; font-size: 0.7rem; }
-    .table:has(.wind:not([hidden])) .round-message:first-child { font-size: 0.8rem; }
+    .table:not([data-mode="classic"]) .log { gap: 0; font-size: 0.7rem; }
+    .table:not([data-mode="classic"]) .round-message:first-child { font-size: 0.8rem; }
 }
 
 @media (max-width: 380px) and (orientation: portrait) {
@@ -1298,7 +1360,7 @@ body {
     .turn-row { grid-template-columns: auto minmax(0, 1fr) 44px; }
     .turn-row .badge { padding-inline: 0.4rem; }
     .wind:not([hidden]) ~ .badge { gap: 0.3rem; font-size: 0.74rem; letter-spacing: 0; }
-    .table:has(.wind:not([hidden])) .log { gap: 0; font-size: 0.68rem; line-height: 1.15; }
+    .table:not([data-mode="classic"]) .log { gap: 0; font-size: 0.68rem; line-height: 1.15; }
     .wind-options small { display: none; }
     .duel .wind-options .primary-action { font-size: 0.85rem; }
     .wind-bonus { position: static; }
@@ -1318,6 +1380,9 @@ body {
     .stat { flex-direction: row; justify-content: space-between; min-height: 34px; padding: 0 0.25rem; }
     .stat-name { font-size: 0.68rem; }
     .stat-value { font-size: 0.95rem; }
+    .stat-value:has(.stat-bonus) { display: grid; justify-items: end; line-height: 1; }
+    .stat-bonus { margin: 0; font-size: 0.66em; line-height: 1.1; }
+    .hand-note { top: 2.7rem; padding: 0.15rem 0.3rem; font-size: 0.85rem; }
     .stat-lantern { position: static; flex: none; width: 8px; height: 8px; margin: 0 auto 0 0.15rem; }
 }
 

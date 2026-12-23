@@ -3,7 +3,9 @@
 ## Próxima versão
 
 - Modo Vento na vila, escolhido no menu: o cata-vento aponta para um elemento, e as criaturas dele somam 20 ao valor final. Quem perde o duelo deixa o vento onde está ou gira uma casa no círculo dos elementos. O modo Clássico continua igual.
-- No Vento na vila, o oponente Difícil usa o vento, o Normal usa metade das vezes e o Fácil gira ao acaso.
+- Modo Lembrança: a criatura que perde deixa +30, no atributo que usou, para uma companheira da mão, à escolha do dono. Cada criatura carrega uma lembrança só.
+- Modo Mutirão: duas vezes por partida, uma segunda criatura entra aberta no duelo e soma metade do valor dela. As duas saem do jogo.
+- No Vento na vila, o oponente Difícil usa o vento, o Normal usa metade das vezes e o Fácil gira ao acaso. Na Lembrança, vale o mesmo para escolher quem fica com ela. No Mutirão, o Difícil e o Normal chamam ajudantes, e o Fácil não chama.
 
 ## 1.1.0
 

@@ -50,7 +50,7 @@ test('the wind can change who wins, and the loser chooses where it goes', () => 
     const result = duel(game, 'Yeti Mão-na-Massa', 'Strength', 'Golem Boa-Praça');
     assert.equal(result.winner, 'opponent');
     assert.equal(result.battles.opponent.value, 97 + WIND_BONUS);
-    assert.equal(result.battles.opponent.windBonus, WIND_BONUS);
+    assert.equal(result.battles.opponent.bonus, WIND_BONUS);
     assert.equal(result.wind, 'Pedra');
     assert.equal(game.windTurner, 'you');
 
