@@ -1,6 +1,7 @@
 // The table: the lanterns, the two cards of the duel and your hand.
 import { elements, prefersReducedMotion } from './dom.js';
 import { playEffect } from './sound.js';
+import { getOpponentName } from './opponent.js';
 import { addTypeTip } from './typeTip.js';
 import { getHintByType, getTypeHint, formatTypes } from '../Type.js';
 import { stats, statLabels, getStatValue, getOpponentStat } from '../Stat.js';
@@ -56,7 +57,7 @@ export function updateTurnMessage(state) {
         wind: 'Escolha o vento',
         keepsake: 'Deixe a lembrança',
         helper: 'Escolha a ajudante',
-        opponent: 'O oponente está escolhendo...',
+        opponent: `O ${getOpponentName()} está escolhendo...`,
         resolving: 'Revelando a carta...',
         won: 'Duelo vencido',
         lost: 'Duelo perdido',
@@ -203,7 +204,7 @@ function createStatButton(card, stat, { owner, bonus, onChoose }) {
     if (owner) mark.dataset.owner = owner;
     button.type = 'button';
     button.disabled = !onChoose;
-    button.setAttribute('aria-label', `${card.name}, ${statLabels[stat]} ${getStatValue(card, stat)}${bonus ? ` mais ${bonus}` : ''}${owner ? `, lampião ${owner === 'you' ? 'seu' : 'do oponente'}` : ''}`);
+    button.setAttribute('aria-label', `${card.name}, ${statLabels[stat]} ${getStatValue(card, stat)}${bonus ? ` mais ${bonus}` : ''}${owner ? `, lampião ${owner === 'you' ? 'seu' : `do ${getOpponentName()}`}` : ''}`);
     button.append(createElement('span', 'stat-name', statLabels[stat]), mark, value);
     if (onChoose) button.addEventListener('click', () => onChoose(card, stat));
     return button;
@@ -256,7 +257,7 @@ export function renderHand(game, { onChoose = null, helper = null, picks = [], p
     if (document.activeElement === document.body) elements.hand.focus({ preventScroll: true });
     const [left, rivalLeft] = [game.countCards('you'), game.countCards('opponent')];
     // Helpers can leave one player with fewer cards.
-    elements.cardsLeft.innerText = left !== rivalLeft ? `Cartas: você ${left}, oponente ${rivalLeft}` : left === 1 ? 'Última carta de cada um' : `${left} cartas para cada um`;
+    elements.cardsLeft.innerText = left !== rivalLeft ? `Cartas: você ${left}, ${getOpponentName()} ${rivalLeft}` : left === 1 ? 'Última carta de cada um' : `${left} cartas para cada um`;
 }
 
 // The button that calls a helper: label is null when nobody can be called.

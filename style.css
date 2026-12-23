@@ -1361,6 +1361,12 @@ body {
     .table:not([data-mode="classic"]) .round-message:first-child { font-size: 0.8rem; }
 }
 
+/* The opponent's choices take two lines when the mode has wind and keepsakes */
+@media (max-width: 600px) and (min-height: 721px) and (orientation: portrait) {
+    .table[data-mode="festival"] .log { gap: 0; font-size: 0.75rem; }
+    .table[data-mode="festival"] .round-message:first-child { font-size: 0.85rem; }
+}
+
 @media (max-width: 380px) and (orientation: portrait) {
     .duel { grid-template-columns: 5.8rem minmax(0, 1fr) 5.8rem; }
     .duel-name { font-size: 0.8rem; }
@@ -1927,6 +1933,158 @@ body {
     .bestiary-news h2 { margin: 0; }
     .bestiary-news button { flex-basis: 6rem; font-size: 0.8rem; }
     .bestiary-news img { width: 56px; margin-bottom: 0.15rem; }
+}
+
+/* ---- Journey: the map of the village and the rival of each stop ---- */
+.open-journey {
+    display: grid;
+    gap: 0.15rem;
+    min-height: 44px;
+    padding: 0.7rem 1rem;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    background: linear-gradient(90deg, #17114a 45%, #17114a00 75%), url("img/jornada/mapa.png") 100% 66% / 62% auto;
+    box-shadow: 0 5px 0 var(--ink);
+    color: #fff;
+    text-align: left;
+    image-rendering: pixelated;
+    cursor: pointer;
+}
+
+.open-journey-title {
+    color: var(--amber);
+    font-family: var(--pixel-font);
+    font-size: 1.5rem;
+    line-height: 1.1;
+}
+
+.open-journey-summary { font-size: 0.9rem; line-height: 1.3; }
+
+.open-journey:hover { filter: brightness(1.15); }
+.open-journey:focus-visible,
+.journey-stop:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.journey { gap: 0.8rem; }
+.journey[hidden] { display: none; }
+
+.journey-map {
+    position: relative;
+    aspect-ratio: 240 / 150;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 5px 0 var(--ink);
+}
+
+.journey-map img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+}
+
+.journey-map img[hidden] { display: none; }
+.journey-light { animation: journey-light-in 0.8s steps(5) both; }
+.journey-festival,
+.journey-map.complete .journey-light:not(.journey-festival) { display: none; }
+.journey-map.complete .journey-festival { display: block; }
+
+@keyframes journey-light-in { from { opacity: 0; } }
+
+.journey-stop {
+    --glass: #150c2b;
+    --flame: #4b3a85;
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+}
+
+.journey-stop svg { width: 26px; overflow: visible; shape-rendering: crispEdges; filter: drop-shadow(0 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)); }
+.journey-stop[data-state="won"] { --glass: #ff9d2e; --flame: #fff6c4; }
+.journey-stop[data-state="won"] svg { filter: drop-shadow(0 0 5px #ffb52e); }
+.journey-stop[data-state="locked"] { opacity: 0.6; cursor: default; }
+.journey-stop[data-state="next"] svg { animation: journey-next 1.2s steps(4) infinite alternate; }
+.journey-stop[aria-current]::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border: 3px solid #fff;
+    border-radius: 10px;
+    box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink);
+}
+
+@keyframes journey-next { to { transform: translateY(-5px); } }
+
+.journey-side { display: grid; gap: 0.8rem; }
+
+.journey-rival {
+    --type-ink: #506276;
+    display: grid;
+    grid-template-columns: clamp(96px, 28%, 176px) minmax(0, 1fr);
+    column-gap: 0.8rem;
+    row-gap: 0.5rem;
+    align-items: center;
+    padding: 0.7rem;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: #f7eed4;
+    box-shadow: 0 4px 0 var(--ink);
+    color: var(--ink);
+}
+
+.journey-rival[data-type="Fogo"]   { --type-ink: #9c3a1e; }
+.journey-rival[data-type="Gelo"]   { --type-ink: #2a6485; }
+.journey-rival[data-type="Mata"]   { --type-ink: #3d6a36; }
+.journey-rival[data-type="Pedra"]  { --type-ink: #66593f; }
+.journey-rival[data-type="Raio"]   { --type-ink: #86590c; }
+.journey-rival[data-type="Sombra"] { --type-ink: #56407f; }
+
+.journey-art {
+    width: 100%;
+    border: 3px solid var(--type-ink);
+    border-radius: 6px;
+    image-rendering: pixelated;
+}
+
+.journey-place { color: var(--type-ink); font-size: 0.85rem; font-weight: 700; line-height: 1.3; }
+.journey-rival[data-outcome="win"] .journey-place { color: #1c7a4c; }
+.journey-rival[data-outcome="loss"] .journey-place { color: #b3303a; }
+
+.journey-names h3 {
+    font-family: var(--pixel-font);
+    font-size: 1.6rem;
+    font-weight: 400;
+    line-height: 1.05;
+}
+
+.journey-tags { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.3rem; font-size: 0.9rem; font-weight: 650; }
+.journey-tags img { width: 26px; border-radius: 4px; image-rendering: pixelated; }
+.journey-speech, .journey-rules { grid-column: 1 / -1; line-height: 1.4; }
+.journey-speech { font-size: 1rem; }
+.journey-rules { padding-top: 0.5rem; border-top: 2px dashed #0003; font-size: 0.85rem; }
+
+/* Wide screens: the map at the left of the rival */
+@media (min-width: 540px) and (orientation: landscape) {
+    .app-shell:has(.journey:not([hidden])) { width: min(100%, 68rem); }
+    .journey:not([hidden]) { display: grid; grid-template-columns: 1.3fr 1fr; align-items: start; }
+    .journey > .menu-heading-row { grid-column: 1 / -1; }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+    .journey-speech { font-size: 0.9rem; }
+    .open-journey { grid-template-columns: auto 1fr; align-items: center; gap: 1rem; padding-block: 0.3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .journey-light, .journey-stop svg { animation: none !important; }
 }
 
 /* ---- Sound buttons: in the menu, on the table, in the book and in the cutscenes ---- */

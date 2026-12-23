@@ -4,7 +4,7 @@
 import { bestiaryPack, cardCatalog } from './CardData.js';
 import { stats, calculateDefenseBonuses, calculateBattleValue, getOpponentStat } from './Stat.js';
 import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY, chooseAttack, chooseAnswer, chooseWind, chooseKeepsakeHeir } from './OpponentAI.js';
-import { DEFAULT_GAME_MODE, isGameMode } from './Modes.js';
+import { DEFAULT_GAME_MODE, hasRule, isGameMode } from './Modes.js';
 import { getNextWind, getWindBonus, getWindOptions } from './Wind.js';
 import { getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
 import { HELPER_CALLS, canCallHelper, getHelperBonus } from './Helper.js';
@@ -26,13 +26,13 @@ const noCalls = { you: 0, opponent: 0 };
 
 // What each mode saves. Games saved before a mode existed don't have its fields.
 function isValidWind({ mode, wind = null, windTurner = null }) {
-    if (mode !== 'wind') return wind === null && windTurner === null;
+    if (!hasRule(mode, 'wind')) return wind === null && windTurner === null;
     return elementCircle.includes(wind) && (windTurner === null || players.includes(windTurner));
 }
 
 function areValidKeepsakes({ mode, keepsakes = {}, pendingKeepsake = null, hands, played }) {
     const entries = Object.entries(keepsakes ?? {});
-    if (mode !== 'keepsake') return !entries.length && pendingKeepsake === null;
+    if (!hasRule(mode, 'keepsake')) return !entries.length && pendingKeepsake === null;
     const held = players.flatMap(player => hands[player]);
     return entries.every(([name, stat]) => held.includes(name) && stats.includes(stat)) &&
         (pendingKeepsake === null || (players.includes(pendingKeepsake.player) && stats.includes(pendingKeepsake.stat) &&
@@ -40,13 +40,13 @@ function areValidKeepsakes({ mode, keepsakes = {}, pendingKeepsake = null, hands
 }
 
 function areValidHelpers({ mode, calls = noCalls, attack, attacker, hands }) {
-    if (!players.every(player => isCount(calls?.[player]) && calls[player] <= (mode === 'helpers' ? HELPER_CALLS : 0))) return false;
+    if (!players.every(player => isCount(calls?.[player]) && calls[player] <= (hasRule(mode, 'helpers') ? HELPER_CALLS : 0))) return false;
     const helper = attack?.helper ?? null;
     return helper === null || (calls[attacker] > 0 && helper !== attack.card && hands[attacker].includes(helper));
 }
 
 // Helpers each player already called.
-const countHelpers = ({ mode, calls }, player) => mode === 'helpers' ? HELPER_CALLS - calls[player] : 0;
+const countHelpers = ({ mode, calls }, player) => hasRule(mode, 'helpers') ? HELPER_CALLS - calls[player] : 0;
 
 export function isValidSavedGame(saved) {
     if (saved?.version !== SAVE_VERSION || !players.includes(saved.attacker) ||
@@ -104,7 +104,7 @@ export class Game {
         this.keepsakes = {};
         this.pendingKeepsake = null;
         // In the helpers mode, how many each player can still call.
-        const calls = mode === 'helpers' ? HELPER_CALLS : 0;
+        const calls = hasRule(mode, 'helpers') ? HELPER_CALLS : 0;
         this.calls = { you: calls, opponent: calls };
         this.defenseBonuses = calculateDefenseBonuses(this.pack);
     }
@@ -163,19 +163,27 @@ export class Game {
         };
     }
 
-    // Shuffles the pack and deals the same number of cards to each player.
-    deal() {
-        const cards = [...this.pack];
+    #shuffle(list) {
+        const cards = [...list];
         for (let i = cards.length - 1; i > 0; i--) {
             const j = Math.floor(this.random() * (i + 1));
             [cards[i], cards[j]] = [cards[j], cards[i]];
         }
-        const size = Math.min(DECK_SIZE, Math.floor(cards.length / 2));
-        players.forEach((player, i) => {
-            this.decks[player] = cards.slice(size * i, size * (i + 1));
+        return cards;
+    }
+
+    // Shuffles the pack and deals the same number of cards to each player.
+    // chosen: cards that are sure to be in a player's deck; the pack completes it.
+    deal(chosen = {}) {
+        const size = Math.min(DECK_SIZE, Math.floor(this.pack.length / 2));
+        const isChosen = card => players.some(player => chosen[player]?.includes(card));
+        const others = this.#shuffle(this.pack.filter(card => !isChosen(card)));
+        players.forEach(player => {
+            const own = (chosen[player] ?? []).slice(0, size);
+            this.decks[player] = this.#shuffle([...own, ...others.splice(0, size - own.length)]);
             this.hands[player] = this.decks[player].splice(-HAND_SIZE);
         });
-        if (this.mode === 'wind') this.wind = elementCircle[Math.floor(this.random() * elementCircle.length)];
+        if (hasRule(this.mode, 'wind')) this.wind = elementCircle[Math.floor(this.random() * elementCircle.length)];
     }
 
     // Creatures holding a player's lanterns, starting with the last one lit.
@@ -331,7 +339,7 @@ export class Game {
             if (winner) this.windTurner = getRival(winner);
             else this.wind = getNextWind(wind);
         }
-        if (this.mode === 'keepsake' && winner && !this.isOver) {
+        if (hasRule(this.mode, 'keepsake') && winner && !this.isOver) {
             const loser = getRival(winner);
             if (getKeepsakeHeirs(this.hands[loser], this.keepsakes).length) {
                 this.pendingKeepsake = { player: loser, stat: usedStats[loser], card: cards[loser] };

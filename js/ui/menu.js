@@ -1,7 +1,7 @@
 // The menu: mode, opponent level, the resume button and the last game's result.
 import { elements, getElement } from './dom.js';
 import { playEffect } from './sound.js';
-import { gameModes, isGameMode, DEFAULT_GAME_MODE } from '../Modes.js';
+import { gameModes, getMode, DEFAULT_GAME_MODE, JOURNEY_PRIZE_MODE } from '../Modes.js';
 import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY } from '../OpponentAI.js';
 
 const DIFFICULTY_KEY = 'bestiario-de-brisalume:dificuldade';
@@ -14,6 +14,7 @@ const difficultyDescriptions = {
 const difficultyInputs = document.querySelectorAll('input[name="difficulty"]');
 let opponentDifficulty = DEFAULT_OPPONENT_DIFFICULTY;
 let gameMode = DEFAULT_GAME_MODE;
+let isPrizeOpen = false;
 
 export function getOpponentDifficulty() {
     return opponentDifficulty;
@@ -31,9 +32,15 @@ export function getGameMode() {
 }
 
 export function setGameMode(id) {
-    gameMode = isGameMode(id) ? id : DEFAULT_GAME_MODE;
+    gameMode = getMode(id) && (id !== JOURNEY_PRIZE_MODE || isPrizeOpen) ? id : DEFAULT_GAME_MODE;
     document.querySelectorAll('input[name="mode"]').forEach(input => { input.checked = input.value === gameMode; });
-    getElement('mode-description').innerText = gameModes.find(mode => mode.id === gameMode).description;
+    getElement('mode-description').innerText = getMode(gameMode).description;
+}
+
+// The mode that the end of the journey opens.
+export function openPrizeMode() {
+    isPrizeOpen = true;
+    document.querySelector(`input[name="mode"][value="${JOURNEY_PRIZE_MODE}"]`).parentElement.hidden = false;
 }
 
 function readChoice(key) {
@@ -52,13 +59,14 @@ function storeChoice(key, value) {
     }
 }
 
-export function setupModePicker() {
+export function setupModePicker(isJourneyComplete) {
     getElement('mode-description').before(...gameModes.map(({ id, name }) => {
         const label = document.createElement('label');
         const input = document.createElement('input');
         const text = document.createElement('span');
         Object.assign(input, { type: 'radio', name: 'mode', value: id });
         text.textContent = name;
+        label.hidden = id === JOURNEY_PRIZE_MODE;
         label.append(input, text);
         input.addEventListener('change', () => {
             setGameMode(id);
@@ -67,6 +75,7 @@ export function setupModePicker() {
         });
         return label;
     }));
+    if (isJourneyComplete) openPrizeMode();
     setGameMode(readChoice(MODE_KEY));
 }
 
@@ -83,8 +92,14 @@ export function setResumeVisible(visible) {
     elements.resumeButton.hidden = !visible;
 }
 
-export function showGameResult(outcome) {
+// Without an outcome, clears the message of the last game.
+export function showGameResult(outcome = null) {
     const resultMessage = getElement('result-message');
+    if (!outcome) {
+        delete resultMessage.dataset.outcome;
+        resultMessage.innerText = '';
+        return;
+    }
     resultMessage.dataset.outcome = outcome;
     resultMessage.innerText = {
         win: 'Você venceu a partida!',

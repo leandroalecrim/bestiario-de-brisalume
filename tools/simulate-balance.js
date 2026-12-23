@@ -2,15 +2,17 @@
 // Balance report for the rules: how often each stat and each creature win, how
 // the opponent levels compare and how long games last.
 // Usage: node tools/simulate-balance.js [games-per-matchup] [mode]
+//        node tools/simulate-balance.js [games-per-matchup] journey
 import { bestiaryPack } from '../js/CardData.js';
 import { stats, calculateDefenseBonuses } from '../js/Stat.js';
 import { opponentDifficulties, getDuelScore, chooseAttack, chooseAnswer, chooseWind, chooseKeepsakeHeir } from '../js/OpponentAI.js';
 import { Game, LANTERN_GOAL, getRival, players } from '../js/GameEngine.js';
 import { elementCircle } from '../js/Type.js';
+import { getChosenCards, journeyStops } from '../js/Journey.js';
 import { DEFAULT_GAME_MODE, gameModes, isGameMode } from '../js/Modes.js';
 const GAMES = Number(process.argv[2]) || 1000;
 const mode = process.argv[3] ?? DEFAULT_GAME_MODE;
-if (!isGameMode(mode)) throw new Error(`Unknown mode. Use one of: ${gameModes.map(({ id }) => id).join(', ')}`);
+if (mode !== 'journey' && !isGameMode(mode)) throw new Error(`Unknown mode. Use journey or one of: ${gameModes.map(({ id }) => id).join(', ')}`);
 
 const percent = (part, total) => Math.round(100 * part / total);
 const bonuses = calculateDefenseBonuses(bestiaryPack);
@@ -26,9 +28,10 @@ function getView(game, player, difficulty) {
 }
 
 // Plays a whole game with a level for each player, through the page's engine.
-function playGame(levels, onDuel = () => {}) {
-    const game = new Game({ mode });
-    game.deal();
+// chosen: cards that are sure to be in a player's deck.
+function playGame(levels, onDuel = () => {}, { gameMode = mode, chosen } = {}) {
+    const game = new Game({ mode: gameMode });
+    game.deal(chosen);
     while (!game.isOver) {
         const { windTurner } = game;
         if (windTurner) game.turnWind(chooseWind(getView(game, windTurner, levels[windTurner])));
@@ -43,6 +46,17 @@ function playGame(levels, onDuel = () => {}) {
         onDuel(game.answerAttack(answer.card, answer.helper));
     }
     return game;
+}
+
+if (mode === 'journey') {
+    console.log('Player win rate (%) at each stop · player plays like easy · normal · hard');
+    for (const stop of journeyStops) {
+        const rates = opponentDifficulties.map(you => percent(Array.from({ length: GAMES }, () =>
+            playGame({ you, opponent: stop.difficulty }, undefined, { gameMode: stop.mode, chosen: getChosenCards(stop) }))
+            .filter(game => game.outcome === 'win').length, GAMES));
+        console.log(`  ${stop.place} (${stop.mode}, ${stop.difficulty}): ${rates.join(' · ')}`);
+    }
+    process.exit();
 }
 
 console.log(`${mode} · ${bestiaryPack.length} cards · defense bonus ${JSON.stringify(bonuses)}`);

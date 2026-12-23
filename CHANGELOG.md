@@ -2,6 +2,8 @@
 
 ## Próxima versão
 
+- Jornada por Brisalume: os lampiões se apagaram, e um mapa da vila leva a seis rivais, um por elemento, cada um em um lugar, com falas próprias, um modo e um nível. Cada rival joga com todas as criaturas do elemento dele. Vencer acende o lampião do lugar no mapa, abre a página do rival no Bestiário e libera o próximo. O progresso fica salvo.
+- O desafio final junta os três modos especiais na mesma partida, com os cinco rivais vencidos no seu baralho, e tem uma cena própria. Depois dele, essa mistura vira o modo Festa, no menu.
 - Modo Vento na vila, escolhido no menu: o cata-vento aponta para um elemento, e as criaturas dele somam 20 ao valor final. Quem perde o duelo deixa o vento onde está ou gira uma casa no círculo dos elementos. O modo Clássico continua igual.
 - Modo Lembrança: a criatura que perde deixa +30, no atributo que usou, para uma companheira da mão, à escolha do dono. Cada criatura carrega uma lembrança só.
 - Modo Mutirão: duas vezes por partida, uma segunda criatura entra aberta no duelo e soma metade do valor dela. As duas saem do jogo.

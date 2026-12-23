@@ -227,3 +227,29 @@ test('invalid saved games are rejected', () => {
         assert.equal(Game.fromSavedGame(saved), null);
     }
 });
+
+test('the festival mode has wind, keepsakes and helpers, and its saves are valid all along', () => {
+    for (let round = 0; round < 60; round++) {
+        const game = new Game({ mode: 'festival', difficulty: 'hard' });
+        game.deal();
+        assert.ok(game.wind);
+        assert.deepEqual(game.calls, { you: 2, opponent: 2 });
+        while (!game.isOver) {
+            assert.ok(isValidSavedGame(JSON.parse(JSON.stringify(game.toSavedGame()))));
+            if (game.windTurner) {
+                game.turnWind(game.wind);
+                assert.ok(isValidSavedGame(game.toSavedGame()));
+            }
+            if (game.pendingKeepsake) {
+                const { player } = game.pendingKeepsake;
+                game.giveKeepsake(game.hands[player].find(card => !game.keepsakes[card.name]));
+                assert.equal(game.pendingKeepsake, null);
+            }
+            const rival = game.attacker === 'you' ? 'opponent' : 'you';
+            const [card, helper] = game.hands[game.attacker];
+            game.declareAttack(card, 'Magic', game.canCallHelper(game.attacker) ? helper : null);
+            assert.ok(isValidSavedGame(JSON.parse(JSON.stringify(game.toSavedGame()))));
+            game.answerAttack(game.hands[rival][0]);
+        }
+    }
+});

@@ -1,10 +1,11 @@
 // The middle of the table: the score between the two cards and the notes.
 import { elements } from './dom.js';
+import { getOpponentName } from './opponent.js';
 import { formatTypes, formatMultiplier } from '../Type.js';
 import { statLabels } from '../Stat.js';
 import { players, getRival } from '../GameEngine.js';
 
-const owners = { you: 'Você', opponent: 'Oponente' };
+const getOwner = player => player === 'you' ? 'Você' : `O ${getOpponentName()}`;
 
 export function addLog(message) {
     const logElement = document.createElement('span');
@@ -31,7 +32,7 @@ function showScore(player, stat, value) {
     const score = document.createElement('strong');
     const label = document.createElement('span');
     score.textContent = value ?? '?';
-    score.setAttribute('aria-label', `${owners[player]}: ${value ?? 'ainda escondido'}`);
+    score.setAttribute('aria-label', `${getOwner(player)}: ${value ?? 'ainda escondido'}`);
     label.textContent = statLabels[stat];
     (player === 'you' ? elements.yourScore : elements.opponentScore).replaceChildren(score, label);
 }
@@ -46,16 +47,16 @@ function getLanternMessage({ winner, stats, lantern, stolen }, newWind) {
     if (!winner && newWind) return `Empate: nenhum lampião se acende, e o vento anda para ${newWind}.`;
     if (!winner) return 'Empate: nenhum lampião se acende, e o ataque muda de lado.';
     const name = statLabels[stats[winner]];
-    if (!lantern) return `O lampião de ${name} já era ${winner === 'you' ? 'seu' : 'do oponente'}.`;
-    const subject = winner === 'you' ? 'Você' : 'O oponente';
-    return `${subject} ${stolen ? 'tomou' : 'acendeu'} o lampião de ${name}.`;
+    if (!lantern) return `O lampião de ${name} já era ${winner === 'you' ? 'seu' : `do ${getOpponentName()}`}.`;
+    return `${getOwner(winner)} ${stolen ? 'tomou' : 'acendeu'} o lampião de ${name}.`;
 }
 
 // How the notes call what each mode adds.
 const bonusNames = {
     wind: ['Vento', 'do vento'],
     keepsake: ['Lembrança', 'da lembrança'],
-    helpers: ['Ajuda', 'da ajudante']
+    helpers: ['Ajuda', 'da ajudante'],
+    festival: ['Bônus', 'de bônus']
 };
 
 export function showDuelResult(result, { mode, wind: newWind }) {
