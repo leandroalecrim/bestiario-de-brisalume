@@ -106,6 +106,19 @@ def emblema():
     a = Art(np.where((X+Y) % 6 < 3, .8, 1.2)); pinwheel(a, 24, 24, 21, 2.9, 1.9, 8); a.ink(ell(24, 24, 1.6, 1.6), 0); a.halo()
     return a.save('emblema', [(24,12,56),(96,56,168),(248,176,56),(255,248,216)])
 
+def icone_do_aplicativo(tam, r):
+    """O cata-vento em uma tela maior, para a tela inicial do celular. r é o raio das pás.
+    As cores são lisas, porque o pontilhado vira ruído quando o ícone encolhe."""
+    global W, H, X, Y
+    W, H = tam, tam; Y, X = np.mgrid[0:H, 0:W].astype(float); c = tam/2
+    a = Art(np.full((H, W), 1.)); pinwheel(a, c, c, r, 3, 2, 8); a.ink(ell(c, c, 1.6, 1.6), 0); a.halo()
+    return Image.fromarray(np.array([(24,12,56),(96,56,168),(248,176,56),(255,248,216)], 'uint8')[a.c.astype(int)])
+
+def aplicativo():
+    """nome: (lado da arte, raio, ampliação). O recortável cabe no círculo do Android."""
+    for nome, (tam, r, vezes) in {'icone-180': (60, 26, 3), 'icone-192': (64, 28, 3), 'icone-512': (64, 28, 8), 'icone-recortavel-512': (64, 22, 8)}.items():
+        icone_do_aplicativo(tam, r).resize((tam*vezes, tam*vezes), Image.NEAREST).save(f'{raiz}/app/{nome}.png')
+
 # Peças das cutscenes. Saem em 4 tons de cinza, do mais escuro ao mais claro, e
 # js/cutscene/ troca os tons pela paleta de cada cena. A cena tem 160x96.
 CINZAS = [(0,0,0),(85,85,85),(170,170,170),(255,255,255)]
@@ -236,11 +249,12 @@ def criatura(nome):
     Image.fromarray(pixel.recorte(arte, corpo)).save(f'{raiz}/criaturas/recortes/{slug(nome)}.png')
 
 if __name__ == '__main__':
-    for pasta in ('criaturas/recortes', 'cenas', 'jornada', 'lugares', 'selos'): os.makedirs(os.path.join(raiz, pasta), exist_ok=True)
+    for pasta in ('criaturas/recortes', 'cenas', 'jornada', 'lugares', 'selos', 'app'): os.makedirs(os.path.join(raiz, pasta), exist_ok=True)
     for pasta, artes in (('elementos', ELEMENTOS), ('', [emblema])):
         out = os.path.join(raiz, pasta)
         for arte in artes: assert len(arte().getcolors()) <= 4, arte.__name__
     for nome, cena in CENAS.items(): cena().save(f'{raiz}/cenas/{nome}.png')
+    aplicativo()
     jornada()
     passeio()
     conquistas()

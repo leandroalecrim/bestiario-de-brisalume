@@ -9,6 +9,10 @@
     <title>Bestiário de Brisalume</title>
     <meta name="description" content="Jogo de cartas com criaturas de fantasia: vença duelos e acenda os lampiões da vila.">
     <link rel="icon" href="img/emblema.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="img/app/icone-180.png">
+    <meta name="apple-mobile-web-app-title" content="Brisalume">
+    <meta name="theme-color" content="#1b1038">
 </head>
 
 <body>
@@ -224,6 +228,8 @@
                 <div id="seal-news-list" class="bestiary-news-pages"></div>
             </section>
 
+            <button id="update-game" class="primary-action update-game" type="button" hidden>Atualizar para a versão nova</button>
+
             <button id="resume-game" class="primary-action resume-game" type="button" hidden>
                 Continuar partida salva
             </button>
@@ -314,6 +320,7 @@
                     </div>
                 </details>
                 <button id="open-tutorial" class="open-tutorial" type="button">Partida guiada</button>
+                <button id="install-app" class="open-tutorial" type="button" hidden>Instalar</button>
             </div>
         </main>
 
