@@ -3,6 +3,7 @@
 // the tests and the balance simulator use it.
 import { bestiaryPack } from './CardData.js';
 import { DECK_SIZE } from './GameEngine.js';
+import { getPlace } from './Places.js';
 import * as SavedGameStore from './SavedGameStore.js';
 
 // Each stop has its rival, by the name of its card, and the game played there.
@@ -11,42 +12,42 @@ import * as SavedGameStore from './SavedGameStore.js';
 // win: when you beat the rival; loss: when you don't.
 export const journeyStops = [
     {
-        id: 'ponte', place: 'Ponte do Rio', rival: 'Golem Boa-Praça', nickname: 'Golem', mode: 'classic', difficulty: 'easy',
+        id: 'ponte', place: getPlace('ponte').name, rival: 'Golem Boa-Praça', nickname: 'Golem', mode: 'classic', difficulty: 'easy',
         prologue: 'Bom dia! Ou boa noite: os lampiões se apagaram e perdi a noção da hora. Se me vencer, reacendo o da ponte.',
         retry: 'Você voltou! Os peixes apostaram que voltaria.',
         win: 'Que beleza, a ponte acendeu! Quem levou o fogo dos lampiões passou por aqui tremendo. Pergunte ao Cogumelo, ele recebe visita de todo mundo.',
         loss: 'Foi por pouco! Sente aí na mureta, descanse e tente outra vez.'
     },
     {
-        id: 'mata', place: 'Clareira da Mata', rival: 'Cogumelo Sem Sossego', nickname: 'Cogumelo', mode: 'helpers', difficulty: 'easy',
+        id: 'mata', place: getPlace('mata').name, rival: 'Cogumelo Sem Sossego', nickname: 'Cogumelo', mode: 'helpers', difficulty: 'easy',
         prologue: 'Mais visita? Já tem uma fila de ajudantes na minha porta. Pois chame os seus também, e vamos acabar logo com isso.',
         retry: 'De novo? Eu me mudei para cá para ficar sozinho, sabia?',
         win: 'Pronto, luz acesa e silêncio. O ladrão pediu conselho sobre dormir quentinho e voou para os lados do moinho. Feche a clareira ao sair.',
         loss: 'Volte amanhã. Ou melhor, não volte.'
     },
     {
-        id: 'moinho', place: 'Moinho de Vento', rival: 'Grifo Zonzo', nickname: 'Grifo', mode: 'wind', difficulty: 'normal',
+        id: 'moinho', place: getPlace('moinho').name, rival: 'Grifo Zonzo', nickname: 'Grifo', mode: 'wind', difficulty: 'normal',
         prologue: 'Opa, vocês três vieram me desafiar? Cuidado com o vento: aqui ele muda de ideia mais rápido do que eu.',
         retry: 'Voltaram os três! Fiquem parados, por favor, que a sala já gira sozinha.',
         win: 'O lampião acendeu! Os dois lampiões, aliás. Vi um vulto de cachecol passar voando. O Fantasma do sótão costura cachecóis, vá lá.',
         loss: 'Ganhei? De qual de vocês?'
     },
     {
-        id: 'sotao', place: 'Sótão da Casa Velha', rival: 'Fantasma Remendado', nickname: 'Fantasma', mode: 'keepsake', difficulty: 'normal',
+        id: 'sotao', place: getPlace('sotao').name, rival: 'Fantasma Remendado', nickname: 'Fantasma', mode: 'keepsake', difficulty: 'normal',
         prologue: 'Buuu! Desculpe, é o costume. Cada caixa daqui guarda uma lembrança, e as minhas criaturas não esquecem uma derrota.',
         retry: 'Buuu de novo! Guardei a nossa última partida em uma caixa, com etiqueta e tudo.',
         win: 'Você me deixou sem lençol! O cachecol azul fui eu que fiz, sim. Foi encomenda da padaria, para um inquilino que vive com frio.',
         loss: 'Vou bordar esta vitória no lençol. Ponto cruz, bem discreto.'
     },
     {
-        id: 'padaria', place: 'Padaria da Serra', rival: 'Yeti Mão-na-Massa', nickname: 'Yeti', mode: 'classic', difficulty: 'hard',
+        id: 'padaria', place: getPlace('padaria').name, rival: 'Yeti Mão-na-Massa', nickname: 'Yeti', mode: 'classic', difficulty: 'hard',
         prologue: 'Inquilino? Que inquilino? O barulho na chaminé é o pão crescendo. Aqui não tem truque, só massa e músculo.',
         retry: 'Quer mais? Saiu outra fornada fria agora mesmo.',
         win: 'Está bem, eu conto! O Dragão mora na minha chaminé e juntou o fogo dos lampiões para se esquentar. Suba, mas suba com jeitinho.',
         loss: 'Amassado! Leve um pão para a viagem e coma antes que derreta.'
     },
     {
-        id: 'chamine', place: 'Alto da Chaminé', rival: 'Dragão Friorento', nickname: 'Dragão', mode: 'festival', difficulty: 'hard',
+        id: 'chamine', place: getPlace('chamine').name, rival: 'Dragão Friorento', nickname: 'Dragão', mode: 'festival', difficulty: 'hard',
         prologue: 'A-atchim! Fui eu, e daí? Aqui em cima venta, lembro de cada inverno e chamei a família. Você trouxe a vila toda? Ótimo, vai faltar cobertor!',
         retry: 'Fecha a janela! Ah, não tem janela. Então feche a boca e jogue.',
         win: 'Tome, leve o fogo de volta... Como assim, posso ir à festa? E sentar perto da fogueira? Por que ninguém me convidou antes?',

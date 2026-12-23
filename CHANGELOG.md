@@ -2,6 +2,8 @@
 
 ## Próxima versão
 
+- Modo Passeio pela vila, escolhido no menu: a partida fica três duelos em cada um dos seis lugares de Brisalume. O elemento do lugar soma 10 ao valor final, e o oposto no círculo dos elementos perde 10. O próximo lugar fica sempre à vista. Cada lugar tem um cenário próprio na mesa e uma música própria. O oponente usa os lugares ao planejar, no Difícil e em metade das vezes no Normal.
+- O selo Trevo de Quatro Modos continua pedindo os mesmos quatro modos.
 - Partida guiada: a Gosma Enxerida ensina as regras em uma partida de verdade. Os quatro primeiros duelos mostram os lampiões, os elementos, a dica da carta fechada e como tomar um lampião. O resto é livre, contra o oponente Fácil. O jogo convida quem abre pela primeira vez, e o botão Partida guiada, no menu, repete quando quiser. Dá para sair a qualquer momento, e uma partida salva continua guardada. Só a primeira vitória abre páginas do Bestiário.
 
 ## 1.2.0

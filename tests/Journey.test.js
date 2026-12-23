@@ -27,9 +27,11 @@ test('each stop has a rival of its own element, a known mode and level, and its 
     });
 });
 
-test('the journey uses every mode, and the last stop has the rules of all of them', () => {
-    assert.deepEqual(new Set(journeyStops.map(({ mode }) => mode)), new Set(gameModes.map(({ id }) => id)));
-    assert.deepEqual(new Set(getMode(final.mode).rules), new Set(gameModes.flatMap(({ rules }) => rules)));
+test('the journey uses every mode but the stroll, and the last stop has the rules of all of them', () => {
+    // The stroll goes through the places by itself.
+    const modes = gameModes.filter(({ id }) => id !== 'stroll');
+    assert.deepEqual(new Set(journeyStops.map(({ mode }) => mode)), new Set(modes.map(({ id }) => id)));
+    assert.deepEqual(new Set(getMode(final.mode).rules), new Set(modes.flatMap(({ rules }) => rules)));
 });
 
 test('a rival plays with all the creatures of its element', () => {
