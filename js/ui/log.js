@@ -56,6 +56,7 @@ const bonusNames = {
     wind: ['Vento', 'do vento'],
     keepsake: ['Lembrança', 'da lembrança'],
     helpers: ['Ajuda', 'da ajudante'],
+    stroll: ['Lugar', 'do lugar'],
     festival: ['Bônus', 'de bônus']
 };
 
@@ -71,7 +72,7 @@ export function showDuelResult(result, { mode, wind: newWind }) {
     players.forEach(player => {
         const { source, multiplier, baseValue, bonus } = result.battles[player];
         const value = `${statLabels[result.stats[player]]} ${baseValue}`;
-        const sum = bonus ? ` +\u00a0${bonus}` : '';
+        const sum = bonus ? ` ${bonus > 0 ? '+' : '−'}\u00a0${Math.abs(bonus)}` : '';
         const change = `${value}\u00a0×\u00a0${formatMultiplier(multiplier)}${sum && `${sum} ${bonusName}`}`;
         if (source === 'type') {
             addLog(`${formatTypes(result.cards[player].types)} contra ${formatTypes(result.cards[getRival(player)].types)}: ${change}`);

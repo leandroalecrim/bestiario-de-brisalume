@@ -21,6 +21,7 @@ export const elements = {
     resumeButton: getElement('resume-game'),
     turnMessage: getElement('turn-message'),
     wind: getElement('wind'),
+    place: getElement('place'),
     windOptions: getElement('wind-options'),
     helperButton: getElement('call-helper')
 };

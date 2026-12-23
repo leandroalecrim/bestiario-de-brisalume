@@ -808,6 +808,48 @@ body {
     to { background-position-x: 114.2857%; }
 }
 
+/* ---- Places ----
+   The picture of the place is the ground of the duel. The strip above it says
+   what the place does and which one comes next. */
+.table[data-mode="stroll"] { grid-template-areas: "turn" "lanterns" "place" "duel" "hand" "left"; }
+
+.place {
+    grid-area: place;
+    display: flex;
+    align-items: center;
+    gap: 0.2rem 0.75rem;
+    margin-bottom: -0.35rem;
+    color: #fff;
+    font-family: var(--pixel-font);
+    font-size: 1.05rem;
+    line-height: 1;
+}
+
+.place[hidden] { display: none; }
+.place strong { color: var(--amber); font-size: 1.2rem; font-weight: 400; }
+.place-effects { display: flex; gap: 0.5rem; }
+.place-effect { display: flex; align-items: center; gap: 0.2rem; }
+.place-effect[data-sign="more"] { color: var(--mint); }
+.place-effect[data-sign="less"] { color: #ffb0a6; }
+.place-effect img { width: 22px; border: 1px solid var(--ink); border-radius: 4px; image-rendering: pixelated; }
+.next-place { margin-left: auto; color: #e2f6f0; text-align: right; }
+
+.table[data-mode="stroll"] .duel {
+    padding: 0.4rem;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    background: linear-gradient(#120a2659, #120a2659), var(--place) center / cover;
+    image-rendering: pixelated;
+}
+
+/* The notes stay readable over any picture */
+.table[data-mode="stroll"] .round-message {
+    justify-self: center;
+    padding: 0 0.4rem;
+    border-radius: 5px;
+    background: #120a26b3;
+}
+
 .wind-options {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -830,7 +872,7 @@ body {
 .wind-options small { flex-basis: 100%; font-size: 0.8rem; }
 .wind-options img { width: 18px; border: 1px solid var(--ink); border-radius: 4px; image-rendering: pixelated; }
 
-.wind-bonus {
+.element-bonus {
     padding: 0.15rem 0.3rem;
     border: 2px solid var(--ink);
     border-radius: 6px;
@@ -840,6 +882,8 @@ body {
     font-size: 0.95rem;
     line-height: 1;
 }
+
+.element-bonus[data-sign="less"] { background: #ff9c8f; }
 
 /* ---- Keepsakes and helpers ---- */
 .stat-bonus {
@@ -1355,6 +1399,17 @@ body {
     .stat-bonus { margin: 0; font-size: 0.66em; line-height: 1.1; }
 }
 
+/* The strip of the place takes little of the height, and the line under the hand leaves */
+@media (max-width: 600px) and (orientation: portrait) {
+    .table[data-mode="stroll"] { grid-template-areas: "turn" "lanterns" "place" "duel" "hand"; }
+    .table[data-mode="stroll"] .cards-left { display: none; }
+    .table[data-mode="stroll"] .duel { padding: 3px; border-width: 2px; }
+    .place { gap: 0.4rem; margin-block: -0.15rem -0.3rem; font-size: min(0.92rem, 3.7vw); }
+    .place strong { font-size: min(1.05rem, 4.2vw); }
+    .place-effects { gap: 0.3rem; }
+    .place-effect img { width: 18px; }
+}
+
 /* The modes can add a line to the notes */
 @media (max-width: 600px) and (max-height: 720px) and (orientation: portrait) {
     .table:not([data-mode="classic"]) .log { gap: 0; font-size: 0.7rem; }
@@ -1394,9 +1449,16 @@ body {
         grid-template-areas: "turn hand" "lanterns hand" "duel hand" "left hand";
         gap: 0.4rem 0.6rem;
     }
+    .table[data-mode="stroll"] { grid-template-areas: "turn hand" "lanterns hand" "place hand" "duel hand"; grid-template-rows: auto auto auto 1fr; }
+    .table[data-mode="stroll"] .cards-left { display: none; }
+    .table[data-mode="stroll"] .duel { align-self: start; padding: 3px; border-width: 2px; }
+    .place { gap: 0.4rem; margin-block: -0.1rem -0.2rem; font-size: 0.85rem; }
+    .place strong { font-size: 0.95rem; }
+    .place-effects { gap: 0.3rem; }
+    .place-effect img { width: 16px; }
     .turn-row .badge { margin-block: 0; }
     .hand-card { position: relative; }
-    .wind-bonus { position: absolute; top: 3.5rem; right: 10px; }
+    .element-bonus { position: absolute; top: 3.5rem; right: 10px; }
     .lantern-panel { grid-template-columns: 1fr 1fr; gap: 0.1rem; padding: 0.2rem 0.3rem; }
     .lanterns { grid-row: 2; grid-column: 1 / -1; }
     .lantern-count { display: flex; justify-content: center; align-items: baseline; gap: 0.4rem; font-size: 0.9rem; }
@@ -1441,7 +1503,7 @@ body {
     .table:not([data-mode="classic"]) .log { gap: 0; font-size: 0.68rem; line-height: 1.15; }
     .wind-options small { display: none; }
     .duel .wind-options .primary-action { font-size: 0.85rem; }
-    .wind-bonus { position: static; }
+    .element-bonus { position: static; }
     .lantern-name { font-size: 0.7rem; }
     .lantern-owner { font-size: 0.55rem; }
     .duel { grid-template-columns: 5.2rem minmax(0, 1fr) 5.2rem; }
@@ -2317,6 +2379,207 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     .journey-light, .journey-stop svg { animation: none !important; }
+}
+
+/* ---- Guided game ----
+   The guide has a row of its own on the table, with a fixed height, so what it
+   says never moves the cards. */
+.guide {
+    grid-area: guide;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.7rem;
+    height: 4.2rem;
+    padding: 0.3rem 0.7rem 0.3rem 0.35rem;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    background: #fff6dc;
+    color: var(--ink);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.guide[hidden], .guide-leave[hidden] { display: none; }
+.guide-art { border: 3px solid var(--ink); border-radius: 8px; image-rendering: pixelated; object-fit: cover; }
+.guide .guide-art { width: 4.4rem; height: 3.2rem; }
+
+.guide-leave {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 0.7rem;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: var(--panel-hi);
+    color: #fff;
+    font-family: var(--pixel-font);
+    font-size: 1.05rem;
+    box-shadow: inset 0 -4px 0 #0003, 0 4px 0 var(--ink);
+    cursor: pointer;
+}
+
+.table:has(.guide:not([hidden])) { grid-template-areas: "turn" "guide" "lanterns" "duel" "hand" "left"; }
+
+.guided {
+    outline: 4px solid var(--amber);
+    outline-offset: 2px;
+    border-radius: 8px;
+    animation: guided 1s steps(2) infinite;
+}
+
+.hand .stat.guided { z-index: 1; background: var(--amber); outline-color: #d8342b; outline-offset: 0; }
+
+@keyframes guided {
+    50% { outline-color: #fff; }
+}
+
+.hand .stat.guided { animation-name: guided-stat; }
+
+@keyframes guided-stat {
+    50% { outline-color: var(--ink); }
+}
+
+.guide-dialog {
+    width: min(100% - 1.5rem, 27rem);
+    max-height: calc(100dvh - 1rem);
+    margin: auto;
+    padding: 1.1rem;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    background: #fff6dc;
+    color: var(--ink);
+    text-align: center;
+    box-shadow: var(--bevel);
+}
+
+.guide-dialog::backdrop { background: #0a0618cc; }
+.guide-dialog .guide-art { width: 10rem; margin: 0 auto 0.7rem; }
+.guide-dialog h2 { font-family: var(--pixel-font); font-size: 1.7rem; font-weight: 400; line-height: 1.05; }
+.guide-dialog p { margin-block: 0.5rem 1rem; line-height: 1.45; }
+.guide-dialog-actions { display: grid; gap: 0.7rem; }
+.guide-dialog-actions .primary-action { min-height: 44px; padding-inline: 0.5rem; }
+.guide-dialog-actions .primary-action:focus-visible { outline-color: var(--coral-deep); }
+
+.primary-action.secondary {
+    background: var(--panel-hi);
+    color: #fff;
+    box-shadow: inset 0 -4px 0 #0003, 0 5px 0 var(--ink);
+}
+
+/* Closed, the references and the guided game share the rows; an open one takes them all */
+.menu-reference:not(:has(details[open])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.menu-reference:has(details[open]) .open-tutorial { display: none; }
+
+.open-tutorial {
+    min-height: 44px;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: #1a1236;
+    color: var(--amber);
+    font: 650 1rem var(--pixel-font);
+    letter-spacing: 0.04em;
+    box-shadow: 0 4px 0 var(--ink);
+    cursor: pointer;
+}
+
+.open-tutorial:hover { filter: brightness(1.3); }
+:is(.open-tutorial, .guide-leave):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+@media (max-width: 600px) and (orientation: portrait) {
+    .guide { height: 5.6rem; font-size: 0.86rem; line-height: 1.25; }
+    .guide .guide-art { width: 3.6rem; height: 4.4rem; }
+    .table:has(.guide:not([hidden])) .cards-left { display: none; }
+    .menu-reference:not(:has(details[open])) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .open-tutorial { grid-column: 1 / -1; grid-row: 1; }
+}
+
+@media (max-width: 380px) and (orientation: portrait) {
+    .guide { height: 6.4rem; }
+}
+
+/* Phones on their side: over the two columns */
+@media (min-width: 540px) and (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+    .guide { height: 3.4rem; font-size: 0.88rem; line-height: 1.2; }
+    .guide .guide-art { width: 3.4rem; height: 2.5rem; }
+    .table:has(.guide:not([hidden])) {
+        grid-template-rows: auto auto auto auto;
+        grid-template-areas: "guide guide" "turn hand" "lanterns hand" "duel hand";
+    }
+    .table:has(.guide:not([hidden])) .cards-left { display: none; }
+}
+
+@media (min-width: 540px) and (max-width: 740px) and (max-height: 500px) and (orientation: landscape) {
+    .guide-leave { padding-inline: 0.4rem; }
+    .guide-leave:not([hidden]) ~ .badge { gap: 0.3rem; font-size: 0.78rem; letter-spacing: 0; }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+    .guide-dialog { width: min(100% - 1.5rem, 40rem); }
+    .guide-dialog .guide-art { float: left; width: 8rem; margin: 0 0.9rem 0.5rem 0; }
+    .guide-dialog-actions { clear: both; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .guide-dialog-actions .primary-action { font-size: 0.9rem; letter-spacing: 0.04em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .guided, .hand .stat.guided { animation: none; }
+}
+
+/* ---- Challenge of the day: its button in the menu and the result ---- */
+.menu-adventures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.menu-adventures .open-journey { align-content: start; }
+.menu-adventures .open-journey { background: linear-gradient(90deg, #17114a 45%, #17114a99 80%), url("img/jornada/mapa.png") 100% 66% / 62% auto; }
+.menu-adventures .open-daily { background: linear-gradient(90deg, #5c1f3a 68%, #5c1f3a00 88%), url("img/criaturas/gata-supersticiosa.png") 100% 40% / 34% auto no-repeat #5c1f3a; }
+
+.daily-result { font-weight: 700; }
+.guide-dialog .daily-result { margin-bottom: 0.7rem; }
+
+.daily-marks { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; margin: 0 0 0.9rem; padding: 0; list-style: none; }
+.daily-marks li { width: 24px; height: 24px; border: 3px solid var(--ink); border-radius: 4px; background: var(--owner); }
+/* The shapes also tell who it was, as in the shared text */
+.daily-marks [data-owner="opponent"] { border-radius: 50%; }
+.daily-marks [data-owner="none"] { height: 6px; align-self: center; border: 0; background: #8a7a55; }
+
+.daily-record { grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; margin: 0; }
+.guide-dialog .daily-share-status { margin: 0 0 0.7rem; font-weight: 700; }
+.daily-share-status:empty { display: none; }
+
+.daily-share-text {
+    width: 100%;
+    margin-bottom: 0.5rem;
+    padding: 0.5rem;
+    border: 3px solid var(--ink);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font: 0.85rem/1.35 system-ui, sans-serif;
+    resize: none;
+}
+
+.daily-share-text[hidden] { display: none; }
+
+@media (max-width: 380px) and (orientation: portrait) {
+    .daily-record { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Short screens: the text to copy, which tells the same, takes the place of the rest */
+@media (max-height: 650px) {
+    .daily-dialog:has(.daily-share-text:not([hidden])) :is(.daily-marks, .daily-record, #daily-wait) { display: none; }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+    .menu-adventures .open-journey { padding: 0.5rem 0.6rem; background: linear-gradient(#17114acc, #17114acc), url("img/jornada/mapa.png") 80% 66% / 200% auto; }
+    .menu-adventures .open-daily { background: linear-gradient(#5c1f3acc, #5c1f3acc), url("img/criaturas/gata-supersticiosa.png") 50% 30% / cover; }
+    .menu-adventures .open-journey-title { font-size: 1.25rem; }
+    .menu-adventures .open-journey-summary { font-size: 0.8rem; }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+    .menu-adventures .open-journey { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .menu-adventures .open-daily { padding-right: 30%; }
 }
 
 /* ---- Sound buttons: in the menu, on the table, in the book and in the cutscenes ---- */

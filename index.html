@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <link rel="stylesheet" href="style.css?v=1.2.0">
-    <script type="module" src="js/script.js?v=1.2.0"></script>
+    <link rel="stylesheet" href="style.css?v=1.3.0">
+    <script type="module" src="js/script.js?v=1.3.0"></script>
     <title>Bestiário de Brisalume</title>
     <meta name="description" content="Jogo de cartas com criaturas de fantasia: vença duelos e acenda os lampiões da vila.">
     <link rel="icon" href="img/emblema.png">
@@ -126,6 +126,27 @@
         </div>
     </dialog>
 
+    <dialog id="guide-dialog" class="guide-dialog" aria-labelledby="guide-dialog-title" aria-describedby="guide-dialog-text">
+        <img class="guide-art" src="img/emblema.png" alt="">
+        <h2 id="guide-dialog-title"></h2>
+        <p id="guide-dialog-text"></p>
+        <div id="guide-dialog-actions" class="guide-dialog-actions"></div>
+    </dialog>
+
+    <dialog id="daily-dialog" class="guide-dialog daily-dialog" aria-labelledby="daily-title" aria-describedby="daily-result">
+        <h2 id="daily-title">Desafio do dia</h2>
+        <p id="daily-result" class="daily-result"></p>
+        <ol id="daily-marks" class="daily-marks" aria-label="Quem acendeu um lampião em cada duelo"></ol>
+        <dl id="daily-record" class="bestiary-pairs daily-record"></dl>
+        <p id="daily-wait"></p>
+        <textarea id="daily-share-text" class="daily-share-text" rows="5" readonly aria-label="Texto para compartilhar" hidden></textarea>
+        <p id="daily-share-status" class="daily-share-status" role="status"></p>
+        <div class="guide-dialog-actions">
+            <button id="daily-share" class="primary-action" type="button">Compartilhar</button>
+            <button id="daily-close" class="primary-action secondary" type="button">Fechar</button>
+        </div>
+    </dialog>
+
     <div class="app-shell">
         <header id="header" class="header">
             <h1 class="logo"><span class="logo-kicker">Bestiário de</span> <span class="logo-title">Brisalume</span></h1>
@@ -142,6 +163,7 @@
                     <span class="wind-vane"></span>
                     <span id="wind-name" class="wind-name"></span>
                 </div>
+                <button id="guide-leave" class="guide-leave" type="button" aria-label="Sair da partida guiada" hidden>Sair</button>
                 <span id="turn-message" class="badge" role="status" aria-live="polite"></span>
                 <button class="sound-toggle" type="button">
                     <svg viewBox="0 0 14 10" aria-hidden="true">
@@ -150,10 +172,21 @@
                 </button>
             </div>
 
-            <div class="lantern-panel">
+            <div id="guide" class="guide" hidden>
+                <img class="guide-art" src="img/emblema.png" alt="">
+                <p id="guide-text" role="status" aria-live="polite"></p>
+            </div>
+
+            <div id="lantern-panel" class="lantern-panel">
                 <p class="lantern-count" data-owner="you"><span>Você</span> <strong id="your-lanterns"></strong></p>
                 <ul id="lanterns" class="lanterns" aria-label="Lampiões"></ul>
                 <p class="lantern-count" data-owner="opponent"><span id="opponent-name">Oponente</span> <strong id="opponent-lanterns"></strong></p>
+            </div>
+
+            <div id="place" class="place" role="group" aria-label="Lugar" hidden>
+                <strong id="place-name"></strong>
+                <span id="place-effects" class="place-effects"></span>
+                <span id="next-place" class="next-place"></span>
             </div>
 
             <div class="duel">
@@ -195,10 +228,16 @@
                 Continuar partida salva
             </button>
 
-            <button id="open-journey" class="open-journey" type="button">
-                <span class="open-journey-title">Jornada por Brisalume</span>
-                <span id="journey-summary" class="open-journey-summary"></span>
-            </button>
+            <div class="menu-adventures">
+                <button id="open-journey" class="open-journey" type="button">
+                    <span class="open-journey-title">Jornada por Brisalume</span>
+                    <span id="journey-summary" class="open-journey-summary"></span>
+                </button>
+                <button id="open-daily" class="open-journey open-daily" type="button">
+                    <span class="open-journey-title">Desafio do dia</span>
+                    <span id="daily-summary" class="open-journey-summary"></span>
+                </button>
+            </div>
 
             <fieldset id="mode-picker" class="difficulty-picker">
                 <legend>Modo</legend>
@@ -242,6 +281,7 @@
                 <details>
                     <summary>Como jogar</summary>
                     <div class="rules">
+                        <p>Para aprender jogando, abra a Partida guiada no menu. Pode repetir quantas vezes quiser.</p>
                         <p>Cada atributo é um lampião da vila. Acenda 4 dos 6 antes do oponente para vencer.</p>
                         <ol>
                             <li>Cada jogador tem 12 cartas e segura 3 na mão. Depois de cada duelo, uma nova toma o lugar da que saiu.</li>
@@ -257,7 +297,9 @@
                         <p>No modo Lembrança, a criatura que perde deixa uma lembrança para uma companheira da sua mão, à escolha do dono. Ela soma 30 quando lutar com o atributo que a derrotada usou. Cada criatura carrega uma lembrança só.</p>
                         <p>No modo Mutirão, cada jogador pode chamar uma ajudante em dois duelos da partida, atacando ou respondendo. Ela entra aberta, soma metade do valor dela no atributo do duelo e sai do jogo junto com a principal. Se um dos dois ficar sem cartas, a partida acaba.</p>
                         <p>Na Jornada por Brisalume, você enfrenta seis rivais, um em cada lugar da vila. Cada um joga com as criaturas do elemento dele e escolhe o modo da partida. Vencer acende o lampião do lugar e abre o próximo. Pode tentar quantas vezes quiser e jogar de novo com quem já venceu. No fim, o modo Festa entra no menu.</p>
+                        <p>No modo Passeio pela vila, a partida fica três duelos em cada lugar, e o próximo aparece acima da mesa. O elemento do lugar soma 10 ao valor final, e o que fica do outro lado do círculo dos elementos perde 10: na Ponte do Rio, Pedra ganha e Fogo perde. Vale igual para os dois jogadores.</p>
                         <p>No modo Festa, valem o vento, as lembranças e as ajudantes na mesma partida.</p>
+                        <p>No Desafio do dia, as cartas são as mesmas para todo mundo, contra o oponente Normal, e o modo muda a cada dia. Vale uma tentativa: se sair no meio, dá para continuar até a meia-noite. O baralho próprio não entra. No fim, compartilhe o resultado, que não revela as cartas.</p>
                         <p>Em Baralho, escolha até 12 criaturas entre as que já abriu no Bestiário para começar as partidas com elas. Se escolher menos, o sorteio completa, e o oponente joga com criaturas sorteadas entre as outras. Na Jornada, as criaturas do elemento do rival ficam sempre com ele, e no desafio final os rivais vencidos entram nos lugares vagos.</p>
                         <p>Cada vitória abre páginas do Bestiário, começando pelas criaturas que acenderam os seus lampiões: 2 no Fácil, 3 no Normal e 4 no Difícil.</p>
                         <p>As conquistas são metas para as partidas, a Jornada, a coleção e o baralho. Cada uma dá um selo, na aba Conquistas do Bestiário. O que você já tinha feito na Jornada e na coleção também conta.</p>
@@ -271,6 +313,7 @@
                         <dl id="type-chart"></dl>
                     </div>
                 </details>
+                <button id="open-tutorial" class="open-tutorial" type="button">Partida guiada</button>
             </div>
         </main>
 

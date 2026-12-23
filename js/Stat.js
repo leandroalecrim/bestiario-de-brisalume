@@ -82,7 +82,8 @@ export function applyMultiplier(value, multiplier) {
 // - Strength and Magic always get the element multiplier.
 // - Health and Agility get it only when the card's owner chose the stat.
 // - Armor and Will get the pack's defense bonus.
-// - The bonus of the game's mode is added after the multiplier.
+// - The bonus of the game's mode is added after the multiplier. It can be
+//   negative, but no value goes below 0.
 export function calculateBattleValue(card, stat, opponentCard, isChooser, defenseBonuses = {}, bonus = 0) {
     const baseValue = getStatValue(card, stat);
     let multiplier = 1;
@@ -101,7 +102,7 @@ export function calculateBattleValue(card, stat, opponentCard, isChooser, defens
         multiplier,
         source: multiplier === 1 ? null : source,
         bonus,
-        value: applyMultiplier(baseValue, multiplier) + bonus
+        value: Math.max(0, applyMultiplier(baseValue, multiplier) + bonus)
     };
 }
 

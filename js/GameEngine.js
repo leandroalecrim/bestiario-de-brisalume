@@ -6,6 +6,7 @@ import { stats, calculateDefenseBonuses, calculateBattleValue, getOpponentStat }
 import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY, chooseAttack, chooseAnswer, chooseWind, chooseKeepsakeHeir } from './OpponentAI.js';
 import { DEFAULT_GAME_MODE, hasRule, isGameMode } from './Modes.js';
 import { getNextWind, getWindBonus, getWindOptions } from './Wind.js';
+import { DUELS_PER_PLACE, getPlaceBonus, isValidRoute, places } from './Places.js';
 import { getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
 import { HELPER_CALLS, canCallHelper, getHelperBonus } from './Helper.js';
 import { elementCircle } from './Type.js';
@@ -30,6 +31,8 @@ function isValidWind({ mode, wind = null, windTurner = null }) {
     return elementCircle.includes(wind) && (windTurner === null || players.includes(windTurner));
 }
 
+const isValidPlaces = ({ mode, route = null }) => hasRule(mode, 'places') ? isValidRoute(route) : route === null;
+
 function areValidKeepsakes({ mode, keepsakes = {}, pendingKeepsake = null, hands, played }) {
     const entries = Object.entries(keepsakes ?? {});
     if (!hasRule(mode, 'keepsake')) return !entries.length && pendingKeepsake === null;
@@ -49,7 +52,7 @@ function areValidHelpers({ mode, calls = noCalls, attack, attacker, hands }) {
 const countHelpers = ({ mode, calls }, player) => hasRule(mode, 'helpers') ? HELPER_CALLS - calls[player] : 0;
 
 // What can add to a creature's value in a duel.
-const boosts = ['wind', 'keepsake', 'helper'];
+const boosts = ['wind', 'place', 'keepsake', 'helper'];
 
 // Games saved before the history existed don't have it and can still be played.
 function isValidHistory({ history = null, duels }) {
@@ -67,7 +70,7 @@ export function isValidSavedGame(saved) {
     if (!lists.every(Array.isArray)) return false;
     const names = lists.flat();
     if (!names.every(name => cardCatalog.has(name)) || new Set(names).size !== names.length) return false;
-    if (!isValidWind(saved) || !areValidKeepsakes(saved) || !areValidHelpers(saved) || !isValidHistory(saved)) return false;
+    if (!isValidWind(saved) || !isValidPlaces(saved) || !areValidKeepsakes(saved) || !areValidHelpers(saved) || !isValidHistory(saved)) return false;
     const [yourHelpers, opponentHelpers] = players.map(player => countHelpers(saved, player));
     if (saved.played.length !== saved.duels * 2 + yourHelpers + opponentHelpers) return false;
 
@@ -112,6 +115,8 @@ export class Game {
         // who still has to choose where it goes.
         this.wind = null;
         this.windTurner = null;
+        // In the places mode, the ids of the places in the order the game visits them.
+        this.route = null;
         // In the keepsake mode, the stat of each creature's keepsake by name and,
         // after a duel, the { player, stat, card } of the one still to be given.
         this.keepsakes = {};
@@ -127,7 +132,7 @@ export class Game {
         if (!isValidSavedGame(saved)) return null;
         const getCard = name => cardCatalog.get(name);
         const getCards = names => names.map(getCard);
-        const game = new Game({ ...options, mode: saved.mode, difficulty: saved.difficulty });
+        const game = new this({ ...options, mode: saved.mode, difficulty: saved.difficulty });
         players.forEach(player => {
             game.decks[player] = getCards(saved.decks[player]);
             game.hands[player] = getCards(saved.hands[player]);
@@ -142,6 +147,7 @@ export class Game {
         game.attacker = saved.attacker;
         game.wind = saved.wind ?? null;
         game.windTurner = saved.windTurner ?? null;
+        game.route = saved.route ? [...saved.route] : null;
         game.keepsakes = { ...saved.keepsakes };
         game.pendingKeepsake = saved.pendingKeepsake ? { ...saved.pendingKeepsake, card: getCard(saved.pendingKeepsake.card) } : null;
         game.calls = { ...(saved.calls ?? noCalls) };
@@ -158,6 +164,7 @@ export class Game {
             mode: this.mode,
             wind: this.wind,
             windTurner: this.windTurner,
+            route: this.route && [...this.route],
             keepsakes: { ...this.keepsakes },
             pendingKeepsake: this.pendingKeepsake && { ...this.pendingKeepsake, card: this.pendingKeepsake.card.name },
             calls: { ...this.calls },
@@ -199,6 +206,25 @@ export class Game {
             this.hands[player] = this.decks[player].splice(-HAND_SIZE);
         });
         if (hasRule(this.mode, 'wind')) this.wind = elementCircle[Math.floor(this.random() * elementCircle.length)];
+        if (hasRule(this.mode, 'places')) this.route = this.#shuffle(places.map(({ id }) => id));
+    }
+
+    // Where the next duel is, and the place after that one. null in the other modes.
+    get place() {
+        return this.#getStop(0);
+    }
+
+    get nextPlace() {
+        return this.#getStop(1);
+    }
+
+    #getStop(steps) {
+        return this.route?.[Math.floor(this.duels / DUELS_PER_PLACE) + steps] ?? null;
+    }
+
+    // Duels still to fight in this place, unless the game ends before.
+    get duelsInPlace() {
+        return DUELS_PER_PLACE - this.duels % DUELS_PER_PLACE;
     }
 
     // Creatures holding a player's lanterns, starting with the last one lit.
@@ -234,18 +260,23 @@ export class Game {
 
     // What the mode adds to a creature that fights with a stat.
     getBonus(card, stat, helper = null) {
-        return getWindBonus(card, this.wind) + this.getShownBonus(card, stat, helper);
+        return this.getElementBonus(card) + this.getShownBonus(card, stat, helper);
+    }
+
+    // The part that depends on the card's element: the wind and the place.
+    getElementBonus(card) {
+        return getWindBonus(card, this.wind) + getPlaceBonus(card, this.place);
     }
 
     // The part of it that both players see on an attack: keepsake and helper. The
-    // wind stays out, or it would tell the element of the face-down card.
+    // wind and the place stay out, or they would tell the element of the face-down card.
     getShownBonus(card, stat, helper = null) {
         return getKeepsakeBonus(card, stat, this.keepsakes) + getHelperBonus(helper, stat);
     }
 
     #getBoosts(card, stat, helper) {
         const bonuses = {
-            wind: getWindBonus(card, this.wind), keepsake: getKeepsakeBonus(card, stat, this.keepsakes), helper: getHelperBonus(helper, stat)
+            wind: getWindBonus(card, this.wind), place: getPlaceBonus(card, this.place), keepsake: getKeepsakeBonus(card, stat, this.keepsakes), helper: getHelperBonus(helper, stat)
         };
         return boosts.filter(boost => bonuses[boost] > 0);
     }
@@ -273,6 +304,7 @@ export class Game {
             pack: this.pack,
             defenseBonuses: this.defenseBonuses,
             wind: this.wind,
+            place: this.place,
             keepsakes: Object.fromEntries(this.hands.opponent.map(({ name }) => [name, this.keepsakes[name]])),
             calls: this.calls.opponent,
             difficulty: this.difficulty,

@@ -1,11 +1,12 @@
 // The table: the lanterns, the two cards of the duel and your hand.
-import { elements, prefersReducedMotion } from './dom.js';
+import { elements, getElement, prefersReducedMotion } from './dom.js';
 import { playEffect } from './sound.js';
 import { getOpponentName } from './opponent.js';
 import { addTypeTip } from './typeTip.js';
 import { getHintByType, getTypeHint, formatTypes } from '../Type.js';
 import { stats, statLabels, getStatValue, getOpponentStat } from '../Stat.js';
-import { getWindBonus, getWindOptions } from '../Wind.js';
+import { getWindOptions } from '../Wind.js';
+import { PLACE_BONUS, getHinderedElement, getPlace } from '../Places.js';
 import { LANTERN_GOAL } from '../GameEngine.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -45,13 +46,15 @@ export function hideContinueButton() {
     elements.continueButton.hidden = true;
 }
 
-export function showContinueButton(game) {
+export function showContinueButton(label) {
     elements.continueButton.hidden = false;
-    elements.continueButton.innerText = game.isOver ? 'Ver o final' : 'Continuar';
+    elements.continueButton.innerText = label;
+    elements.continueButton.focus({ preventScroll: true });
 }
 
 export function updateTurnMessage(state) {
     const messages = {
+        lesson: 'Partida guiada',
         attack: 'Sua vez de atacar',
         answer: 'Sua vez de responder',
         wind: 'Escolha o vento',
@@ -107,6 +110,31 @@ export function updateWind(game) {
     // A new icon starts the turning animation again.
     vane.replaceWith(createElement('span', 'wind-vane'));
     elements.wind.querySelector('.wind-vane').append(createImage(getElementImage(wind)));
+}
+
+// Place
+// Called before a duel, so the place only changes after the result was seen.
+export function updatePlace(game) {
+    const place = getPlace(game.place);
+    elements.place.hidden = !place;
+    if (!place) {
+        elements.table.style.removeProperty('--place');
+        return;
+    }
+    const createEffect = (type, sign, label) => {
+        const effect = createElement('span', 'place-effect');
+        const icon = createImage(getElementImage(type));
+        icon.alt = type;
+        effect.dataset.sign = label;
+        effect.append(icon, `${sign}${PLACE_BONUS}`);
+        return effect;
+    };
+    const next = getPlace(game.nextPlace);
+    const wait = game.duelsInPlace;
+    elements.table.style.setProperty('--place', `url("${new URL(`img/lugares/${place.id}.png`, document.baseURI)}")`);
+    getElement('place-name').innerText = place.name;
+    getElement('place-effects').replaceChildren(createEffect(place.element, '+', 'more'), createEffect(getHinderedElement(place), '−', 'less'));
+    getElement('next-place').innerText = next ? `${wait === 1 ? 'Em 1 duelo' : `Em ${wait} duelos`}: ${next.name}` : '';
 }
 
 export function hideWindOptions() {
@@ -203,6 +231,7 @@ function createStatButton(card, stat, { owner, bonus, onChoose }) {
     if (bonus) value.append(createElement('small', 'stat-bonus', `+${bonus}`));
     if (owner) mark.dataset.owner = owner;
     button.type = 'button';
+    button.dataset.stat = stat;
     button.disabled = !onChoose;
     button.setAttribute('aria-label', `${card.name}, ${statLabels[stat]} ${getStatValue(card, stat)}${bonus ? ` mais ${bonus}` : ''}${owner ? `, lampião ${owner === 'you' ? 'seu' : `do ${getOpponentName()}`}` : ''}`);
     button.append(createElement('span', 'stat-name', statLabels[stat]), mark, value);
@@ -224,11 +253,14 @@ export function renderHand(game, { onChoose = null, helper = null, picks = [], p
         const type = createTypeButton('', card.types, formatTypes(card.types));
         renderTypeIcons(type, card);
         icons.append(type);
-        const windBonus = getWindBonus(card, game.wind);
-        if (windBonus) {
-            const gust = createElement('span', 'wind-bonus', `+${windBonus}`);
-            gust.setAttribute('aria-label', `mais ${windBonus} do vento`);
-            icons.prepend(gust);
+        const elementBonus = game.getElementBonus(card);
+        if (elementBonus) {
+            const [sign, word] = elementBonus > 0 ? ['+', 'mais'] : ['−', 'menos'];
+            const amount = Math.abs(elementBonus);
+            const badge = createElement('span', 'element-bonus', `${sign}${amount}`);
+            badge.dataset.sign = elementBonus > 0 ? 'more' : 'less';
+            badge.setAttribute('aria-label', `${word} ${amount} ${game.wind ? 'do vento' : 'do lugar'}`);
+            icons.prepend(badge);
         }
         label.append(createElement('span', '', card.name), icons);
         options.append(...stats.map(stat => createStatButton(card, stat, {

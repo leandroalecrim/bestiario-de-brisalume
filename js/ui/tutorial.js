@@ -1,0 +1,77 @@
+// The guide of the guided game: what it says on the table, what it points at
+// and its dialog, which invites new players and says goodbye at the end.
+import { elements, getElement } from './dom.js';
+import { playEffect } from './sound.js';
+import { cardCatalog } from '../CardData.js';
+import { GUIDE } from '../Tutorial.js';
+
+const dialog = getElement('guide-dialog');
+let onDismiss = null;
+
+const findStat = ({ card, stat }) => [...elements.hand.children]
+    .find(element => element.dataset.card === card)?.querySelector(`.stat[data-stat="${stat}"]`);
+
+function findFocus(focus) {
+    if (!focus) return null;
+    if (typeof focus === 'object') return findStat(focus);
+    return {
+        lanterns: getElement('lantern-panel'),
+        hand: elements.hand,
+        hint: elements.opponentCard.querySelector('.duel-type')
+    }[focus];
+}
+
+// focus: see lessons in Tutorial.js. Without it, the guide points at nothing.
+export function showGuide(text, focus = null) {
+    clearGuideFocus();
+    getElement('guide').hidden = false;
+    getElement('guide-text').innerText = text;
+    findFocus(focus)?.classList.add('guided');
+}
+
+export function clearGuideFocus() {
+    elements.table.querySelectorAll('.guided').forEach(element => element.classList.remove('guided'));
+}
+
+export function setGuideVisible(visible) {
+    clearGuideFocus();
+    getElement('guide').hidden = !visible;
+    getElement('guide-leave').hidden = !visible;
+    getElement('guide-text').innerText = '';
+}
+
+// actions: [{ label, onClick }], the main one first. dismiss: what closing the
+// dialog without choosing does.
+export function openGuideDialog({ title, text, actions, dismiss = () => {} }) {
+    getElement('guide-dialog-title').innerText = title;
+    getElement('guide-dialog-text').innerText = text;
+    getElement('guide-dialog-actions').replaceChildren(...actions.map(({ label, onClick }, i) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = i ? 'primary-action secondary' : 'primary-action';
+        button.innerText = label;
+        button.addEventListener('click', () => {
+            onDismiss = null;
+            dialog.close();
+            onClick();
+        });
+        return button;
+    }));
+    onDismiss = dismiss;
+    dialog.showModal();
+}
+
+export function setupGuide({ onStart, onLeave }) {
+    const { slug } = cardCatalog.get(GUIDE);
+    document.querySelectorAll('.guide-art').forEach(image => { image.src = `img/criaturas/${slug}.png`; });
+    getElement('open-tutorial').addEventListener('click', onStart);
+    getElement('guide-leave').addEventListener('click', () => {
+        playEffect('select');
+        onLeave();
+    });
+    // Esc closes the dialog by itself.
+    dialog.addEventListener('close', () => {
+        onDismiss?.();
+        onDismiss = null;
+    });
+}
