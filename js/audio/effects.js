@@ -37,6 +37,8 @@ export const effects = {
     rivalLantern: [noise(0, 0.14, 1200, 500, 0.35), ...run('G4 D4 B3', 0.08, { wave: 'pulse50', volume: 0.1, release: 0.15 }).map(voice => ({ ...voice, at: voice.at + 0.08 }))],
     turnWind: [noise(0, 0.45, 500, 1900, 0.6), ...run('E5 G5 A5', 0.08, { wave: 'triangle', volume: 0.2, release: 0.15 })],
     giveKeepsake: run('E5 B5 G5 D6', 0.07, { wave: 'triangle', volume: 0.28, release: 0.2 }),
+    // Paper, then the bow comes undone
+    swapGifts: [noise(0, 0.12, 2200, 3800, 0.5), noise(0.14, 0.12, 2600, 4400, 0.5), ...run('G5 E5 C6 G6', 0.07, { wave: 'triangle', volume: 0.28, release: 0.25 }).map(voice => ({ ...voice, at: voice.at + 0.24 }))],
     callHelper: [thud(0, 0.25), ...run('G4 C5 E5', 0.06, { volume: 0.15 })],
 
     // Bestiary

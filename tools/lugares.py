@@ -66,13 +66,15 @@ def chamine():
 
 LUGARES = {'ponte': ponte, 'mata': mata, 'moinho': moinho, 'sotao': sotao, 'padaria': padaria, 'chamine': chamine}
 
-def desenha():
-    """Devolve {nome: imagem}."""
+def renderiza(cenas, estrelas):
+    """Devolve {nome: imagem} no tamanho dos cenários. estrelas: quantas, por nome."""
     antes = pixel.LARG, pixel.ALT; pixel.LARG, pixel.ALT = LARGURA, ALTURA
     try:
         saida = {}
-        for nome, lugar in LUGARES.items():
-            ceu, partes = lugar()
-            saida[nome] = Image.fromarray(pixel.desenha(dict(ceu=ceu, estrelas=24 if nome == 'chamine' else 0, partes=junta(*partes)))[0])
+        for nome, cena in cenas.items():
+            ceu, partes = cena()
+            saida[nome] = Image.fromarray(pixel.desenha(dict(ceu=ceu, estrelas=estrelas.get(nome, 0), partes=junta(*partes)))[0])
         return saida
     finally: pixel.LARG, pixel.ALT = antes
+
+def desenha(): return renderiza(LUGARES, estrelas={'chamine': 24})
