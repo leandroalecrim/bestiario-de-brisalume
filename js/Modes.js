@@ -9,9 +9,15 @@ export const gameModes = [
     // The last game of the journey. The menu offers it once the journey is complete.
     { id: 'festival', name: 'Festa', rules: ['wind', 'keepsake', 'helpers'], description: 'Vento, lembranças e ajudantes na mesma partida.' }
 ];
+// The modes of the events of the village (see Events.js). They aren't in the menu nor in
+// the challenge of the day.
+export const eventModes = [
+    { id: 'gifts', name: 'Amigo secreto', rules: ['gifts'], description: 'A cada dois duelos, cada jogador dá uma criatura da mão de presente ao outro. Quem é dada de presente ganha +15, e presente não se passa adiante.' },
+    { id: 'countdown', name: 'Contagem regressiva', rules: ['countdown'], description: 'Depois de três duelos vem um com fogos: quem vence esse acende dois lampiões de uma vez, o do atributo que usou e o par dele. Os pares são Vida e Agilidade, Força e Armadura, Magia e Vontade.' }
+];
 export const DEFAULT_GAME_MODE = 'classic';
 export const JOURNEY_PRIZE_MODE = 'festival';
 
-export const getMode = id => gameModes.find(mode => mode.id === id);
+export const getMode = id => [...gameModes, ...eventModes].find(mode => mode.id === id);
 export const isGameMode = id => !!getMode(id);
 export const hasRule = (id, rule) => !!getMode(id)?.rules.includes(rule);

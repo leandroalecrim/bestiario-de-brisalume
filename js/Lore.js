@@ -42,5 +42,10 @@ export const lore = {
     'Aranha Prendada': 'Suas teias saem em ponto cruz, e a mosca que elogia o bordado vai embora livre.',
     'Múmia Enrolada': 'Procura a ponta da própria faixa desde a semana passada e promete que amanhã resolve.',
     'Corvo Fofoqueiro': 'Conta tudo o que ouve para uma caveira, porque é a única que nunca espalhou nada.',
-    'Gata Supersticiosa': 'Dá meia-volta toda vez que cruza com um gato preto, por isso nunca passa duas vezes pelo mesmo espelho.'
+    'Gata Supersticiosa': 'Dá meia-volta toda vez que cruza com um gato preto, por isso nunca passa duas vezes pelo mesmo espelho.',
+
+    'Rena Estagiária': 'No primeiro dia pediram que iluminasse o caminho, e ela trouxe a extensão de casa.',
+    'Duende Embrulhão': 'Embrulha qualquer coisa em dez segundos, inclusive quem estiver por perto.',
+    'Sapo Fogueteiro': 'Engoliu um rojão achando que era vaga-lume, gostou, e agora faz isso todo fim de ano.',
+    'Cuco Adiantado': 'Comemora a meia-noite às onze e meia para pegar o melhor lugar na festa.'
 };

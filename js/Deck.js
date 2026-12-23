@@ -1,10 +1,12 @@
 // The player's own deck: up to DECK_SIZE creatures with open pages in the
 // Bestiary. The deal completes a smaller one, so it can be used from the first
 // open page. No DOM: the page (js/ui/deck.js) and the tests use it.
-import { cardCatalog } from './CardData.js';
+import { bestiaryPack, cardCatalog } from './CardData.js';
 import { DECK_SIZE } from './GameEngine.js';
 import * as SavedGameStore from './SavedGameStore.js';
 
+// The visitors of the events have pages too, but don't stay for other games.
+const packNames = new Set(bestiaryPack.map(card => card.name));
 const isValidDeck = saved => saved?.version === 1 && Array.isArray(saved.cards);
 
 export class Deck {
@@ -57,7 +59,7 @@ export class Deck {
     }
 
     canChoose(name) {
-        return cardCatalog.has(name) && this.#collection.has(name);
+        return packNames.has(name) && this.#collection.has(name);
     }
 
     // Puts a creature in the deck or takes it out. Returns whether anything

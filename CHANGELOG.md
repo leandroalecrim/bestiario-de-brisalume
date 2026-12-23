@@ -1,5 +1,11 @@
 # Versões
 
+## Próxima versão
+
+- Eventos da vila: em algumas datas, o menu ganha enfeites e um botão com uma partida especial, que tem modo, cenário e música próprios. Duas criaturas vêm de visita, uma para cada jogador. Cada vitória abre a página de uma delas no Bestiário, além das páginas de sempre. As visitas só jogam no evento, não entram no baralho próprio e não contam para completar o livro.
+- Natal na Vila, de 18 a 28 de dezembro, com a Rena Estagiária e o Duende Embrulhão. No Amigo secreto, a cada dois duelos cada jogador dá uma criatura da mão ao outro. Quem é dada de presente soma 15 ao valor final e não pode ser dada de novo.
+- Virada na Vila, de 29 de dezembro a 6 de janeiro, com o Sapo Fogueteiro e o Cuco Adiantado. Na Contagem regressiva, depois de três duelos vem um com fogos, em que o vencedor acende também o lampião do par: Vida e Agilidade, Força e Armadura, Magia e Vontade.
+
 ## 1.3.0
 
 - Modo Passeio pela vila, escolhido no menu: a partida fica três duelos em cada um dos seis lugares de Brisalume. O elemento do lugar soma 10 ao valor final, e o oposto no círculo dos elementos perde 10. O próximo lugar fica sempre à vista. Cada lugar tem um cenário próprio na mesa e uma música própria. O oponente usa os lugares ao planejar, no Difícil e em metade das vezes no Normal.

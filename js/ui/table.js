@@ -59,6 +59,7 @@ export function updateTurnMessage(state) {
         answer: 'Sua vez de responder',
         wind: 'Escolha o vento',
         keepsake: 'Deixe a lembrança',
+        gift: 'Escolha o presente',
         helper: 'Escolha a ajudante',
         opponent: `O ${getOpponentName()} está escolhendo...`,
         resolving: 'Revelando a carta...',
@@ -84,18 +85,20 @@ function createLantern(stat) {
     return lantern;
 }
 
-// changedStat: the lantern that was just lit or taken, to call attention to it.
-export function updateLanterns(game, changedStat = null) {
+// changedStats: the lanterns that were just lit or taken, to call attention to them.
+export function updateLanterns(game, changedStats = []) {
     if (!elements.lanterns.children.length) elements.lanterns.append(...stats.map(createLantern));
     stats.forEach((stat, i) => {
         const lantern = elements.lanterns.children[i];
         const owner = game.lanterns[stat]?.owner;
         lantern.dataset.owner = owner ?? 'none';
-        lantern.classList.toggle('changed', stat === changedStat);
+        lantern.classList.toggle('changed', changedStats.includes(stat));
         lantern.querySelector('.lantern-owner').innerText = lanternOwners[owner] ?? 'Apagado';
     });
-    elements.yourLanterns.innerText = `${game.countLanterns('you')} de ${LANTERN_GOAL}`;
-    elements.opponentLanterns.innerText = `${game.countLanterns('opponent')} de ${LANTERN_GOAL}`;
+    // The fireworks can light one more than needed.
+    const countShown = player => Math.min(game.countLanterns(player), LANTERN_GOAL);
+    elements.yourLanterns.innerText = `${countShown('you')} de ${LANTERN_GOAL}`;
+    elements.opponentLanterns.innerText = `${countShown('opponent')} de ${LANTERN_GOAL}`;
 }
 
 // Wind
@@ -112,12 +115,35 @@ export function updateWind(game) {
     elements.wind.querySelector('.wind-vane').append(createImage(getElementImage(wind)));
 }
 
-// Place
-// Called before a duel, so the place only changes after the result was seen.
-export function updatePlace(game) {
+// Place and event
+// The strip above the duel, and the picture that is its ground. isHot calls attention to it.
+function showScene(image, name, effects, next, isHot = false) {
+    elements.table.dataset.scene = isHot ? 'hot' : 'calm';
+    elements.table.style.setProperty('--place', `url("${new URL(image, document.baseURI)}")`);
+    elements.place.hidden = false;
+    getElement('place-name').innerText = name;
+    getElement('place-effects').replaceChildren(...effects);
+    getElement('next-place').innerText = next;
+}
+
+const formatWait = duels => duels === 1 ? 'Em 1 duelo' : `Em ${duels} duelos`;
+
+function showEvent(event, { countdown, duelsToSwap }) {
+    const image = `img/eventos/${event.id}.png`;
+    if (countdown === 0) showScene(image, 'Fogos!', [], 'Quem vencer acende 2 lampiões', true);
+    else if (countdown) showScene(image, `${countdown}...`, [], `${formatWait(countdown)}: fogos`);
+    else if (duelsToSwap) showScene(image, event.name, [], `${formatWait(duelsToSwap)}: troca de presentes`);
+    else showScene(image, event.name, [], '');
+}
+
+// Called before a duel, so the place only changes after the result was seen. event: the
+// one the game belongs to, or null.
+export function updateScene(game, event) {
     const place = getPlace(game.place);
-    elements.place.hidden = !place;
+    if (event) return showEvent(event, game);
     if (!place) {
+        elements.place.hidden = true;
+        delete elements.table.dataset.scene;
         elements.table.style.removeProperty('--place');
         return;
     }
@@ -130,11 +156,8 @@ export function updatePlace(game) {
         return effect;
     };
     const next = getPlace(game.nextPlace);
-    const wait = game.duelsInPlace;
-    elements.table.style.setProperty('--place', `url("${new URL(`img/lugares/${place.id}.png`, document.baseURI)}")`);
-    getElement('place-name').innerText = place.name;
-    getElement('place-effects').replaceChildren(createEffect(place.element, '+', 'more'), createEffect(getHinderedElement(place), '−', 'less'));
-    getElement('next-place').innerText = next ? `${wait === 1 ? 'Em 1 duelo' : `Em ${wait} duelos`}: ${next.name}` : '';
+    const effects = [createEffect(place.element, '+', 'more'), createEffect(getHinderedElement(place), '−', 'less')];
+    showScene(`img/lugares/${place.id}.png`, place.name, effects, next ? `${formatWait(game.duelsInPlace)}: ${next.name}` : '');
 }
 
 export function hideWindOptions() {
@@ -259,7 +282,7 @@ export function renderHand(game, { onChoose = null, helper = null, picks = [], p
             const amount = Math.abs(elementBonus);
             const badge = createElement('span', 'element-bonus', `${sign}${amount}`);
             badge.dataset.sign = elementBonus > 0 ? 'more' : 'less';
-            badge.setAttribute('aria-label', `${word} ${amount} ${game.wind ? 'do vento' : 'do lugar'}`);
+            badge.setAttribute('aria-label', `${word} ${amount} ${game.wind ? 'do vento' : game.place ? 'do lugar' : 'do presente'}`);
             icons.prepend(badge);
         }
         label.append(createElement('span', '', card.name), icons);
@@ -297,6 +320,11 @@ export function showHelperButton(label, onClick) {
     elements.helperButton.hidden = !label;
     elements.helperButton.innerText = label ?? '';
     elements.helperButton.onclick = onClick;
+}
+
+// Calls attention to a creature that was just given to you.
+export function showArrival(card) {
+    [...elements.hand.children].find(element => element.dataset.card === card.name)?.classList.add('arrived');
 }
 
 // Leaves the place of a played card empty until the next duel, so the others

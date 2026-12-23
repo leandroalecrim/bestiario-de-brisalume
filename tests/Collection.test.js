@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Collection, PAGES_PER_WIN, pickPagesToOpen } from '../js/Collection.js';
-import { bestiaryPack } from '../js/CardData.js';
+import { bestiaryPack, visitors } from '../js/CardData.js';
 import { lore } from '../js/Lore.js';
 
 const KEY = 'colecao';
@@ -18,7 +18,7 @@ function memoryStorage(initial = {}) {
 const wonGame = (lighters, difficulty = 'normal') => ({ outcome: 'win', getLighters: () => lighters, difficulty });
 
 test('every creature has one sentence in the book, and no sentence is left over', () => {
-    assert.deepEqual(Object.keys(lore).sort(), [...names].sort());
+    assert.deepEqual(Object.keys(lore).sort(), [...names, ...visitors.map(card => card.name)].sort());
     Object.entries(lore).forEach(([name, text]) => assert.match(text, /^[^.!?]+\.$/, name));
 });
 

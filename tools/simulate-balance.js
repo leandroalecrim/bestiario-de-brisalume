@@ -4,24 +4,28 @@
 // Usage: node tools/simulate-balance.js [games-per-matchup] [mode]
 //        node tools/simulate-balance.js [games-per-matchup] journey
 import { bestiaryPack } from '../js/CardData.js';
+import { getEventCards, getEventPack, villageEvents } from '../js/Events.js';
 import { stats, calculateDefenseBonuses } from '../js/Stat.js';
-import { opponentDifficulties, getDuelScore, chooseAttack, chooseAnswer, chooseWind, chooseKeepsakeHeir } from '../js/OpponentAI.js';
+import { opponentDifficulties, getDuelScore, chooseAttack, chooseAnswer, chooseWind, chooseKeepsakeHeir, chooseGift } from '../js/OpponentAI.js';
 import { Game, LANTERN_GOAL, getRival, players } from '../js/GameEngine.js';
 import { elementCircle } from '../js/Type.js';
 import { getChosenCards, journeyStops } from '../js/Journey.js';
-import { DEFAULT_GAME_MODE, gameModes, isGameMode } from '../js/Modes.js';
+import { DEFAULT_GAME_MODE, eventModes, gameModes, isGameMode } from '../js/Modes.js';
 const GAMES = Number(process.argv[2]) || 1000;
 const mode = process.argv[3] ?? DEFAULT_GAME_MODE;
-if (mode !== 'journey' && !isGameMode(mode)) throw new Error(`Unknown mode. Use journey or one of: ${gameModes.map(({ id }) => id).join(', ')}`);
+if (mode !== 'journey' && !isGameMode(mode)) throw new Error(`Unknown mode. Use journey or one of: ${[...gameModes, ...eventModes].map(({ id }) => id).join(', ')}`);
 
 const percent = (part, total) => Math.round(100 * part / total);
-const bonuses = calculateDefenseBonuses(bestiaryPack);
+// The mode of an event is played with its visitors.
+const event = villageEvents.find(other => other.mode === mode);
+const pack = event ? getEventPack(event) : bestiaryPack;
+const bonuses = calculateDefenseBonuses(pack);
 
 // What a player knows, as Game shows it to the opponent.
 function getView(game, player, difficulty) {
     return {
         hand: game.hands[player], player, goal: LANTERN_GOAL, difficulty, pack: game.pack, defenseBonuses: bonuses, wind: game.wind, place: game.place,
-        keepsakes: game.keepsakes, calls: game.calls[player],
+        gifts: game.gifts, fireworks: game.countdown === 0, keepsakes: game.keepsakes, calls: game.calls[player],
         lanterns: Object.fromEntries(stats.map(stat => [stat, game.lanterns[stat]?.owner ?? null])),
         hiddenCards: game.pack.filter(card => card !== game.attack?.helper && !game.played.includes(card) && !game.hands[player].includes(card))
     };
@@ -30,13 +34,14 @@ function getView(game, player, difficulty) {
 // Plays a whole game with a level for each player, through the page's engine.
 // chosen: cards that are sure to be in a player's deck.
 function playGame(levels, onDuel = () => {}, { gameMode = mode, chosen } = {}) {
-    const game = new Game({ mode: gameMode });
-    game.deal(chosen);
+    const game = new Game({ pack, mode: gameMode });
+    game.deal(chosen ?? (event && getEventCards(event, new Set(event.visitors))));
     while (!game.isOver) {
         const { windTurner } = game;
         if (windTurner) game.turnWind(chooseWind(getView(game, windTurner, levels[windTurner])));
         const gift = game.pendingKeepsake;
         if (gift) game.giveKeepsake(chooseKeepsakeHeir(getView(game, gift.player, levels[gift.player]), gift.stat));
+        if (game.giftTime) game.swapGifts(Object.fromEntries(players.map(player => [player, chooseGift(getView(game, player, levels[player]))])));
         const { attacker } = game;
         const defender = getRival(attacker);
         const { card, stat, helper } = chooseAttack(getView(game, attacker, levels[attacker]));
@@ -59,11 +64,11 @@ if (mode === 'journey') {
     process.exit();
 }
 
-console.log(`${mode} · ${bestiaryPack.length} cards · defense bonus ${JSON.stringify(bonuses)}`);
+console.log(`${mode} · ${pack.length} cards · defense bonus ${JSON.stringify(bonuses)}`);
 console.log('Attacker win rate by stat, over every pair of cards (%):', stats.map(stat => {
     let score = 0;
-    for (const a of bestiaryPack) for (const b of bestiaryPack) if (a !== b) score += getDuelScore(a, stat, b, bonuses);
-    return `${stat} ${percent(score, bestiaryPack.length * (bestiaryPack.length - 1))}`;
+    for (const a of pack) for (const b of pack) if (a !== b) score += getDuelScore(a, stat, b, bonuses);
+    return `${stat} ${percent(score, pack.length * (pack.length - 1))}`;
 }).join(' · '));
 
 console.log('\nPlayer win rate (%) · rows: player plays like · columns: opponent level');
@@ -76,7 +81,7 @@ for (const you of opponentDifficulties) {
     }).join(' · ')}`);
 }
 
-const records = new Map(bestiaryPack.map(card => [card, { wins: 0, duels: 0 }]));
+const records = new Map(pack.map(card => [card, { wins: 0, duels: 0 }]));
 const attacks = Object.fromEntries(stats.map(stat => [stat, 0]));
 let duels = 0;
 for (let i = 0; i < GAMES * 2; i++) {
@@ -96,6 +101,6 @@ const getRate = cards => {
 };
 console.log('\nBetween two hard players');
 console.log('Attacks by stat (%):', stats.map(stat => `${stat} ${percent(attacks[stat], duels)}`).join(' · '));
-console.log('Duels won by element (%):', elementCircle.map(type => `${type} ${getRate(bestiaryPack.filter(card => card.type === type))}`).join(' · '));
-console.log('Duels won by creature (%):', bestiaryPack.map(card => [card.name, getRate([card])])
+console.log('Duels won by element (%):', elementCircle.map(type => `${type} ${getRate(pack.filter(card => card.type === type))}`).join(' · '));
+console.log('Duels won by creature (%):', pack.map(card => [card.name, getRate([card])])
     .sort((a, b) => b[1] - a[1]).map(entry => entry.join(' ')).join(', '));
