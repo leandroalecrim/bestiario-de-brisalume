@@ -1882,6 +1882,100 @@ body {
     to { opacity: 1; transform: none; }
 }
 
+/* ---- Achievements: the other part of the book ---- */
+.bestiary-book[hidden] { display: none; }
+
+/* Bookmarks that stick out of the cover */
+.book-tabs {
+    display: flex;
+    flex: none;
+    gap: 0.5rem;
+    width: min(100%, 60rem);
+    margin-bottom: calc(-0.8rem - 3px);
+    padding-inline: 1.2rem;
+}
+
+.book-tabs button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.2rem 0.9rem;
+    border: 3px solid var(--ink);
+    border-radius: 10px 10px 0 0;
+    background: #c9b98c;
+    color: var(--ink);
+    font-family: var(--pixel-font);
+    font-size: 1.15rem;
+    cursor: pointer;
+}
+
+.book-tabs [aria-selected="true"] { background: #f7eed4; box-shadow: inset 0 4px 0 var(--coral); }
+.book-tabs button:focus-visible { outline: 3px solid #fff; outline-offset: -6px; outline-color: var(--ink); }
+
+.bestiary [data-chapter="duels"]      { --type-ink: #98312a; }
+.bestiary [data-chapter="modes"]      { --type-ink: #1d686b; }
+.bestiary [data-chapter="journey"]    { --type-ink: #5c3e8c; }
+.bestiary [data-chapter="collection"] { --type-ink: #32693a; }
+.bestiary [data-chapter="deck"]       { --type-ink: #2d5492; }
+
+.seal-thumbs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.seal-thumbs button {
+    position: relative;
+    aspect-ratio: 1;
+    padding: 3px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: none;
+    cursor: pointer;
+}
+
+.seal-thumbs img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.seal-thumbs [aria-current] { border-color: var(--ink); background: #fffbef; box-shadow: 0 0 0 2px var(--coral); }
+.seal-thumbs button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.seal-thumbs .new::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--mint);
+}
+
+/* A seal still to be earned: only its mark on the parchment */
+.seal-thumbs .missing img,
+.seal-page.missing .seal-art { filter: grayscale(1) sepia(0.45) brightness(1.25) contrast(0.7); opacity: 0.42; }
+
+.seal-page { justify-content: center; }
+.seal-art { flex: none; width: 192px; height: 192px; image-rendering: pixelated; }
+.seal-state { color: var(--type-ink); font-family: var(--pixel-font); font-size: 1.2rem; }
+.seal-page .bestiary-lore[hidden] { display: none; }
+
+.seal-goal {
+    width: min(100%, 24rem);
+    padding: 0.5rem 0.7rem;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: #fffbef;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-wrap: balance;
+}
+
+.seal-news .bestiary-news-pages { flex-wrap: wrap; }
+.seal-news button { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; }
+.seal-news img { width: 48px; margin: 0; border: 0; border-radius: 0; }
+
 /* Upright phones: one long page, with the creature over the index */
 @media (max-width: 600px) and (orientation: portrait) {
     .bestiary-book {
@@ -2002,6 +2096,26 @@ body {
 .deck-places button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .deck-places img { width: 100%; height: 100%; border-radius: 2px; image-rendering: pixelated; }
 
+@media (max-width: 600px) and (orientation: portrait) {
+    .book-tabs { padding-inline: 0.6rem; }
+    .book-tabs button { flex: 1; padding-inline: 0.4rem; }
+    .seal-art { width: 144px; height: 144px; }
+    .seal-page { min-height: 21rem; }
+    .seal-news img { width: 40px; }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+    .book-tabs { margin-bottom: calc(-0.4rem - 3px); }
+    .book-tabs button { min-height: 32px; font-size: 1rem; }
+    .seal-thumbs button { aspect-ratio: auto; height: clamp(30px, 9vh, 44px); padding: 1px; }
+    .seal-thumbs .new::after { width: 10px; height: 10px; }
+    .seal-art { width: 96px; height: 96px; }
+    .seal-state { font-size: 1rem; }
+    .seal-goal { padding: 0.3rem 0.5rem; font-size: 0.85rem; }
+    .seal-news img { width: 40px; }
+    .seal-news button { flex-basis: auto; }
+}
+
 /* Upright phones: the creature and the places stay on top while the index scrolls */
 @media (max-width: 600px) and (orientation: portrait) {
     .menu-heading-row:has(.menu-books) { flex-wrap: wrap; }
@@ -2030,6 +2144,12 @@ body {
 
 @media (max-width: 380px) and (orientation: portrait) {
     .menu-books { gap: 0.4rem; }
+    .book-tabs { gap: 0.3rem; padding-inline: 0.4rem; }
+    .book-tabs button { min-width: 0; gap: 0.25rem; padding-inline: 0.2rem; font-size: 1rem; }
+    .book-tabs .bestiary-count { padding-inline: 0.25rem; font-size: 0.75rem; }
+    .seal-page { min-height: 19rem; }
+    .bestiary-controls { gap: 0.3rem; }
+    .bestiary-controls .primary-action { padding-inline: 0.5rem; }
     .menu-books .open-bestiary { gap: 0.3rem; padding-inline: 0.25rem; font-size: 0.95rem; }
     .menu-books img { display: none; }
     .deck .bestiary-pairs dt { font-size: 0.56rem; }
