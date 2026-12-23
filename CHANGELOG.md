@@ -1,6 +1,6 @@
 # Versões
 
-## Próxima versão
+## 1.2.0
 
 - Conquistas: 18 metas de duelos, modos, Jornada, coleção e baralho, cada uma com um selo de cera em pixel art e uma frase, em uma aba nova do Bestiário. Os selos novos aparecem no fim da partida. O que já foi feito na Jornada e na coleção também conta.
 - Baralho próprio: escolha até 12 criaturas entre as que já abriu no Bestiário. Com menos de 12, o sorteio completa. Vale nas partidas do menu e na Jornada, onde o rival fica sempre com as criaturas do elemento dele. No desafio final, os rivais vencidos entram nos lugares vagos. Dá para voltar ao sorteio sem perder a escolha, que fica salva.
