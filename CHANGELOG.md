@@ -1,6 +1,6 @@
 # Versões
 
-## Próxima versão
+## 1.5.0
 
 - Tela inicial mais enxuta: o pacote Jogar, no centro e em destaque, mostra o modo e o oponente escolhidos e começa a partida com um toque. Abaixo dele ficam o evento da vila, a Jornada e o Desafio do dia, e depois o Baralho, o Bestiário e a Ajuda.
 - O modo e o oponente são escolhidos em uma tela própria, com a explicação de cada um. As escolhas salvas continuam.
