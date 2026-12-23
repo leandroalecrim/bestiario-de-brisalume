@@ -127,7 +127,7 @@ export class Game {
         if (!isValidSavedGame(saved)) return null;
         const getCard = name => cardCatalog.get(name);
         const getCards = names => names.map(getCard);
-        const game = new Game({ ...options, mode: saved.mode, difficulty: saved.difficulty });
+        const game = new this({ ...options, mode: saved.mode, difficulty: saved.difficulty });
         players.forEach(player => {
             game.decks[player] = getCards(saved.decks[player]);
             game.hands[player] = getCards(saved.hands[player]);

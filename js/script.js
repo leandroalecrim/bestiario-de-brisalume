@@ -7,6 +7,7 @@ import { KEEPSAKE_BONUS, getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.j
 import { Achievements } from './Achievements.js';
 import { cardCatalog } from './CardData.js';
 import { Collection } from './Collection.js';
+import { DailyGame, DailyRecord, getDay } from './Daily.js';
 import { Deck } from './Deck.js';
 import { Journey, getChosenCards, getStop, getStopCard, journeyStops } from './Journey.js';
 import { TutorialGame } from './Tutorial.js';
@@ -22,6 +23,7 @@ import {
     setResumeVisible, showGameResult, openPrizeMode
 } from './ui/menu.js';
 import { setupBestiary, showBookNews } from './ui/bestiary.js';
+import { setupDaily, showDailyResult, updateDailyButton } from './ui/daily.js';
 import { setupDeck } from './ui/deck.js';
 import { setupJourney, showJourney, updateJourneyButton, updateJourneyRules } from './ui/journey.js';
 import { getOpponentName, setOpponentName } from './ui/opponent.js';
@@ -47,6 +49,9 @@ const DECK_KEY = 'bestiario-de-brisalume:baralho:v1';
 const JOURNEY_KEY = 'bestiario-de-brisalume:jornada:v1';
 const ACHIEVEMENTS_KEY = 'bestiario-de-brisalume:conquistas:v1';
 const TUTORIAL_KEY = 'bestiario-de-brisalume:tutorial:v1';
+// The challenge of the day has a saved game of its own, beside the one of the menu.
+const DAILY_GAME_KEY = 'bestiario-de-brisalume:desafio-partida:v1';
+const DAILY_RECORD_KEY = 'bestiario-de-brisalume:desafio:v1';
 
 // Checked before anything is saved: who already played isn't invited to the tutorial.
 const isFirstVisit = !hasSavedData();
@@ -54,6 +59,7 @@ const collection = new Collection(localStorage, COLLECTION_KEY);
 const deck = new Deck(localStorage, DECK_KEY, collection);
 const journey = new Journey(localStorage, JOURNEY_KEY);
 const achievements = new Achievements(localStorage, ACHIEVEMENTS_KEY, collection, journey);
+const dailyRecord = new DailyRecord(localStorage, DAILY_RECORD_KEY);
 
 let game = null;
 // The stop of the journey being played, or null in a game started from the menu.
@@ -82,6 +88,7 @@ function hasSavedData() {
 }
 
 const isTutorial = () => game instanceof TutorialGame;
+const isDaily = () => game instanceof DailyGame;
 
 function cancelPendingGameTimeouts() {
     gameTimeoutGeneration += 1;
@@ -111,6 +118,10 @@ function updateResumeOption() {
 // The tutorial isn't saved, so it never replaces a game left in the middle.
 function saveGame() {
     if (isTutorial()) return;
+    if (isDaily()) {
+        SavedGameStore.write(localStorage, DAILY_GAME_KEY, game.toSavedGame());
+        return;
+    }
     SavedGameStore.write(localStorage, SAVED_GAME_KEY, { ...game.toSavedGame(), stop: stop?.id ?? null, ownCards });
 }
 
@@ -158,6 +169,28 @@ function startGame(journeyStop = null) {
     const chosen = stop ? getChosenCards(stop, deck.cardsToDeal) : { you: deck.cardsToDeal };
     ownCards = deck.cardsToDeal.filter(card => chosen.you.includes(card)).map(card => card.name);
     game.deal(chosen);
+    mountDuel();
+}
+
+// Challenge of the day
+const readDailyGame = day => SavedGameStore.read(localStorage, DAILY_GAME_KEY, saved => DailyGame.isValidSave(saved, day));
+
+// Starts the challenge or continues the one left in the middle today. Your own
+// deck stays out, since the cards are the same for everyone.
+function playDaily() {
+    const day = getDay();
+    const savedGame = readDailyGame(day);
+    cancelPendingGameTimeouts();
+    stop = null;
+    ownCards = [];
+    if (savedGame) {
+        game = DailyGame.fromSavedGame(savedGame, { day });
+    } else {
+        playEffect('openPack');
+        game = new DailyGame({ day });
+        game.deal();
+    }
+    openTable();
     mountDuel();
 }
 
@@ -474,6 +507,11 @@ function finishDuel() {
         bookNews = { pages: isFirstWin ? collection.openPagesFor(game) : [] };
         if (isFirstWin) saveTutorial(true);
         preloadCutscene(getCast());
+    } else if (game.isOver && isDaily()) {
+        SavedGameStore.remove(localStorage, DAILY_GAME_KEY);
+        // Finished in another tab before, it gives nothing here.
+        bookNews = dailyRecord.finish(game) ? { pages: collection.openPagesFor(game), seals: achievements.award({ game }) } : {};
+        preloadCutscene(getCast());
     } else if (game.isOver) {
         clearSavedGame();
         // Saved now, so leaving before the cutscene doesn't lose the prize.
@@ -517,6 +555,7 @@ async function handleGameOver() {
         showGameResult(game.outcome);
         showBookNews(bookNews, elements.resumeButton);
         if (isTutorial()) endTutorial(bookNews.pages);
+        if (isDaily()) showDailyResult(dailyRecord.getResult(game.day));
     }
     bookNews = {};
 }
@@ -527,6 +566,7 @@ function openMenu() {
     showGameResult();
     showBookNews({}, elements.resumeButton);
     updateJourneyButton();
+    updateDailyButton();
 }
 
 function openJourney() {
@@ -550,6 +590,7 @@ showBookNews({ seals: achievements.award() }, elements.resumeButton);
 setupDeck(deck, updateJourneyRules);
 setupJourney(journey, deck, { onPlay: startGame, onLeave: openMenu });
 getElement('open-journey').addEventListener('click', openJourney);
+setupDaily(dailyRecord, { hasGame: day => !!readDailyGame(day), onPlay: playDaily });
 setupGuide({ onStart: startTutorial, onLeave: leaveTutorial });
 updateResumeOption();
 setupSound();

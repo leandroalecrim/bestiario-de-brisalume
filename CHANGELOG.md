@@ -2,6 +2,7 @@
 
 ## Próxima versão
 
+- Desafio do dia: uma partida por dia com as mesmas cartas para todo mundo, contra o oponente Normal, com um modo diferente a cada dia. As mesmas escolhas levam sempre ao mesmo resultado. Vale uma tentativa, que dá para continuar até a meia-noite. No fim, um resumo mostra os dias seguidos e o recorde, e o botão Compartilhar leva o resultado sem revelar as cartas. A vitória abre páginas do Bestiário e conta para as conquistas. Uma partida salva do menu continua guardada.
 - Partida guiada: a Gosma Enxerida ensina as regras em uma partida de verdade. Os quatro primeiros duelos mostram os lampiões, os elementos, a dica da carta fechada e como tomar um lampião. O resto é livre, contra o oponente Fácil. O jogo convida quem abre pela primeira vez, e o botão Partida guiada, no menu, repete quando quiser. Dá para sair a qualquer momento, e uma partida salva continua guardada. Só a primeira vitória abre páginas do Bestiário.
 
 ## 1.2.0
