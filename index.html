@@ -133,6 +133,20 @@
         <div id="guide-dialog-actions" class="guide-dialog-actions"></div>
     </dialog>
 
+    <dialog id="daily-dialog" class="guide-dialog daily-dialog" aria-labelledby="daily-title" aria-describedby="daily-result">
+        <h2 id="daily-title">Desafio do dia</h2>
+        <p id="daily-result" class="daily-result"></p>
+        <ol id="daily-marks" class="daily-marks" aria-label="Quem acendeu um lampião em cada duelo"></ol>
+        <dl id="daily-record" class="bestiary-pairs daily-record"></dl>
+        <p id="daily-wait"></p>
+        <textarea id="daily-share-text" class="daily-share-text" rows="5" readonly aria-label="Texto para compartilhar" hidden></textarea>
+        <p id="daily-share-status" class="daily-share-status" role="status"></p>
+        <div class="guide-dialog-actions">
+            <button id="daily-share" class="primary-action" type="button">Compartilhar</button>
+            <button id="daily-close" class="primary-action secondary" type="button">Fechar</button>
+        </div>
+    </dialog>
+
     <div class="app-shell">
         <header id="header" class="header">
             <h1 class="logo"><span class="logo-kicker">Bestiário de</span> <span class="logo-title">Brisalume</span></h1>
@@ -214,10 +228,16 @@
                 Continuar partida salva
             </button>
 
-            <button id="open-journey" class="open-journey" type="button">
-                <span class="open-journey-title">Jornada por Brisalume</span>
-                <span id="journey-summary" class="open-journey-summary"></span>
-            </button>
+            <div class="menu-adventures">
+                <button id="open-journey" class="open-journey" type="button">
+                    <span class="open-journey-title">Jornada por Brisalume</span>
+                    <span id="journey-summary" class="open-journey-summary"></span>
+                </button>
+                <button id="open-daily" class="open-journey open-daily" type="button">
+                    <span class="open-journey-title">Desafio do dia</span>
+                    <span id="daily-summary" class="open-journey-summary"></span>
+                </button>
+            </div>
 
             <fieldset id="mode-picker" class="difficulty-picker">
                 <legend>Modo</legend>
@@ -279,6 +299,7 @@
                         <p>Na Jornada por Brisalume, você enfrenta seis rivais, um em cada lugar da vila. Cada um joga com as criaturas do elemento dele e escolhe o modo da partida. Vencer acende o lampião do lugar e abre o próximo. Pode tentar quantas vezes quiser e jogar de novo com quem já venceu. No fim, o modo Festa entra no menu.</p>
                         <p>No modo Passeio pela vila, a partida fica três duelos em cada lugar, e o próximo aparece acima da mesa. O elemento do lugar soma 10 ao valor final, e o que fica do outro lado do círculo dos elementos perde 10: na Ponte do Rio, Pedra ganha e Fogo perde. Vale igual para os dois jogadores.</p>
                         <p>No modo Festa, valem o vento, as lembranças e as ajudantes na mesma partida.</p>
+                        <p>No Desafio do dia, as cartas são as mesmas para todo mundo, contra o oponente Normal, e o modo muda a cada dia. Vale uma tentativa: se sair no meio, dá para continuar até a meia-noite. O baralho próprio não entra. No fim, compartilhe o resultado, que não revela as cartas.</p>
                         <p>Em Baralho, escolha até 12 criaturas entre as que já abriu no Bestiário para começar as partidas com elas. Se escolher menos, o sorteio completa, e o oponente joga com criaturas sorteadas entre as outras. Na Jornada, as criaturas do elemento do rival ficam sempre com ele, e no desafio final os rivais vencidos entram nos lugares vagos.</p>
                         <p>Cada vitória abre páginas do Bestiário, começando pelas criaturas que acenderam os seus lampiões: 2 no Fácil, 3 no Normal e 4 no Difícil.</p>
                         <p>As conquistas são metas para as partidas, a Jornada, a coleção e o baralho. Cada uma dá um selo, na aba Conquistas do Bestiário. O que você já tinha feito na Jornada e na coleção também conta.</p>

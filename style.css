@@ -2528,6 +2528,60 @@ body {
     .guided, .hand .stat.guided { animation: none; }
 }
 
+/* ---- Challenge of the day: its button in the menu and the result ---- */
+.menu-adventures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.menu-adventures .open-journey { align-content: start; }
+.menu-adventures .open-journey { background: linear-gradient(90deg, #17114a 45%, #17114a99 80%), url("img/jornada/mapa.png") 100% 66% / 62% auto; }
+.menu-adventures .open-daily { background: linear-gradient(90deg, #5c1f3a 68%, #5c1f3a00 88%), url("img/criaturas/gata-supersticiosa.png") 100% 40% / 34% auto no-repeat #5c1f3a; }
+
+.daily-result { font-weight: 700; }
+.guide-dialog .daily-result { margin-bottom: 0.7rem; }
+
+.daily-marks { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; margin: 0 0 0.9rem; padding: 0; list-style: none; }
+.daily-marks li { width: 24px; height: 24px; border: 3px solid var(--ink); border-radius: 4px; background: var(--owner); }
+/* The shapes also tell who it was, as in the shared text */
+.daily-marks [data-owner="opponent"] { border-radius: 50%; }
+.daily-marks [data-owner="none"] { height: 6px; align-self: center; border: 0; background: #8a7a55; }
+
+.daily-record { grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; margin: 0; }
+.guide-dialog .daily-share-status { margin: 0 0 0.7rem; font-weight: 700; }
+.daily-share-status:empty { display: none; }
+
+.daily-share-text {
+    width: 100%;
+    margin-bottom: 0.5rem;
+    padding: 0.5rem;
+    border: 3px solid var(--ink);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font: 0.85rem/1.35 system-ui, sans-serif;
+    resize: none;
+}
+
+.daily-share-text[hidden] { display: none; }
+
+@media (max-width: 380px) and (orientation: portrait) {
+    .daily-record { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Short screens: the text to copy, which tells the same, takes the place of the rest */
+@media (max-height: 650px) {
+    .daily-dialog:has(.daily-share-text:not([hidden])) :is(.daily-marks, .daily-record, #daily-wait) { display: none; }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+    .menu-adventures .open-journey { padding: 0.5rem 0.6rem; background: linear-gradient(#17114acc, #17114acc), url("img/jornada/mapa.png") 80% 66% / 200% auto; }
+    .menu-adventures .open-daily { background: linear-gradient(#5c1f3acc, #5c1f3acc), url("img/criaturas/gata-supersticiosa.png") 50% 30% / cover; }
+    .menu-adventures .open-journey-title { font-size: 1.25rem; }
+    .menu-adventures .open-journey-summary { font-size: 0.8rem; }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+    .menu-adventures .open-journey { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .menu-adventures .open-daily { padding-right: 30%; }
+}
+
 /* ---- Sound buttons: in the menu, on the table, in the book and in the cutscenes ---- */
 .sound-toggle {
     display: inline-grid;
