@@ -15,7 +15,7 @@ export const bestiaryPack = [
     creature('Fênix Atrasada', 'Fogo',        88, 38, 46, 42, 73, 61),
 
     creature('Lobisomem Rouco', 'Gelo',       72, 87, 82, 45, 27, 43),
-    creature('Yeti Mão-na-Massa', 'Gelo',     85, 23, 67, 54, 29, 41),
+    creature('Yeti Mão-na-Massa', 'Gelo',     88, 23, 74, 58, 29, 41),
     creature('Bruxa Resfriada', 'Gelo',       31, 48, 17, 28, 85, 51),
     creature('Cavaleiro Indeciso', 'Gelo',    53, 32, 65, 79, 24, 44),
     creature('Troll Distraído', 'Gelo',       83, 13, 75, 52, 17, 19),
