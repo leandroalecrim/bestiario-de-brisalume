@@ -2,6 +2,9 @@
 
 ## Próxima versão
 
+- As 32 criaturas ganharam artes novas, em pixel art de 128×96 com muito mais cores, luz e um cenário para cada uma.
+- Nomes novos e bem-humorados para as criaturas, com as frases do Bestiário ajustadas a eles.
+- Atributos reequilibrados: cada criatura vence de 43% a 58% dos duelos entre dois jogadores no Difícil. Antes, ia de 31% a 67%.
 - Regras novas: os seis lampiões. Cada atributo é um lampião da vila, e vence quem acender 4 dos 6. Você segura 3 criaturas, escolhe com qual atacar e também com qual responder. Cada criatura luta uma vez só.
 - O oponente segue as mesmas regras, sem ver a sua mão nem a carta fechada. No Difícil, ele planeja quais lampiões acender.
 - O jogo cabe na tela do celular em pé, então o aviso para girar o aparelho saiu.

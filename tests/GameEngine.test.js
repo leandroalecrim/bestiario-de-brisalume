@@ -59,21 +59,21 @@ test('deal gives each player different cards, some of them in the hand', () => {
 });
 
 test('the attacker lights the lantern of the stat it announced', () => {
-    // Golem da Ponte has Armor 94 and Mago Despenteado has Strength 20.
-    const game = setUp({ you: ['Golem da Ponte', 'Yeti Padeiro'], opponent: ['Mago Despenteado', 'Cão de Forja'] });
-    const result = duel(game, 'Golem da Ponte', 'Armor', 'Mago Despenteado');
+    // Golem Boa-Praça has Armor 97 and Mago Descabelado has Strength 14.
+    const game = setUp({ you: ['Golem Boa-Praça', 'Yeti Mão-na-Massa'], opponent: ['Mago Descabelado', 'Cão Chamuscado'] });
+    const result = duel(game, 'Golem Boa-Praça', 'Armor', 'Mago Descabelado');
     assert.equal(result.winner, 'you');
     assert.deepEqual(result.stats, { you: 'Armor', opponent: 'Strength' });
     assert.equal(result.lantern, 'Armor');
     assert.equal(result.stolen, false);
     assert.equal(game.lanterns.Armor.owner, 'you');
-    assert.equal(game.lanterns.Armor.card.name, 'Golem da Ponte');
+    assert.equal(game.lanterns.Armor.card.name, 'Golem Boa-Praça');
     assert.equal(game.attacker, 'you');
 });
 
 test('a defender that wins lights the lantern of its own stat and attacks next', () => {
-    const game = setUp({ you: ['Mago Despenteado', 'Yeti Padeiro'], opponent: ['Golem da Ponte', 'Cão de Forja'] });
-    const result = duel(game, 'Mago Despenteado', 'Strength', 'Golem da Ponte');
+    const game = setUp({ you: ['Mago Descabelado', 'Yeti Mão-na-Massa'], opponent: ['Golem Boa-Praça', 'Cão Chamuscado'] });
+    const result = duel(game, 'Mago Descabelado', 'Strength', 'Golem Boa-Praça');
     assert.equal(result.winner, 'opponent');
     assert.equal(result.lantern, 'Armor');
     assert.equal(game.lanterns.Armor.owner, 'opponent');
@@ -82,8 +82,8 @@ test('a defender that wins lights the lantern of its own stat and attacks next',
 });
 
 test('winning with the stat of a rival lantern takes it', () => {
-    const game = setUp({ you: ['Golem da Ponte', 'Yeti Padeiro'], opponent: ['Mago Despenteado', 'Cão de Forja'], lanterns: { Armor: 'opponent' } });
-    const result = duel(game, 'Golem da Ponte', 'Armor', 'Mago Despenteado');
+    const game = setUp({ you: ['Golem Boa-Praça', 'Yeti Mão-na-Massa'], opponent: ['Mago Descabelado', 'Cão Chamuscado'], lanterns: { Armor: 'opponent' } });
+    const result = duel(game, 'Golem Boa-Praça', 'Armor', 'Mago Descabelado');
     assert.ok(result.stolen);
     assert.equal(result.lantern, 'Armor');
     assert.equal(game.countLanterns('you'), 1);
@@ -91,9 +91,9 @@ test('winning with the stat of a rival lantern takes it', () => {
 });
 
 test('winning with a lantern you already have changes nothing', () => {
-    const game = setUp({ you: ['Golem da Ponte', 'Yeti Padeiro'], opponent: ['Mago Despenteado', 'Cão de Forja'], lanterns: { Armor: 'you' } });
+    const game = setUp({ you: ['Golem Boa-Praça', 'Yeti Mão-na-Massa'], opponent: ['Mago Descabelado', 'Cão Chamuscado'], lanterns: { Armor: 'you' } });
     const before = game.lanterns.Armor;
-    const result = duel(game, 'Golem da Ponte', 'Armor', 'Mago Despenteado');
+    const result = duel(game, 'Golem Boa-Praça', 'Armor', 'Mago Descabelado');
     assert.equal(result.winner, 'you');
     assert.equal(result.lantern, null);
     assert.equal(result.stolen, false);
@@ -101,9 +101,9 @@ test('winning with a lantern you already have changes nothing', () => {
 });
 
 test('a tie lights nothing and passes the attack', () => {
-    const game = setUp({ you: ['Goblin de Cartola', 'Yeti Padeiro'], opponent: ['Diabrete Cozinheiro', 'Cão de Forja'] });
-    game.declareAttack(card('Goblin de Cartola'), 'Agility');
-    const result = game.answerAttack(card('Goblin de Cartola'));
+    const game = setUp({ you: ['Goblin Endividado', 'Yeti Mão-na-Massa'], opponent: ['Diabrete Apimentado', 'Cão Chamuscado'] });
+    game.declareAttack(card('Goblin Endividado'), 'Agility');
+    const result = game.answerAttack(card('Goblin Endividado'));
     assert.equal(result.winner, null);
     assert.equal(result.lantern, null);
     assert.ok(stats.every(stat => game.lanterns[stat] === null));
@@ -112,40 +112,40 @@ test('a tie lights nothing and passes the attack', () => {
 
 test('both cards leave and new ones take their places in the hands', () => {
     const game = setUp({
-        you: ['Yeti Padeiro', 'Golem da Ponte', 'Cogumelo Eremita'], opponent: ['Mago Despenteado', 'Cão de Forja', 'Vampiro Insone'],
-        decks: { you: ['Gosma de Poço'], opponent: ['Troll de Geleira'] }
+        you: ['Yeti Mão-na-Massa', 'Golem Boa-Praça', 'Cogumelo Sem Sossego'], opponent: ['Mago Descabelado', 'Cão Chamuscado', 'Vampiro Bocejador'],
+        decks: { you: ['Gosma Enxerida'], opponent: ['Troll Distraído'] }
     });
-    duel(game, 'Golem da Ponte', 'Armor', 'Mago Despenteado');
-    assert.deepEqual(getNames(game.hands.you), ['Yeti Padeiro', 'Gosma de Poço', 'Cogumelo Eremita']);
-    assert.deepEqual(getNames(game.hands.opponent), ['Troll de Geleira', 'Cão de Forja', 'Vampiro Insone']);
-    assert.deepEqual(getNames(game.played), ['Golem da Ponte', 'Mago Despenteado']);
-    duel(game, 'Yeti Padeiro', 'Health', 'Cão de Forja');
+    duel(game, 'Golem Boa-Praça', 'Armor', 'Mago Descabelado');
+    assert.deepEqual(getNames(game.hands.you), ['Yeti Mão-na-Massa', 'Gosma Enxerida', 'Cogumelo Sem Sossego']);
+    assert.deepEqual(getNames(game.hands.opponent), ['Troll Distraído', 'Cão Chamuscado', 'Vampiro Bocejador']);
+    assert.deepEqual(getNames(game.played), ['Golem Boa-Praça', 'Mago Descabelado']);
+    duel(game, 'Yeti Mão-na-Massa', 'Health', 'Cão Chamuscado');
     assert.equal(game.hands.you.length, 2);
 });
 
 test('the game ends as soon as a player reaches the goal', () => {
     const game = setUp({
-        you: ['Golem da Ponte', 'Yeti Padeiro'], opponent: ['Mago Despenteado', 'Cão de Forja'],
+        you: ['Golem Boa-Praça', 'Yeti Mão-na-Massa'], opponent: ['Mago Descabelado', 'Cão Chamuscado'],
         lanterns: { Health: 'you', Agility: 'you', Magic: 'you', Will: 'opponent' }
     });
     assert.equal(game.isOver, false);
     assert.equal(game.outcome, null);
-    duel(game, 'Golem da Ponte', 'Armor', 'Mago Despenteado');
+    duel(game, 'Golem Boa-Praça', 'Armor', 'Mago Descabelado');
     assert.equal(game.countLanterns('you'), LANTERN_GOAL);
     assert.ok(game.isOver);
     assert.equal(game.outcome, 'win');
-    assert.equal(game.getLighters('you')[0].name, 'Golem da Ponte');
+    assert.equal(game.getLighters('you')[0].name, 'Golem Boa-Praça');
 });
 
 test('without cards the player with more lanterns wins', () => {
-    const game = setUp({ you: ['Golem da Ponte'], opponent: ['Mago Despenteado'], lanterns: { Health: 'opponent', Agility: 'opponent' } });
-    duel(game, 'Golem da Ponte', 'Armor', 'Mago Despenteado');
+    const game = setUp({ you: ['Golem Boa-Praça'], opponent: ['Mago Descabelado'], lanterns: { Health: 'opponent', Agility: 'opponent' } });
+    duel(game, 'Golem Boa-Praça', 'Armor', 'Mago Descabelado');
     assert.equal(game.outcome, 'loss');
 });
 
 test('without cards and with the same lanterns, whoever lit the last one wins', () => {
-    const game = setUp({ you: ['Golem da Ponte'], opponent: ['Mago Despenteado'], lanterns: { Health: 'opponent' } });
-    duel(game, 'Golem da Ponte', 'Armor', 'Mago Despenteado');
+    const game = setUp({ you: ['Golem Boa-Praça'], opponent: ['Mago Descabelado'], lanterns: { Health: 'opponent' } });
+    duel(game, 'Golem Boa-Praça', 'Armor', 'Mago Descabelado');
     assert.equal(game.outcome, 'win');
 });
 

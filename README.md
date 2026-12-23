@@ -14,7 +14,7 @@ O jogo usa módulos JavaScript, então precisa de um servidor local:
 
 - `npm test` roda os testes.
 - `npm run simulate` mede o equilíbrio das cartas e a duração das partidas.
-- `python3 tools/gerar-artes.py` desenha de novo todas as imagens (precisa de numpy e Pillow).
+- `python3 tools/gerar-artes.py` desenha de novo todas as imagens (precisa de numpy, scipy e Pillow). As criaturas estão em `tools/criaturas.py`.
 
 As cartas ficam em `js/CardData.js`, os elementos em `js/Type.js` e as regras em `js/GameEngine.js` e `js/Stat.js`. O oponente fica em `js/OpponentAI.js`. As frases do Bestiário ficam em `js/Lore.js`, e as páginas que cada vitória abre em `js/Collection.js`. As cutscenes do fim da partida ficam em `js/cutscene/`: o roteiro em `scenes.js` e o desenho em `Stage.js`.
 
