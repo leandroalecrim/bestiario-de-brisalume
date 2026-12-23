@@ -31,7 +31,7 @@ export const bestiaryPack = [
 
     creature('Golem Boa-Praça', 'Pedra',      85, 19, 77, 97, 26, 43),
     creature('Gárgula Espirrenta', 'Pedra',   50, 63, 56, 79, 44, 44),
-    creature('Anão Colecionador', 'Pedra',    63, 38, 74, 66, 29, 51),
+    creature('Anão Colecionador', 'Pedra',    63, 38, 78, 66, 29, 54),
     creature('Minotauro Perdido', 'Pedra',    83, 55, 94, 62, 41, 42),
     creature('Basilisco Encabulado', 'Pedra', 65, 61, 56, 82, 84, 42),
     creature('Mímico Guloso', 'Pedra',        60, 18, 95, 80, 30, 30),
@@ -48,7 +48,7 @@ export const bestiaryPack = [
     creature('Fantasma Remendado', 'Sombra',  35, 83, 32, 71, 84, 77),
     creature('Aranha Prendada', 'Sombra',     55, 88, 58, 68, 62, 53),
     creature('Múmia Enrolada', 'Sombra',      78, 20, 58, 74, 47, 52),
-    creature('Corvo Fofoqueiro', 'Sombra',    31, 82, 35, 30, 84, 55),
+    creature('Corvo Fofoqueiro', 'Sombra',    31, 79, 35, 30, 82, 55),
     creature('Gata Supersticiosa', 'Sombra',  40, 97, 36, 34, 64, 72)
 ];
 
