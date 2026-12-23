@@ -1349,8 +1349,10 @@ body {
     text-align: center;
 }
 
+.hand-turn { display: none; }
+
 /* Upright phones: the notes and the button go under the two cards, and the
-   cards of the hand lie on their side, one per line */
+   hand becomes a fan (js/ui/hand.js) */
 @media (max-width: 600px) and (orientation: portrait) {
     .lantern-panel {
         grid-template-columns: 1fr 1fr;
@@ -1381,32 +1383,79 @@ body {
     .duel-middle > :is(.primary-action, .wind-options) { grid-area: 3 / 1 / auto / -1; }
     .wind-name { display: none; }
 
-    /* One card per line, with the picture on the left. The lines have a fixed
-       height, so the hand keeps its size when the last cards leave */
-    .hand { --hand-line: 6.9rem; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, var(--hand-line)); gap: 0.35rem; }
+    /* A fan: one card with the shape of a real card in front, the others behind
+       it. The height is fixed, so the hand keeps its size when the last cards leave */
+    .hand {
+        --card-height: 21.2rem;
+        --card-width: calc(var(--card-height) * 5 / 7);
+        --card-shift: min((100cqw - var(--card-width)) / 2 - 6px, var(--card-width) * 0.4);
+        container-type: inline-size;
+        isolation: isolate;
+        grid-template-columns: minmax(0, 1fr);
+        height: var(--card-height);
+        justify-items: center;
+        touch-action: pan-y;
+    }
     .hand-card {
         position: relative;
-        display: grid;
-        grid-template: "art label" 1.6rem "art stats" minmax(0, 1fr) / 32% minmax(0, 1fr);
-        gap: 3px;
-        padding: 3px;
-        border-width: 3px;
-        border-radius: 10px;
+        grid-area: 1 / 1;
+        gap: 4px;
+        width: var(--card-width);
+        height: var(--card-height);
+        padding: 5px;
+        transform-origin: 50% 100%;
+        transition: transform 0.22s ease-out;
     }
-    .hand-card > img { grid-area: art; height: 100%; min-height: 0; border-width: 2px; }
-    .creature-label { grid-area: label; min-height: 0; padding-block: 0; border-radius: 3px 7px 3px 3px; font-size: min(1.05rem, 4.2vw); white-space: nowrap; }
-    .creature-label .type-icons img { width: 20px; }
-    /* The names need the line, and the numbers their buttons, so the bonus of the
-       element and the notes go on the picture */
-    .hand-card .element-bonus { position: absolute; top: 6px; left: 6px; }
-    .hand-note { top: auto; bottom: 6px; left: 16%; padding: 0.15rem 0.3rem; font-size: 0.9rem; }
-    .stat-options { grid-area: stats; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
-    .stat { height: auto; min-height: 0; padding: 0; line-height: 1.05; }
-    .stat-name { font-size: 0.72rem; }
-    .stat-value { font-size: 1rem; }
-    .stat-lantern { right: 5px; bottom: 6px; width: 8px; height: 8px; }
+    .hand-card[data-place="front"] { z-index: 2; }
+    .hand-card[data-place="left"] { transform: translateX(calc(var(--card-shift) * -1)) rotate(-4deg) scale(0.92); }
+    .hand-card[data-place="right"] { transform: translateX(var(--card-shift)) rotate(4deg) scale(0.92); }
+    .hand-card:not([data-place="front"], .played)::before {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        border-radius: 10px;
+        background: #120a2666;
+    }
+    .hand-card.played:not([data-place="front"]) { z-index: -1; }
+    .hand-card > img { flex: 1; height: auto; min-height: 0; }
+    .creature-label { min-height: 2rem; padding-block: 0; font-size: 1.05rem; white-space: nowrap; }
+    /* The bonus of the element and the notes go on the picture, clear of the stats */
+    .hand-card .element-bonus { position: absolute; top: 2.9rem; left: 0.8rem; font-size: 1.1rem; }
+    .hand-card[data-place="right"] .element-bonus { left: auto; right: 0.8rem; }
+    .hand-note { top: 9rem; }
+    .stat-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stat { height: 46px; padding: 0; }
+    .stat-lantern { right: 4px; }
     .stat-bonus { margin-left: 1px; padding: 0 1px; }
     .stat-lantern[data-owner] + .stat-value:has(.stat-bonus) { margin-right: 14px; }
+
+    .hand-card:not([data-place="front"], .played) .hand-turn {
+        position: absolute;
+        z-index: 3;
+        inset: 0;
+        display: block;
+        border: 0;
+        background: none;
+        cursor: pointer;
+    }
+    .hand-turn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .hand-turn-tag {
+        position: absolute;
+        bottom: 4.5rem;
+        display: grid;
+        justify-items: center;
+        gap: 2px;
+        padding: 3px;
+        border: 2px solid var(--ink);
+        border-radius: 7px;
+        background: #fff6dc;
+        color: var(--ink);
+    }
+    .hand-turn-tag img { width: 24px; image-rendering: pixelated; }
+    .hand-turn-tag strong { font-size: 1.1rem; font-weight: 900; line-height: 1; }
+    [data-place="left"] .hand-turn-tag { left: 0.5rem; }
+    [data-place="right"] .hand-turn-tag { right: 0.5rem; }
 }
 
 /* The strip of the place takes little of the height, and the line under the hand leaves */
@@ -1442,10 +1491,9 @@ body {
 @media (max-width: 600px) and (max-height: 720px) and (orientation: portrait) {
     .duel { grid-template-rows: 7rem 3.4rem 44px; }
     .duel-card { grid-template-rows: 2.1rem minmax(0, 1fr) 1.3rem; }
-    .hand { --hand-line: 6.4rem; }
-    .hand-card { grid-template-rows: 1.4rem minmax(0, 1fr); }
-    .stat { line-height: 1; }
-    .stat-name { font-size: 0.68rem; }
+    .hand { --card-height: 19.6rem; }
+    .creature-label { font-size: 1rem; }
+    .stat { height: 44px; }
 }
 
 /* Phones on their side: the duel at the left of the hand */
@@ -2642,4 +2690,5 @@ body {
     .primary-action:hover, .primary-action:active { transform: none; transition: none; }
     .cutscene-title, .score-side > *, .lantern.changed svg, .duel-card.card-flipping, .wind-vane::before { animation: none; }
     .bestiary-page.turning > * { animation: none; }
+    .hand-card { transition: none; }
 }

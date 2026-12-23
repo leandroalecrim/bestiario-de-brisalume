@@ -168,6 +168,7 @@ self.APP_FILES = [
     "js/ui/daily.js",
     "js/ui/deck.js",
     "js/ui/dom.js",
+    "js/ui/hand.js",
     "js/ui/install.js",
     "js/ui/journey.js",
     "js/ui/layout.js",
