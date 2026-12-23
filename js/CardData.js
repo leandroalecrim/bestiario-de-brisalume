@@ -6,44 +6,44 @@ function creature(name, type, health, agility, strength, armor, magic, will) {
 }
 
 export const bestiaryPack = [
-    //                                   Vida Agil Força Armad Magia Vont
-    creature('Dragão de Chaminé', 'Fogo',     78, 41, 74, 69, 62, 30),
-    creature('Armadura Oca', 'Fogo',          44, 32, 66, 88, 35, 57),
-    creature('Salamandra Ferreira', 'Fogo',   52, 73, 58, 47, 68, 34),
-    creature('Diabrete Cozinheiro', 'Fogo',   31, 86, 42, 29, 79, 46),
-    creature('Cão de Forja', 'Fogo',          63, 77, 72, 45, 24, 39),
+    //                                       Vida Agil Força Armad Magia Vont
+    creature('Dragão Friorento', 'Fogo',      83, 46, 79, 74, 67, 35),
+    creature('Armadura Desabitada', 'Fogo',   43, 31, 65, 87, 34, 52),
+    creature('Salamandra Esquentada', 'Fogo', 55, 76, 61, 50, 71, 37),
+    creature('Diabrete Apimentado', 'Fogo',   27, 82, 38, 25, 75, 42),
+    creature('Cão Chamuscado', 'Fogo',        69, 83, 78, 51, 30, 45),
 
-    creature('Lobisomem de Cachecol', 'Gelo', 66, 81, 76, 39, 21, 37),
-    creature('Yeti Padeiro', 'Gelo',          89, 27, 71, 58, 33, 49),
-    creature('Bruxa do Degelo', 'Gelo',       37, 54, 23, 34, 91, 61),
-    creature('Cavaleiro Congelado', 'Gelo',   57, 36, 69, 83, 28, 48),
-    creature('Troll de Geleira', 'Gelo',      92, 22, 84, 61, 26, 28),
+    creature('Lobisomem Rouco', 'Gelo',       72, 87, 82, 45, 27, 43),
+    creature('Yeti Mão-na-Massa', 'Gelo',     85, 23, 67, 54, 29, 41),
+    creature('Bruxa Resfriada', 'Gelo',       31, 48, 17, 28, 85, 51),
+    creature('Cavaleiro Indeciso', 'Gelo',    53, 32, 65, 79, 24, 44),
+    creature('Troll Distraído', 'Gelo',       83, 13, 75, 52, 17, 19),
 
-    creature('Gosma de Poço', 'Mata',         83, 25, 36, 52, 47, 64),
-    creature('Cogumelo Eremita', 'Mata',      59, 28, 32, 46, 78, 67),
-    creature('Goblin de Cartola', 'Mata',     38, 84, 53, 37, 56, 50),
-    creature('Árvore Rabugenta', 'Mata',      87, 18, 64, 79, 45, 41),
-    creature('Centauro Carteiro', 'Mata',     61, 88, 67, 42, 31, 38),
-    creature('Javali de Musgo', 'Mata',       74, 58, 81, 65, 19, 28),
+    creature('Gosma Enxerida', 'Mata',        97, 42, 53, 69, 64, 81),
+    creature('Cogumelo Sem Sossego', 'Mata',  63, 32, 36, 50, 82, 71),
+    creature('Goblin Endividado', 'Mata',     46, 92, 61, 45, 64, 58),
+    creature('Árvore Resmungona', 'Mata',     97, 30, 76, 91, 57, 53),
+    creature('Centauro Apressado', 'Mata',    64, 91, 70, 45, 34, 41),
+    creature('Javali Dorminhoco', 'Mata',     87, 71, 94, 78, 32, 41),
 
-    creature('Golem da Ponte', 'Pedra',       81, 15, 73, 94, 22, 43),
-    creature('Gárgula Gripada', 'Pedra',      49, 62, 55, 78, 43, 43),
-    creature('Anão Mineiro', 'Pedra',         64, 39, 75, 67, 30, 52),
-    creature('Minotauro Cartógrafo', 'Pedra', 76, 48, 87, 55, 34, 35),
-    creature('Basilisco de Cascalho', 'Pedra', 55, 51, 46, 72, 74, 32),
+    creature('Golem Boa-Praça', 'Pedra',      85, 19, 77, 97, 26, 43),
+    creature('Gárgula Espirrenta', 'Pedra',   50, 63, 56, 79, 44, 44),
+    creature('Anão Colecionador', 'Pedra',    63, 38, 74, 66, 29, 51),
+    creature('Minotauro Perdido', 'Pedra',    83, 55, 94, 62, 41, 42),
+    creature('Basilisco Encabulado', 'Pedra', 65, 61, 56, 82, 84, 42),
 
-    creature('Grifo Cata-Vento', 'Raio',      58, 91, 65, 44, 40, 37),
-    creature('Harpia Trovoada', 'Raio',       42, 82, 57, 33, 73, 42),
-    creature('Mago Despenteado', 'Raio',      35, 45, 20, 31, 96, 66),
-    creature('Serpente de Tempestade', 'Raio', 69, 67, 60, 50, 71, 23),
-    creature('Ciclope Faroleiro', 'Raio',     85, 26, 82, 56, 48, 31),
+    creature('Grifo Zonzo', 'Raio',           53, 86, 60, 39, 35, 28),
+    creature('Harpia Desafinada', 'Raio',     46, 86, 61, 37, 77, 42),
+    creature('Mago Descabelado', 'Raio',      18, 27, 14, 16, 88, 43),
+    creature('Serpente Encrespada', 'Raio',   84, 82, 75, 65, 86, 38),
+    creature('Ciclope Arregalado', 'Raio',    97, 38, 94, 68, 60, 43),
 
-    creature('Esqueleto Florido', 'Sombra',   33, 65, 54, 48, 61, 62),
-    creature('Vampiro Insone', 'Sombra',      53, 71, 51, 41, 80, 47),
-    creature('Fantasma de Sótão', 'Sombra',   27, 75, 24, 63, 76, 69),
-    creature('Aranha Bordadeira', 'Sombra',   46, 79, 49, 59, 53, 44),
-    creature('Múmia Desenrolada', 'Sombra',   72, 23, 61, 74, 50, 55),
-    creature('Corvo Necromante', 'Sombra',    29, 80, 33, 28, 82, 57)
+    creature('Esqueleto Jardineiro', 'Sombra',49, 81, 70, 64, 77, 78),
+    creature('Vampiro Bocejador', 'Sombra',   51, 69, 49, 39, 78, 45),
+    creature('Fantasma Remendado', 'Sombra',  35, 83, 32, 71, 84, 77),
+    creature('Aranha Prendada', 'Sombra',     55, 88, 58, 68, 62, 53),
+    creature('Múmia Enrolada', 'Sombra',      69, 20, 58, 71, 47, 52),
+    creature('Corvo Fofoqueiro', 'Sombra',    31, 82, 35, 30, 84, 55)
 ];
 
 export const cardCatalog = new Map(bestiaryPack.map(card => [card.name, card]));
