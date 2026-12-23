@@ -5,6 +5,7 @@ export const gameModes = [
     { id: 'wind', name: 'Vento na vila', rules: ['wind'], description: 'O vento dá +20 a um elemento, e quem perde o duelo pode girá-lo.' },
     { id: 'keepsake', name: 'Lembrança', rules: ['keepsake'], description: 'Quem perde o duelo deixa +30 para uma criatura da sua mão.' },
     { id: 'helpers', name: 'Mutirão', rules: ['helpers'], description: 'Duas vezes por partida, uma segunda criatura ajuda no duelo.' },
+    { id: 'stroll', name: 'Passeio pela vila', rules: ['places'], description: 'A cada três duelos, a partida muda de lugar. Cada lugar dá +10 a um elemento e −10 a outro.' },
     // The last game of the journey. The menu offers it once the journey is complete.
     { id: 'festival', name: 'Festa', rules: ['wind', 'keepsake', 'helpers'], description: 'Vento, lembranças e ajudantes na mesma partida.' }
 ];

@@ -3,6 +3,7 @@
 import { Game, isValidSavedGame } from './GameEngine.js';
 import { getOpponentStat, statLabels } from './Stat.js';
 import { WIND_BONUS } from './Wind.js';
+import { DUELS_PER_PLACE, getPlace } from './Places.js';
 import { KEEPSAKE_BONUS, getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
 import { Achievements } from './Achievements.js';
 import { cardCatalog } from './CardData.js';
@@ -15,7 +16,7 @@ import * as SavedGameStore from './SavedGameStore.js';
 import { elements, getElement, hideElements, showElement } from './ui/dom.js';
 import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult } from './ui/log.js';
 import {
-    hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, updateWind, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard,
+    hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, updateWind, updatePlace, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard,
     clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, showHelperButton, emptyHandPlace
 } from './ui/table.js';
 import {
@@ -154,7 +155,6 @@ function openTable() {
     showElement('table');
     setGuideVisible(isTutorial());
     setOpponentName(stop?.nickname);
-    playSong('match');
 }
 
 // Game flow
@@ -290,6 +290,8 @@ function mountDuel() {
     clearDuelCards();
     updateLanterns(game);
     updateWind(game);
+    updatePlace(game);
+    playSong(game.place ?? 'match');
     playEffect('dealCards');
     saveGame();
     if (awaitYourChoice()) return;
@@ -318,6 +320,7 @@ function settleOpponentChoices() {
         notes.push(`O ${getOpponentName()} guardou uma lembrança de ${statLabels[stat]}.`);
     }
     if (!notes.length && game.wind) notes.push(`Vento em ${game.wind}: esse elemento soma ${WIND_BONUS}.`);
+    if (game.duelsInPlace === DUELS_PER_PLACE && game.place) notes.push(`Agora: ${getPlace(game.place).name}.`);
     return notes;
 }
 

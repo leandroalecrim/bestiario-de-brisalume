@@ -4,7 +4,7 @@
 import { bestiaryPack, cardCatalog } from './CardData.js';
 import { DECK_SIZE, LANTERN_GOAL, getRival } from './GameEngine.js';
 import { journeyStops } from './Journey.js';
-import { JOURNEY_PRIZE_MODE, gameModes, hasRule, isGameMode } from './Modes.js';
+import { JOURNEY_PRIZE_MODE, hasRule, isGameMode } from './Modes.js';
 import * as SavedGameStore from './SavedGameStore.js';
 import { elementCircle } from './Type.js';
 
@@ -16,8 +16,8 @@ export const achievementChapters = [
     { id: 'deck', name: 'Baralho' }
 ];
 
-// Modes offered since the start: the prize of the journey isn't one of them.
-const openModes = gameModes.map(mode => mode.id).filter(id => id !== JOURNEY_PRIZE_MODE);
+// The modes of the four-leaf clover. The ones that came later don't count.
+const cloverModes = ['classic', 'wind', 'keepsake', 'helpers'];
 
 const isWin = ({ game }) => game?.outcome === 'win';
 const isMode = ({ game }, rule) => hasRule(game.mode, rule);
@@ -104,7 +104,7 @@ export const achievements = [
     {
         id: 'trevo-de-quatro-modos', chapter: 'modes', name: 'Trevo de Quatro Modos', goal: 'Vença no Clássico, no Vento na vila, na Lembrança e no Mutirão.',
         phrase: 'Dizem que é sorte, mas trevo nenhum joga quatro partidas sozinho.',
-        getProgress: ({ wonModes }) => [openModes.filter(id => wonModes.has(id)).length, openModes.length]
+        getProgress: ({ wonModes }) => [cloverModes.filter(id => wonModes.has(id)).length, cloverModes.length]
     },
 
     {
