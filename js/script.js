@@ -5,6 +5,7 @@ import { getOpponentStat, statLabels } from './Stat.js';
 import { WIND_BONUS } from './Wind.js';
 import { KEEPSAKE_BONUS, getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
 import { Collection } from './Collection.js';
+import { Deck } from './Deck.js';
 import { Journey, getChosenCards, getStop, getStopCard, journeyStops } from './Journey.js';
 import * as SavedGameStore from './SavedGameStore.js';
 import { elements, getElement, hideElements, showElement } from './ui/dom.js';
@@ -18,7 +19,8 @@ import {
     setResumeVisible, showGameResult, openPrizeMode
 } from './ui/menu.js';
 import { setupBestiary, showOpenedPages } from './ui/bestiary.js';
-import { setupJourney, showJourney, updateJourneyButton } from './ui/journey.js';
+import { setupDeck } from './ui/deck.js';
+import { setupJourney, showJourney, updateJourneyButton, updateJourneyRules } from './ui/journey.js';
 import { getOpponentName, setOpponentName } from './ui/opponent.js';
 import { setupTypeChart } from './ui/typeChart.js';
 import { setupTypeTip } from './ui/typeTip.js';
@@ -37,9 +39,11 @@ const SAVED_GAME_KEY = 'bestiario-de-brisalume:partida:v2';
 const OLD_SAVED_GAME_KEY = 'bestiario-de-brisalume:partida:v1';
 const COLLECTION_KEY = 'bestiario-de-brisalume:colecao:v1';
 
+const DECK_KEY = 'bestiario-de-brisalume:baralho:v1';
 const JOURNEY_KEY = 'bestiario-de-brisalume:jornada:v1';
 
 const collection = new Collection(localStorage, COLLECTION_KEY);
+const deck = new Deck(localStorage, DECK_KEY, collection);
 const journey = new Journey(localStorage, JOURNEY_KEY);
 
 let game = null;
@@ -123,7 +127,7 @@ function startGame(journeyStop = null) {
     playEffect('openPack');
     openTable();
     game = new Game(stop ?? { mode: getGameMode(), difficulty: getOpponentDifficulty() });
-    game.deal(stop ? getChosenCards(stop) : {});
+    game.deal(stop ? getChosenCards(stop, deck.cardsToDeal) : { you: deck.cardsToDeal });
     mountDuel();
 }
 
@@ -380,7 +384,7 @@ async function handleGameOver() {
     if (stop) {
         showElement('journey');
         showJourney(stop, game.outcome);
-        showOpenedPages(openedPages, getElement('journey-play'));
+        showOpenedPages(openedPages, getElement('journey-actions'));
     } else {
         openMenu();
         showGameResult(game.outcome);
@@ -400,7 +404,7 @@ function openMenu() {
 function openJourney() {
     hideElements('.menu');
     showElement('journey');
-    showOpenedPages([], getElement('journey-play'));
+    showOpenedPages([], getElement('journey-actions'));
     showJourney();
 }
 
@@ -413,7 +417,8 @@ SavedGameStore.remove(localStorage, OLD_SAVED_GAME_KEY);
 setupModePicker(journey.isComplete);
 setupDifficultyPicker();
 setupBestiary(collection);
-setupJourney(journey, { onPlay: startGame, onLeave: openMenu });
+setupDeck(deck, updateJourneyRules);
+setupJourney(journey, deck, { onPlay: startGame, onLeave: openMenu });
 getElement('open-journey').addEventListener('click', openJourney);
 updateResumeOption();
 setupSound();

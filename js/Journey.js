@@ -2,6 +2,7 @@
 // lantern of the village, faced in order. No DOM: the page (js/ui/journey.js),
 // the tests and the balance simulator use it.
 import { bestiaryPack } from './CardData.js';
+import { DECK_SIZE } from './GameEngine.js';
 import * as SavedGameStore from './SavedGameStore.js';
 
 // Each stop has its rival, by the name of its card, and the game played there.
@@ -63,7 +64,13 @@ export const getRivalCards = stop => bestiaryPack.filter(card => card.type === g
 // The rivals already beaten join you for the last game.
 export const getAllies = stop => stop === journeyStops.at(-1) ? journeyStops.slice(0, -1).map(getStopCard) : [];
 
-export const getChosenCards = stop => ({ you: getAllies(stop), opponent: getRivalCards(stop) });
+// deckCards: the player's own deck. The rival keeps the creatures of its element,
+// even those, and the allies take the places left before the pack does.
+export function getChosenCards(stop, deckCards = []) {
+    const opponent = getRivalCards(stop);
+    const own = deckCards.filter(card => !opponent.includes(card));
+    return { you: [...new Set([...own, ...getAllies(stop)])].slice(0, DECK_SIZE), opponent };
+}
 
 const isValidProgress = saved => saved?.version === 1 && Array.isArray(saved.won);
 

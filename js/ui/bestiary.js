@@ -1,6 +1,6 @@
 // The book of creatures: its index, the page of each creature, and the notice
 // of the pages a win opened.
-import { getElement } from './dom.js';
+import { createImage, createPair, getElement } from './dom.js';
 import { playEffect } from './sound.js';
 import { renderTypeIcons } from './table.js';
 import { bestiaryPack } from '../CardData.js';
@@ -19,14 +19,6 @@ let collection = null;
 let shownCard = null;
 
 const getCardImage = card => `img/criaturas/${card.slug}.png`;
-
-function createImage(src, className = '') {
-    const image = document.createElement('img');
-    image.src = src;
-    image.alt = '';
-    image.className = className;
-    return image;
-}
 
 function createIndex() {
     getElement('bestiary-index').replaceChildren(...elementCircle.map(type => {
@@ -105,16 +97,6 @@ function showPage(card) {
 function turnTo(card) {
     showPage(card);
     playEffect(collection.has(card.name) ? 'turnPage' : 'sealedPage');
-}
-
-function createPair(label, value) {
-    const pair = document.createElement('div');
-    const term = document.createElement('dt');
-    const description = document.createElement('dd');
-    term.innerText = label;
-    description.innerText = value;
-    pair.append(term, description);
-    return pair;
 }
 
 // Goes to the closest open page in a direction (1 or -1), around the book.

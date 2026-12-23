@@ -1936,6 +1936,118 @@ body {
 }
 
 /* ---- Journey: the map of the village and the rival of each stop ---- */
+/* ---- The player's own deck: the same book, with places for the chosen ones ---- */
+.menu-books { display: flex; gap: 0.6rem; }
+.open-deck { background: var(--sky); }
+
+.deck-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 0.8rem;
+}
+
+.deck-use {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 32px;
+    font-size: 0.85rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.deck-use input { width: 20px; height: 20px; accent-color: #1c7a4c; }
+.deck-use:has(:disabled) { opacity: 0.5; cursor: default; }
+.deck .bestiary-progress { min-height: 2.6em; }
+
+.deck .bestiary-thumbs .sealed { cursor: default; }
+.deck .bestiary-thumbs .chosen { border-color: #1c7a4c; box-shadow: 0 0 0 2px var(--mint); }
+.deck .bestiary-thumbs .chosen::after {
+    content: "✓";
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--mint);
+    color: var(--ink);
+    font: 900 11px/14px system-ui, sans-serif;
+}
+
+.deck .bestiary-art { width: 192px; height: 144px; }
+.deck .bestiary-page.empty .bestiary-art { width: 112px; height: 112px; margin-block: 16px; border-radius: 50%; }
+
+.deck-places {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+    width: min(100%, 24rem);
+    margin-top: 0.4rem;
+}
+
+.deck-places button {
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    background: var(--ink);
+    cursor: pointer;
+}
+
+.deck-places button:disabled { border: 2px dashed #a08a5a; background: #e8dab3; cursor: default; }
+.deck-places button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.deck-places img { width: 100%; height: 100%; border-radius: 2px; image-rendering: pixelated; }
+
+/* Upright phones: the creature and the places stay on top while the index scrolls */
+@media (max-width: 600px) and (orientation: portrait) {
+    .menu-heading-row:has(.menu-books) { flex-wrap: wrap; }
+    .menu-books { width: 100%; }
+    .menu-books .open-bestiary { flex: 1 1 auto; justify-content: center; padding-inline: 0.4rem; }
+
+    .deck .bestiary-book { grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+    .deck .bestiary-contents { overflow-y: auto; }
+    .deck .bestiary-page {
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr);
+        align-items: center;
+        gap: 0.2rem 0.7rem;
+        min-height: 0;
+        text-align: left;
+    }
+    .deck .bestiary-art, .deck .bestiary-page.empty .bestiary-art { grid-row: 1 / 3; width: 96px; height: 72px; margin: 0; border-width: 3px; }
+    .deck .bestiary-page.empty .bestiary-art { width: 72px; }
+    .deck .bestiary-page h3 { align-self: end; font-size: 1.45rem; }
+    .deck .bestiary-type { align-self: start; }
+    .deck .bestiary-pairs, .deck-places { grid-column: 1 / -1; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; }
+    .deck .bestiary-pairs { margin-top: 0.3rem; }
+    .deck .bestiary-pairs > div { padding: 0.1rem 0; text-align: center; }
+    .deck .bestiary-pairs dt { font-size: 0.65rem; }
+}
+
+@media (max-width: 380px) and (orientation: portrait) {
+    .menu-books { gap: 0.4rem; }
+    .menu-books .open-bestiary { gap: 0.3rem; padding-inline: 0.25rem; font-size: 0.95rem; }
+    .menu-books img { display: none; }
+    .deck .bestiary-pairs dt { font-size: 0.56rem; }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+    .deck .bestiary-art { width: 104px; height: 78px; }
+    .deck .bestiary-page.empty .bestiary-art { width: 72px; height: 72px; margin-block: 8px; }
+    .deck .bestiary-pairs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+    .deck .bestiary-pairs dt { font-size: 0.56rem; letter-spacing: -0.03em; }
+    .deck-places { width: min(100%, 19rem); }
+    .deck .bestiary-progress { min-height: 0; }
+    .deck-use { min-height: 0; }
+}
+
+.journey-actions { display: flex; align-items: stretch; gap: 0.6rem; }
+.journey-actions .primary-action { flex: 1; }
+
 .open-journey {
     display: grid;
     gap: 0.15rem;

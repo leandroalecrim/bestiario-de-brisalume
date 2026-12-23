@@ -25,6 +25,26 @@ export const elements = {
     helperButton: getElement('call-helper')
 };
 
+// A decorative image: the text beside it says the same.
+export function createImage(src, className = '') {
+    const image = document.createElement('img');
+    image.src = src;
+    image.alt = '';
+    image.className = className;
+    return image;
+}
+
+// A term and its value, for a <dl>.
+export function createPair(label, value) {
+    const pair = document.createElement('div');
+    const term = document.createElement('dt');
+    const description = document.createElement('dd');
+    term.innerText = label;
+    description.innerText = value;
+    pair.append(term, description);
+    return pair;
+}
+
 // Display Handling
 export function hideElements(...selectors) {
     selectors.forEach(selector => { getQuerySelector(selector).hidden = true; });
