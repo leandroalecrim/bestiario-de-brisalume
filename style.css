@@ -1067,7 +1067,15 @@ body {
     box-shadow: 0 5px 0 var(--ink);
 }
 
-.hand-card.played { visibility: hidden; }
+/* The place of a played card: the same outline as an empty place of the duel */
+.hand-card.played {
+    border-style: dashed;
+    border-color: var(--mat-line);
+    background: #0002;
+    box-shadow: none;
+}
+
+.hand-card.played > * { visibility: hidden; }
 
 :is(.hand-card, .duel-card)[data-type="Fogo"]   { --type-ink: #9c3a1e; }
 :is(.hand-card, .duel-card)[data-type="Gelo"]   { --type-ink: #2a6485; }
