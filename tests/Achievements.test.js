@@ -4,7 +4,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { Achievements, achievementChapters, achievements } from '../js/Achievements.js';
 import { bestiaryPack } from '../js/CardData.js';
 import { Game, getRival } from '../js/GameEngine.js';
-import { journeyStops } from '../js/Journey.js';
+import { journeyChapters, journeyStops } from '../js/Journey.js';
 
 const KEY = 'conquistas';
 const names = bestiaryPack.map(card => card.name);
@@ -97,16 +97,26 @@ test('a win in each mode adds up, over visits and with the journey', () => {
 });
 
 test('what was done before the achievements existed counts', () => {
-    const won = journeyStops.map(stop => stop.id);
+    const won = journeyChapters[0].stops.map(stop => stop.id);
     assert.deepEqual(create({ pages: names, won }).award().map(({ id }) => id), [
         'primeiro-fosforo', 'osso-duro', 'trevo-de-quatro-modos', 'meia-sola', 'lugar-na-fogueira', 'traca-letrada', 'retrato-de-familia', 'ponto-final'
     ]);
     assert.deepEqual(create({ pages: names.slice(0, 2) }).award().map(({ id }) => id), ['primeiro-fosforo']);
 });
 
+test('each chapter of the journey has a seal of its own', () => {
+    const [first, second] = journeyChapters.map(({ stops }) => stops.map(({ id }) => id));
+    const getSeals = won => create({ won }).award().map(({ id }) => id);
+    assert.ok(!getSeals([...first, ...second.slice(0, 5)]).includes('bom-de-rumo'));
+    assert.ok(getSeals([...first, ...second]).includes('bom-de-rumo'));
+    assert.deepEqual(create({ won: [...first, second[0]] }).getProgress(achievements.find(({ id }) => id === 'bom-de-rumo')), [1, 6]);
+    assert.ok(award({ mode: 'parade' }).includes('abre-alas'));
+    assert.ok(!award({ mode: 'parade' }, { stop: journeyStops.at(-1) }).includes('abre-alas'));
+});
+
 test('the festival seal asks for a win from the menu, not at the last stop', () => {
     assert.ok(award({ mode: 'festival' }).includes('arroz-de-festa'));
-    assert.ok(!award({ mode: 'festival' }, { stop: journeyStops.at(-1) }).includes('arroz-de-festa'));
+    assert.ok(!award({ mode: 'festival' }, { stop: journeyChapters[0].stops.at(-1) }).includes('arroz-de-festa'));
 });
 
 test('the deck seals ask for twelve chosen creatures', () => {

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DAILY_DIFFICULTY, DailyGame, DailyRecord, createRandom, describeResult, getDailyMode, getDay, getShareText, getTimeToNextDay } from '../js/Daily.js';
 import { DECK_SIZE, Game, players } from '../js/GameEngine.js';
-import { JOURNEY_PRIZE_MODE } from '../js/Modes.js';
+import { prizeModes } from '../js/Modes.js';
 import { stats } from '../js/Stat.js';
 
 const KEY = 'desafio';
@@ -61,7 +61,7 @@ test('the challenge changes at midnight on the player\'s calendar', () => {
 
 test('each day has an open mode, and all of them take turns', () => {
     assert.equal(new Set(DAYS.slice(0, 4).map(getDailyMode)).size, 4);
-    assert.ok(!DAYS.map(getDailyMode).includes(JOURNEY_PRIZE_MODE));
+    assert.ok(!DAYS.map(getDailyMode).some(mode => prizeModes.includes(mode)));
     // A clock set before the first day still gets a game.
     assert.ok(getDailyMode(-6));
 });

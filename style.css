@@ -1478,8 +1478,8 @@ body {
 
 /* The opponent's choices take two lines when the mode has wind and keepsakes */
 @media (max-width: 600px) and (min-height: 721px) and (orientation: portrait) {
-    .table[data-mode="festival"] .log { gap: 0; font-size: 0.75rem; }
-    .table[data-mode="festival"] .round-message:first-child { font-size: 0.85rem; }
+    .table:is([data-mode="festival"], [data-mode="parade"]) .log { gap: 0; font-size: 0.75rem; }
+    .table:is([data-mode="festival"], [data-mode="parade"]) .round-message:first-child { font-size: 0.85rem; }
 }
 
 @media (max-width: 380px) and (orientation: portrait) {
@@ -1557,6 +1557,7 @@ body {
     .turn-row .badge { padding-inline: 0.4rem; }
     .wind:not([hidden]) ~ .badge { gap: 0.3rem; font-size: 0.74rem; letter-spacing: 0; }
     .table:not([data-mode="classic"]) .log { gap: 0; font-size: 0.68rem; line-height: 1.15; }
+    .table[data-mode="parade"] .log { font-size: 0.62rem; line-height: 1.1; }
     .wind-options small { display: none; }
     .duel .wind-options .primary-action { font-size: 0.85rem; }
     .element-bonus { position: static; }
@@ -2287,19 +2288,22 @@ body {
 .journey-actions .primary-action { flex: 1; }
 
 .open-journey {
+    --map: url("img/jornada/mapa.png");
     display: grid;
     gap: 0.15rem;
     min-height: 44px;
     padding: 0.7rem 1rem;
     border: 3px solid var(--ink);
     border-radius: 12px;
-    background: linear-gradient(90deg, #17114a 45%, #17114a00 75%), url("img/jornada/mapa.png") 100% 66% / 62% auto;
+    background: linear-gradient(90deg, #17114a 45%, #17114a00 75%), var(--map) 100% 66% / 62% auto;
     box-shadow: 0 5px 0 var(--ink);
     color: #fff;
     text-align: left;
     image-rendering: pixelated;
     cursor: pointer;
 }
+
+.open-journey[data-chapter="placas"] { --map: url("img/jornada/mapa-dia.png"); }
 
 .open-journey-title {
     color: var(--amber);
@@ -2342,6 +2346,28 @@ body {
 
 @keyframes journey-light-in { from { opacity: 0; } }
 
+.journey-main { display: grid; gap: 0.6rem; min-width: 0; }
+.journey-chapters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+
+.journey-chapters button {
+    min-height: 40px;
+    padding: 0.2rem 0.6rem;
+    border: 3px solid var(--ink);
+    border-radius: 9px;
+    background: #2f2358;
+    color: #fff;
+    font-family: var(--pixel-font);
+    font-size: 1.15rem;
+    line-height: 1.1;
+    cursor: pointer;
+}
+
+.journey-chapters button[aria-current] { background: var(--amber); color: var(--ink); }
+.journey-chapters button:disabled { opacity: 0.55; cursor: default; }
+.journey-chapters button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.journey-stop[hidden] { display: none; }
+
 .journey-stop {
     --glass: #150c2b;
     --flame: #4b3a85;
@@ -2362,6 +2388,22 @@ body {
 .journey-stop[data-state="won"] svg { filter: drop-shadow(0 0 5px #ffb52e); }
 .journey-stop[data-state="locked"] { opacity: 0.6; cursor: default; }
 .journey-stop[data-state="next"] svg { animation: journey-next 1.2s steps(4) infinite alternate; }
+
+/* Chapter 2: the village by day, with a sign at each stop. Only the ones already won stand straight. */
+.journey-map:not([data-chapter="placas"]) .journey-day { display: none; }
+.sign-post { fill: #744434; }
+.sign-edge { fill: #2e1a24; }
+.sign-board { fill: var(--board, #a89a90); }
+.sign-text { fill: var(--letters, #5c4a50); }
+.journey-map[data-chapter="placas"] .journey-stop svg { width: 30px; transform: rotate(-24deg); transform-origin: 50% 90%; }
+.journey-map[data-chapter="placas"] .journey-stop[data-state="locked"] { opacity: 0.85; }
+.journey-map[data-chapter="placas"] .journey-stop[data-state="next"] { --board: #f7eed4; --letters: #b3303a; }
+.journey-map[data-chapter="placas"] .journey-stop[data-state="next"] svg { animation-name: journey-sign; }
+.journey-map[data-chapter="placas"] .journey-stop[data-state="won"] { --board: #ffc83d; --letters: #744434; }
+.journey-map[data-chapter="placas"] .journey-stop[data-state="won"] svg { transform: none; filter: drop-shadow(0 2px 0 var(--ink)); }
+
+@keyframes journey-sign { from { transform: rotate(-30deg); } to { transform: rotate(16deg); } }
+
 .journey-stop[aria-current]::before {
     content: "";
     position: absolute;
@@ -2420,6 +2462,39 @@ body {
 .journey-speech, .journey-rules { grid-column: 1 / -1; line-height: 1.4; }
 .journey-speech { font-size: 1rem; }
 .journey-rules { padding-top: 0.5rem; border-top: 2px dashed #0003; font-size: 0.85rem; }
+
+.journey-route {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: place;
+}
+
+.journey-route[hidden] { display: none; }
+
+.journey-route li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.5rem;
+    padding: 0.25rem 0.45rem;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: #f7eed4;
+    color: var(--ink);
+    font-size: 0.8rem;
+    counter-increment: place;
+}
+
+.journey-route strong { flex-basis: 100%; }
+.journey-route strong::before { content: counter(place) ". "; }
+.journey-route span { display: flex; align-items: center; gap: 0.2rem; font-weight: 700; }
+.journey-route [data-sign="more"] { color: #1c6a42; }
+.journey-route [data-sign="less"] { color: #a02832; }
+.journey-route img { width: 20px; border: 1px solid var(--ink); border-radius: 4px; image-rendering: pixelated; }
 
 /* Wide screens: the map at the left of the rival */
 @media (min-width: 540px) and (orientation: landscape) {
@@ -2590,7 +2665,7 @@ body {
 /* ---- Challenge of the day: its button in the menu and the result ---- */
 .menu-adventures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
 .menu-adventures .open-journey { align-content: start; }
-.menu-adventures .open-journey { background: linear-gradient(90deg, #17114a 45%, #17114a99 80%), url("img/jornada/mapa.png") 100% 66% / 62% auto; }
+.menu-adventures .open-journey { background: linear-gradient(90deg, #17114a 45%, #17114a99 80%), var(--map) 100% 66% / 62% auto; }
 .menu-adventures .open-daily { background: linear-gradient(90deg, #5c1f3a 68%, #5c1f3a00 88%), url("img/criaturas/gata-supersticiosa.png") 100% 40% / 34% auto no-repeat #5c1f3a; }
 
 .daily-result { font-weight: 700; }
@@ -2630,7 +2705,7 @@ body {
 }
 
 @media (max-width: 600px) and (orientation: portrait) {
-    .menu-adventures .open-journey { padding: 0.5rem 0.6rem; background: linear-gradient(#17114acc, #17114acc), url("img/jornada/mapa.png") 80% 66% / 200% auto; }
+    .menu-adventures .open-journey { padding: 0.5rem 0.6rem; background: linear-gradient(#17114acc, #17114acc), var(--map) 80% 66% / 200% auto; }
     .menu-adventures .open-daily { background: linear-gradient(#5c1f3acc, #5c1f3acc), url("img/criaturas/gata-supersticiosa.png") 50% 30% / cover; }
     .menu-adventures .open-journey-title { font-size: 1.25rem; }
     .menu-adventures .open-journey-summary { font-size: 0.8rem; }

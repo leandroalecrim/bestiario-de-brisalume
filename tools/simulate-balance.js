@@ -9,7 +9,7 @@ import { stats, calculateDefenseBonuses } from '../js/Stat.js';
 import { opponentDifficulties, getDuelScore, chooseAttack, chooseAnswer, chooseWind, chooseKeepsakeHeir, chooseGift } from '../js/OpponentAI.js';
 import { Game, LANTERN_GOAL, getRival, players } from '../js/GameEngine.js';
 import { elementCircle } from '../js/Type.js';
-import { getChosenCards, journeyStops } from '../js/Journey.js';
+import { getChosenCards, getStopPlace, journeyStops } from '../js/Journey.js';
 import { DEFAULT_GAME_MODE, eventModes, gameModes, isGameMode } from '../js/Modes.js';
 const GAMES = Number(process.argv[2]) || 1000;
 const mode = process.argv[3] ?? DEFAULT_GAME_MODE;
@@ -33,8 +33,8 @@ function getView(game, player, difficulty) {
 
 // Plays a whole game with a level for each player, through the page's engine.
 // chosen: cards that are sure to be in a player's deck.
-function playGame(levels, onDuel = () => {}, { gameMode = mode, chosen } = {}) {
-    const game = new Game({ pack, mode: gameMode });
+function playGame(levels, onDuel = () => {}, { gameMode = mode, chosen, route } = {}) {
+    const game = new Game({ pack, mode: gameMode, route });
     game.deal(chosen ?? (event && getEventCards(event, new Set(event.visitors))));
     while (!game.isOver) {
         const { windTurner } = game;
@@ -57,9 +57,9 @@ if (mode === 'journey') {
     console.log('Player win rate (%) at each stop · player plays like easy · normal · hard');
     for (const stop of journeyStops) {
         const rates = opponentDifficulties.map(you => percent(Array.from({ length: GAMES }, () =>
-            playGame({ you, opponent: stop.difficulty }, undefined, { gameMode: stop.mode, chosen: getChosenCards(stop) }))
+            playGame({ you, opponent: stop.difficulty }, undefined, { gameMode: stop.mode, chosen: getChosenCards(stop), route: stop.route }))
             .filter(game => game.outcome === 'win').length, GAMES));
-        console.log(`  ${stop.place} (${stop.mode}, ${stop.difficulty}): ${rates.join(' · ')}`);
+        console.log(`  ${stop.rival}, ${getStopPlace(stop)} (${stop.mode}, ${stop.difficulty}): ${rates.join(' · ')}`);
     }
     process.exit();
 }

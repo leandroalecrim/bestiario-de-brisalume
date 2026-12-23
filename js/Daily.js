@@ -1,7 +1,7 @@
 // The challenge of the day: one game with the same cards for everyone, which can
 // be played once. No DOM: the page (js/ui/daily.js) and the tests use it.
 import { Game, isValidSavedGame, players } from './GameEngine.js';
-import { JOURNEY_PRIZE_MODE, gameModes, getMode } from './Modes.js';
+import { gameModes, getMode, prizeModes } from './Modes.js';
 import * as SavedGameStore from './SavedGameStore.js';
 
 export const DAILY_DIFFICULTY = 'normal';
@@ -11,8 +11,8 @@ const DAY_LENGTH = 24 * 60 * 60 * 1000;
 // Challenge number 1.
 const FIRST_DAY = Date.UTC(2026, 11, 23);
 
-// The prize of the journey stays out, or the challenge would show it too early.
-const dailyModes = gameModes.map(mode => mode.id).filter(id => id !== JOURNEY_PRIZE_MODE);
+// The prizes of the journey stay out, or the challenge would show them too early.
+const dailyModes = gameModes.map(mode => mode.id).filter(id => !prizeModes.includes(id));
 
 // The number of the challenge on the player's own calendar, so it changes at
 // midnight wherever they are and everyone gets the same one on the same date.

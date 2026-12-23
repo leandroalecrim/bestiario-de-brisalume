@@ -70,9 +70,10 @@ const bonusNames = {
     keepsake: ['Lembrança', 'da lembrança'],
     helpers: ['Ajuda', 'da ajudante'],
     stroll: ['Lugar', 'do lugar'],
-    gifts: ['Presente', 'do presente'],
-    festival: ['Bônus', 'de bônus']
+    gifts: ['Presente', 'do presente']
 };
+// In a mode that adds more than one thing.
+const mixedBonusNames = ['Bônus', 'de bônus'];
 
 export function showDuelResult(result, { mode, wind: newWind }) {
     elements.gameLog.replaceChildren();
@@ -82,7 +83,7 @@ export function showDuelResult(result, { mode, wind: newWind }) {
 
     // explain every multiplier and bonus that changed a value
     const bonuses = [];
-    const [bonusTitle, bonusName] = bonusNames[mode] ?? [];
+    const [bonusTitle, bonusName] = bonusNames[mode] ?? mixedBonusNames;
     players.forEach(player => {
         const { source, multiplier, baseValue, bonus } = result.battles[player];
         const value = `${statLabels[result.stats[player]]} ${baseValue}`;

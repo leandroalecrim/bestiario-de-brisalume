@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { DUELS_PER_PLACE, PLACE_BONUS, getHinderedElement, getPlaceBonus, places } from '../js/Places.js';
+import { DUELS_PER_PLACE, PLACE_BONUS, completeRoute, getHinderedElement, getPlaceBonus, isValidRoute, places } from '../js/Places.js';
 import { Game, isValidSavedGame, getRival } from '../js/GameEngine.js';
 import { chooseAnswer, chooseAttack } from '../js/OpponentAI.js';
 import { cardCatalog } from '../js/CardData.js';
@@ -43,6 +43,15 @@ test('each place has its picture, its song and the element of the rival who live
         assert.ok(songs[id], id);
         assert.equal(getStopCard(getStop(id)).type, element);
     });
+});
+
+test('a game can start with a route of its own, which goes on through the other places', () => {
+    const start = ['sotao', 'ponte', 'padaria'];
+    const game = new Game({ mode: 'stroll', route: start });
+    game.deal();
+    assert.deepEqual(game.route.slice(0, 3), start);
+    assert.ok(isValidRoute(game.route) && isValidRoute(completeRoute([])));
+    assert.deepEqual(Game.fromSavedGame(game.toSavedGame()).route, game.route);
 });
 
 test('a place adds to one element, takes from another and leaves the rest', () => {
