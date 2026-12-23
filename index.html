@@ -237,119 +237,149 @@
         </section>
 
         <main id="menu" class="menu">
-            <span id="result-message" class="menu-message"></span>
+            <div id="menu-home" class="menu-view menu-home">
+                <span id="result-message" class="menu-message"></span>
 
-            <section id="bestiary-news" class="bestiary-news" aria-labelledby="bestiary-news-title" hidden>
-                <h2 id="bestiary-news-title"></h2>
-                <div id="bestiary-news-pages" class="bestiary-news-pages"></div>
-            </section>
+                <section id="bestiary-news" class="bestiary-news" aria-labelledby="bestiary-news-title" hidden>
+                    <h2 id="bestiary-news-title"></h2>
+                    <div id="bestiary-news-pages" class="bestiary-news-pages"></div>
+                </section>
 
-            <section id="seal-news" class="bestiary-news seal-news" aria-labelledby="seal-news-title" hidden>
-                <h2 id="seal-news-title"></h2>
-                <div id="seal-news-list" class="bestiary-news-pages"></div>
-            </section>
+                <section id="seal-news" class="bestiary-news seal-news" aria-labelledby="seal-news-title" hidden>
+                    <h2 id="seal-news-title"></h2>
+                    <div id="seal-news-list" class="bestiary-news-pages"></div>
+                </section>
 
-            <button id="update-game" class="primary-action update-game" type="button" hidden>Atualizar para a versão nova</button>
+                <button id="update-game" class="primary-action update-game" type="button" hidden>Atualizar para a versão nova</button>
 
-            <button id="resume-game" class="primary-action resume-game" type="button" hidden>
-                Continuar partida salva
-            </button>
-
-            <div class="menu-adventures">
-                <button id="open-event" class="open-journey open-event" type="button" hidden>
-                    <span id="event-button-title" class="open-journey-title"></span>
-                    <span id="event-summary" class="open-journey-summary"></span>
+                <button id="resume-game" class="primary-action resume-game" type="button" hidden>
+                    Continuar partida salva
                 </button>
-                <button id="open-journey" class="open-journey" type="button">
-                    <span class="open-journey-title">Jornada por Brisalume</span>
-                    <span id="journey-summary" class="open-journey-summary"></span>
-                </button>
-                <button id="open-daily" class="open-journey open-daily" type="button">
-                    <span class="open-journey-title">Desafio do dia</span>
-                    <span id="daily-summary" class="open-journey-summary"></span>
-                </button>
-            </div>
 
-            <fieldset id="mode-picker" class="difficulty-picker">
-                <legend>Modo</legend>
-                <p id="mode-description" class="difficulty-description" aria-live="polite"></p>
-            </fieldset>
+                <div class="menu-match">
+                    <button type="button" id="bestiary-pack" class="creature-pack">
+                        <span class="pack-art" aria-hidden="true">
+                            <img src="img/criaturas/cogumelo-sem-sossego.png" alt="">
+                            <img src="img/criaturas/dragao-friorento.png" alt="">
+                            <img src="img/criaturas/golem-boa-praca.png" alt="">
+                        </span>
+                        <span class="pack-name">Jogar</span>
+                        <small id="match-summary"></small>
+                    </button>
+                    <button id="open-setup" class="menu-link" type="button">Mudar modo e oponente</button>
+                </div>
 
-            <fieldset class="difficulty-picker">
-                <legend>Oponente</legend>
-                <label><input type="radio" name="difficulty" value="easy"><span>Fácil</span></label>
-                <label><input type="radio" name="difficulty" value="normal" checked><span>Normal</span></label>
-                <label><input type="radio" name="difficulty" value="hard"><span>Difícil</span></label>
-                <p id="difficulty-description" class="difficulty-description" aria-live="polite"></p>
-            </fieldset>
+                <div class="menu-adventures">
+                    <button id="open-event" class="open-journey open-event" type="button" hidden>
+                        <span id="event-button-title" class="open-journey-title"></span>
+                        <span id="event-summary" class="open-journey-summary"></span>
+                    </button>
+                    <button id="open-journey" class="open-journey" type="button">
+                        <span class="open-journey-title">Jornada por Brisalume</span>
+                        <span id="journey-summary" class="open-journey-summary"></span>
+                    </button>
+                    <button id="open-daily" class="open-journey open-daily" type="button">
+                        <span class="open-journey-title">Desafio do dia</span>
+                        <span id="daily-summary" class="open-journey-summary"></span>
+                    </button>
+                </div>
 
-            <div class="menu-heading-row">
-                <h2 class="menu-heading">Abra o pacote</h2>
                 <div class="menu-books">
                     <button class="open-bestiary open-deck" type="button">
                         <span>Baralho</span>
                         <span class="bestiary-count"></span>
                     </button>
                     <button id="open-bestiary" class="open-bestiary" type="button">
-                        <img src="img/emblema.png" alt="">
                         <span>Bestiário</span>
                         <span id="bestiary-count" class="bestiary-count"></span>
                     </button>
+                    <button id="open-help" class="open-bestiary open-help" type="button">Ajuda</button>
                 </div>
             </div>
-            <div class="packs">
-                <button type="button" id="bestiary-pack" class="creature-pack">
-                    <span class="pack-art" aria-hidden="true">
-                        <img src="img/criaturas/cogumelo-sem-sossego.png" alt="">
-                        <img src="img/criaturas/dragao-friorento.png" alt="">
-                        <img src="img/criaturas/golem-boa-praca.png" alt="">
-                    </span>
-                    <span class="pack-name">Criaturas de Brisalume</span>
-                    <small>38 criaturas · acenda 4 dos 6 lampiões</small>
-                </button>
-            </div>
-            <div class="menu-reference">
-                <details>
-                    <summary>Como jogar</summary>
-                    <div class="rules">
-                        <p>Para aprender jogando, abra a Partida guiada no menu. Pode repetir quantas vezes quiser.</p>
-                        <p>Cada atributo é um lampião da vila. Acenda 4 dos 6 antes do oponente para vencer.</p>
-                        <ol>
-                            <li>Cada jogador tem 12 cartas e segura 3 na mão. Depois de cada duelo, uma nova toma o lugar da que saiu.</li>
-                            <li>Você começa atacando: toque em um atributo de uma das suas criaturas. O oponente responde com uma carta da mão dele.</li>
-                            <li>Quando o oponente ataca, a carta dele fica fechada. Você vê o atributo e uma dica com dois elementos possíveis, e escolhe quem responde. Ele vê a mesma dica da sua carta.</li>
-                            <li>Força enfrenta Armadura, e Magia enfrenta Vontade. Vida e Agilidade enfrentam o mesmo atributo.</li>
-                            <li>O elemento multiplica Força e Magia sempre, e Vida ou Agilidade só para quem ataca. Passe o mouse ou toque no elemento de uma carta da mesa para ver as vantagens e desvantagens dele.</li>
-                            <li>O maior valor vence e acende o lampião do atributo que usou, mesmo respondendo. Se o lampião era do outro, muda de dono. Quem vence ataca em seguida.</li>
-                            <li>No empate, ninguém acende lampião e o ataque muda de lado. As duas cartas sempre saem do jogo.</li>
-                            <li>Se as cartas acabarem, vence quem tiver mais lampiões. Com o mesmo número, vence quem acendeu o último.</li>
-                        </ol>
-                        <p>No modo Vento na vila, o cata-vento aponta para um elemento, e as criaturas dele somam 20 ao valor final. Quem perde o duelo escolhe se o vento fica ou anda uma casa no círculo dos elementos: Fogo, Gelo, Mata, Pedra, Raio, Sombra e Fogo de novo. No empate, ele anda uma casa sozinho.</p>
-                        <p>No modo Lembrança, a criatura que perde deixa uma lembrança para uma companheira da sua mão, à escolha do dono. Ela soma 30 quando lutar com o atributo que a derrotada usou. Cada criatura carrega uma lembrança só.</p>
-                        <p>No modo Mutirão, cada jogador pode chamar uma ajudante em dois duelos da partida, atacando ou respondendo. Ela entra aberta, soma metade do valor dela no atributo do duelo e sai do jogo junto com a principal. Se um dos dois ficar sem cartas, a partida acaba.</p>
-                        <p>Na Jornada por Brisalume, você enfrenta seis rivais, um em cada lugar da vila. Cada um joga com as criaturas do elemento dele e escolhe o modo da partida. Vencer acende o lampião do lugar e abre o próximo. Pode tentar quantas vezes quiser e jogar de novo com quem já venceu. No fim, o modo Festa entra no menu.</p>
-                        <p>No modo Passeio pela vila, a partida fica três duelos em cada lugar, e o próximo aparece acima da mesa. O elemento do lugar soma 10 ao valor final, e o que fica do outro lado do círculo dos elementos perde 10: na Ponte do Rio, Pedra ganha e Fogo perde. Vale igual para os dois jogadores.</p>
-                        <p>No modo Festa, valem o vento, as lembranças e as ajudantes na mesma partida.</p>
-                        <p>No Desafio do dia, as cartas são as mesmas para todo mundo, contra o oponente Normal, e o modo muda a cada dia. Vale uma tentativa: se sair no meio, dá para continuar até a meia-noite. O baralho próprio não entra. No fim, compartilhe o resultado, que não revela as cartas.</p>
-                        <p>Em algumas datas, a vila tem um evento, com um botão próprio no menu. Duas criaturas vêm de visita: uma joga com você e a outra com o oponente. Cada vitória abre a página de uma delas, além das páginas de sempre. As visitas só jogam no evento e não contam para completar o Bestiário.</p>
-                        <p>No Natal na Vila, de 18 a 28 de dezembro, vale o Amigo secreto: a cada dois duelos, cada jogador dá uma criatura da mão ao outro, ao mesmo tempo. Quem é dada de presente soma 15 ao valor final e não pode ser dada de novo.</p>
-                        <p>Na Virada na Vila, de 29 de dezembro a 6 de janeiro, vale a Contagem regressiva: depois de três duelos vem um com fogos, em que o vencedor acende também o lampião do par. Os pares são Vida e Agilidade, Força e Armadura, Magia e Vontade.</p>
-                        <p>Em Baralho, escolha até 12 criaturas entre as que já abriu no Bestiário para começar as partidas com elas. Se escolher menos, o sorteio completa, e o oponente joga com criaturas sorteadas entre as outras. Na Jornada, as criaturas do elemento do rival ficam sempre com ele, e no desafio final os rivais vencidos entram nos lugares vagos.</p>
-                        <p>Cada vitória abre páginas do Bestiário, começando pelas criaturas que acenderam os seus lampiões: 2 no Fácil, 3 no Normal e 4 no Difícil.</p>
-                        <p>As conquistas são metas para as partidas, a Jornada, a coleção e o baralho. Cada uma dá um selo, na aba Conquistas do Bestiário. O que você já tinha feito na Jornada e na coleção também conta.</p>
-                    </div>
-                </details>
-                <details>
-                    <summary id="type-chart-title">Elementos</summary>
-                    <div class="type-chart">
-                        <label class="attacker-picker">Elemento da carta <select id="attacking-type"></select></label>
-                        <p>Multiplicador contra cada elemento</p>
-                        <dl id="type-chart"></dl>
-                    </div>
-                </details>
-                <button id="open-tutorial" class="open-tutorial" type="button">Partida guiada</button>
-                <button id="install-app" class="open-tutorial" type="button" hidden>Instalar</button>
-            </div>
+
+            <section id="menu-setup" class="menu-view" aria-labelledby="setup-title" hidden>
+                <div class="menu-heading-row">
+                    <h2 id="setup-title" class="menu-heading">Sua partida</h2>
+                    <button class="primary-action menu-back" type="button">Menu</button>
+                </div>
+                <fieldset id="mode-picker" class="choice-list">
+                    <legend>Modo</legend>
+                </fieldset>
+                <fieldset id="difficulty-picker" class="choice-list">
+                    <legend>Oponente</legend>
+                </fieldset>
+                <div class="journey-actions">
+                    <button id="setup-play" class="primary-action" type="button">Jogar</button>
+                    <button class="open-bestiary open-deck" type="button">
+                        <span>Baralho</span>
+                        <span class="bestiary-count"></span>
+                    </button>
+                </div>
+            </section>
+
+            <section id="menu-help" class="menu-view" aria-labelledby="help-title" hidden>
+                <div class="menu-heading-row">
+                    <h2 id="help-title" class="menu-heading">Ajuda</h2>
+                    <button class="primary-action menu-back" type="button">Menu</button>
+                </div>
+                <div class="menu-reference">
+                    <button id="open-tutorial" class="menu-link" type="button">Partida guiada: aprenda jogando</button>
+                    <details name="help">
+                        <summary>Como jogar</summary>
+                        <div class="rules">
+                            <p>Cada atributo é um lampião da vila. Acenda 4 dos 6 antes do oponente para vencer.</p>
+                            <ol>
+                                <li>Cada jogador tem 12 cartas e segura 3 na mão. Depois de cada duelo, uma nova toma o lugar da que saiu.</li>
+                                <li>Você começa atacando: toque em um atributo de uma das suas criaturas. O oponente responde com uma carta da mão dele.</li>
+                                <li>Quando o oponente ataca, a carta dele fica fechada. Você vê o atributo e uma dica com dois elementos possíveis, e escolhe quem responde. Ele vê a mesma dica da sua carta.</li>
+                                <li>Força enfrenta Armadura, e Magia enfrenta Vontade. Vida e Agilidade enfrentam o mesmo atributo.</li>
+                                <li>O elemento multiplica Força e Magia sempre, e Vida ou Agilidade só para quem ataca. Passe o mouse ou toque no elemento de uma carta da mesa para ver as vantagens e desvantagens dele.</li>
+                                <li>O maior valor vence e acende o lampião do atributo que usou, mesmo respondendo. Se o lampião era do outro, muda de dono. Quem vence ataca em seguida.</li>
+                                <li>No empate, ninguém acende lampião e o ataque muda de lado. As duas cartas sempre saem do jogo.</li>
+                                <li>Se as cartas acabarem, vence quem tiver mais lampiões. Com o mesmo número, vence quem acendeu o último.</li>
+                            </ol>
+                        </div>
+                    </details>
+                    <details name="help">
+                        <summary id="type-chart-title">Elementos</summary>
+                        <div class="type-chart">
+                            <label class="attacker-picker">Elemento da carta <select id="attacking-type"></select></label>
+                            <p>Multiplicador contra cada elemento</p>
+                            <dl id="type-chart"></dl>
+                        </div>
+                    </details>
+                    <details name="help">
+                        <summary>Modos de jogo</summary>
+                        <div class="rules">
+                            <p>No modo Vento na vila, o cata-vento aponta para um elemento, e as criaturas dele somam 20 ao valor final. Quem perde o duelo escolhe se o vento fica ou anda uma casa no círculo dos elementos: Fogo, Gelo, Mata, Pedra, Raio, Sombra e Fogo de novo. No empate, ele anda uma casa sozinho.</p>
+                            <p>No modo Lembrança, a criatura que perde deixa uma lembrança para uma companheira da sua mão, à escolha do dono. Ela soma 30 quando lutar com o atributo que a derrotada usou. Cada criatura carrega uma lembrança só.</p>
+                            <p>No modo Mutirão, cada jogador pode chamar uma ajudante em dois duelos da partida, atacando ou respondendo. Ela entra aberta, soma metade do valor dela no atributo do duelo e sai do jogo junto com a principal. Se um dos dois ficar sem cartas, a partida acaba.</p>
+                            <p>No modo Passeio pela vila, a partida fica três duelos em cada lugar, e o próximo aparece acima da mesa. O elemento do lugar soma 10 ao valor final, e o que fica do outro lado do círculo dos elementos perde 10: na Ponte do Rio, Pedra ganha e Fogo perde. Vale igual para os dois jogadores.</p>
+                            <p>No modo Festa, valem o vento, as lembranças e as ajudantes na mesma partida.</p>
+                            <p>No modo Cortejo, a partida muda de lugar a cada três duelos, com lembranças e ajudantes.</p>
+                        </div>
+                    </details>
+                    <details name="help">
+                        <summary>Jornada, desafio e eventos</summary>
+                        <div class="rules">
+                            <p>Na Jornada por Brisalume, você enfrenta seis rivais, um em cada lugar da vila. Cada um joga com as criaturas do elemento dele e escolhe o modo da partida. Vencer acende o lampião do lugar e abre o próximo. Pode tentar quantas vezes quiser e jogar de novo com quem já venceu. No fim, o modo Festa entra no menu.</p>
+                            <p>No Desafio do dia, as cartas são as mesmas para todo mundo, contra o oponente Normal, e o modo muda a cada dia. Vale uma tentativa: se sair no meio, dá para continuar até a meia-noite. O baralho próprio não entra. No fim, compartilhe o resultado, que não revela as cartas.</p>
+                            <p>Em algumas datas, a vila tem um evento, com um botão próprio no menu. Duas criaturas vêm de visita: uma joga com você e a outra com o oponente. Cada vitória abre a página de uma delas, além das páginas de sempre. As visitas só jogam no evento e não contam para completar o Bestiário.</p>
+                            <p>No Natal na Vila, de 18 a 28 de dezembro, vale o Amigo secreto: a cada dois duelos, cada jogador dá uma criatura da mão ao outro, ao mesmo tempo. Quem é dada de presente soma 15 ao valor final e não pode ser dada de novo.</p>
+                            <p>Na Virada na Vila, de 29 de dezembro a 6 de janeiro, vale a Contagem regressiva: depois de três duelos vem um com fogos, em que o vencedor acende também o lampião do par. Os pares são Vida e Agilidade, Força e Armadura, Magia e Vontade.</p>
+                        </div>
+                    </details>
+                    <details name="help">
+                        <summary>Baralho, Bestiário e conquistas</summary>
+                        <div class="rules">
+                            <p>Em Baralho, escolha até 12 criaturas entre as que já abriu no Bestiário para começar as partidas com elas. Se escolher menos, o sorteio completa, e o oponente joga com criaturas sorteadas entre as outras. Na Jornada, as criaturas do elemento do rival ficam sempre com ele, e no desafio final os rivais vencidos entram nos lugares vagos.</p>
+                            <p>Cada vitória abre páginas do Bestiário, começando pelas criaturas que acenderam os seus lampiões: 2 no Fácil, 3 no Normal e 4 no Difícil.</p>
+                            <p>As conquistas são metas para as partidas, a Jornada, a coleção e o baralho. Cada uma dá um selo, na aba Conquistas do Bestiário. O que você já tinha feito na Jornada e na coleção também conta.</p>
+                        </div>
+                    </details>
+                    <button id="install-app" class="menu-link" type="button" hidden>Instalar</button>
+                </div>
+            </section>
         </main>
 
         <section id="journey" class="menu journey" aria-labelledby="journey-title" hidden>

@@ -24,7 +24,7 @@ import {
 } from './ui/table.js';
 import {
     getGameMode, setGameMode, setupModePicker, getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker,
-    setResumeVisible, showGameResult, openPrizeModes
+    setResumeVisible, showGameResult, openPrizeModes, setupMenuViews, showMenuView
 } from './ui/menu.js';
 import { setupBestiary, showBookNews } from './ui/bestiary.js';
 import { setupDaily, showDailyResult, updateDailyButton } from './ui/daily.js';
@@ -244,7 +244,7 @@ function leaveTutorial() {
     showElement('header');
     playSong('menu');
     openMenu();
-    getElement('open-tutorial').focus({ preventScroll: true });
+    getElement('open-help').focus({ preventScroll: true });
 }
 
 // What the guide says before the duel, one step at a time.
@@ -612,6 +612,7 @@ async function handleGameOver() {
 function openMenu() {
     hideElements('.journey');
     showElement('menu');
+    showMenuView();
     showGameResult();
     showBookNews({}, elements.resumeButton);
     updateJourneyButton();
@@ -627,11 +628,12 @@ function openJourney() {
 }
 
 // Start-up
-getElement('bestiary-pack').addEventListener('click', () => startGame());
+['bestiary-pack', 'setup-play'].forEach(id => getElement(id).addEventListener('click', () => startGame()));
 getElement('next-turn').addEventListener('click', continueGame);
 elements.resumeButton.addEventListener('click', resumeSavedGame);
 
 SavedGameStore.remove(localStorage, OLD_SAVED_GAME_KEY);
+setupMenuViews();
 setupModePicker(journey.prizes);
 setupDifficultyPicker();
 setupBestiary(collection, achievements);
