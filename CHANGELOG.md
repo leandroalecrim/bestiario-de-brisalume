@@ -2,6 +2,7 @@
 
 ## Próxima versão
 
+- Baralho próprio: escolha até 12 criaturas entre as que já abriu no Bestiário. Com menos de 12, o sorteio completa. Vale nas partidas do menu e na Jornada, onde o rival fica sempre com as criaturas do elemento dele. No desafio final, os rivais vencidos entram nos lugares vagos. Dá para voltar ao sorteio sem perder a escolha, que fica salva.
 - Jornada por Brisalume: os lampiões se apagaram, e um mapa da vila leva a seis rivais, um por elemento, cada um em um lugar, com falas próprias, um modo e um nível. Cada rival joga com todas as criaturas do elemento dele. Vencer acende o lampião do lugar no mapa, abre a página do rival no Bestiário e libera o próximo. O progresso fica salvo.
 - O desafio final junta os três modos especiais na mesma partida, com os cinco rivais vencidos no seu baralho, e tem uma cena própria. Depois dele, essa mistura vira o modo Festa, no menu.
 - Modo Vento na vila, escolhido no menu: o cata-vento aponta para um elemento, e as criaturas dele somam 20 ao valor final. Quem perde o duelo deixa o vento onde está ou gira uma casa no círculo dos elementos. O modo Clássico continua igual.

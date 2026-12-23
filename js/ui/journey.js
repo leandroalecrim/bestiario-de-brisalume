@@ -1,6 +1,6 @@
 // The journey: the map of the village, with the six stops and the light of the
 // ones already won, and the rival of the chosen stop.
-import { getElement } from './dom.js';
+import { createImage, getElement } from './dom.js';
 import { playEffect } from './sound.js';
 import { renderTypeIcons } from './table.js';
 import { getMode } from '../Modes.js';
@@ -16,15 +16,8 @@ const SVG = 'http://www.w3.org/2000/svg';
 const stopButtons = new Map();
 const lights = new Map();
 let journey = null;
+let deck = null;
 let shownStop = null;
-
-function createImage(src, className = '') {
-    const image = document.createElement('img');
-    image.src = src;
-    image.alt = '';
-    image.className = className;
-    return image;
-}
 
 function createStopButton(stop) {
     const button = document.createElement('button');
@@ -64,8 +57,12 @@ function updateMap() {
 
 function describeRules(stop, card) {
     const mode = getMode(stop.mode);
-    const allies = getAllies(stop).length ? ' Os cinco rivais que você venceu entram no seu baralho.' : '';
-    return `${mode.description} O baralho tem todas as criaturas de ${card.type}.${allies}`;
+    const taken = deck.cardsToDeal.filter(other => other.type === card.type).length;
+    const yours = taken ? `, inclusive ${taken === 1 ? 'a' : `as ${taken}`} do seu baralho` : '';
+    const allies = !getAllies(stop).length ? ''
+        : deck.isOn ? ' Os rivais que você venceu entram nos lugares vagos do seu baralho.'
+        : ' Os cinco rivais que você venceu entram no seu baralho.';
+    return `${mode.description} O rival joga com todas as criaturas de ${card.type}${yours}.${allies}`;
 }
 
 // outcome: how a game that just ended at this stop went.
@@ -103,6 +100,13 @@ export function showJourney(stop = journey.next ?? journeyStops.at(-1), outcome 
     getElement('journey-play').focus({ preventScroll: true });
 }
 
+// The deck changes what the rules of the next game say, not how the last one went.
+export function updateJourneyRules() {
+    if (shownStop && !getElement('journey-rival').dataset.outcome) {
+        getElement('journey-rules').innerText = describeRules(shownStop, getStopCard(shownStop));
+    }
+}
+
 export function updateJourneyButton() {
     const { size, isComplete, next } = journey;
     getElement('open-journey').dataset.started = size > 0;
@@ -112,8 +116,9 @@ export function updateJourneyButton() {
 }
 
 // onPlay(stop) starts a game there, and onLeave goes back to the menu.
-export function setupJourney(playerJourney, { onPlay, onLeave }) {
+export function setupJourney(playerJourney, playerDeck, { onPlay, onLeave }) {
     journey = playerJourney;
+    deck = playerDeck;
     journeyStops.forEach(stop => {
         lights.set(stop.id, createImage(`img/jornada/luz-${stop.id}.png`, 'journey-light'));
         stopButtons.set(stop.id, createStopButton(stop));

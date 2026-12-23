@@ -72,6 +72,38 @@
         </nav>
     </dialog>
 
+    <dialog id="deck" class="bestiary deck" aria-labelledby="deck-title">
+        <div class="bestiary-book">
+            <section class="bestiary-contents">
+                <div class="deck-heading">
+                    <h2 id="deck-title">Seu baralho</h2>
+                    <label class="deck-use"><input id="deck-on" type="checkbox"> Usar nas partidas</label>
+                </div>
+                <p id="deck-progress" class="bestiary-progress" role="status"></p>
+                <div id="deck-index" class="bestiary-index"></div>
+            </section>
+            <article id="deck-page" class="bestiary-page">
+                <img id="deck-art" class="bestiary-art" src="img/emblema.png" alt="">
+                <h3 id="deck-name"></h3>
+                <p class="bestiary-type">
+                    <span id="deck-type-icons" class="type-icons" aria-hidden="true"></span>
+                    <span id="deck-type"></span>
+                </p>
+                <dl id="deck-stats" class="bestiary-pairs"></dl>
+                <div id="deck-places" class="deck-places" role="group" aria-label="Criaturas do baralho"></div>
+            </article>
+        </div>
+        <div class="bestiary-controls">
+            <button id="deck-clear" class="primary-action" type="button">Limpar</button>
+            <button id="deck-close" class="primary-action" type="button">Pronto</button>
+            <button class="sound-toggle" type="button">
+                <svg viewBox="0 0 14 10" aria-hidden="true">
+                    <use href="#icon-speaker" /><use class="sound-on" href="#icon-waves" /><use class="sound-off" href="#icon-cross" />
+                </svg>
+            </button>
+        </div>
+    </dialog>
+
     <div class="app-shell">
         <header id="header" class="header">
             <h1 class="logo"><span class="logo-kicker">Bestiário de</span> <span class="logo-title">Brisalume</span></h1>
@@ -156,11 +188,17 @@
 
             <div class="menu-heading-row">
                 <h2 class="menu-heading">Abra o pacote</h2>
-                <button id="open-bestiary" class="open-bestiary" type="button">
-                    <img src="img/emblema.png" alt="">
-                    <span>Bestiário</span>
-                    <span id="bestiary-count" class="bestiary-count"></span>
-                </button>
+                <div class="menu-books">
+                    <button class="open-bestiary open-deck" type="button">
+                        <span>Baralho</span>
+                        <span class="bestiary-count"></span>
+                    </button>
+                    <button id="open-bestiary" class="open-bestiary" type="button">
+                        <img src="img/emblema.png" alt="">
+                        <span>Bestiário</span>
+                        <span id="bestiary-count" class="bestiary-count"></span>
+                    </button>
+                </div>
             </div>
             <div class="packs">
                 <button type="button" id="bestiary-pack" class="creature-pack">
@@ -193,6 +231,7 @@
                         <p>No modo Mutirão, cada jogador pode chamar uma ajudante em dois duelos da partida, atacando ou respondendo. Ela entra aberta, soma metade do valor dela no atributo do duelo e sai do jogo junto com a principal. Se um dos dois ficar sem cartas, a partida acaba.</p>
                         <p>Na Jornada por Brisalume, você enfrenta seis rivais, um em cada lugar da vila. Cada um joga com as criaturas do elemento dele e escolhe o modo da partida. Vencer acende o lampião do lugar e abre o próximo. Pode tentar quantas vezes quiser e jogar de novo com quem já venceu. No fim, o modo Festa entra no menu.</p>
                         <p>No modo Festa, valem o vento, as lembranças e as ajudantes na mesma partida.</p>
+                        <p>Em Baralho, escolha até 12 criaturas entre as que já abriu no Bestiário para começar as partidas com elas. Se escolher menos, o sorteio completa, e o oponente joga com criaturas sorteadas entre as outras. Na Jornada, as criaturas do elemento do rival ficam sempre com ele, e no desafio final os rivais vencidos entram nos lugares vagos.</p>
                         <p>Cada vitória abre páginas do Bestiário, começando pelas criaturas que acenderam os seus lampiões: 2 no Fácil, 3 no Normal e 4 no Difícil.</p>
                     </div>
                 </details>
@@ -224,7 +263,13 @@
                     <p id="journey-speech" class="journey-speech"></p>
                     <p id="journey-rules" class="journey-rules"></p>
                 </article>
-                <button id="journey-play" class="primary-action" type="button"></button>
+                <div id="journey-actions" class="journey-actions">
+                    <button id="journey-play" class="primary-action" type="button"></button>
+                    <button class="open-bestiary open-deck" type="button">
+                        <span>Baralho</span>
+                        <span class="bestiary-count"></span>
+                    </button>
+                </div>
             </div>
         </section>
     </div>
