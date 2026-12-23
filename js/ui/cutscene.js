@@ -9,7 +9,7 @@ const FRAMES_PER_SECOND = 20;
 const LOADING_LIMIT = 4000;
 // After a pause longer than this, in seconds, the effects missed stay silent.
 const LATE_EFFECT = 0.3;
-const scenery = ['vila', 'vila-janelas', 'catavento', 'catavento-pequeno', 'nuvens', 'mureta', 'colina', 'lampiao'];
+const scenery = ['vila', 'vila-janelas', 'catavento', 'catavento-pequeno', 'nuvens', 'mureta', 'colina', 'lampiao', 'placa'];
 const loadedSprites = new Map();
 
 async function readSprite(path) {

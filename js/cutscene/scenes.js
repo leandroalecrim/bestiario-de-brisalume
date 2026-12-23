@@ -1,4 +1,4 @@
-// The cutscenes of a win, of a loss and of the end of the journey: what each shot shows, for how long, and its caption.
+// The cutscenes of a win, of a loss and of the end of each chapter of the journey: what each shot shows, for how long, and its caption.
 // art holds the sprites: the scenery by file name, plus hero, rival and
 // companions. The last shot of a scene goes on until the player leaves.
 // Each shot also names its song and the sound effects that follow the drawing:
@@ -13,6 +13,8 @@ const INK = [24, 12, 56];
 const NIGHT = [[12, 14, 48], [40, 52, 112], [112, 132, 192], [220, 232, 248]];
 const FESTIVE = [[40, 12, 56], [144, 40, 104], [248, 144, 72], [255, 240, 176]];
 const STORM = [[8, 12, 32], [32, 46, 88], [88, 116, 152], [204, 220, 224]];
+const MORNING = [[20, 40, 80], [56, 120, 152], [136, 200, 184], [255, 248, 208]];
+const WOOD = [[32, 16, 32], [124, 72, 48], [224, 160, 80], [255, 236, 176]];
 const LAMPLIGHT = [[32, 12, 32], [112, 52, 56], [224, 136, 64], [255, 232, 160]];
 const PARTY_COLORS = [[255, 200, 61], [79, 227, 160], [97, 200, 255], [255, 93, 79], [255, 244, 208]];
 
@@ -256,7 +258,89 @@ const festival = {
     ]
 };
 
-export const scenes = { win: victory, loss: defeat, journey: festival };
+// The end of the second chapter: the signs are back, and the last rival finds the way home.
+// Where each sign lands on the hill of the village.
+const SIGN_PLACES = [8, 34, 62, 114, 138, 88];
+const SIGN_GAP = 0.32;
+const FIRST_SIGN = 0.7;
+const signLanding = i => FIRST_SIGN + i * SIGN_GAP + 0.3;
+
+// A small sign of a few dots, with its foot at x, y.
+function drawSmallSign(stage, x, y, paint) {
+    for (let up = 0; up < 14; up++) [0, 1].forEach(dx => stage.dot(x + dx, y - up, up > 11 ? 1 : 1 + dx * 0.6, paint));
+    for (let row = 0; row < 7; row++) {
+        const point = 3 - Math.abs(row - 3);
+        for (let dx = -6; dx <= 6 + point; dx++) {
+            const isEdge = row === 0 || row === 6 || dx === -6 || dx === 6 + point;
+            const isText = row === 3 && dx > -4 && dx < 5 && dx !== 0;
+            stage.dot(x + dx, y - 13 + row, isEdge ? 0 : isText ? 1 : 3, paint);
+        }
+    }
+}
+
+// Where the others stand in the last shot, at the left of the sign. The higher ones are behind.
+const HOME_PLACES = [{ x: -14, top: 82 }, { x: 18, top: 50 }, { x: 24, top: 86 }, { x: -18, top: 48 }, { x: 66, top: 80 }];
+
+const homecoming = {
+    title: 'Em casa!',
+    palettes: art => [
+        MORNING, FESTIVE, art.hero.palette, WOOD, FESTIVE, FESTIVE, ...partyPalettes,
+        ...art.companions.map(({ palette }) => palette)
+    ],
+    shots: [
+        {
+            length: () => 4.4,
+            caption: () => 'As seis placas voltaram para o lugar certo.',
+            song: 'victoryDawn',
+            effects: SIGN_PLACES.map((_, i) => ({ at: signLanding(i), name: 'choose' })),
+            draw(stage, time, art) {
+                stage.fill(vertical(1, 2.7, 80), COLD);
+                stage.sprite(art.nuvens, time * 5, -10, { wrap: true, toneMap: [2, 2.4, 2.8, 3] });
+                stage.sprite(art.vila, 0, 0, { toneMap: [0, 1, 2, 3] });
+                stage.sprite(art.catavento, MILL.x - 28, MILL.y - 28, { frame: Math.floor(time * 8) % 8, frames: 8 });
+                SIGN_PLACES.forEach((x, i) => {
+                    const fall = progress(time, signLanding(i) - 0.3, signLanding(i));
+                    if (fall) drawSmallSign(stage, x, 93 - (1 - fall ** 2) * 100, COMPANIONS);
+                });
+            }
+        },
+        {
+            length: cast => getParadeLength(cast.companions.length + 1),
+            caption: ({ rival }) => `Os rivais foram na frente, mostrando o caminho a ${rival.name}.`,
+            song: 'victoryParade',
+            draw(stage, time, art) {
+                drawParade(stage, time, art, [
+                    ...art.companions.map((sprite, i) => ({ sprite, paint: RIVALS + i })), { sprite: art.hero, paint: HERO }
+                ]);
+            }
+        },
+        {
+            length: () => Infinity,
+            still: 2.6,
+            caption: ({ rival }) => `${rival.name} chegou em casa, e agora ela tem placa na porta.`,
+            song: 'victoryParty',
+            effects: [{ at: 1.3, name: 'choose' }],
+            draw(stage, time, art) {
+                const sun = { x: 118, y: 30 };
+                stage.fill((x, y) => distance(x, y, sun) < 15 ? 3 : Math.max(0.6 + y / 62, 2.5 - (distance(x, y, sun) - 15) / 26), WARM);
+                stage.sprite(art.nuvens, time * 4, -16, { paint: WARM, wrap: true, toneMap: [1.4, 1.8, 2.2, 2.7] });
+                const others = art.companions.map((sprite, i) => ({ sprite, i, ...HOME_PLACES[i % HOME_PLACES.length] }));
+                others.sort((a, b) => b.top - a.top).forEach(({ sprite, i, x, top }) => {
+                    const rise = spring(progress(time, 0.5 + i * 0.15, 1.1 + i * 0.15));
+                    stage.sprite(sprite, x, HEIGHT - rise * top - hop(time * 3 + i * 1.3, 2) * rise, { paint: RIVALS + i });
+                });
+                const fall = progress(time, 1, 1.3);
+                const rise = spring(progress(time, 0.1, 0.7));
+                stage.sprite(art.hero, 54, HEIGHT - rise * 58 - hop(time * 3, 2) * rise, { paint: HERO });
+                if (fall) stage.sprite(art.placa, 112, HEIGHT - 64 - (1 - fall ** 2) * 64, { paint: COMPANIONS });
+                stage.sprite(art.colina, 0, HEIGHT - 16, { paint: WARM, wrap: true });
+                drawConfetti(stage, time, partyPaints);
+            }
+        }
+    ]
+};
+
+export const scenes = { win: victory, loss: defeat, journey: festival, signs: homecoming };
 
 // The shot on screen at a time, and the time since it began.
 export function findShot(scene, cast, time) {

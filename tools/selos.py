@@ -84,6 +84,14 @@ def arroz():
     return [L([(68,34),(76,16)], 3, 'madeira', 4), F([(76,16),(92,21),(75,27)], '#d84840', 3, reto=1), *graos,
             P([(33,53),(87,53),(80,72),(70,80),(50,80),(40,72)], '#3c78b4', .66, 16), L([(38,62),(47,67),(56,62),(64,67),(73,62),(82,66)], 3, 'papel', 5)]
 
+def seta():
+    return [P(R(56,18,64,84), 'madeira', .6, 4, reto=1), P([(34,28),(76,28),(88,38),(76,48),(34,48)], 'ouro', .72, 6, reto=1), P([(86,54),(46,54),(36,63),(46,72),(86,72)], '#58b8c0', .72, 6, reto=1),
+            L([(42,38),(72,38)], 3, 'ouro', 0), L([(50,63),(78,63)], 3, '#58b8c0', 0), P(E(60,18,5), 'ouro', .85, 4)]
+
+def bandeira():
+    return [L([(38,18),(46,86)], 4.6, 'madeira', 4), P([(39,22),(60,28),(84,20),(80,38),(88,54),(64,60),(43,54)], '#e85848', .68, 12), P(E(38,17,5), 'ouro', .85, 4),
+            F([(62+(13 if k % 2 == 0 else 5.4)*math.sin(k*math.pi/5), 41-(13 if k % 2 == 0 else 5.4)*math.cos(k*math.pi/5)) for k in range(10)], 'ouro', 5, reto=1), *(F(E(x,y,2.6), cor, 4) for x, y, cor in ((60,74,'#58b8c0'),(74,70,'ouro'),(82,78,'#6cc85c'),(68,82,'#e070a8')))]
+
 def livro():
     return [P([(30,36),(90,36),(92,78),(62,82),(58,82),(28,78)], '#8c3b2e', .6, 5, reto=1), P([(33,34),(48,31),(60,37),(60,78),(48,73),(33,75)], 'papel', .72, 7), P([(87,34),(72,31),(60,37),(60,78),(72,73),(87,75)], 'papel', .76, 7),
             *(L([(38,y),(54,y+2)], 2.4, 'papel', 1) for y in (43,50,57,64)), F([(79,28),(86,28),(86,52),(82.5,48),(79,52)], '#d84840', 3, reto=1), *(L([(66,y+2),(76,y)], 2.4, 'papel', 1) for y in (43,50)), L([(66,61),(82,58)], 2.4, 'papel', 1)]
@@ -111,6 +119,7 @@ SELOS = {
     'mao-leve': ('duelos', saco), 'virada-de-panqueca': ('duelos', panqueca), 'osso-duro': ('duelos', osso),
     'vento-nas-costas': ('modos', catavento), 'heranca-de-familia': ('modos', lembranca), 'muitas-patas': ('modos', patas), 'trevo-de-quatro-modos': ('modos', trevo),
     'meia-sola': ('jornada', bota), 'lugar-na-fogueira': ('jornada', fogueira), 'arroz-de-festa': ('jornada', arroz),
+    'bom-de-rumo': ('jornada', seta), 'abre-alas': ('jornada', bandeira),
     'traca-letrada': ('colecao', livro), 'retrato-de-familia': ('colecao', retrato), 'ponto-final': ('colecao', ponto),
     'feito-em-casa': ('baralho', pote), 'panelinha': ('baralho', panela),
 }

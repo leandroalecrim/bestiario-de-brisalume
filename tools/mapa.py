@@ -71,29 +71,31 @@ def trilha():
         if resto > 13: resto = 0; passos.append(F(E(*b,3.6,2.4), 'papel', 3))
     return passos
 
-def cena():
-    p = [*lua(404,52,24), nuvem(300,56,.8,'#6c5088',fundo=1), nuvem(100,46,.9,'#6c5088',fundo=1)]
+def cena(dia=False):
+    longe, serra, pinho, morro_a, morro_b = ('#7cb4a8','#6ca894','#3c7c5c','#5ca45c','#6cb45c') if dia else ('#6c5088','#584878','#3c5c74','#3c7454','#4c8c54')
+    p = [nuvem(x, y, k, 'nuvem', fundo=1) for x, y, k in ((300,52,.9),(100,42,1),(412,60,.8),(590,40,.7))] if dia else [*lua(404,52,24), nuvem(300,56,.8,longe,fundo=1), nuvem(100,46,.9,longe,fundo=1)]
     p = [q for item in p for q in (item if isinstance(item, list) else [item])]
-    p += [morro([(-60,130),(40,104),(120,122),(260,96),(380,128),(470,96),(660,136)], '#584878', .4)]
-    p += [q for x, y, h in ((360,150,40),(386,158,46),(576,164,56),(604,172,60),(446,148,34)) for q in pinheiro(x, y, h, '#3c5c74')]
-    p += [morro([(-60,172),(60,160),(140,176),(216,158),(300,176),(400,204),(500,190),(660,176)], '#3c7454', .5), morro([(-60,232),(60,214),(180,226),(300,262),(430,284),(560,268),(660,254)], '#4c8c54', .56)]
+    p += [morro([(-60,130),(40,104),(120,122),(260,96),(380,128),(470,96),(660,136)], serra, .4)]
+    p += [q for x, y, h in ((360,150,40),(386,158,46),(576,164,56),(604,172,60),(446,148,34)) for q in pinheiro(x, y, h, pinho)]
+    p += [morro([(-60,172),(60,160),(140,176),(216,158),(300,176),(400,204),(500,190),(660,176)], morro_a, .5), morro([(-60,232),(60,214),(180,226),(300,262),(430,284),(560,268),(660,254)], morro_b, .56)]
     p += trilha()+moinho()+mata()+casa_velha()+padaria()+ponte()
-    p += [morro([(230,BAIXO),(260,366),(360,352),(480,360),(660,344)], '#3c7454', .5)]
+    p += [morro([(230,BAIXO),(260,366),(360,352),(480,360),(660,344)], morro_a, .5)]
     p += [q for x, y, r in ((568,300,32),(594,340,34),(34,372,30)) for q in arvore(x, y, r)]
     return p+[moita(400,352,16), moita(424,358,12), moita(280,356,13), moita(176,190,10), moita(262,180,9), moita(556,338,12), pedra(330,348,8), pedra(16,300,9), pedra(348,212,6)]
 
 def desenha():
-    """Devolve {nome: imagem}: mapa, mapa-festa e luz-<lugar>."""
+    """Devolve {nome: imagem}: mapa, mapa-festa e luz-<lugar>, do capítulo 1, e mapa-dia, do capítulo 2."""
     antes = pixel.LARG, pixel.ALT; pixel.LARG, pixel.ALT = LARGURA, ALTURA
     try:
         partes = cena(); base = dict(ceu='noite', estrelas=44)
         acesa = pixel.desenha({**base, 'partes': [{**o, 'brilho': 1} if o.get('luz') else o for o in partes]})[0]
         apagada = pixel.desenha({**base, 'partes': [{**o, 'cor': 'tinta', 'i': 2} if o.get('luz') else o for o in partes]})[0]
+        dia = pixel.desenha(dict(ceu='dia', partes=[{**o, 'cor': '#38486c', 'i': 2} if o.get('luz') else o for o in cena(dia=True)]))[0]
     finally: pixel.LARG, pixel.ALT = antes
     escura = (apagada*np.array([.46,.5,.78])+np.array([4,4,16])).clip(0, 255).astype('uint8')
     clara = (acesa*np.array([1.06,1.02,.88])+np.array([10,4,0])).clip(0, 255).astype('uint8')
     yy, xx = np.mgrid[0:ALTURA, 0:LARGURA]; limiar = np.tile(BAYER, (ALTURA//4+1, LARGURA//4))[:ALTURA]
-    saida = {'mapa': Image.fromarray(escura), 'mapa-festa': Image.fromarray(clara)}
+    saida = {'mapa': Image.fromarray(escura), 'mapa-festa': Image.fromarray(clara), 'mapa-dia': Image.fromarray((dia*np.array([1.3,1.24,1.12])).clip(0, 255).astype('uint8'))}
     for nome, (x, y, r) in LUGARES.items():
         alcance = (r-np.hypot(xx*2.5-x, yy*2.5-y))/24
         saida[f'luz-{nome}'] = Image.fromarray(np.dstack([clara, np.where(alcance > limiar, 255, 0).astype('uint8')]))

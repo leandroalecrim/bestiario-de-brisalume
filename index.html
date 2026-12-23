@@ -26,6 +26,12 @@
             <path class="lantern-glass" d="M4 6h8v10H4z" />
             <path class="lantern-flame" d="M7 8h2v3h1v3H6v-3h1z" />
         </g>
+        <g id="icon-sign">
+            <path class="sign-post" d="M7 1h2v19H7zM5 18h6v2H5z" />
+            <path class="sign-edge" d="M1 3h12v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H1z" />
+            <path class="sign-board" d="M2 4h10v1h1v1h1v2h-1v1h-1v1H2z" />
+            <path class="sign-text" d="M4 6h3v2H4zM8 6h3v2H8z" />
+        </g>
         <path id="icon-cross" d="M8 2h1v1H8zM12 2h1v1h-1zM9 3h1v1H9zM11 3h1v1h-1zM10 4h1v1h-1zM9 5h1v1H9zM11 5h1v1h-1zM8 6h1v1H8zM12 6h1v1h-1z" />
     </svg>
 
@@ -351,7 +357,11 @@
                 <h2 id="journey-title" class="menu-heading">Jornada por Brisalume</h2>
                 <button id="journey-leave" class="primary-action" type="button">Menu</button>
             </div>
-            <div id="journey-map" class="journey-map"></div>
+            <div class="journey-main">
+                <nav id="journey-chapters" class="journey-chapters" aria-label="Capítulos da Jornada"></nav>
+                <div id="journey-map" class="journey-map"></div>
+                <ol id="journey-route" class="journey-route" aria-label="Caminho da partida" hidden></ol>
+            </div>
             <div class="journey-side">
                 <article id="journey-rival" class="journey-rival" aria-live="polite">
                     <img id="journey-art" class="journey-art" src="img/emblema.png" alt="">

@@ -1,7 +1,7 @@
 // The menu: mode, opponent level, the resume button and the last game's result.
 import { elements, getElement } from './dom.js';
 import { playEffect } from './sound.js';
-import { gameModes, getMode, DEFAULT_GAME_MODE, JOURNEY_PRIZE_MODE } from '../Modes.js';
+import { gameModes, getMode, DEFAULT_GAME_MODE, prizeModes } from '../Modes.js';
 import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY } from '../OpponentAI.js';
 
 const DIFFICULTY_KEY = 'bestiario-de-brisalume:dificuldade';
@@ -14,7 +14,8 @@ const difficultyDescriptions = {
 const difficultyInputs = document.querySelectorAll('input[name="difficulty"]');
 let opponentDifficulty = DEFAULT_OPPONENT_DIFFICULTY;
 let gameMode = DEFAULT_GAME_MODE;
-let isPrizeOpen = false;
+// The modes that the chapters of the journey already opened.
+const openPrizes = new Set();
 
 export function getOpponentDifficulty() {
     return opponentDifficulty;
@@ -32,15 +33,17 @@ export function getGameMode() {
 }
 
 export function setGameMode(id) {
-    gameMode = gameModes.some(mode => mode.id === id) && (id !== JOURNEY_PRIZE_MODE || isPrizeOpen) ? id : DEFAULT_GAME_MODE;
+    gameMode = gameModes.some(mode => mode.id === id) && (!prizeModes.includes(id) || openPrizes.has(id)) ? id : DEFAULT_GAME_MODE;
     document.querySelectorAll('input[name="mode"]').forEach(input => { input.checked = input.value === gameMode; });
     getElement('mode-description').innerText = getMode(gameMode).description;
 }
 
-// The mode that the end of the journey opens.
-export function openPrizeMode() {
-    isPrizeOpen = true;
-    document.querySelector(`input[name="mode"][value="${JOURNEY_PRIZE_MODE}"]`).parentElement.hidden = false;
+// Shows the modes that the end of each chapter of the journey opens.
+export function openPrizeModes(ids) {
+    ids.forEach(id => {
+        openPrizes.add(id);
+        document.querySelector(`input[name="mode"][value="${id}"]`).parentElement.hidden = false;
+    });
 }
 
 function readChoice(key) {
@@ -59,14 +62,14 @@ function storeChoice(key, value) {
     }
 }
 
-export function setupModePicker(isJourneyComplete) {
+export function setupModePicker(wonPrizes) {
     getElement('mode-description').before(...gameModes.map(({ id, name }) => {
         const label = document.createElement('label');
         const input = document.createElement('input');
         const text = document.createElement('span');
         Object.assign(input, { type: 'radio', name: 'mode', value: id });
         text.textContent = name;
-        label.hidden = id === JOURNEY_PRIZE_MODE;
+        label.hidden = prizeModes.includes(id);
         label.append(input, text);
         input.addEventListener('change', () => {
             setGameMode(id);
@@ -75,7 +78,7 @@ export function setupModePicker(isJourneyComplete) {
         });
         return label;
     }));
-    if (isJourneyComplete) openPrizeMode();
+    openPrizeModes(wonPrizes);
     setGameMode(readChoice(MODE_KEY));
 }
 

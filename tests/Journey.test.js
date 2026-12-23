@@ -1,37 +1,68 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { Journey, getAllies, getChosenCards, getRivalCards, getStop, getStopCard, journeyStops } from '../js/Journey.js';
+import { Journey, getAllies, getChapter, getChosenCards, getRivalCards, getStop, getStopCard, getStopPlace, isLastStop, journeyChapters, journeyStops } from '../js/Journey.js';
 import { bestiaryPack } from '../js/CardData.js';
 import { Game, DECK_SIZE } from '../js/GameEngine.js';
-import { getMode, gameModes } from '../js/Modes.js';
+import { getMode, gameModes, prizeModes } from '../js/Modes.js';
+import { DUELS_PER_PLACE, getHinderedElement, getPlace, places } from '../js/Places.js';
+import { scenes } from '../js/cutscene/scenes.js';
 import { opponentDifficulties } from '../js/OpponentAI.js';
 import { elementCircle } from '../js/Type.js';
 
 const KEY = 'jornada';
-const final = journeyStops.at(-1);
+const [lanterns, signs] = journeyChapters;
+const finals = journeyChapters.map(({ stops }) => stops.at(-1));
 
 function createStorage(value = null) {
     const data = new Map(value === null ? [] : [[KEY, value]]);
     return { getItem: key => data.get(key) ?? null, setItem: (key, text) => data.set(key, text) };
 }
 
-test('each stop has a rival of its own element, a known mode and level, and its art', () => {
-    assert.deepEqual(journeyStops.map(stop => getStopCard(stop).type).sort(), [...elementCircle].sort());
+test('each stop of a chapter has a rival of its own element, a known mode and level, and its art', () => {
+    journeyChapters.forEach(({ stops, scene }) => {
+        assert.deepEqual(stops.map(stop => getStopCard(stop).type).sort(), [...elementCircle].sort());
+        assert.deepEqual(stops.map(({ site }) => site).sort(), places.map(({ id }) => id).sort());
+        assert.ok(scenes[scene], scene);
+    });
+    assert.equal(new Set(journeyStops.map(({ rival }) => rival)).size, journeyStops.length);
     assert.equal(new Set(journeyStops.map(({ id }) => id)).size, journeyStops.length);
     journeyStops.forEach(stop => {
         assert.ok(getMode(stop.mode), stop.id);
         assert.ok(opponentDifficulties.includes(stop.difficulty), stop.id);
-        ['place', 'nickname', 'prologue', 'retry', 'win', 'loss'].forEach(text => assert.ok(stop[text], `${stop.id} ${text}`));
-        assert.ok(existsSync(new URL(`../img/jornada/luz-${stop.id}.png`, import.meta.url)), stop.id);
+        assert.ok(getStopPlace(stop), stop.id);
+        ['nickname', 'prologue', 'retry', 'win', 'loss'].forEach(text => assert.ok(stop[text], `${stop.id} ${text}`));
+    });
+    lanterns.stops.forEach(({ id }) => assert.ok(existsSync(new URL(`../img/jornada/luz-${id}.png`, import.meta.url)), id));
+});
+
+test('the first chapter uses the modes without places, and its last stop has the rules of all of them', () => {
+    const modes = gameModes.filter(({ rules }) => !rules.includes('places'));
+    assert.deepEqual(new Set(lanterns.stops.map(({ mode }) => mode)), new Set(modes.map(({ id }) => id)));
+    assert.deepEqual(new Set(getMode(finals[0].mode).rules), new Set(modes.flatMap(({ rules }) => rules)));
+    lanterns.stops.forEach(({ route }) => assert.equal(route, undefined));
+});
+
+test('in the second chapter each game goes once through the place that helps the rival and once through the one that hinders it', () => {
+    signs.stops.forEach(stop => {
+        const { type } = getStopCard(stop);
+        assert.ok(getMode(stop.mode).rules.includes('places'), stop.id);
+        assert.equal(stop.route[0], stop.site);
+        assert.equal(new Set(stop.route).size, stop.route.length);
+        // Enough places for the longest game.
+        assert.equal(stop.route.length * DUELS_PER_PLACE, DECK_SIZE);
+        const route = stop.route.map(getPlace);
+        assert.ok(route.slice(1).some(({ element }) => element === type), stop.id);
+        assert.ok(route.slice(1).some(place => getHinderedElement(place) === type), stop.id);
+        const game = new Game(stop);
+        game.deal(getChosenCards(stop));
+        assert.deepEqual(game.route.slice(0, stop.route.length), stop.route);
     });
 });
 
-test('the journey uses every mode but the stroll, and the last stop has the rules of all of them', () => {
-    // The stroll goes through the places by itself.
-    const modes = gameModes.filter(({ id }) => id !== 'stroll');
-    assert.deepEqual(new Set(journeyStops.map(({ mode }) => mode)), new Set(modes.map(({ id }) => id)));
-    assert.deepEqual(new Set(getMode(final.mode).rules), new Set(modes.flatMap(({ rules }) => rules)));
+test('the prize of each chapter is the mode of its last game', () => {
+    assert.deepEqual(journeyChapters.map(({ prize }) => prize), prizeModes);
+    assert.deepEqual(finals.map(({ mode }) => mode), prizeModes);
 });
 
 test('a rival plays with all the creatures of its element', () => {
@@ -45,15 +76,16 @@ test('a rival plays with all the creatures of its element', () => {
     });
 });
 
-test('only in the last game the other rivals are in your deck', () => {
-    assert.deepEqual(getAllies(journeyStops[0]), []);
+test('only in the last game of a chapter its other rivals are in your deck', () => journeyChapters.forEach(({ stops }) => {
+    const final = stops.at(-1);
+    stops.slice(0, -1).forEach(stop => assert.deepEqual(getAllies(stop), []));
     const game = new Game(final);
     game.deal(getChosenCards(final));
     const cards = [...game.decks.you, ...game.hands.you];
     assert.equal(cards.length, DECK_SIZE);
-    assert.ok(journeyStops.slice(0, -1).every(stop => cards.includes(getStopCard(stop))));
+    assert.ok(stops.slice(0, -1).every(stop => cards.includes(getStopCard(stop))));
     assert.equal(new Set([...cards, ...game.decks.opponent, ...game.hands.opponent]).size, DECK_SIZE * 2);
-});
+}));
 
 test('the stops open one at a time and stay open after a win', () => {
     const journey = new Journey(createStorage(), KEY);
@@ -75,6 +107,26 @@ test('the progress is kept for the next visit', () => {
     assert.equal(later.next.id, 'mata');
 });
 
+test('who was in the first chapter before the second existed goes on from there', () => {
+    const load = won => new Journey(createStorage(JSON.stringify({ version: 1, won })), KEY);
+    const halfway = load(['ponte', 'mata', 'moinho']);
+    assert.equal(halfway.next.id, 'sotao');
+    assert.ok(!halfway.isChapterOpen(signs));
+    assert.deepEqual(halfway.prizes, []);
+    const complete = load(['ponte', 'mata', 'moinho', 'sotao', 'padaria', 'chamine']);
+    assert.ok(complete.isChapterComplete(lanterns) && complete.isChapterOpen(signs) && !complete.isComplete);
+    assert.equal(complete.next, signs.stops[0]);
+    assert.deepEqual(complete.prizes, ['festival']);
+    assert.equal(complete.countWon(signs), 0);
+});
+
+test('every stop knows its chapter', () => {
+    journeyChapters.forEach(chapter => chapter.stops.forEach((stop, i) => {
+        assert.equal(getChapter(stop), chapter);
+        assert.equal(isLastStop(stop), i === chapter.stops.length - 1);
+    }));
+});
+
 test('a broken save or an unknown stop does not count', () => {
     const warn = console.warn;
     console.warn = () => {};
@@ -87,7 +139,7 @@ test('a broken save or an unknown stop does not count', () => {
     assert.equal(new Journey(createStorage(), KEY).win('lua'), false);
 });
 
-test('every creature can still be dealt when the journey chooses some', () => {
+test('every creature can still be dealt when the journey chooses some', () => finals.forEach(final => {
     const seen = new Set();
     for (let i = 0; i < 200; i++) {
         const game = new Game(final);
@@ -95,4 +147,4 @@ test('every creature can still be dealt when the journey chooses some', () => {
         game.decks.you.concat(game.hands.you).forEach(card => seen.add(card));
     }
     assert.equal(seen.size, bestiaryPack.length - getRivalCards(final).length);
-});
+}));

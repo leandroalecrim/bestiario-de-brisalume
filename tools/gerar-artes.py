@@ -224,7 +224,16 @@ def lampiao():
     a.part(poly((2,9),(8,4),(14,9)), 1.6); a.part(ell(8, 3, 2.4, 2) & ~ell(8, 3, 1, .8), 2)
     a.halo(2); return peca(a)
 
-CENAS = {'vila': vila, 'vila-janelas': vila_janelas, 'nuvens': nuvens, 'mureta': mureta, 'colina': colina, 'lampiao': lampiao,
+def placa():
+    """Placa de madeira com uma seta para a direita e uma casinha, do final do capítulo 2."""
+    tela(48, 60); a = Art(0)
+    a.part(poly((20,4),(26,4),(26,59),(20,59)), lin(20,0,26,0,1.7,.9))
+    a.part(poly((3,9),(36,9),(45,20),(36,31),(3,31)), lin(3,9,3,31,2.95,2.2))
+    a.part(poly((9,20),(16,13),(23,20)), .3, edge=False); a.ink(poly((11,20),(21,20),(21,27),(11,27)), .3); a.ink(poly((15,22),(18,22),(18,27),(15,27)), 3)
+    a.ink(line([(27,20),(36,20)], 2), .3); a.ink(poly((34,15),(40,20),(34,25)), .3)
+    a.halo(3); return peca(a)
+
+CENAS = {'vila': vila, 'vila-janelas': vila_janelas, 'nuvens': nuvens, 'mureta': mureta, 'colina': colina, 'lampiao': lampiao, 'placa': placa,
          'catavento': lambda: catavento(56, 26), 'catavento-pequeno': lambda: catavento(20, 9)}
 
 ELEMENTOS = [icone_fogo, icone_gelo, icone_mata, icone_pedra, icone_raio, icone_sombra]
