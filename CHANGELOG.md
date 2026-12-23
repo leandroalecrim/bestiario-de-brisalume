@@ -1,6 +1,6 @@
 # Versões
 
-## Próxima versão
+## 1.3.0
 
 - Modo Passeio pela vila, escolhido no menu: a partida fica três duelos em cada um dos seis lugares de Brisalume. O elemento do lugar soma 10 ao valor final, e o oposto no círculo dos elementos perde 10. O próximo lugar fica sempre à vista. Cada lugar tem um cenário próprio na mesa e uma música própria. O oponente usa os lugares ao planejar, no Difícil e em metade das vezes no Normal.
 - O selo Trevo de Quatro Modos continua pedindo os mesmos quatro modos.
