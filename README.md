@@ -1,8 +1,15 @@
 # Bestiário de Brisalume
 
-Jogo de cartas com criaturas de fantasia geradas por IA. Vença duelos com 38 criaturas de 6 elementos e acenda 4 dos 6 lampiões da vila antes do oponente. Na Jornada por Brisalume, enfrente seis rivais pelos lugares da vila. Funciona no navegador, sem instalação nem etapa de build.
+Jogo de cartas com criaturas de fantasia geradas por IA. Vença duelos com 38 criaturas de 6 elementos e acenda 4 dos 6 lampiões da vila antes do oponente. Na Jornada por Brisalume, enfrente seis rivais pelos lugares da vila. Funciona no navegador, sem etapa de build, e pode ser instalado como aplicativo para jogar sem internet.
 
 **[Jogar no navegador](https://leandroalecrim.github.io/bestiario-de-brisalume/)**
+
+## Instalar
+
+- **Android e computador (Chrome ou Edge):** toque em Instalar, no menu do jogo. Se o botão não aparecer, procure Instalar aplicativo ou Adicionar à tela inicial no menu do navegador.
+- **iPhone e iPad:** no Safari, toque em Compartilhar e em Adicionar à Tela de Início. O aplicativo não enxerga o que foi salvo no Safari, então o botão Instalar copia o progresso, e Trazer progresso, no aplicativo, cola.
+
+As versões novas chegam sozinhas quando há internet.
 
 ## Rodar
 
@@ -19,6 +26,8 @@ O jogo usa módulos JavaScript, então precisa de um servidor local:
 As cartas ficam em `js/CardData.js`, os elementos em `js/Type.js` e as regras em `js/GameEngine.js` e `js/Stat.js`. Os modos do menu ficam em `js/Modes.js`, e as regras de cada um em `js/Wind.js` (Vento na vila), `js/Keepsake.js` (Lembrança), `js/Helper.js` (Mutirão) e `js/Places.js` (Passeio pela vila). O oponente fica em `js/OpponentAI.js`. As frases do Bestiário ficam em `js/Lore.js`, e as páginas que cada vitória abre em `js/Collection.js`. O baralho do jogador fica em `js/Deck.js`. As conquistas, com as metas e as frases, ficam em `js/Achievements.js`. A partida guiada, com as cartas e as falas de cada lição, fica em `js/Tutorial.js`. O desafio do dia, com o sorteio de cada data e o texto do resultado, fica em `js/Daily.js`. Os rivais, os lugares e as falas da Jornada ficam em `js/Journey.js`. As cutscenes do fim da partida ficam em `js/cutscene/`: o roteiro em `scenes.js` e o desenho em `Stage.js`.
 
 Os sons ficam em `js/audio/` e são tocados pelo próprio navegador, sem arquivos de áudio. As músicas são escritas como texto em `songs.js` e, para os lugares do Passeio, em `placeSongs.js`. Os efeitos ficam em `effects.js` e os timbres em `instruments.js`.
+
+O jogo instalado usa `manifest.webmanifest` e `sw.js`, que guarda todos os arquivos no aparelho. Ao criar, renomear ou remover um arquivo, rode `npm run files` para refazer a lista em `app-files.js`. Em `localhost`, os arquivos do disco vêm sempre antes dos guardados. O aviso de versão nova fica em `js/ui/update.js`, a instalação em `js/ui/install.js` e a cópia do progresso em `js/Progress.js`.
 
 O fluxo de branches está em [CONTRIBUTING.md](CONTRIBUTING.md).
 

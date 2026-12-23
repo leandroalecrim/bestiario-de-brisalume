@@ -71,7 +71,10 @@ export function setupGuide({ onStart, onLeave }) {
     });
     // Esc closes the dialog by itself.
     dialog.addEventListener('close', () => {
-        onDismiss?.();
+        // The event comes late, when a choice may have opened the dialog again.
+        if (dialog.open) return;
+        const dismiss = onDismiss;
         onDismiss = null;
+        dismiss?.();
     });
 }
