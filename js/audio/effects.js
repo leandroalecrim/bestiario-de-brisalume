@@ -35,6 +35,9 @@ export const effects = {
 
     lightLantern: [noise(0, 0.14, 1200, 4200, 0.35), ...run('B5 D6 G6', 0.07, { wave: 'triangle', volume: 0.3, release: 0.25 }).map(voice => ({ ...voice, at: voice.at + 0.08 }))],
     rivalLantern: [noise(0, 0.14, 1200, 500, 0.35), ...run('G4 D4 B3', 0.08, { wave: 'pulse50', volume: 0.1, release: 0.15 }).map(voice => ({ ...voice, at: voice.at + 0.08 }))],
+    turnWind: [noise(0, 0.45, 500, 1900, 0.6), ...run('E5 G5 A5', 0.08, { wave: 'triangle', volume: 0.2, release: 0.15 })],
+    giveKeepsake: run('E5 B5 G5 D6', 0.07, { wave: 'triangle', volume: 0.28, release: 0.2 }),
+    callHelper: [thud(0, 0.25), ...run('G4 C5 E5', 0.06, { volume: 0.15 })],
 
     // Bestiary
     openBook: [thud(0, 0.35), noise(0.06, 0.26, 700, 2400, 0.4)],
@@ -44,6 +47,12 @@ export const effects = {
     newPages: [
         ...run('G4 D5 E5 B5', 0.11, { wave: 'triangle', volume: 0.35, release: 0.25 }),
         ...run('B5 E6 G6 D7', 0.055, { wave: 'pulse12', volume: 0.05, release: 0.2 }).map(voice => ({ ...voice, at: voice.at + 0.44 }))
+    ],
+    // The stamp on the wax, then the fanfare
+    newSeal: [
+        thud(0, 0.6), noise(0.02, 0.1, 700, 250, 0.4),
+        ...run('D5 G5 B5', 0.09, { volume: 0.18 }).map(voice => ({ ...voice, at: voice.at + 0.2 })),
+        ...run('D6 G6', 0.09, { wave: 'triangle', volume: 0.32, release: 0.35 }).map(voice => ({ ...voice, at: voice.at + 0.47 }))
     ],
 
     // Cutscenes

@@ -19,7 +19,7 @@ test('Strength and Magic always get the element multiplier', () => {
     const fire = card('Fogo', { strength: 60 });
     const ice = card('Gelo');
     assert.deepEqual(calculateBattleValue(fire, 'Strength', ice, true),
-        { baseValue: 60, multiplier: 1.5, source: 'type', value: 90 });
+        { baseValue: 60, multiplier: 1.5, source: 'type', bonus: 0, value: 90 });
     assert.equal(calculateBattleValue(fire, 'Strength', ice, false).value, 90);
     assert.equal(calculateBattleValue(ice, 'Magic', fire, false).value, 25);
 });
@@ -33,7 +33,7 @@ test('Health and Agility get the element multiplier only for the player who chos
 test('defensive stats get the defense bonus without float rounding losses', () => {
     const stone = card('Pedra', { armor: 60 });
     assert.deepEqual(calculateBattleValue(stone, 'Armor', card('Fogo'), true, { Armor: 1.15 }),
-        { baseValue: 60, multiplier: 1.15, source: 'defense', value: 69 });
+        { baseValue: 60, multiplier: 1.15, source: 'defense', bonus: 0, value: 69 });
     assert.equal(calculateBattleValue(stone, 'Armor', card('Fogo'), true).source, null);
 });
 

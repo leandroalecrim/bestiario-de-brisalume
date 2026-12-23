@@ -3,7 +3,12 @@
 // this class, so they always follow the same rules.
 import { bestiaryPack, cardCatalog } from './CardData.js';
 import { stats, calculateDefenseBonuses, calculateBattleValue, getOpponentStat } from './Stat.js';
-import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY, chooseAttack, chooseAnswer } from './OpponentAI.js';
+import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY, chooseAttack, chooseAnswer, chooseWind, chooseKeepsakeHeir } from './OpponentAI.js';
+import { DEFAULT_GAME_MODE, hasRule, isGameMode } from './Modes.js';
+import { getNextWind, getWindBonus, getWindOptions } from './Wind.js';
+import { getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
+import { HELPER_CALLS, canCallHelper, getHelperBonus } from './Helper.js';
+import { elementCircle } from './Type.js';
 
 // Lanterns that win the game, out of one for each stat.
 export const LANTERN_GOAL = 4;
@@ -17,33 +22,75 @@ export const getRival = player => player === 'you' ? 'opponent' : 'you';
 const SAVE_VERSION = 2;
 const isCount = value => Number.isInteger(value) && value >= 0;
 
+const noCalls = { you: 0, opponent: 0 };
+
+// What each mode saves. Games saved before a mode existed don't have its fields.
+function isValidWind({ mode, wind = null, windTurner = null }) {
+    if (!hasRule(mode, 'wind')) return wind === null && windTurner === null;
+    return elementCircle.includes(wind) && (windTurner === null || players.includes(windTurner));
+}
+
+function areValidKeepsakes({ mode, keepsakes = {}, pendingKeepsake = null, hands, played }) {
+    const entries = Object.entries(keepsakes ?? {});
+    if (!hasRule(mode, 'keepsake')) return !entries.length && pendingKeepsake === null;
+    const held = players.flatMap(player => hands[player]);
+    return entries.every(([name, stat]) => held.includes(name) && stats.includes(stat)) &&
+        (pendingKeepsake === null || (players.includes(pendingKeepsake.player) && stats.includes(pendingKeepsake.stat) &&
+            played.includes(pendingKeepsake.card) && hands[pendingKeepsake.player].some(name => !keepsakes[name])));
+}
+
+function areValidHelpers({ mode, calls = noCalls, attack, attacker, hands }) {
+    if (!players.every(player => isCount(calls?.[player]) && calls[player] <= (hasRule(mode, 'helpers') ? HELPER_CALLS : 0))) return false;
+    const helper = attack?.helper ?? null;
+    return helper === null || (calls[attacker] > 0 && helper !== attack.card && hands[attacker].includes(helper));
+}
+
+// Helpers each player already called.
+const countHelpers = ({ mode, calls }, player) => hasRule(mode, 'helpers') ? HELPER_CALLS - calls[player] : 0;
+
+// What can add to a creature's value in a duel.
+const boosts = ['wind', 'keepsake', 'helper'];
+
+// Games saved before the history existed don't have it and can still be played.
+function isValidHistory({ history = null, duels }) {
+    return history === null || (Array.isArray(history) && history.length === duels && history.every(duel =>
+        (duel?.winner === null || players.includes(duel?.winner)) && (duel.lantern === null || stats.includes(duel.lantern)) &&
+        typeof duel.stolen === 'boolean' && Array.isArray(duel.boosts) && duel.boosts.every(boost => boosts.includes(boost))));
+}
+
 export function isValidSavedGame(saved) {
     if (saved?.version !== SAVE_VERSION || !players.includes(saved.attacker) ||
-        !opponentDifficulties.includes(saved.difficulty) || !isCount(saved.duels)) return false;
+        !opponentDifficulties.includes(saved.difficulty) || !isCount(saved.duels) ) return false;
+    if (saved.mode !== undefined && !isGameMode(saved.mode)) return false;
 
     const lists = [saved.played, ...players.flatMap(player => [saved.decks?.[player], saved.hands?.[player]])];
     if (!lists.every(Array.isArray)) return false;
     const names = lists.flat();
     if (!names.every(name => cardCatalog.has(name)) || new Set(names).size !== names.length) return false;
-    if (saved.played.length !== saved.duels * 2) return false;
+    if (!isValidWind(saved) || !areValidKeepsakes(saved) || !areValidHelpers(saved) || !isValidHistory(saved)) return false;
+    const [yourHelpers, opponentHelpers] = players.map(player => countHelpers(saved, player));
+    if (saved.played.length !== saved.duels * 2 + yourHelpers + opponentHelpers) return false;
 
     const { you, opponent } = saved.hands;
-    if (!you.length || you.length > HAND_SIZE || you.length !== opponent.length) return false;
-    if (saved.decks.you.length !== saved.decks.opponent.length) return false;
+    if (![you, opponent].every(hand => hand.length && hand.length <= HAND_SIZE)) return false;
+    if (you.length + saved.decks.you.length + yourHelpers !== opponent.length + saved.decks.opponent.length + opponentHelpers) return false;
 
     const isValidLantern = lantern => lantern === null || (players.includes(lantern?.owner) &&
         saved.played.includes(lantern.card) && isCount(lantern.duel) && lantern.duel <= saved.duels);
     if (!saved.lanterns || !stats.every(stat => isValidLantern(saved.lanterns[stat]))) return false;
     if (players.some(player => stats.filter(stat => saved.lanterns[stat]?.owner === player).length >= LANTERN_GOAL)) return false;
 
+    // The loser's choice comes before the next attack.
+    if ((saved.windTurner || saved.pendingKeepsake) && saved.attack) return false;
     return saved.attack === null ||
         (stats.includes(saved.attack?.stat) && saved.hands[saved.attacker].includes(saved.attack.card));
 }
 
 export class Game {
-    // pack: the cards to deal from.
-    constructor({ pack = bestiaryPack, difficulty = DEFAULT_OPPONENT_DIFFICULTY, random = Math.random } = {}) {
+    // pack: the cards to deal from. mode: one of the ids in Modes.js.
+    constructor({ pack = bestiaryPack, mode = DEFAULT_GAME_MODE, difficulty = DEFAULT_OPPONENT_DIFFICULTY, random = Math.random } = {}) {
         this.pack = pack;
+        this.mode = mode;
         this.difficulty = difficulty;
         this.random = random;
         this.decks = { you: [], opponent: [] };
@@ -54,9 +101,24 @@ export class Game {
         // Cards that already fought. Both players saw them.
         this.played = [];
         this.duels = 0;
+        // Each duel's { winner, lantern, stolen, boosts }, as answerAttack returns them,
+        // for the achievements. null in a game saved before there was a history.
+        this.history = [];
         this.attacker = 'you';
-        // The face-down card and the announced stat, while the answer is awaited.
+        // The face-down card, the announced stat and the helper or null, while the
+        // answer is awaited.
         this.attack = null;
+        // In the wind mode, the element it blows for and, after a duel, the player
+        // who still has to choose where it goes.
+        this.wind = null;
+        this.windTurner = null;
+        // In the keepsake mode, the stat of each creature's keepsake by name and,
+        // after a duel, the { player, stat, card } of the one still to be given.
+        this.keepsakes = {};
+        this.pendingKeepsake = null;
+        // In the helpers mode, how many each player can still call.
+        const calls = hasRule(mode, 'helpers') ? HELPER_CALLS : 0;
+        this.calls = { you: calls, opponent: calls };
         this.defenseBonuses = calculateDefenseBonuses(this.pack);
     }
 
@@ -65,7 +127,7 @@ export class Game {
         if (!isValidSavedGame(saved)) return null;
         const getCard = name => cardCatalog.get(name);
         const getCards = names => names.map(getCard);
-        const game = new Game({ ...options, difficulty: saved.difficulty });
+        const game = new Game({ ...options, mode: saved.mode, difficulty: saved.difficulty });
         players.forEach(player => {
             game.decks[player] = getCards(saved.decks[player]);
             game.hands[player] = getCards(saved.hands[player]);
@@ -76,8 +138,16 @@ export class Game {
         });
         game.played = getCards(saved.played);
         game.duels = saved.duels;
+        game.history = saved.history?.map(duel => ({ ...duel, boosts: [...duel.boosts] })) ?? null;
         game.attacker = saved.attacker;
-        game.attack = saved.attack && { card: getCard(saved.attack.card), stat: saved.attack.stat };
+        game.wind = saved.wind ?? null;
+        game.windTurner = saved.windTurner ?? null;
+        game.keepsakes = { ...saved.keepsakes };
+        game.pendingKeepsake = saved.pendingKeepsake ? { ...saved.pendingKeepsake, card: getCard(saved.pendingKeepsake.card) } : null;
+        game.calls = { ...(saved.calls ?? noCalls) };
+        game.attack = saved.attack && {
+            card: getCard(saved.attack.card), stat: saved.attack.stat, helper: getCard(saved.attack.helper) ?? null
+        };
         return game;
     }
 
@@ -85,6 +155,12 @@ export class Game {
         const getNames = cards => cards.map(card => card.name);
         return {
             version: SAVE_VERSION,
+            mode: this.mode,
+            wind: this.wind,
+            windTurner: this.windTurner,
+            keepsakes: { ...this.keepsakes },
+            pendingKeepsake: this.pendingKeepsake && { ...this.pendingKeepsake, card: this.pendingKeepsake.card.name },
+            calls: { ...this.calls },
             difficulty: this.difficulty,
             decks: { you: getNames(this.decks.you), opponent: getNames(this.decks.opponent) },
             hands: { you: getNames(this.hands.you), opponent: getNames(this.hands.opponent) },
@@ -94,23 +170,35 @@ export class Game {
             })),
             played: getNames(this.played),
             duels: this.duels,
+            history: this.history?.map(duel => ({ ...duel, boosts: [...duel.boosts] })) ?? null,
             attacker: this.attacker,
-            attack: this.attack && { card: this.attack.card.name, stat: this.attack.stat }
+            attack: this.attack && {
+                card: this.attack.card.name, stat: this.attack.stat, helper: this.attack.helper?.name ?? null
+            }
         };
     }
 
-    // Shuffles the pack and deals the same number of cards to each player.
-    deal() {
-        const cards = [...this.pack];
+    #shuffle(list) {
+        const cards = [...list];
         for (let i = cards.length - 1; i > 0; i--) {
             const j = Math.floor(this.random() * (i + 1));
             [cards[i], cards[j]] = [cards[j], cards[i]];
         }
-        const size = Math.min(DECK_SIZE, Math.floor(cards.length / 2));
-        players.forEach((player, i) => {
-            this.decks[player] = cards.slice(size * i, size * (i + 1));
+        return cards;
+    }
+
+    // Shuffles the pack and deals the same number of cards to each player.
+    // chosen: cards that are sure to be in a player's deck; the pack completes it.
+    deal(chosen = {}) {
+        const size = Math.min(DECK_SIZE, Math.floor(this.pack.length / 2));
+        const isChosen = card => players.some(player => chosen[player]?.includes(card));
+        const others = this.#shuffle(this.pack.filter(card => !isChosen(card)));
+        players.forEach(player => {
+            const own = (chosen[player] ?? []).slice(0, size);
+            this.decks[player] = this.#shuffle([...own, ...others.splice(0, size - own.length)]);
             this.hands[player] = this.decks[player].splice(-HAND_SIZE);
         });
+        if (hasRule(this.mode, 'wind')) this.wind = elementCircle[Math.floor(this.random() * elementCircle.length)];
     }
 
     // Creatures holding a player's lanterns, starting with the last one lit.
@@ -144,9 +232,32 @@ export class Game {
         return lit.reduce((last, lantern) => lantern.duel > last.duel ? lantern : last).owner === 'you' ? 'win' : 'loss';
     }
 
+    // What the mode adds to a creature that fights with a stat.
+    getBonus(card, stat, helper = null) {
+        return getWindBonus(card, this.wind) + this.getShownBonus(card, stat, helper);
+    }
+
+    // The part of it that both players see on an attack: keepsake and helper. The
+    // wind stays out, or it would tell the element of the face-down card.
+    getShownBonus(card, stat, helper = null) {
+        return getKeepsakeBonus(card, stat, this.keepsakes) + getHelperBonus(helper, stat);
+    }
+
+    #getBoosts(card, stat, helper) {
+        const bonuses = {
+            wind: getWindBonus(card, this.wind), keepsake: getKeepsakeBonus(card, stat, this.keepsakes), helper: getHelperBonus(helper, stat)
+        };
+        return boosts.filter(boost => bonuses[boost] > 0);
+    }
+
+    canCallHelper(player) {
+        return canCallHelper(this.hands[player], this.calls[player]);
+    }
+
     // The attacker puts a card face down and announces the stat it attacks with.
-    declareAttack(card, stat) {
-        this.attack = { card, stat };
+    // helper: another card of its hand, played face up, in the helpers mode.
+    declareAttack(card, stat, helper = null) {
+        this.attack = { card, stat, helper };
     }
 
     // What the opponent is allowed to know when it chooses: never your hand,
@@ -158,40 +269,74 @@ export class Game {
             player: 'opponent',
             lanterns,
             goal: LANTERN_GOAL,
-            hiddenCards: this.pack.filter(card => !this.played.includes(card) && !this.hands.opponent.includes(card)),
+            hiddenCards: this.pack.filter(card => card !== this.attack?.helper && !this.played.includes(card) && !this.hands.opponent.includes(card)),
             pack: this.pack,
             defenseBonuses: this.defenseBonuses,
+            wind: this.wind,
+            keepsakes: Object.fromEntries(this.hands.opponent.map(({ name }) => [name, this.keepsakes[name]])),
+            calls: this.calls.opponent,
             difficulty: this.difficulty,
             random: this.random
         };
     }
 
-    // { card, stat } the opponent attacks with.
+    // { card, stat, helper } the opponent attacks with.
     pickOpponentAttack() {
         return chooseAttack(this.#getOpponentView());
     }
 
-    // The card the opponent answers your attack with. Of the face-down card it
-    // only gets the stat and the types, to read the same hint you see.
+    // { card, helper } the opponent answers your attack with. Of the face-down card
+    // it only gets the stat, the bonus and the types, to read the same hint you see.
     pickOpponentAnswer() {
-        const { card, stat } = this.attack;
-        return chooseAnswer({ ...this.#getOpponentView(), stat, hiddenCardTypes: card.types });
+        const { card, stat, helper } = this.attack;
+        const attackBonus = this.getShownBonus(card, stat, helper);
+        return chooseAnswer({ ...this.#getOpponentView(), stat, attackBonus, hiddenCardTypes: card.types });
+    }
+
+    // Where the opponent leaves the wind after losing a duel.
+    pickOpponentWind() {
+        return chooseWind(this.#getOpponentView());
+    }
+
+    // The loser of the last duel leaves the wind on one of getWindOptions.
+    turnWind(element) {
+        if (!this.windTurner || !getWindOptions(this.wind).includes(element)) return;
+        this.wind = element;
+        this.windTurner = null;
+    }
+
+    // Who the opponent leaves a keepsake to after losing a duel.
+    pickOpponentHeir() {
+        return chooseKeepsakeHeir(this.#getOpponentView(), this.pendingKeepsake.stat);
+    }
+
+    // The loser of the last duel leaves the keepsake to a creature of its hand.
+    giveKeepsake(card) {
+        if (!this.pendingKeepsake) return;
+        const { player, stat } = this.pendingKeepsake;
+        if (!getKeepsakeHeirs(this.hands[player], this.keepsakes).includes(card)) return;
+        this.keepsakes[card.name] = stat;
+        this.pendingKeepsake = null;
     }
 
     // Answers the attack and settles the duel. The winner lights the lantern of
     // the stat it used, even if it was the other player's, and attacks next. On
     // a tie no lantern is lit and the attack changes sides. Both cards leave the
-    // game. Returns what happened, for the page to show.
-    answerAttack(answer) {
+    // game, with their helpers. With wind, the loser chooses next where it goes; on a
+    // tie it moves by itself. With keepsakes, the loser chooses who gets one. Returns what happened, for the page to show.
+    answerAttack(answer, helper = null) {
         const { attacker } = this;
         const defender = getRival(attacker);
         const cards = { [attacker]: this.attack.card, [defender]: answer };
+        const helpers = { [attacker]: this.attack.helper, [defender]: helper };
         const usedStats = { [attacker]: this.attack.stat, [defender]: getOpponentStat(this.attack.stat) };
         const battles = Object.fromEntries(players.map(player => [player, calculateBattleValue(
-            cards[player], usedStats[player], cards[getRival(player)], player === attacker, this.defenseBonuses
+            cards[player], usedStats[player], cards[getRival(player)], player === attacker, this.defenseBonuses,
+            this.getBonus(cards[player], usedStats[player], helpers[player])
         )]));
         const difference = battles.you.value - battles.opponent.value;
         const winner = difference > 0 ? 'you' : difference < 0 ? 'opponent' : null;
+        const winnerBoosts = winner ? this.#getBoosts(cards[winner], usedStats[winner], helpers[winner]) : [];
 
         this.duels += 1;
         let previousOwner = null;
@@ -202,16 +347,41 @@ export class Game {
             if (previousOwner !== winner) this.lanterns[stat] = { owner: winner, card: cards[winner], duel: this.duels };
         }
 
-        players.forEach(player => this.#replaceCard(player, cards[player]));
-        this.played.push(cards.you, cards.opponent);
+        players.forEach(player => {
+            [cards[player], helpers[player]].filter(Boolean).forEach(card => {
+                this.#replaceCard(player, card);
+                this.played.push(card);
+                delete this.keepsakes[card.name];
+            });
+            if (helpers[player]) this.calls[player] -= 1;
+        });
         this.attacker = winner ?? defender;
         this.attack = null;
+        const { wind } = this;
+        if (wind && !this.isOver) {
+            if (winner) this.windTurner = getRival(winner);
+            else this.wind = getNextWind(wind);
+        }
+        if (hasRule(this.mode, 'keepsake') && winner && !this.isOver) {
+            const loser = getRival(winner);
+            if (getKeepsakeHeirs(this.hands[loser], this.keepsakes).length) {
+                this.pendingKeepsake = { player: loser, stat: usedStats[loser], card: cards[loser] };
+            }
+        }
 
-        return {
-            winner, attacker, cards, stats: usedStats, battles,
+        const record = {
+            winner,
             // The stat of the lantern that was lit or changed hands, if any.
             lantern: winner && previousOwner !== winner ? usedStats[winner] : null,
-            stolen: previousOwner !== null && previousOwner !== winner
+            stolen: previousOwner !== null && previousOwner !== winner,
+            // What added to the winner's value.
+            boosts: winnerBoosts
+        };
+        this.history?.push(record);
+        return {
+            ...record, attacker, cards, helpers, stats: usedStats, battles,
+            // The element the wind blew for in this duel, or null.
+            wind
         };
     }
 

@@ -1,5 +1,20 @@
 # Versões
 
+## 1.2.0
+
+- Conquistas: 18 metas de duelos, modos, Jornada, coleção e baralho, cada uma com um selo de cera em pixel art e uma frase, em uma aba nova do Bestiário. Os selos novos aparecem no fim da partida. O que já foi feito na Jornada e na coleção também conta.
+- Baralho próprio: escolha até 12 criaturas entre as que já abriu no Bestiário. Com menos de 12, o sorteio completa. Vale nas partidas do menu e na Jornada, onde o rival fica sempre com as criaturas do elemento dele. No desafio final, os rivais vencidos entram nos lugares vagos. Dá para voltar ao sorteio sem perder a escolha, que fica salva.
+- Jornada por Brisalume: os lampiões se apagaram, e um mapa da vila leva a seis rivais, um por elemento, cada um em um lugar, com falas próprias, um modo e um nível. Cada rival joga com todas as criaturas do elemento dele. Vencer acende o lampião do lugar no mapa, abre a página do rival no Bestiário e libera o próximo. O progresso fica salvo.
+- O desafio final junta os três modos especiais na mesma partida, com os cinco rivais vencidos no seu baralho, e tem uma cena própria. Depois dele, essa mistura vira o modo Festa, no menu.
+- Modo Vento na vila, escolhido no menu: o cata-vento aponta para um elemento, e as criaturas dele somam 20 ao valor final. Quem perde o duelo deixa o vento onde está ou gira uma casa no círculo dos elementos. O modo Clássico continua igual.
+- Modo Lembrança: a criatura que perde deixa +30, no atributo que usou, para uma companheira da mão, à escolha do dono. Cada criatura carrega uma lembrança só.
+- Modo Mutirão: duas vezes por partida, uma segunda criatura entra aberta no duelo e soma metade do valor dela. As duas saem do jogo.
+- No Vento na vila, o oponente Difícil usa o vento, o Normal usa metade das vezes e o Fácil gira ao acaso. Na Lembrança, vale o mesmo para escolher quem fica com ela. No Mutirão, o Difícil e o Normal chamam ajudantes, e o Fácil não chama.
+- Seis criaturas novas, uma por elemento: Fênix Atrasada, Mamute Esquecido, Unicórnio Vaidoso, Mímico Guloso, Gênio Desligado e Gata Supersticiosa. Agora são 38, e o Bestiário ganhou seis páginas.
+- Atributos ajustados do Mago Descabelado, da Múmia Enrolada e do Centauro Apressado. Na Lembrança, cada criatura vence de 42% a 54% dos duelos entre dois jogadores no Difícil. Antes, ia de 38% a 60%.
+- Um contorno tracejado marca, na sua mão, o lugar de onde saiu a carta escolhida.
+- O elemento de cada carta da mesa mostra as vantagens e desvantagens dele com o mouse, o teclado ou um toque. Na carta fechada do oponente, mostra as dos dois elementos da dica.
+
 ## 1.1.0
 
 - As 32 criaturas ganharam artes novas, em pixel art de 128×96 com muito mais cores, luz e um cenário para cada uma.

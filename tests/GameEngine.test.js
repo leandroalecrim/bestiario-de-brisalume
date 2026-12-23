@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game, DECK_SIZE, HAND_SIZE, LANTERN_GOAL, isValidSavedGame, players } from '../js/GameEngine.js';
+import { gameModes } from '../js/Modes.js';
+import { getKeepsakeHeirs } from '../js/Keepsake.js';
 import { bestiaryPack, cardCatalog } from '../js/CardData.js';
 import { stats } from '../js/Stat.js';
 
@@ -39,7 +41,7 @@ function playOut(game) {
             game.answerAttack(game.hands.you[0]);
         } else {
             game.declareAttack(game.hands.you[0], stats[duels % stats.length]);
-            game.answerAttack(game.pickOpponentAnswer());
+            { const { card, helper } = game.pickOpponentAnswer(); game.answerAttack(card, helper); }
         }
         duels += 1;
     }
@@ -165,8 +167,8 @@ test('every level finishes whole games within one duel for each card', () => {
     }
 });
 
-test('a saved game continues exactly where it was, at every step', () => {
-    const game = new Game({ difficulty: 'hard', random: createRandom(5) });
+for (const { id: mode } of gameModes) test(`a saved game continues exactly where it was, at every step (${mode})`, () => {
+    const game = new Game({ mode, difficulty: 'hard', random: createRandom(5) });
     game.deal();
     const check = () => {
         const saved = JSON.parse(JSON.stringify(game.toSavedGame()));
@@ -178,9 +180,16 @@ test('a saved game continues exactly where it was, at every step', () => {
     while (!game.isOver) {
         check();
         const attack = game.attacker === 'opponent' ? game.pickOpponentAttack() : { card: game.hands.you[0], stat: 'Magic' };
-        game.declareAttack(attack.card, attack.stat);
+        game.declareAttack(attack.card, attack.stat, attack.helper);
         check();
-        game.answerAttack(game.attacker === 'opponent' ? game.hands.you[0] : game.pickOpponentAnswer());
+        const answer = game.attacker === 'opponent' ? { card: game.hands.you[0] } : game.pickOpponentAnswer();
+        game.answerAttack(answer.card, answer.helper);
+        if (!game.isOver) check();
+        if (game.windTurner) game.turnWind(game.wind);
+        if (game.pendingKeepsake) {
+            const { player } = game.pendingKeepsake;
+            game.giveKeepsake(player === 'opponent' ? game.pickOpponentHeir() : getKeepsakeHeirs(game.hands.you, game.keepsakes)[0]);
+        }
     }
 });
 
@@ -216,5 +225,31 @@ test('invalid saved games are rejected', () => {
     for (const saved of broken) {
         assert.equal(isValidSavedGame(saved), false, JSON.stringify(saved)?.slice(0, 90));
         assert.equal(Game.fromSavedGame(saved), null);
+    }
+});
+
+test('the festival mode has wind, keepsakes and helpers, and its saves are valid all along', () => {
+    for (let round = 0; round < 60; round++) {
+        const game = new Game({ mode: 'festival', difficulty: 'hard' });
+        game.deal();
+        assert.ok(game.wind);
+        assert.deepEqual(game.calls, { you: 2, opponent: 2 });
+        while (!game.isOver) {
+            assert.ok(isValidSavedGame(JSON.parse(JSON.stringify(game.toSavedGame()))));
+            if (game.windTurner) {
+                game.turnWind(game.wind);
+                assert.ok(isValidSavedGame(game.toSavedGame()));
+            }
+            if (game.pendingKeepsake) {
+                const { player } = game.pendingKeepsake;
+                game.giveKeepsake(game.hands[player].find(card => !game.keepsakes[card.name]));
+                assert.equal(game.pendingKeepsake, null);
+            }
+            const rival = game.attacker === 'you' ? 'opponent' : 'you';
+            const [card, helper] = game.hands[game.attacker];
+            game.declareAttack(card, 'Magic', game.canCallHelper(game.attacker) ? helper : null);
+            assert.ok(isValidSavedGame(JSON.parse(JSON.stringify(game.toSavedGame()))));
+            game.answerAttack(game.hands[rival][0]);
+        }
     }
 });

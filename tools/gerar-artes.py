@@ -1,12 +1,12 @@
-"""Desenha todas as artes do jogo. As criaturas (128x96) estão em criaturas.py; os
-ícones, o emblema e as cenas ficam aqui, com 4 cores e pontilhado ordenado.
+"""Desenha todas as artes do jogo. As criaturas (128x96) estão em criaturas.py, o
+mapa da Jornada em mapa.py e os selos das conquistas em selos.py; os ícones, o emblema e as cenas ficam aqui, com 4 cores e pontilhado ordenado.
 Tudo é desenhado por formas geométricas; nenhuma imagem externa é usada.
 Uso: python3 tools/gerar-artes.py (precisa de numpy, scipy e Pillow)."""
 import math, os, re, unicodedata
 from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageDraw
-import pixel
+import mapa, pixel, selos
 from criaturas import CRIATURAS
 
 W, H, S = 64, 48, 8
@@ -221,15 +221,23 @@ def slug(nome):
     sem_acento = re.sub('[\u0300-\u036f]', '', unicodedata.normalize('NFD', nome)).lower()
     return re.sub('[^a-z0-9]+', '-', sem_acento)
 
+def jornada():
+    for nome, imagem in mapa.desenha().items(): imagem.save(f'{raiz}/jornada/{nome}.png')
+
+def conquistas():
+    for nome, imagem in selos.desenha().items(): imagem.save(f'{raiz}/selos/{nome}.png')
+
 def criatura(nome):
     arte, corpo = pixel.desenha(CRIATURAS[nome]())
     Image.fromarray(arte).save(f'{raiz}/criaturas/{slug(nome)}.png')
     Image.fromarray(pixel.recorte(arte, corpo)).save(f'{raiz}/criaturas/recortes/{slug(nome)}.png')
 
 if __name__ == '__main__':
-    for pasta in ('criaturas/recortes', 'cenas'): os.makedirs(os.path.join(raiz, pasta), exist_ok=True)
+    for pasta in ('criaturas/recortes', 'cenas', 'jornada', 'selos'): os.makedirs(os.path.join(raiz, pasta), exist_ok=True)
     for pasta, artes in (('elementos', ELEMENTOS), ('', [emblema])):
         out = os.path.join(raiz, pasta)
         for arte in artes: assert len(arte().getcolors()) <= 4, arte.__name__
     for nome, cena in CENAS.items(): cena().save(f'{raiz}/cenas/{nome}.png')
+    jornada()
+    conquistas()
     with Pool() as processos: processos.map(criatura, CRIATURAS)

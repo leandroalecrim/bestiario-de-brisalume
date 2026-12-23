@@ -1,0 +1,16 @@
+// Ways to play, in the order the menu shows them. All of them share the rules
+// of the lanterns in GameEngine.js. rules: what each one adds to those.
+export const gameModes = [
+    { id: 'classic', name: 'Clássico', rules: [], description: 'Só os duelos e os seis lampiões.' },
+    { id: 'wind', name: 'Vento na vila', rules: ['wind'], description: 'O vento dá +20 a um elemento, e quem perde o duelo pode girá-lo.' },
+    { id: 'keepsake', name: 'Lembrança', rules: ['keepsake'], description: 'Quem perde o duelo deixa +30 para uma criatura da sua mão.' },
+    { id: 'helpers', name: 'Mutirão', rules: ['helpers'], description: 'Duas vezes por partida, uma segunda criatura ajuda no duelo.' },
+    // The last game of the journey. The menu offers it once the journey is complete.
+    { id: 'festival', name: 'Festa', rules: ['wind', 'keepsake', 'helpers'], description: 'Vento, lembranças e ajudantes na mesma partida.' }
+];
+export const DEFAULT_GAME_MODE = 'classic';
+export const JOURNEY_PRIZE_MODE = 'festival';
+
+export const getMode = id => gameModes.find(mode => mode.id === id);
+export const isGameMode = id => !!getMode(id);
+export const hasRule = (id, rule) => !!getMode(id)?.rules.includes(rule);
