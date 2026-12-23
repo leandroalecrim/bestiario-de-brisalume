@@ -4,6 +4,8 @@ import { Game, isValidSavedGame } from './GameEngine.js';
 import { getOpponentStat, statLabels } from './Stat.js';
 import { WIND_BONUS } from './Wind.js';
 import { KEEPSAKE_BONUS, getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
+import { Achievements } from './Achievements.js';
+import { cardCatalog } from './CardData.js';
 import { Collection } from './Collection.js';
 import { Deck } from './Deck.js';
 import { Journey, getChosenCards, getStop, getStopCard, journeyStops } from './Journey.js';
@@ -18,7 +20,7 @@ import {
     getGameMode, setGameMode, setupModePicker, getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker,
     setResumeVisible, showGameResult, openPrizeMode
 } from './ui/menu.js';
-import { setupBestiary, showOpenedPages } from './ui/bestiary.js';
+import { setupBestiary, showBookNews } from './ui/bestiary.js';
 import { setupDeck } from './ui/deck.js';
 import { setupJourney, showJourney, updateJourneyButton, updateJourneyRules } from './ui/journey.js';
 import { getOpponentName, setOpponentName } from './ui/opponent.js';
@@ -41,21 +43,26 @@ const COLLECTION_KEY = 'bestiario-de-brisalume:colecao:v1';
 
 const DECK_KEY = 'bestiario-de-brisalume:baralho:v1';
 const JOURNEY_KEY = 'bestiario-de-brisalume:jornada:v1';
+const ACHIEVEMENTS_KEY = 'bestiario-de-brisalume:conquistas:v1';
 
 const collection = new Collection(localStorage, COLLECTION_KEY);
 const deck = new Deck(localStorage, DECK_KEY, collection);
 const journey = new Journey(localStorage, JOURNEY_KEY);
+const achievements = new Achievements(localStorage, ACHIEVEMENTS_KEY, collection, journey);
 
 let game = null;
 // The stop of the journey being played, or null in a game started from the menu.
 let stop = null;
+// Names of the cards in the game that came from your own deck.
+let ownCards = [];
 let lastDuel = null;
 let answering = false;
 // Your turn: what choosing a stat does and the notes of the table.
 let turn = null;
 let helper = null;
 let choosingHelper = false;
-let openedPages = [];
+// What the last game earned: { pages, seals }.
+let bookNews = {};
 let gameTimeoutGeneration = 0;
 const pendingGameTimeouts = new Set();
 
@@ -85,7 +92,7 @@ function updateResumeOption() {
 }
 
 function saveGame() {
-    SavedGameStore.write(localStorage, SAVED_GAME_KEY, { ...game.toSavedGame(), stop: stop?.id ?? null });
+    SavedGameStore.write(localStorage, SAVED_GAME_KEY, { ...game.toSavedGame(), stop: stop?.id ?? null, ownCards });
 }
 
 function clearSavedGame() {
@@ -103,6 +110,7 @@ function resumeSavedGame() {
     cancelPendingGameTimeouts();
     game = Game.fromSavedGame(savedGame);
     stop = getStop(savedGame.stop);
+    ownCards = Array.isArray(savedGame.ownCards) ? savedGame.ownCards.filter(name => cardCatalog.has(name)) : [];
     if (!stop) {
         setOpponentDifficulty(game.difficulty);
         setGameMode(game.mode);
@@ -127,7 +135,9 @@ function startGame(journeyStop = null) {
     playEffect('openPack');
     openTable();
     game = new Game(stop ?? { mode: getGameMode(), difficulty: getOpponentDifficulty() });
-    game.deal(stop ? getChosenCards(stop, deck.cardsToDeal) : { you: deck.cardsToDeal });
+    const chosen = stop ? getChosenCards(stop, deck.cardsToDeal) : { you: deck.cardsToDeal };
+    ownCards = deck.cardsToDeal.filter(card => chosen.you.includes(card)).map(card => card.name);
+    game.deal(chosen);
     mountDuel();
 }
 
@@ -351,8 +361,9 @@ function finishDuel() {
     if (game.isOver) {
         clearSavedGame();
         // Saved now, so leaving before the cutscene doesn't lose the prize.
-        openedPages = collection.openPagesFor(game, stop?.rival);
+        const pages = collection.openPagesFor(game, stop?.rival);
         if (stop && game.outcome === 'win') journey.win(stop.id);
+        bookNews = { pages, seals: achievements.award({ game, stop, ownCards }) };
         preloadCutscene(getCast());
     } else {
         saveGame();
@@ -384,27 +395,27 @@ async function handleGameOver() {
     if (stop) {
         showElement('journey');
         showJourney(stop, game.outcome);
-        showOpenedPages(openedPages, getElement('journey-actions'));
+        showBookNews(bookNews, getElement('journey-actions'));
     } else {
         openMenu();
         showGameResult(game.outcome);
-        showOpenedPages(openedPages, elements.resumeButton);
+        showBookNews(bookNews, elements.resumeButton);
     }
-    openedPages = [];
+    bookNews = {};
 }
 
 function openMenu() {
     hideElements('.journey');
     showElement('menu');
     showGameResult();
-    showOpenedPages([], elements.resumeButton);
+    showBookNews({}, elements.resumeButton);
     updateJourneyButton();
 }
 
 function openJourney() {
     hideElements('.menu');
     showElement('journey');
-    showOpenedPages([], getElement('journey-actions'));
+    showBookNews({}, getElement('journey-actions'));
     showJourney();
 }
 
@@ -416,7 +427,9 @@ elements.resumeButton.addEventListener('click', resumeSavedGame);
 SavedGameStore.remove(localStorage, OLD_SAVED_GAME_KEY);
 setupModePicker(journey.isComplete);
 setupDifficultyPicker();
-setupBestiary(collection);
+setupBestiary(collection, achievements);
+// What was done before the achievements existed counts too.
+showBookNews({ seals: achievements.award() }, elements.resumeButton);
 setupDeck(deck, updateJourneyRules);
 setupJourney(journey, deck, { onPlay: startGame, onLeave: openMenu });
 getElement('open-journey').addEventListener('click', openJourney);

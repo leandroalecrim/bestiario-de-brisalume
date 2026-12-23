@@ -42,7 +42,15 @@
     </dialog>
 
     <dialog id="bestiary" class="bestiary" aria-labelledby="bestiary-title">
-        <div id="bestiary-book" class="bestiary-book">
+        <div class="book-tabs" role="tablist" aria-label="Partes do Bestiário">
+            <button id="creatures-tab" type="button" role="tab" aria-controls="bestiary-book" aria-selected="true">
+                Criaturas <span id="creatures-count" class="bestiary-count"></span>
+            </button>
+            <button id="seals-tab" type="button" role="tab" aria-controls="seal-book" aria-selected="false" tabindex="-1">
+                Conquistas <span id="seal-count" class="bestiary-count"></span>
+            </button>
+        </div>
+        <div id="bestiary-book" class="bestiary-book" role="tabpanel" aria-labelledby="creatures-tab">
             <section class="bestiary-contents">
                 <h2 id="bestiary-title">Bestiário</h2>
                 <p id="bestiary-progress" class="bestiary-progress"></p>
@@ -58,6 +66,20 @@
                 <p id="bestiary-lore" class="bestiary-lore"></p>
                 <dl id="bestiary-stats" class="bestiary-pairs"></dl>
                 <dl id="bestiary-prizes" class="bestiary-pairs"></dl>
+            </article>
+        </div>
+        <div id="seal-book" class="bestiary-book seal-book" role="tabpanel" aria-labelledby="seals-tab" hidden>
+            <section class="bestiary-contents">
+                <h2>Conquistas</h2>
+                <p id="seal-progress" class="bestiary-progress"></p>
+                <div id="seal-index" class="bestiary-index"></div>
+            </section>
+            <article id="seal-page" class="bestiary-page seal-page" aria-live="polite">
+                <img id="seal-art" class="seal-art" src="img/emblema.png" alt="">
+                <h3 id="seal-name"></h3>
+                <p id="seal-state" class="seal-state"></p>
+                <p id="seal-phrase" class="bestiary-lore"></p>
+                <p id="seal-goal" class="seal-goal"></p>
             </article>
         </div>
         <nav class="bestiary-controls" aria-label="Páginas do Bestiário">
@@ -164,6 +186,11 @@
                 <div id="bestiary-news-pages" class="bestiary-news-pages"></div>
             </section>
 
+            <section id="seal-news" class="bestiary-news seal-news" aria-labelledby="seal-news-title" hidden>
+                <h2 id="seal-news-title"></h2>
+                <div id="seal-news-list" class="bestiary-news-pages"></div>
+            </section>
+
             <button id="resume-game" class="primary-action resume-game" type="button" hidden>
                 Continuar partida salva
             </button>
@@ -233,6 +260,7 @@
                         <p>No modo Festa, valem o vento, as lembranças e as ajudantes na mesma partida.</p>
                         <p>Em Baralho, escolha até 12 criaturas entre as que já abriu no Bestiário para começar as partidas com elas. Se escolher menos, o sorteio completa, e o oponente joga com criaturas sorteadas entre as outras. Na Jornada, as criaturas do elemento do rival ficam sempre com ele, e no desafio final os rivais vencidos entram nos lugares vagos.</p>
                         <p>Cada vitória abre páginas do Bestiário, começando pelas criaturas que acenderam os seus lampiões: 2 no Fácil, 3 no Normal e 4 no Difícil.</p>
+                        <p>As conquistas são metas para as partidas, a Jornada, a coleção e o baralho. Cada uma dá um selo, na aba Conquistas do Bestiário. O que você já tinha feito na Jornada e na coleção também conta.</p>
                     </div>
                 </details>
                 <details>

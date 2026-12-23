@@ -48,6 +48,16 @@ function areValidHelpers({ mode, calls = noCalls, attack, attacker, hands }) {
 // Helpers each player already called.
 const countHelpers = ({ mode, calls }, player) => hasRule(mode, 'helpers') ? HELPER_CALLS - calls[player] : 0;
 
+// What can add to a creature's value in a duel.
+const boosts = ['wind', 'keepsake', 'helper'];
+
+// Games saved before the history existed don't have it and can still be played.
+function isValidHistory({ history = null, duels }) {
+    return history === null || (Array.isArray(history) && history.length === duels && history.every(duel =>
+        (duel?.winner === null || players.includes(duel?.winner)) && (duel.lantern === null || stats.includes(duel.lantern)) &&
+        typeof duel.stolen === 'boolean' && Array.isArray(duel.boosts) && duel.boosts.every(boost => boosts.includes(boost))));
+}
+
 export function isValidSavedGame(saved) {
     if (saved?.version !== SAVE_VERSION || !players.includes(saved.attacker) ||
         !opponentDifficulties.includes(saved.difficulty) || !isCount(saved.duels) ) return false;
@@ -57,7 +67,7 @@ export function isValidSavedGame(saved) {
     if (!lists.every(Array.isArray)) return false;
     const names = lists.flat();
     if (!names.every(name => cardCatalog.has(name)) || new Set(names).size !== names.length) return false;
-    if (!isValidWind(saved) || !areValidKeepsakes(saved) || !areValidHelpers(saved)) return false;
+    if (!isValidWind(saved) || !areValidKeepsakes(saved) || !areValidHelpers(saved) || !isValidHistory(saved)) return false;
     const [yourHelpers, opponentHelpers] = players.map(player => countHelpers(saved, player));
     if (saved.played.length !== saved.duels * 2 + yourHelpers + opponentHelpers) return false;
 
@@ -91,6 +101,9 @@ export class Game {
         // Cards that already fought. Both players saw them.
         this.played = [];
         this.duels = 0;
+        // Each duel's { winner, lantern, stolen, boosts }, as answerAttack returns them,
+        // for the achievements. null in a game saved before there was a history.
+        this.history = [];
         this.attacker = 'you';
         // The face-down card, the announced stat and the helper or null, while the
         // answer is awaited.
@@ -125,6 +138,7 @@ export class Game {
         });
         game.played = getCards(saved.played);
         game.duels = saved.duels;
+        game.history = saved.history?.map(duel => ({ ...duel, boosts: [...duel.boosts] })) ?? null;
         game.attacker = saved.attacker;
         game.wind = saved.wind ?? null;
         game.windTurner = saved.windTurner ?? null;
@@ -156,6 +170,7 @@ export class Game {
             })),
             played: getNames(this.played),
             duels: this.duels,
+            history: this.history?.map(duel => ({ ...duel, boosts: [...duel.boosts] })) ?? null,
             attacker: this.attacker,
             attack: this.attack && {
                 card: this.attack.card.name, stat: this.attack.stat, helper: this.attack.helper?.name ?? null
@@ -226,6 +241,13 @@ export class Game {
     // wind stays out, or it would tell the element of the face-down card.
     getShownBonus(card, stat, helper = null) {
         return getKeepsakeBonus(card, stat, this.keepsakes) + getHelperBonus(helper, stat);
+    }
+
+    #getBoosts(card, stat, helper) {
+        const bonuses = {
+            wind: getWindBonus(card, this.wind), keepsake: getKeepsakeBonus(card, stat, this.keepsakes), helper: getHelperBonus(helper, stat)
+        };
+        return boosts.filter(boost => bonuses[boost] > 0);
     }
 
     canCallHelper(player) {
@@ -314,6 +336,7 @@ export class Game {
         )]));
         const difference = battles.you.value - battles.opponent.value;
         const winner = difference > 0 ? 'you' : difference < 0 ? 'opponent' : null;
+        const winnerBoosts = winner ? this.#getBoosts(cards[winner], usedStats[winner], helpers[winner]) : [];
 
         this.duels += 1;
         let previousOwner = null;
@@ -346,13 +369,19 @@ export class Game {
             }
         }
 
-        return {
-            winner, attacker, cards, helpers, stats: usedStats, battles,
-            // The element the wind blew for in this duel, or null.
-            wind,
+        const record = {
+            winner,
             // The stat of the lantern that was lit or changed hands, if any.
             lantern: winner && previousOwner !== winner ? usedStats[winner] : null,
-            stolen: previousOwner !== null && previousOwner !== winner
+            stolen: previousOwner !== null && previousOwner !== winner,
+            // What added to the winner's value.
+            boosts: winnerBoosts
+        };
+        this.history?.push(record);
+        return {
+            ...record, attacker, cards, helpers, stats: usedStats, battles,
+            // The element the wind blew for in this duel, or null.
+            wind
         };
     }
 

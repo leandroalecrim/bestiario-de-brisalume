@@ -48,6 +48,12 @@ export const effects = {
         ...run('G4 D5 E5 B5', 0.11, { wave: 'triangle', volume: 0.35, release: 0.25 }),
         ...run('B5 E6 G6 D7', 0.055, { wave: 'pulse12', volume: 0.05, release: 0.2 }).map(voice => ({ ...voice, at: voice.at + 0.44 }))
     ],
+    // The stamp on the wax, then the fanfare
+    newSeal: [
+        thud(0, 0.6), noise(0.02, 0.1, 700, 250, 0.4),
+        ...run('D5 G5 B5', 0.09, { volume: 0.18 }).map(voice => ({ ...voice, at: voice.at + 0.2 })),
+        ...run('D6 G6', 0.09, { wave: 'triangle', volume: 0.32, release: 0.35 }).map(voice => ({ ...voice, at: voice.at + 0.47 }))
+    ],
 
     // Cutscenes
     wind: [noise(0, 2.6, 350, 1500, 0.85, { sustain: 0 }), noise(0.9, 2.4, 900, 500, 0.5, { sustain: 0 })],

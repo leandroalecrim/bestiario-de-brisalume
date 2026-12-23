@@ -1,0 +1,226 @@
+// The achievements: what each one asks for, and the seals already earned. No DOM:
+// the page (js/ui/seals.js) and the tests use it. Each seal is drawn in
+// tools/selos.py, with the achievement's id as the name of the image.
+import { bestiaryPack, cardCatalog } from './CardData.js';
+import { DECK_SIZE, LANTERN_GOAL, getRival } from './GameEngine.js';
+import { journeyStops } from './Journey.js';
+import { JOURNEY_PRIZE_MODE, gameModes, hasRule, isGameMode } from './Modes.js';
+import * as SavedGameStore from './SavedGameStore.js';
+import { elementCircle } from './Type.js';
+
+export const achievementChapters = [
+    { id: 'duels', name: 'Duelos' },
+    { id: 'modes', name: 'Modos' },
+    { id: 'journey', name: 'Jornada' },
+    { id: 'collection', name: 'Coleção' },
+    { id: 'deck', name: 'Baralho' }
+];
+
+// Modes offered since the start: the prize of the journey isn't one of them.
+const openModes = gameModes.map(mode => mode.id).filter(id => id !== JOURNEY_PRIZE_MODE);
+
+const isWin = ({ game }) => game?.outcome === 'win';
+const isMode = ({ game }, rule) => hasRule(game.mode, rule);
+const countDuels = (game, matches) => (game?.history ?? []).filter(matches).length;
+const countSteals = (game, player) => countDuels(game, duel => duel.stolen && duel.winner === player);
+const countBoosted = (game, boost) => countDuels(game, duel => duel.winner === 'you' && duel.boosts.includes(boost));
+
+// Whether the opponent was one lantern from winning while you had one at most.
+function wasAlmostLost(game) {
+    const lit = { you: 0, opponent: 0 };
+    return (game.history ?? []).some(({ winner, lantern, stolen }) => {
+        if (!lantern) return false;
+        lit[winner] += 1;
+        if (stolen) lit[getRival(winner)] -= 1;
+        return lit.opponent === LANTERN_GOAL - 1 && lit.you <= 1;
+    });
+}
+
+// The element closest to having all of its pages open, as [open, total].
+function getFullestElement(collection) {
+    return elementCircle.map(type => {
+        const cards = bestiaryPack.filter(card => card.type === type);
+        return [cards.filter(card => collection.has(card.name)).length, cards.length];
+    }).reduce((best, pages) => pages[0] / pages[1] > best[0] / best[1] ? pages : best);
+}
+
+const countTypes = names => new Set(names.map(name => cardCatalog.get(name)?.type)).size;
+
+// goal: what to do; phrase: what the seal says once earned. isEarned or
+// getProgress, as [done, total], get:
+//   game: the game that just ended, or null; stop: its stop in the journey, or null;
+//   ownCards: names of the cards in it that came from the player's own deck;
+//   collection, journey; wonModes: a Set of the modes already won.
+export const achievements = [
+    {
+        id: 'primeiro-fosforo', chapter: 'duels', name: 'Primeiro Fósforo', goal: 'Vença uma partida.',
+        phrase: 'A vila inteira aplaudiu, menos quem estava dormindo.',
+        // Only wins open pages, so a book with one was already a win.
+        isEarned: facts => isWin(facts) || facts.collection.size > 0 || facts.journey.size > 0
+    },
+    {
+        id: 'nem-um-sopro', chapter: 'duels', name: 'Nem Um Sopro', goal: 'Vença sem que o oponente tome nenhum lampião seu.',
+        phrase: 'Você protegeu cada chama com a mão em concha e o olhar de quem não empresta nada.',
+        isEarned: facts => isWin(facts) && !!facts.game.history && countSteals(facts.game, 'opponent') === 0
+    },
+    {
+        id: 'so-a-minha-janela', chapter: 'duels', name: 'Só a Minha Janela', goal: 'Vença sem que o oponente acenda nenhum lampião.',
+        phrase: 'O rival voltou para casa tateando a parede e pediu desculpas a três cadeiras.',
+        isEarned: facts => isWin(facts) && !!facts.game.history &&
+            countDuels(facts.game, duel => duel.winner === 'opponent' && duel.lantern) === 0
+    },
+    {
+        id: 'mao-leve', chapter: 'duels', name: 'Mão-Leve', goal: 'Vença uma partida em que você tomou 3 lampiões do oponente.',
+        phrase: 'Não foi roubo, foi mudança de endereço.',
+        isEarned: facts => isWin(facts) && countSteals(facts.game, 'you') >= 3
+    },
+    {
+        id: 'virada-de-panqueca', chapter: 'duels', name: 'Virada de Panqueca', goal: 'Vença depois de o oponente ter 3 lampiões e você, no máximo 1.',
+        phrase: 'Estava queimando de um lado, mas do outro ficou uma beleza.',
+        isEarned: facts => isWin(facts) && wasAlmostLost(facts.game)
+    },
+    {
+        id: 'osso-duro', chapter: 'duels', name: 'Osso Duro', goal: 'Vença uma partida no Difícil.',
+        phrase: 'O Cão Chamuscado enterrou este selo duas vezes, e nas duas você achou.',
+        isEarned: facts => (isWin(facts) && facts.game.difficulty === 'hard') ||
+            journeyStops.some(stop => stop.difficulty === 'hard' && facts.journey.has(stop.id))
+    },
+
+    {
+        id: 'vento-nas-costas', chapter: 'modes', name: 'Vento nas Costas', goal: 'No Vento na vila, vença uma partida e, nela, 3 duelos com criaturas do elemento do vento.',
+        phrase: 'O cata-vento jura que é imparcial, mas piscou para você.',
+        isEarned: facts => isWin(facts) && isMode(facts, 'wind') && countBoosted(facts.game, 'wind') >= 3
+    },
+    {
+        id: 'heranca-de-familia', chapter: 'modes', name: 'Herança de Família', goal: 'Na Lembrança, vença uma partida e, nela, 2 duelos com a ajuda de lembranças.',
+        phrase: 'A tia deixou um conselho, e o primo deixou a louça para lavar.',
+        isEarned: facts => isWin(facts) && isMode(facts, 'keepsake') && countBoosted(facts.game, 'keepsake') >= 2
+    },
+    {
+        id: 'muitas-patas', chapter: 'modes', name: 'Muitas Patas', goal: 'No Mutirão, vença uma partida e, nela, 2 duelos com ajudantes.',
+        phrase: 'Muitas patas fazem o serviço render e o chão ficar imundo.',
+        isEarned: facts => isWin(facts) && isMode(facts, 'helpers') && countBoosted(facts.game, 'helper') >= 2
+    },
+    {
+        id: 'trevo-de-quatro-modos', chapter: 'modes', name: 'Trevo de Quatro Modos', goal: 'Vença no Clássico, no Vento na vila, na Lembrança e no Mutirão.',
+        phrase: 'Dizem que é sorte, mas trevo nenhum joga quatro partidas sozinho.',
+        getProgress: ({ wonModes }) => [openModes.filter(id => wonModes.has(id)).length, openModes.length]
+    },
+
+    {
+        id: 'meia-sola', chapter: 'journey', name: 'Meia Sola', goal: 'Vença 3 rivais da Jornada.',
+        phrase: 'Metade do caminho já foi, e metade da bota também.',
+        getProgress: ({ journey }) => [Math.min(journey.size, 3), 3]
+    },
+    {
+        id: 'lugar-na-fogueira', chapter: 'journey', name: 'Lugar na Fogueira', goal: 'Vença os 6 rivais da Jornada.',
+        phrase: 'Guardaram para você o melhor lugar, bem ao lado de um dragão enrolado no cobertor.',
+        getProgress: ({ journey }) => [journey.size, journeyStops.length]
+    },
+    {
+        id: 'arroz-de-festa', chapter: 'journey', name: 'Arroz de Festa', goal: 'Termine a Jornada e vença uma partida da Festa pelo menu.',
+        phrase: 'Ninguém lembra de ter convidado, mas ninguém imagina a festa sem você.',
+        isEarned: facts => isWin(facts) && facts.game.mode === JOURNEY_PRIZE_MODE && !facts.stop
+    },
+
+    {
+        id: 'traca-letrada', chapter: 'collection', name: 'Traça Letrada', goal: 'Abra 12 páginas do Bestiário.',
+        phrase: 'Devora um livro por semana e ainda reclama do tempero da capa.',
+        getProgress: ({ collection }) => [Math.min(collection.size, 12), 12]
+    },
+    {
+        id: 'retrato-de-familia', chapter: 'collection', name: 'Retrato de Família', goal: 'Abra todas as páginas de um elemento.',
+        phrase: 'Todo mundo saiu na foto, e só dois estavam de olho fechado.',
+        getProgress: ({ collection }) => getFullestElement(collection)
+    },
+    {
+        id: 'ponto-final', chapter: 'collection', name: 'Ponto Final', goal: 'Abra todas as páginas do Bestiário.',
+        phrase: 'O livro acabou, mas a Gosma Enxerida já perguntou pela continuação.',
+        getProgress: ({ collection }) => [collection.size, bestiaryPack.length]
+    },
+
+    {
+        id: 'feito-em-casa', chapter: 'deck', name: 'Feito em Casa', goal: `Vença com um baralho de ${DECK_SIZE} criaturas escolhidas por você.`,
+        phrase: 'Receita própria, sem conservantes e com um pouco de pelo de lobisomem.',
+        isEarned: facts => isWin(facts) && facts.ownCards.length === DECK_SIZE
+    },
+    {
+        id: 'panelinha', chapter: 'deck', name: 'Panelinha', goal: `Vença com um baralho de ${DECK_SIZE} criaturas escolhidas por você, de no máximo 2 elementos.`,
+        phrase: 'Aqui só entra quem é da turma, e a turma já comeu tudo.',
+        isEarned: facts => isWin(facts) && facts.ownCards.length === DECK_SIZE && countTypes(facts.ownCards) <= 2
+    }
+];
+
+const isAchievement = id => achievements.some(achievement => achievement.id === id);
+const isValidSave = saved => saved?.version === 1 && Array.isArray(saved.earned) && Array.isArray(saved.wonModes);
+
+export class Achievements {
+    #storage;
+    #key;
+    #collection;
+    #journey;
+    #earned = new Set();
+    #wonModes = new Set();
+
+    constructor(storage, key, collection, journey) {
+        this.#storage = storage;
+        this.#key = key;
+        this.#collection = collection;
+        this.#journey = journey;
+        this.#load();
+    }
+
+    // Seals from another tab are added to the ones already known here.
+    #load() {
+        const saved = SavedGameStore.read(this.#storage, this.#key, isValidSave);
+        saved?.earned.filter(isAchievement).forEach(id => this.#earned.add(id));
+        saved?.wonModes.filter(isGameMode).forEach(id => this.#wonModes.add(id));
+    }
+
+    // The rivals already beaten count as wins in the modes of their stops.
+    #getFacts() {
+        const journeyModes = journeyStops.filter(stop => this.#journey.has(stop.id)).map(stop => stop.mode);
+        return {
+            game: null, stop: null, ownCards: [], collection: this.#collection, journey: this.#journey,
+            wonModes: new Set([...this.#wonModes, ...journeyModes])
+        };
+    }
+
+    get size() {
+        return this.#earned.size;
+    }
+
+    get isComplete() {
+        return this.size === achievements.length;
+    }
+
+    has(id) {
+        return this.#earned.has(id);
+    }
+
+    // [done, total] of an achievement that is reached little by little, or null.
+    getProgress(achievement) {
+        return achievement.getProgress?.(this.#getFacts()) ?? null;
+    }
+
+    // Gives the seals earned by a game that just ended or, without one, by what
+    // the player had already done. Returns the new ones.
+    // Call it after the game's pages are open and its stop is won.
+    award({ game = null, stop = null, ownCards = [] } = {}) {
+        this.#load();
+        const modesBefore = this.#wonModes.size;
+        if (game?.outcome === 'win') this.#wonModes.add(game.mode);
+        const facts = { ...this.#getFacts(), game, stop, ownCards };
+        const earned = achievements.filter(({ id, isEarned, getProgress }) => {
+            if (this.has(id)) return false;
+            if (isEarned) return isEarned(facts);
+            const [done, total] = getProgress(facts);
+            return done >= total;
+        });
+        earned.forEach(({ id }) => this.#earned.add(id));
+        if (earned.length || this.#wonModes.size !== modesBefore) {
+            SavedGameStore.write(this.#storage, this.#key, { version: 1, earned: [...this.#earned], wonModes: [...this.#wonModes] });
+        }
+        return earned;
+    }
+}
