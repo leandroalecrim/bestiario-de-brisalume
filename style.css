@@ -222,13 +222,13 @@ img {
     text-align: left;
 }
 
-.resume-game {
+.resume-game, .update-game {
     min-height: 44px;
     text-align: center;
     color: #082338;
 }
 
-.resume-game[hidden] {
+:is(.resume-game, .update-game)[hidden] {
     display: none;
 }
 
@@ -363,7 +363,7 @@ img {
 
 .menu-reference summary::marker { color: var(--accent); }
 
-.menu-reference summary:focus-visible, .resume-game:focus-visible {
+.menu-reference summary:focus-visible, :is(.resume-game, .update-game):focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
 }
@@ -2473,6 +2473,7 @@ body {
 
 /* Closed, the references and the guided game share the rows; an open one takes them all */
 .menu-reference:not(:has(details[open])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.menu-reference:not(:has(details[open])):has(#install-app:not([hidden])) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .menu-reference:has(details[open]) .open-tutorial { display: none; }
 
 .open-tutorial {
@@ -2495,7 +2496,9 @@ body {
     .guide .guide-art { width: 3.6rem; height: 4.4rem; }
     .table:has(.guide:not([hidden])) .cards-left { display: none; }
     .menu-reference:not(:has(details[open])) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .open-tutorial { grid-column: 1 / -1; grid-row: 1; }
+    .menu-reference:not(:has(details[open])):has(#install-app:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .open-tutorial { grid-row: 1; }
+    #open-tutorial:has(+ [hidden]) { grid-column: 1 / -1; }
 }
 
 @media (max-width: 380px) and (orientation: portrait) {
