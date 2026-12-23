@@ -22,14 +22,16 @@ const cloverModes = ['classic', 'wind', 'keepsake', 'helpers'];
 const isWin = ({ game }) => game?.outcome === 'win';
 const isMode = ({ game }, rule) => hasRule(game.mode, rule);
 const countDuels = (game, matches) => (game?.history ?? []).filter(matches).length;
-const countSteals = (game, player) => countDuels(game, duel => duel.stolen && duel.winner === player);
+// Every lantern lit in a game, in order. The fireworks can light a second one in a duel.
+const getLit = game => (game?.history ?? []).flatMap(({ winner, lantern, stolen, second }) =>
+    [{ winner, lantern, stolen }, { winner, ...second }]).filter(({ lantern }) => lantern);
+const countSteals = (game, player) => getLit(game).filter(({ winner, stolen }) => stolen && winner === player).length;
 const countBoosted = (game, boost) => countDuels(game, duel => duel.winner === 'you' && duel.boosts.includes(boost));
 
 // Whether the opponent was one lantern from winning while you had one at most.
 function wasAlmostLost(game) {
     const lit = { you: 0, opponent: 0 };
-    return (game.history ?? []).some(({ winner, lantern, stolen }) => {
-        if (!lantern) return false;
+    return getLit(game).some(({ winner, stolen }) => {
         lit[winner] += 1;
         if (stolen) lit[getRival(winner)] -= 1;
         return lit.opponent === LANTERN_GOAL - 1 && lit.you <= 1;
@@ -67,7 +69,7 @@ export const achievements = [
         id: 'so-a-minha-janela', chapter: 'duels', name: 'Só a Minha Janela', goal: 'Vença sem que o oponente acenda nenhum lampião.',
         phrase: 'O rival voltou para casa tateando a parede e pediu desculpas a três cadeiras.',
         isEarned: facts => isWin(facts) && !!facts.game.history &&
-            countDuels(facts.game, duel => duel.winner === 'opponent' && duel.lantern) === 0
+            !getLit(facts.game).some(({ winner }) => winner === 'opponent')
     },
     {
         id: 'mao-leve', chapter: 'duels', name: 'Mão-Leve', goal: 'Vença uma partida em que você tomou 3 lampiões do oponente.',

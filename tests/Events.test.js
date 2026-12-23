@@ -1,0 +1,133 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { bestiaryPack, cardCatalog, visitors } from '../js/CardData.js';
+import { Collection, PAGES_PER_WIN } from '../js/Collection.js';
+import { Deck } from '../js/Deck.js';
+import { formatEventDates, getActiveEvent, getEventCards, getEventOf, getEventPack, getNextVisitor, villageEvents } from '../js/Events.js';
+import { DECK_SIZE, Game, isValidSavedGame, players } from '../js/GameEngine.js';
+import { gameModes, isGameMode } from '../js/Modes.js';
+import { calculateDefenseBonuses } from '../js/Stat.js';
+import { songs } from '../js/audio/songs.js';
+
+const [christmas, newYear] = villageEvents;
+const none = new Set();
+
+function memoryStorage(initial = {}) {
+    const items = new Map(Object.entries(initial));
+    return { getItem: key => items.get(key) ?? null, setItem: (key, value) => items.set(key, value) };
+}
+
+const activeOn = (year, month, day, ...rest) => getActiveEvent(new Date(year, month - 1, day, ...rest))?.id ?? null;
+
+test('Christmas and New Year have their days, first and last included', () => {
+    assert.equal(activeOn(2026, 12, 17, 23, 59), null);
+    assert.equal(activeOn(2026, 12, 18), 'natal');
+    assert.equal(activeOn(2026, 12, 25), 'natal');
+    assert.equal(activeOn(2026, 12, 28, 23, 59), 'natal');
+    assert.equal(activeOn(2026, 12, 29), 'virada');
+    assert.equal(activeOn(2026, 12, 31), 'virada');
+    assert.equal(activeOn(2027, 1, 1), 'virada');
+    assert.equal(activeOn(2027, 1, 6, 23, 59), 'virada');
+    assert.equal(activeOn(2027, 1, 7), null);
+    assert.equal(activeOn(2027, 6, 24), null);
+    assert.equal(activeOn(2027, 12, 24), 'natal');
+});
+
+test('another event only has to be in the list', () => {
+    const fair = { id: 'feira', from: [6, 20], to: [7, 2] };
+    const find = (month, day) => getActiveEvent(new Date(2027, month - 1, day), [...villageEvents, fair]);
+    assert.equal(find(6, 24), fair);
+    assert.equal(find(7, 2), fair);
+    assert.equal(find(7, 3), null);
+    assert.equal(find(12, 25), christmas);
+});
+
+test('no day has two events', () => {
+    for (let day = 1; day <= 366; day++) {
+        const date = new Date(2028, 0, day);
+        assert.ok(villageEvents.filter(event => getActiveEvent(date, [event])).length <= 1, date.toString());
+    }
+});
+
+test('the dates are written as people say them', () => {
+    assert.equal(formatEventDates(christmas), '18 a 28 de dezembro');
+    assert.equal(formatEventDates(newYear), '29 de dezembro a 6 de janeiro');
+});
+
+test('every event has a mode, a song, a scenery and visitors, and every visitor has an event', () => {
+    villageEvents.forEach(event => {
+        assert.ok(isGameMode(event.mode), event.mode);
+        assert.ok(songs[event.id], event.id);
+        assert.ok(existsSync(new URL(`../img/eventos/${event.id}.png`, import.meta.url)), event.id);
+        assert.ok(event.visitors.length >= players.length);
+    });
+    visitors.forEach(({ name }) => assert.ok(getEventOf(name), name));
+});
+
+test('the visitors stay out of the other games', () => {
+    visitors.forEach(card => {
+        assert.ok(!bestiaryPack.includes(card), card.name);
+        assert.equal(cardCatalog.get(card.name), card);
+    });
+    villageEvents.forEach(event => assert.ok(!gameModes.some(({ id }) => id === event.mode)));
+    const game = new Game();
+    game.deal();
+    assert.ok(players.every(player => [...game.decks[player], ...game.hands[player]].every(card => !visitors.includes(card))));
+});
+
+test('the pack of an event is always the same list and keeps the stats even', () => {
+    villageEvents.forEach(event => {
+        assert.equal(getEventPack(event), getEventPack(event));
+        assert.equal(getEventPack(event).length, bestiaryPack.length + event.visitors.length);
+        assert.deepEqual(calculateDefenseBonuses(getEventPack(event)), { Armor: 1, Will: 1 });
+    });
+});
+
+test('each player gets a visitor, and yours is the one still sealed', () => {
+    const [first, second] = christmas.visitors;
+    for (const random of [() => 0, () => 0.99]) {
+        const cards = getEventCards(christmas, none, [], random);
+        assert.deepEqual([cards.you[0].name, cards.opponent[0].name], [first, second]);
+        assert.equal(getEventCards(christmas, new Set([first]), [], random).you[0].name, second);
+    }
+    assert.equal(getEventCards(christmas, new Set(christmas.visitors), [], () => 0.99).you[0].name, second);
+});
+
+test('a full deck gives its last place to the visitor', () => {
+    const own = bestiaryPack.slice(0, DECK_SIZE);
+    const game = new Game({ pack: getEventPack(newYear), mode: newYear.mode });
+    game.deal(getEventCards(newYear, none, own));
+    const dealt = player => [...game.decks[player], ...game.hands[player]];
+    assert.equal(dealt('you').length, DECK_SIZE);
+    assert.deepEqual(dealt('you').filter(card => own.includes(card)).length, DECK_SIZE - 1);
+    assert.ok(dealt('you').includes(cardCatalog.get(newYear.visitors[0])));
+    assert.ok(dealt('opponent').includes(cardCatalog.get(newYear.visitors[1])));
+    assert.equal(new Set(players.flatMap(dealt)).size, DECK_SIZE * 2);
+    assert.ok(isValidSavedGame(JSON.parse(JSON.stringify(game.toSavedGame()))));
+});
+
+test('each win opens the page of one visitor besides the usual ones', () => {
+    const storage = memoryStorage();
+    const collection = new Collection(storage, 'colecao');
+    const win = { outcome: 'win', difficulty: 'normal', getLighters: () => [cardCatalog.get(christmas.visitors[0]), ...bestiaryPack.slice(0, 5)] };
+    const pages = collection.openPagesFor(win, null, getNextVisitor(christmas, collection));
+    assert.equal(pages[0], christmas.visitors[0]);
+    assert.equal(pages.length, PAGES_PER_WIN.normal + 1);
+    assert.equal(getNextVisitor(christmas, collection), christmas.visitors[1]);
+    collection.openPagesFor({ outcome: 'loss' }, null, getNextVisitor(christmas, collection));
+    assert.ok(!collection.has(christmas.visitors[1]));
+    collection.openPagesFor(win, null, getNextVisitor(christmas, collection));
+    assert.equal(getNextVisitor(christmas, collection), null);
+    const nextVisit = new Collection(storage, 'colecao');
+    assert.ok(christmas.visitors.every(name => nextVisit.has(name)));
+    assert.equal(nextVisit.size, PAGES_PER_WIN.normal * 2);
+});
+
+test('the book is complete without the visitors, and they never enter your deck', () => {
+    const saved = JSON.stringify({ version: 1, opened: bestiaryPack.map(card => card.name) });
+    assert.ok(new Collection(memoryStorage({ colecao: saved }), 'colecao').isComplete);
+    const deck = new Deck(memoryStorage(), 'baralho', { has: () => true });
+    assert.ok(deck.canChoose(bestiaryPack[0].name));
+    visitors.forEach(({ name }) => assert.equal(deck.toggle(name), false));
+});

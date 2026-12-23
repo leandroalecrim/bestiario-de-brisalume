@@ -52,4 +52,14 @@ export const bestiaryPack = [
     creature('Gata Supersticiosa', 'Sombra',  40, 97, 36, 34, 64, 72)
 ];
 
-export const cardCatalog = new Map(bestiaryPack.map(card => [card.name, card]));
+// Creatures that only come to the village for an event (see Events.js). They stay out
+// of the pack, so the other games and the complete book don't depend on the date.
+export const visitors = [
+    //                                       Vida Agil Força Armad Magia Vont
+    creature('Rena Estagiária', 'Raio',       62, 87, 50, 42, 76, 46),
+    creature('Duende Embrulhão', 'Mata',      62, 85, 44, 58, 84, 68),
+    creature('Sapo Fogueteiro', 'Fogo',       78, 86, 52, 54, 86, 42),
+    creature('Cuco Adiantado', 'Sombra',      52, 90, 48, 70, 62, 72)
+];
+
+export const cardCatalog = new Map([...bestiaryPack, ...visitors].map(card => [card.name, card]));

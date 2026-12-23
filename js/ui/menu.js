@@ -32,7 +32,7 @@ export function getGameMode() {
 }
 
 export function setGameMode(id) {
-    gameMode = getMode(id) && (id !== JOURNEY_PRIZE_MODE || isPrizeOpen) ? id : DEFAULT_GAME_MODE;
+    gameMode = gameModes.some(mode => mode.id === id) && (id !== JOURNEY_PRIZE_MODE || isPrizeOpen) ? id : DEFAULT_GAME_MODE;
     document.querySelectorAll('input[name="mode"]').forEach(input => { input.checked = input.value === gameMode; });
     getElement('mode-description').innerText = getMode(gameMode).description;
 }

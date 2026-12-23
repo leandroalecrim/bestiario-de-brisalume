@@ -1,0 +1,80 @@
+// The event of the village in the menu: its button, the decoration of the page and the
+// dialog that tells about it. Outside of the events nothing of it shows.
+import { createImage, getElement } from './dom.js';
+import { playEffect } from './sound.js';
+import { getOpponentDifficulty } from './menu.js';
+import { cardCatalog } from '../CardData.js';
+import { formatEventDates, formatEventEnd, getActiveEvent } from '../Events.js';
+import { getMode } from '../Modes.js';
+
+const REFRESH_DELAY = 30 * 1000;
+const difficultyNames = { easy: 'Fácil', normal: 'Normal', hard: 'Difícil' };
+
+const dialog = getElement('event-dialog');
+let collection = null;
+let shownEvent = null;
+
+const getSceneImage = ({ id }) => `img/eventos/${id}.png`;
+
+export function updateEventButton() {
+    const event = getActiveEvent();
+    const button = getElement('open-event');
+    button.hidden = !event;
+    if (!event) {
+        delete document.body.dataset.event;
+        return;
+    }
+    const open = event.visitors.filter(name => collection.has(name)).length;
+    document.body.dataset.event = event.id;
+    button.style.setProperty('--scene', `url("${new URL(getSceneImage(event), document.baseURI)}")`);
+    getElement('event-button-title').innerText = event.name;
+    getElement('event-summary').innerText = `Até ${formatEventEnd(event)} · ${getMode(event.mode).name} · ${open} de ${event.visitors.length} visitas no Bestiário`;
+}
+
+function createVisitor(name) {
+    const isOpen = collection.has(name);
+    const visitor = document.createElement('li');
+    const label = document.createElement('span');
+    visitor.classList.toggle('sealed', !isOpen);
+    label.innerText = isOpen ? name : 'Página lacrada';
+    visitor.append(createImage(isOpen ? `img/criaturas/${cardCatalog.get(name).slug}.png` : 'img/emblema.png'), label);
+    return visitor;
+}
+
+function openDialog() {
+    const event = getActiveEvent();
+    if (!event) return updateEventButton();
+    const mode = getMode(event.mode);
+    const isComplete = event.visitors.every(name => collection.has(name));
+    shownEvent = event;
+    getElement('event-art').src = getSceneImage(event);
+    getElement('event-title').innerText = event.name;
+    getElement('event-dates').innerText = `De ${formatEventDates(event)}`;
+    getElement('event-story').innerText = event.story;
+    getElement('event-mode').innerText = mode.name;
+    getElement('event-rules').innerText = mode.description;
+    getElement('event-visitors').replaceChildren(...event.visitors.map(createVisitor));
+    getElement('event-prize').innerText = isComplete
+        ? 'As duas visitas já estão no seu Bestiário. Uma delas joga com você.'
+        : 'Uma visita joga com você e outra com o oponente. Cada vitória abre a página de uma delas.';
+    getElement('event-play').innerText = `Jogar no ${difficultyNames[getOpponentDifficulty()]}`;
+    playEffect('select');
+    dialog.showModal();
+    // The dialog opens at the top even where it has to scroll.
+    getElement('event-play').focus({ preventScroll: true });
+    dialog.scrollTop = 0;
+}
+
+// onPlay(event) starts a game of it.
+export function setupEvent(playerCollection, { onPlay }) {
+    collection = playerCollection;
+    getElement('open-event').addEventListener('click', openDialog);
+    getElement('event-close').addEventListener('click', () => dialog.close());
+    getElement('event-play').addEventListener('click', () => {
+        dialog.close();
+        onPlay(shownEvent);
+    });
+    updateEventButton();
+    // The page can stay open until the event starts or ends.
+    setInterval(updateEventButton, REFRESH_DELAY);
+}

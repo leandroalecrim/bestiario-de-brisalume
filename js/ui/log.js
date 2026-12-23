@@ -42,10 +42,23 @@ export function showAnnouncedStats(usedStats) {
     players.forEach(player => showScore(player, usedStats[player]));
 }
 
+// "Fogos! Você acendeu os lampiões de Força e Armadura." or, when one was the other
+// player's, "Fogos! Você acendeu o lampião de Força e tomou o de Armadura."
+function getFireworksMessage(winner, lit) {
+    if (!lit.length) return `Fogos! Mas os dois lampiões já eram ${winner === 'you' ? 'seus' : `do ${getOpponentName()}`}.`;
+    const getVerb = ({ stolen }) => stolen ? 'tomou' : 'acendeu';
+    if (lit.length === 2 && lit[0].stolen === lit[1].stolen) {
+        return `Fogos! ${getOwner(winner)} ${getVerb(lit[0])} os lampiões de ${lit.map(({ lantern }) => statLabels[lantern]).join(' e ')}.`;
+    }
+    const verbs = lit.map(({ lantern, stolen }, i) => `${getVerb({ stolen })} o ${i ? '' : 'lampião '}de ${statLabels[lantern]}`);
+    return `Fogos! ${getOwner(winner)} ${verbs.join(' e ')}.`;
+}
+
 // newWind: where the wind went by itself on a tie, in the mode that has wind.
-function getLanternMessage({ winner, stats, lantern, stolen }, newWind) {
+function getLanternMessage({ winner, stats, lantern, stolen, second, fireworks }, newWind) {
     if (!winner && newWind) return `Empate: nenhum lampião se acende, e o vento anda para ${newWind}.`;
     if (!winner) return 'Empate: nenhum lampião se acende, e o ataque muda de lado.';
+    if (fireworks) return getFireworksMessage(winner, [{ lantern, stolen }, second].filter(lit => lit?.lantern));
     const name = statLabels[stats[winner]];
     if (!lantern) return `O lampião de ${name} já era ${winner === 'you' ? 'seu' : `do ${getOpponentName()}`}.`;
     return `${getOwner(winner)} ${stolen ? 'tomou' : 'acendeu'} o lampião de ${name}.`;
@@ -57,6 +70,7 @@ const bonusNames = {
     keepsake: ['Lembrança', 'da lembrança'],
     helpers: ['Ajuda', 'da ajudante'],
     stroll: ['Lugar', 'do lugar'],
+    gifts: ['Presente', 'do presente'],
     festival: ['Bônus', 'de bônus']
 };
 

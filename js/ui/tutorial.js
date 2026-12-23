@@ -1,6 +1,7 @@
 // The guide of the guided game: what it says on the table, what it points at
 // and its dialog, which invites new players and says goodbye at the end.
 import { elements, getElement } from './dom.js';
+import { bringForward } from './hand.js';
 import { playEffect } from './sound.js';
 import { cardCatalog } from '../CardData.js';
 import { GUIDE } from '../Tutorial.js';
@@ -26,7 +27,10 @@ export function showGuide(text, focus = null) {
     clearGuideFocus();
     getElement('guide').hidden = false;
     getElement('guide-text').innerText = text;
-    findFocus(focus)?.classList.add('guided');
+    const target = findFocus(focus);
+    target?.classList.add('guided');
+    // The card of the stat may be behind the others.
+    if (target?.matches('.stat')) bringForward(target.closest('.hand-card'));
 }
 
 export function clearGuideFocus() {
@@ -71,7 +75,10 @@ export function setupGuide({ onStart, onLeave }) {
     });
     // Esc closes the dialog by itself.
     dialog.addEventListener('close', () => {
-        onDismiss?.();
+        // The event comes late, when a choice may have opened the dialog again.
+        if (dialog.open) return;
+        const dismiss = onDismiss;
         onDismiss = null;
+        dismiss?.();
     });
 }

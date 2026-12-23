@@ -10,14 +10,17 @@ import { cardCatalog } from './CardData.js';
 import { Collection } from './Collection.js';
 import { DailyGame, DailyRecord, getDay } from './Daily.js';
 import { Deck } from './Deck.js';
+import { getEvent, getEventCards, getEventPack, getNextVisitor } from './Events.js';
+import { GIFT_BONUS, getGiftOptions } from './Gifts.js';
+import { eventModes } from './Modes.js';
 import { Journey, getChosenCards, getStop, getStopCard, journeyStops } from './Journey.js';
 import { TutorialGame } from './Tutorial.js';
 import * as SavedGameStore from './SavedGameStore.js';
 import { elements, getElement, hideElements, showElement } from './ui/dom.js';
 import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult } from './ui/log.js';
 import {
-    hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, updateWind, updatePlace, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard,
-    clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, showHelperButton, emptyHandPlace
+    hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, updateWind, updateScene, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard,
+    clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, showHelperButton, showArrival, emptyHandPlace
 } from './ui/table.js';
 import {
     getGameMode, setGameMode, setupModePicker, getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker,
@@ -25,12 +28,16 @@ import {
 } from './ui/menu.js';
 import { setupBestiary, showBookNews } from './ui/bestiary.js';
 import { setupDaily, showDailyResult, updateDailyButton } from './ui/daily.js';
+import { setupEvent, updateEventButton } from './ui/event.js';
 import { setupDeck } from './ui/deck.js';
 import { setupJourney, showJourney, updateJourneyButton, updateJourneyRules } from './ui/journey.js';
 import { getOpponentName, setOpponentName } from './ui/opponent.js';
 import { setupTypeChart } from './ui/typeChart.js';
 import { setupTypeTip } from './ui/typeTip.js';
 import { clearGuideFocus, openGuideDialog, setGuideVisible, setupGuide, showGuide } from './ui/tutorial.js';
+import { setupInstall, welcomeToApp } from './ui/install.js';
+import { setupUpdates } from './ui/update.js';
+import { setupHand } from './ui/hand.js';
 import { setupLayout } from './ui/layout.js';
 import { setupSound, playEffect, playSong } from './ui/sound.js';
 import { getJourneyCast, pickCast } from './cutscene/cast.js';
@@ -65,6 +72,8 @@ const dailyRecord = new DailyRecord(localStorage, DAILY_RECORD_KEY);
 let game = null;
 // The stop of the journey being played, or null in a game started from the menu.
 let stop = null;
+// The event of the village the game belongs to, or null.
+let event = null;
 // Names of the cards in the game that came from your own deck.
 let ownCards = [];
 let lastDuel = null;
@@ -108,8 +117,11 @@ function scheduleGameTimeout(callback, delay) {
 }
 
 // Saved game
+// The visitors of an event only exist in it, so its games need to know which one it was.
+const isValidMenuGame = saved => isValidSavedGame(saved) && (!eventModes.some(({ id }) => id === saved.mode) || !!getEvent(saved.event));
+
 function readSavedGame() {
-    return SavedGameStore.read(localStorage, SAVED_GAME_KEY, isValidSavedGame);
+    return SavedGameStore.read(localStorage, SAVED_GAME_KEY, isValidMenuGame);
 }
 
 function updateResumeOption() {
@@ -123,7 +135,7 @@ function saveGame() {
         SavedGameStore.write(localStorage, DAILY_GAME_KEY, game.toSavedGame());
         return;
     }
-    SavedGameStore.write(localStorage, SAVED_GAME_KEY, { ...game.toSavedGame(), stop: stop?.id ?? null, ownCards });
+    SavedGameStore.write(localStorage, SAVED_GAME_KEY, { ...game.toSavedGame(), stop: stop?.id ?? null, event: event?.id ?? null, ownCards });
 }
 
 function clearSavedGame() {
@@ -139,12 +151,14 @@ function resumeSavedGame() {
     }
 
     cancelPendingGameTimeouts();
-    game = Game.fromSavedGame(savedGame);
+    // An event left in the middle can be finished after its last day.
+    event = getEvent(savedGame.event) ?? null;
+    game = Game.fromSavedGame(savedGame, event ? { pack: getEventPack(event) } : {});
     stop = getStop(savedGame.stop);
     ownCards = Array.isArray(savedGame.ownCards) ? savedGame.ownCards.filter(name => cardCatalog.has(name)) : [];
     if (!stop) {
         setOpponentDifficulty(game.difficulty);
-        setGameMode(game.mode);
+        if (!event) setGameMode(game.mode);
     }
     openTable();
     mountDuel();
@@ -158,17 +172,24 @@ function openTable() {
 }
 
 // Game flow
-// journeyStop: where the game is played, in the journey.
-function startGame(journeyStop = null) {
+// journeyStop: where the game is played, in the journey. villageEvent: the event it is
+// part of. A game from the menu has neither.
+function startGame(journeyStop = null, villageEvent = null) {
     stop = journeyStop;
+    event = villageEvent;
     clearSavedGame();
     cancelPendingGameTimeouts();
     playEffect('openPack');
-    game = new Game(stop ?? { mode: getGameMode(), difficulty: getOpponentDifficulty() });
+    const difficulty = getOpponentDifficulty();
+    game = new Game(stop ?? (event ? { pack: getEventPack(event), mode: event.mode, difficulty } : { mode: getGameMode(), difficulty }));
     openTable();
-    const chosen = stop ? getChosenCards(stop, deck.cardsToDeal) : { you: deck.cardsToDeal };
-    ownCards = deck.cardsToDeal.filter(card => chosen.you.includes(card)).map(card => card.name);
+    const chosen = stop ? getChosenCards(stop, deck.cardsToDeal)
+        : event ? getEventCards(event, collection, deck.cardsToDeal)
+        : { you: deck.cardsToDeal };
     game.deal(chosen);
+    // A visitor takes the place of the last card of a full deck.
+    const dealt = [...game.decks.you, ...game.hands.you];
+    ownCards = deck.cardsToDeal.filter(card => dealt.includes(card)).map(card => card.name);
     mountDuel();
 }
 
@@ -182,6 +203,7 @@ function playDaily() {
     const savedGame = readDailyGame(day);
     cancelPendingGameTimeouts();
     stop = null;
+    event = null;
     ownCards = [];
     if (savedGame) {
         game = DailyGame.fromSavedGame(savedGame, { day });
@@ -208,6 +230,7 @@ function startTutorial() {
     cancelPendingGameTimeouts();
     playEffect('openPack');
     stop = null;
+    event = null;
     ownCards = [];
     game = new TutorialGame();
     game.deal();
@@ -290,8 +313,8 @@ function mountDuel() {
     clearDuelCards();
     updateLanterns(game);
     updateWind(game);
-    updatePlace(game);
-    playSong(game.place ?? 'match');
+    updateScene(game, event);
+    playSong(event?.id ?? game.place ?? 'match');
     playEffect('dealCards');
     saveGame();
     if (awaitYourChoice()) return;
@@ -300,11 +323,12 @@ function mountDuel() {
     else startAttack(...settleOpponentChoices());
 }
 
-// What you choose after losing a duel: the wind, then the keepsake, when the mode
-// has them. Returns whether there is something to choose.
+// What you choose between two duels: the wind and the keepsake, after losing, and the
+// gift for the opponent, when the mode has them. Returns whether there is something to choose.
 function awaitYourChoice() {
     if (game.windTurner === 'you') awaitWindChoice();
     else if (game.pendingKeepsake?.player === 'you') awaitHeirChoice();
+    else if (game.giftTime) awaitGiftChoice();
     else return false;
     return true;
 }
@@ -349,6 +373,25 @@ function awaitHeirChoice() {
             giveKeepsake(heir);
             resetLog();
             startAttack();
+        }
+    });
+}
+
+// Both players give a creature at the same time, so you choose without seeing yours.
+function awaitGiftChoice() {
+    updateTurnMessage('gift');
+    addLog(`Troca de presentes! Quem você dá ao ${getOpponentName()}? Lá, essa criatura ganha +${GIFT_BONUS}.`);
+    renderHand(game, {
+        picks: getGiftOptions(game.hands.you, game.gifts),
+        pickLabel: 'Dar',
+        onPick: given => {
+            const received = game.pickOpponentGift();
+            game.swapGifts({ you: given, opponent: received });
+            playEffect('swapGifts');
+            saveGame();
+            resetLog();
+            startAttack(`Você ganhou ${received.name}, com +${GIFT_BONUS}.`);
+            showArrival(received);
         }
     });
 }
@@ -490,15 +533,17 @@ function settleDuel(answerCard, answerHelper) {
     const opponent = game.attacker === 'opponent' ? game.attack : { card: answerCard, helper: answerHelper };
     revealOpponentCard(opponent.card, opponent.helper, scheduleGameTimeout, () => {
         lastDuel = game.answerAttack(answerCard, answerHelper);
-        const { winner, lantern } = lastDuel;
+        const { winner, lantern, second, fireworks } = lastDuel;
+        const lit = [lantern, second?.lantern].filter(Boolean);
         showDuelResult(lastDuel, game);
         markDuelWinner(winner);
-        updateLanterns(game, lantern);
+        updateLanterns(game, lit);
         updateWind(game);
         updateTurnMessage(DUEL_MESSAGES[winner] ?? 'tied');
         playEffect(DUEL_EFFECTS[winner] ?? 'roundTied');
         if (isTutorial()) showGuide(game.getComment(lastDuel));
-        if (lantern) scheduleGameTimeout(() => playEffect(LANTERN_EFFECTS[winner]), LANTERN_SOUND_DELAY);
+        if (winner && fireworks) playEffect('firework');
+        if (lit.length) scheduleGameTimeout(() => playEffect(LANTERN_EFFECTS[winner]), LANTERN_SOUND_DELAY);
         finishDuel();
     });
 }
@@ -518,7 +563,7 @@ function finishDuel() {
     } else if (game.isOver) {
         clearSavedGame();
         // Saved now, so leaving before the cutscene doesn't lose the prize.
-        const pages = collection.openPagesFor(game, stop?.rival);
+        const pages = collection.openPagesFor(game, stop?.rival, event && getNextVisitor(event, collection));
         if (stop && game.outcome === 'win') journey.win(stop.id);
         bookNews = { pages, seals: achievements.award({ game, stop, ownCards }) };
         preloadCutscene(getCast());
@@ -570,6 +615,7 @@ function openMenu() {
     showBookNews({}, elements.resumeButton);
     updateJourneyButton();
     updateDailyButton();
+    updateEventButton();
 }
 
 function openJourney() {
@@ -594,6 +640,7 @@ setupDeck(deck, updateJourneyRules);
 setupJourney(journey, deck, { onPlay: startGame, onLeave: openMenu });
 getElement('open-journey').addEventListener('click', openJourney);
 setupDaily(dailyRecord, { hasGame: day => !!readDailyGame(day), onPlay: playDaily });
+setupEvent(collection, { onPlay: villageEvent => startGame(null, villageEvent) });
 setupGuide({ onStart: startTutorial, onLeave: leaveTutorial });
 updateResumeOption();
 setupSound();
@@ -601,4 +648,7 @@ playSong('menu');
 setupTypeChart();
 setupTypeTip();
 setupLayout();
-if (isFirstVisit) inviteToTutorial();
+setupHand();
+setupInstall(hasSavedData);
+setupUpdates();
+if (isFirstVisit && !welcomeToApp(inviteToTutorial)) inviteToTutorial();

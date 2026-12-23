@@ -4,15 +4,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const repoRoot = path.join(import.meta.dirname, '..');
-import { bestiaryPack, cardCatalog } from '../js/CardData.js';
+import { bestiaryPack, cardCatalog, visitors } from '../js/CardData.js';
 import { elementCircle } from '../js/Type.js';
 import { DECK_SIZE } from '../js/GameEngine.js';
 
+const everyone = [...bestiaryPack, ...visitors];
 const statProperties = ['health', 'agility', 'strength', 'armor', 'magic', 'will'];
 
 test('every creature has its own name and image name', () => {
-    assert.equal(cardCatalog.size, bestiaryPack.length);
-    assert.equal(new Set(bestiaryPack.map(card => card.slug)).size, bestiaryPack.length);
+    assert.equal(cardCatalog.size, everyone.length);
+    assert.equal(new Set(everyone.map(card => card.slug)).size, everyone.length);
 });
 
 test('the pack has cards for both players', () => {
@@ -20,7 +21,7 @@ test('the pack has cards for both players', () => {
 });
 
 test('every creature has stats from 1 to 99 and a known element', () => {
-    for (const card of bestiaryPack) {
+    for (const card of everyone) {
         for (const property of statProperties) {
             assert.ok(Number.isInteger(card[property]) && card[property] > 0 && card[property] < 100, `${card.name}.${property} = ${card[property]}`);
         }
@@ -37,7 +38,7 @@ test('every element has at least five creatures', () => {
 
 test('every creature and element has an image', () => {
     const images = [
-        ...bestiaryPack.map(card => path.join('img', 'criaturas', `${card.slug}.png`)),
+        ...everyone.flatMap(card => ['.', 'recortes'].map(folder => path.join('img', 'criaturas', folder, `${card.slug}.png`))),
         ...elementCircle.map(element => path.join('img', 'elementos', `${element.toLowerCase()}.png`)),
         path.join('img', 'emblema.png')
     ];

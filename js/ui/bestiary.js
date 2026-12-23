@@ -4,7 +4,8 @@ import { createImage, createPair, getElement } from './dom.js';
 import { playEffect } from './sound.js';
 import { setupSeals, showEarnedSeals, showSeal, turnSeal } from './seals.js';
 import { renderTypeIcons } from './table.js';
-import { bestiaryPack } from '../CardData.js';
+import { bestiaryPack, cardCatalog, visitors } from '../CardData.js';
+import { formatEventDates, getEventOf } from '../Events.js';
 import { PAGES_PER_WIN } from '../Collection.js';
 import { lore } from '../Lore.js';
 import { stats, statLabels, getStatValue } from '../Stat.js';
@@ -14,6 +15,8 @@ const dialog = getElement('bestiary');
 const page = getElement('bestiary-page');
 const news = getElement('bestiary-news');
 const indexButtons = new Map();
+// The pages of the book, in order. The visitors of the events have the last ones.
+const pageCards = [...bestiaryPack, ...visitors];
 // Pages opened by wins on this visit that the player hasn't looked at yet.
 const unread = new Set();
 let collection = null;
@@ -22,35 +25,40 @@ let isShowingSeals = false;
 
 const getCardImage = card => `img/criaturas/${card.slug}.png`;
 
+function createChapter(cards, ...heading) {
+    const chapter = document.createElement('section');
+    const title = document.createElement('h3');
+    const pages = document.createElement('div');
+    chapter.className = 'bestiary-chapter';
+    title.append(...heading);
+    pages.className = 'bestiary-thumbs';
+    pages.append(...cards.map(card => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.addEventListener('click', () => turnTo(card));
+        indexButtons.set(card.name, button);
+        return button;
+    }));
+    chapter.append(title, pages);
+    return chapter;
+}
+
 function createIndex() {
     getElement('bestiary-index').replaceChildren(...elementCircle.map(type => {
-        const chapter = document.createElement('section');
-        const title = document.createElement('h3');
-        const pages = document.createElement('div');
-        chapter.className = 'bestiary-chapter';
+        const chapter = createChapter(bestiaryPack.filter(card => card.type === type), createImage(`img/elementos/${type.toLowerCase()}.png`), type);
         chapter.dataset.type = type;
-        title.append(createImage(`img/elementos/${type.toLowerCase()}.png`), type);
-        pages.className = 'bestiary-thumbs';
-        bestiaryPack.filter(card => card.type === type).forEach(card => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.addEventListener('click', () => turnTo(card));
-            indexButtons.set(card.name, button);
-            pages.append(button);
-        });
-        chapter.append(title, pages);
         return chapter;
-    }));
+    }), createChapter(visitors, 'Visitas'));
 }
 
 function updateIndex() {
-    bestiaryPack.forEach(card => {
+    pageCards.forEach(card => {
         const button = indexButtons.get(card.name);
         const isOpen = collection.has(card.name);
         const isNew = unread.has(card.name);
         button.className = isOpen ? '' : 'sealed';
         button.classList.toggle('new', isNew);
-        button.setAttribute('aria-label', isOpen ? `${card.name}${isNew ? ', página nova' : ''}` : `Página lacrada de ${card.type}`);
+        button.setAttribute('aria-label', isOpen ? `${card.name}${isNew ? ', página nova' : ''}` : `Página lacrada de ${getEventOf(card.name)?.name ?? card.type}`);
         if (card === shownCard) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
         if (!button.firstChild || button.dataset.open !== String(isOpen)) {
@@ -65,6 +73,7 @@ function updateIndex() {
 
 function showPage(card) {
     const isOpen = collection.has(card.name);
+    const event = getEventOf(card.name);
     shownCard = card;
     unread.delete(card.name);
 
@@ -76,9 +85,10 @@ function showPage(card) {
     renderTypeIcons(getElement('bestiary-type-icons'), card);
     getElement('bestiary-lore').innerText = isOpen
         ? lore[card.name]
+        : event ? `Esta visita só vem no evento ${event.name}, de ${formatEventDates(event)}. Vença uma partida dele para abrir a página.`
         : 'O cata-vento guarda esta página. Vença uma partida para abrir as próximas.';
     getElement('bestiary-stats').hidden = !isOpen;
-    getElement('bestiary-prizes').hidden = isOpen;
+    getElement('bestiary-prizes').hidden = isOpen || !!event;
     if (isOpen) {
         getElement('bestiary-stats').replaceChildren(...stats.map(stat => createPair(statLabels[stat], getStatValue(card, stat))));
     }
@@ -90,7 +100,7 @@ function showPage(card) {
     page.scrollTop = 0;
     getElement('bestiary-book').scrollTop = 0;
 
-    const hasOtherOpenPage = bestiaryPack.some(other => other !== card && collection.has(other.name));
+    const hasOtherOpenPage = pageCards.some(other => other !== card && collection.has(other.name));
     getElement('bestiary-previous').disabled = !hasOtherOpenPage;
     getElement('bestiary-next').disabled = !hasOtherOpenPage;
     updateIndex();
@@ -103,10 +113,10 @@ function turnTo(card) {
 
 // Goes to the closest open page in a direction (1 or -1), around the book.
 function turnPage(direction) {
-    const count = bestiaryPack.length;
-    const start = bestiaryPack.indexOf(shownCard);
+    const count = pageCards.length;
+    const start = pageCards.indexOf(shownCard);
     for (let step = 1; step < count; step++) {
-        const card = bestiaryPack[(start + direction * step + count * step) % count];
+        const card = pageCards[(start + direction * step + count * step) % count];
         if (collection.has(card.name)) {
             turnTo(card);
             return;
@@ -139,7 +149,7 @@ function openSeals(achievement) {
 }
 
 function openBook(card) {
-    const findCard = matches => bestiaryPack.find(({ name }) => matches(name));
+    const findCard = matches => pageCards.find(({ name }) => matches(name));
     if (!dialog.open) {
         dialog.showModal();
         playEffect('openBook');
@@ -159,7 +169,7 @@ function updateMenuButton() {
 // Shows what the last game earned, pages and seals, before an element of the menu or of
 // the journey; none hides the notice.
 export function showBookNews({ pages: names = [], seals = [] }, place) {
-    const cards = names.map(name => bestiaryPack.find(card => card.name === name));
+    const cards = names.map(name => cardCatalog.get(name));
     names.forEach(name => unread.add(name));
     updateMenuButton();
 
@@ -168,7 +178,7 @@ export function showBookNews({ pages: names = [], seals = [] }, place) {
     news.hidden = !cards.length;
     // The seals have a sound of their own.
     if (cards.length && !seals.length) playEffect('newPages');
-    getElement('bestiary-news-title').innerText = collection.isComplete
+    getElement('bestiary-news-title').innerText = collection.isComplete && cards.some(card => bestiaryPack.includes(card))
         ? 'Você completou o Bestiário!'
         : cards.length === 1 ? 'Uma página nova no Bestiário' : `${cards.length} páginas novas no Bestiário`;
     getElement('bestiary-news-pages').replaceChildren(...cards.map(card => {

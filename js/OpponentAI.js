@@ -2,6 +2,8 @@ import { getHintByType } from './Type.js';
 import { getWindBonus, getWindOptions } from './Wind.js';
 import { getPlaceBonus } from './Places.js';
 import { getKeepsakeBonus, getKeepsakeHeirs, KEEPSAKE_BONUS } from './Keepsake.js';
+import { getPairedStat } from './Countdown.js';
+import { GIFT_BONUS, getGiftBonus, getGiftOptions } from './Gifts.js';
 import { canCallHelper, getHelperBonus } from './Helper.js';
 import { stats, calculateBattleValue, getOpponentStat, getStatValue } from './Stat.js';
 
@@ -60,13 +62,19 @@ function getLanternWorth(owner, player, ownCount, rivalCount, goal) {
 }
 
 // Functions that value a win for the player choosing and for its rival.
-function getWorths({ lanterns, player, goal }) {
+// With fireworks, a win also gives the paired lantern.
+function getWorths({ lanterns, player, goal, fireworks = false }) {
     const rival = player === 'you' ? 'opponent' : 'you';
     const count = owner => Object.values(lanterns).filter(other => other === owner).length;
     const [own, others] = [count(player), count(rival)];
+    const getWorth = (stat, side, sideCount, otherCount) => {
+        const won = fireworks ? [stat, getPairedStat(stat)] : [stat];
+        const isLastPair = won.length === 2 && sideCount === goal - 2 && won.every(other => lanterns[other] !== side);
+        return won.reduce((sum, other) => sum + getLanternWorth(lanterns[other], side, sideCount, otherCount, goal), isLastPair ? 1 : 0);
+    };
     return {
-        own: stat => getLanternWorth(lanterns[stat], player, own, others, goal),
-        rival: stat => getLanternWorth(lanterns[stat], rival, others, own, goal)
+        own: stat => getWorth(stat, player, own, others),
+        rival: stat => getWorth(stat, rival, others, own)
     };
 }
 
@@ -76,8 +84,8 @@ const plansAhead = ({ difficulty, random = Math.random }) =>
 // The number a creature shows in the hand, with its keepsake.
 const getShownValue = (card, stat, { keepsakes }) => getStatValue(card, stat) + getKeepsakeBonus(card, stat, keepsakes);
 
-// What the wind and the place do to a card's element.
-const getElementBonus = (card, { wind, place }) => getWindBonus(card, wind) + getPlaceBonus(card, place);
+// What the wind and the place do to a card's element, and what a gift got.
+const getElementBonus = (card, { wind, place, gifts }) => getWindBonus(card, wind) + getPlaceBonus(card, place) + getGiftBonus(card, gifts);
 
 const getBonus = (card, stat, helper, view) =>
     getElementBonus(card, view) + getKeepsakeBonus(card, stat, view.keepsakes) + getHelperBonus(helper, stat);
@@ -160,4 +168,16 @@ export function chooseKeepsakeHeir(view, stat) {
 
     return pickBest(heirs, card => average(hiddenCards, other =>
         getDuelScore(card, stat, other, defenseBonuses, { attack: KEEPSAKE_BONUS })) - getPower(card, view) * 0.3);
+}
+
+// The creature to give to the rival. A planner parts with the one it will miss the
+// least and that does the least for the rival, already with the bonus of a gift.
+export function chooseGift(view) {
+    const { hand, gifts, hiddenCards, defenseBonuses, random = Math.random } = view;
+    const options = getGiftOptions(hand, gifts);
+    if (!plansAhead(view)) return options[Math.floor(random() * options.length)];
+
+    const getPowerAsGift = card => Math.max(...stats.map(stat => average(hiddenCards, other =>
+        getDuelScore(card, stat, other, defenseBonuses, { attack: GIFT_BONUS }))));
+    return pickBest(options, card => -getPower(card, view) - getPowerAsGift(card));
 }

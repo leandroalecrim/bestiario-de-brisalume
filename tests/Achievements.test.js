@@ -150,8 +150,8 @@ test('the history of a real game matches its lanterns and survives a save', () =
             if (game.pendingKeepsake) game.giveKeepsake(game.hands[game.pendingKeepsake.player].find(card => !game.keepsakes[card.name]));
             game = Game.fromSavedGame(JSON.parse(JSON.stringify(game.toSavedGame())));
             game.declareAttack(game.hands[game.attacker][0], 'Health');
-            const { winner, lantern, stolen, boosts } = game.answerAttack(game.hands[getRival(game.attacker)][0]);
-            assert.deepEqual(game.history.at(-1), { winner, lantern, stolen, boosts });
+            const { winner, lantern, stolen, second, boosts } = game.answerAttack(game.hands[getRival(game.attacker)][0]);
+            assert.deepEqual(game.history.at(-1), { winner, lantern, stolen, second, boosts });
         }
         assert.equal(game.history.length, game.duels);
         ['you', 'opponent'].forEach(player => {
@@ -159,6 +159,16 @@ test('the history of a real game matches its lanterns and survives a save', () =
             assert.equal(game.countLanterns(player), balance);
         });
     }
+});
+
+test('the second lantern of the fireworks counts as any other', () => {
+    const light = (winner, stolen = false) => ({ winner, lantern: null, stolen: false, second: { lantern: 'Will', stolen }, boosts: [] });
+    const award = history => create().award({ game: { outcome: 'win', mode: 'countdown', difficulty: 'normal', history } }).map(({ id }) => id);
+    assert.ok(award([light('you')]).includes('so-a-minha-janela'));
+    assert.ok(!award([light('opponent')]).includes('so-a-minha-janela'));
+    assert.ok(award([light('opponent')]).includes('nem-um-sopro'));
+    assert.ok(!award([light('opponent', true)]).includes('nem-um-sopro'));
+    assert.ok(award([light('you', true), light('you', true), light('you', true)]).includes('mao-leve'));
 });
 
 test('a save without a history is valid, and one with a wrong history is not', () => {
