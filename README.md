@@ -6,8 +6,8 @@ Jogo de cartas com criaturas de fantasia geradas por IA. Vença duelos com 38 cr
 
 ## Instalar
 
-- **Android e computador (Chrome ou Edge):** toque em Instalar, no menu do jogo. Se o botão não aparecer, procure Instalar aplicativo ou Adicionar à tela inicial no menu do navegador.
-- **iPhone e iPad:** no Safari, toque em Compartilhar e em Adicionar à Tela de Início. O aplicativo não enxerga o que foi salvo no Safari, então o botão Instalar copia o progresso, e Trazer progresso, no aplicativo, cola.
+- **Android e computador (Chrome ou Edge):** abra a Ajuda, no menu do jogo, e toque em Instalar. Se o botão não aparecer, procure Instalar aplicativo ou Adicionar à tela inicial no menu do navegador.
+- **iPhone e iPad:** no Safari, toque em Compartilhar e em Adicionar à Tela de Início. O aplicativo não enxerga o que foi salvo no Safari, então o botão Instalar, também na Ajuda, copia o progresso, e Trazer progresso, no aplicativo, cola.
 
 As versões novas chegam sozinhas quando há internet.
 
