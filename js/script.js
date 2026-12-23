@@ -9,6 +9,7 @@ import { cardCatalog } from './CardData.js';
 import { Collection } from './Collection.js';
 import { Deck } from './Deck.js';
 import { Journey, getChosenCards, getStop, getStopCard, journeyStops } from './Journey.js';
+import { TutorialGame } from './Tutorial.js';
 import * as SavedGameStore from './SavedGameStore.js';
 import { elements, getElement, hideElements, showElement } from './ui/dom.js';
 import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult } from './ui/log.js';
@@ -26,6 +27,7 @@ import { setupJourney, showJourney, updateJourneyButton, updateJourneyRules } fr
 import { getOpponentName, setOpponentName } from './ui/opponent.js';
 import { setupTypeChart } from './ui/typeChart.js';
 import { setupTypeTip } from './ui/typeTip.js';
+import { clearGuideFocus, openGuideDialog, setGuideVisible, setupGuide, showGuide } from './ui/tutorial.js';
 import { setupLayout } from './ui/layout.js';
 import { setupSound, playEffect, playSong } from './ui/sound.js';
 import { getJourneyCast, pickCast } from './cutscene/cast.js';
@@ -44,7 +46,10 @@ const COLLECTION_KEY = 'bestiario-de-brisalume:colecao:v1';
 const DECK_KEY = 'bestiario-de-brisalume:baralho:v1';
 const JOURNEY_KEY = 'bestiario-de-brisalume:jornada:v1';
 const ACHIEVEMENTS_KEY = 'bestiario-de-brisalume:conquistas:v1';
+const TUTORIAL_KEY = 'bestiario-de-brisalume:tutorial:v1';
 
+// Checked before anything is saved: who already played isn't invited to the tutorial.
+const isFirstVisit = !hasSavedData();
 const collection = new Collection(localStorage, COLLECTION_KEY);
 const deck = new Deck(localStorage, DECK_KEY, collection);
 const journey = new Journey(localStorage, JOURNEY_KEY);
@@ -63,8 +68,20 @@ let helper = null;
 let choosingHelper = false;
 // What the last game earned: { pages, seals }.
 let bookNews = {};
+// In the tutorial, what the guide still has to say before the duel.
+let guideSteps = [];
 let gameTimeoutGeneration = 0;
 const pendingGameTimeouts = new Set();
+
+function hasSavedData() {
+    try {
+        return Object.keys(localStorage).some(key => key.startsWith('bestiario-de-brisalume:'));
+    } catch {
+        return false;
+    }
+}
+
+const isTutorial = () => game instanceof TutorialGame;
 
 function cancelPendingGameTimeouts() {
     gameTimeoutGeneration += 1;
@@ -91,7 +108,9 @@ function updateResumeOption() {
     setResumeVisible(!!readSavedGame());
 }
 
+// The tutorial isn't saved, so it never replaces a game left in the middle.
 function saveGame() {
+    if (isTutorial()) return;
     SavedGameStore.write(localStorage, SAVED_GAME_KEY, { ...game.toSavedGame(), stop: stop?.id ?? null, ownCards });
 }
 
@@ -122,6 +141,7 @@ function resumeSavedGame() {
 function openTable() {
     hideElements('.menu', '.journey', 'header');
     showElement('table');
+    setGuideVisible(isTutorial());
     setOpponentName(stop?.nickname);
     playSong('match');
 }
@@ -133,12 +153,96 @@ function startGame(journeyStop = null) {
     clearSavedGame();
     cancelPendingGameTimeouts();
     playEffect('openPack');
-    openTable();
     game = new Game(stop ?? { mode: getGameMode(), difficulty: getOpponentDifficulty() });
+    openTable();
     const chosen = stop ? getChosenCards(stop, deck.cardsToDeal) : { you: deck.cardsToDeal };
     ownCards = deck.cardsToDeal.filter(card => chosen.you.includes(card)).map(card => card.name);
     game.deal(chosen);
     mountDuel();
+}
+
+// Tutorial
+const isValidTutorial = saved => saved?.version === 1 && typeof saved.done === 'boolean';
+
+const isTutorialDone = () => !!SavedGameStore.read(localStorage, TUTORIAL_KEY, isValidTutorial)?.done;
+
+function saveTutorial(done) {
+    SavedGameStore.write(localStorage, TUTORIAL_KEY, { version: 1, done: done || isTutorialDone() });
+}
+
+function startTutorial() {
+    saveTutorial(false);
+    cancelPendingGameTimeouts();
+    playEffect('openPack');
+    stop = null;
+    ownCards = [];
+    game = new TutorialGame();
+    game.deal();
+    openTable();
+    mountDuel();
+}
+
+function leaveTutorial() {
+    cancelPendingGameTimeouts();
+    hideElements('.table');
+    showElement('header');
+    playSong('menu');
+    openMenu();
+    getElement('open-tutorial').focus({ preventScroll: true });
+}
+
+// What the guide says before the duel, one step at a time.
+function showGuideStep() {
+    const step = guideSteps.shift();
+    if (!step) {
+        hideContinueButton();
+        startAttack();
+        return;
+    }
+    updateTurnMessage('lesson');
+    renderHand(game);
+    showGuide(step.text, step.focus);
+    showContinueButton('Entendi');
+}
+
+// Returns whether the guide stopped a choice that would spoil the lesson.
+function isStoppedByGuide(card, stat) {
+    const correction = isTutorial() && game.getCorrection(card, stat);
+    if (!correction) return false;
+    playEffect('sealedPage');
+    showGuide(correction, game.prompt.focus);
+    return true;
+}
+
+function inviteToTutorial() {
+    openGuideDialog({
+        title: 'Primeira vez em Brisalume?',
+        text: 'Eu sou a Gosma Enxerida e adoro espiar as cartas dos outros. Quer aprender jogando? A partida guiada é curta, e dá para repetir quando quiser.',
+        actions: [
+            { label: 'Jogar a partida guiada', onClick: startTutorial },
+            { label: 'Já sei jogar', onClick: () => saveTutorial(false) }
+        ],
+        dismiss: () => saveTutorial(false)
+    });
+}
+
+function endTutorial(pages) {
+    const repeat = { label: 'Repetir a partida guiada', onClick: startTutorial };
+    const toMenu = { label: 'Ir para o menu', onClick: () => {} };
+    if (game.outcome !== 'win') {
+        openGuideDialog({
+            title: 'Foi por pouco!',
+            text: 'Você já conhece as regras, só faltou um lampião. Quer tentar de novo?',
+            actions: [repeat, toMenu]
+        });
+        return;
+    }
+    const prize = pages.length ? ' A vitória abriu as primeiras páginas do seu Bestiário.' : '';
+    openGuideDialog({
+        title: 'Você aprendeu a jogar!',
+        text: `Agora a vila é toda sua.${prize} Na Jornada, seis rivais esperam por você. No menu, há outros modos, o baralho e as conquistas.`,
+        actions: [{ label: 'Ir para a Jornada', onClick: openJourney }, repeat, toMenu]
+    });
 }
 
 // Shows the start of a duel, or the middle of it in a saved game.
@@ -156,7 +260,9 @@ function mountDuel() {
     playEffect('dealCards');
     saveGame();
     if (awaitYourChoice()) return;
-    startAttack(...settleOpponentChoices());
+    guideSteps = isTutorial() ? [...game.steps] : [];
+    if (guideSteps.length) showGuideStep();
+    else startAttack(...settleOpponentChoices());
 }
 
 // What you choose after losing a duel: the wind, then the keepsake, when the mode
@@ -238,6 +344,7 @@ function openTurn(onChoose, ...notes) {
     helper = null;
     choosingHelper = false;
     renderTurn();
+    if (isTutorial()) showGuide(game.prompt.text, game.prompt.focus);
 }
 
 function renderTurn() {
@@ -284,7 +391,8 @@ function startAttack(...notes) {
 }
 
 function attack(card, stat) {
-    if (game.attack) return;
+    if (game.attack || isStoppedByGuide(card, stat)) return;
+    clearGuideFocus();
     game.declareAttack(card, stat, helper);
     saveGame();
     playEffect('choose');
@@ -330,7 +438,8 @@ function showOpponentAttack() {
 }
 
 function answer(card) {
-    if (answering) return;
+    if (answering || isStoppedByGuide(card, getOpponentStat(game.attack.stat))) return;
+    clearGuideFocus();
     answering = true;
     playEffect('choose');
     showHelperButton(null);
@@ -352,13 +461,20 @@ function settleDuel(answerCard, answerHelper) {
         updateWind(game);
         updateTurnMessage(DUEL_MESSAGES[winner] ?? 'tied');
         playEffect(DUEL_EFFECTS[winner] ?? 'roundTied');
+        if (isTutorial()) showGuide(game.getComment(lastDuel));
         if (lantern) scheduleGameTimeout(() => playEffect(LANTERN_EFFECTS[winner]), LANTERN_SOUND_DELAY);
         finishDuel();
     });
 }
 
 function finishDuel() {
-    if (game.isOver) {
+    if (game.isOver && isTutorial()) {
+        // Only the first win gives pages, so repeating isn't a way to collect them.
+        const isFirstWin = game.outcome === 'win' && !isTutorialDone();
+        bookNews = { pages: isFirstWin ? collection.openPagesFor(game) : [] };
+        if (isFirstWin) saveTutorial(true);
+        preloadCutscene(getCast());
+    } else if (game.isOver) {
         clearSavedGame();
         // Saved now, so leaving before the cutscene doesn't lose the prize.
         const pages = collection.openPagesFor(game, stop?.rival);
@@ -368,8 +484,7 @@ function finishDuel() {
     } else {
         saveGame();
     }
-    showContinueButton(game);
-    elements.continueButton.focus({ preventScroll: true });
+    showContinueButton(game.isOver ? 'Ver o final' : 'Continuar');
 }
 
 // The last win of the journey has a cutscene of its own.
@@ -379,7 +494,8 @@ function getCast() {
 }
 
 function continueGame() {
-    if (game.isOver) handleGameOver();
+    if (elements.turnMessage.dataset.state === 'lesson') showGuideStep();
+    else if (game.isOver) handleGameOver();
     else mountDuel();
 }
 
@@ -400,6 +516,7 @@ async function handleGameOver() {
         openMenu();
         showGameResult(game.outcome);
         showBookNews(bookNews, elements.resumeButton);
+        if (isTutorial()) endTutorial(bookNews.pages);
     }
     bookNews = {};
 }
@@ -433,9 +550,11 @@ showBookNews({ seals: achievements.award() }, elements.resumeButton);
 setupDeck(deck, updateJourneyRules);
 setupJourney(journey, deck, { onPlay: startGame, onLeave: openMenu });
 getElement('open-journey').addEventListener('click', openJourney);
+setupGuide({ onStart: startTutorial, onLeave: leaveTutorial });
 updateResumeOption();
 setupSound();
 playSong('menu');
 setupTypeChart();
 setupTypeTip();
 setupLayout();
+if (isFirstVisit) inviteToTutorial();

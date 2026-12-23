@@ -126,6 +126,13 @@
         </div>
     </dialog>
 
+    <dialog id="guide-dialog" class="guide-dialog" aria-labelledby="guide-dialog-title" aria-describedby="guide-dialog-text">
+        <img class="guide-art" src="img/emblema.png" alt="">
+        <h2 id="guide-dialog-title"></h2>
+        <p id="guide-dialog-text"></p>
+        <div id="guide-dialog-actions" class="guide-dialog-actions"></div>
+    </dialog>
+
     <div class="app-shell">
         <header id="header" class="header">
             <h1 class="logo"><span class="logo-kicker">Bestiário de</span> <span class="logo-title">Brisalume</span></h1>
@@ -142,6 +149,7 @@
                     <span class="wind-vane"></span>
                     <span id="wind-name" class="wind-name"></span>
                 </div>
+                <button id="guide-leave" class="guide-leave" type="button" aria-label="Sair da partida guiada" hidden>Sair</button>
                 <span id="turn-message" class="badge" role="status" aria-live="polite"></span>
                 <button class="sound-toggle" type="button">
                     <svg viewBox="0 0 14 10" aria-hidden="true">
@@ -150,7 +158,12 @@
                 </button>
             </div>
 
-            <div class="lantern-panel">
+            <div id="guide" class="guide" hidden>
+                <img class="guide-art" src="img/emblema.png" alt="">
+                <p id="guide-text" role="status" aria-live="polite"></p>
+            </div>
+
+            <div id="lantern-panel" class="lantern-panel">
                 <p class="lantern-count" data-owner="you"><span>Você</span> <strong id="your-lanterns"></strong></p>
                 <ul id="lanterns" class="lanterns" aria-label="Lampiões"></ul>
                 <p class="lantern-count" data-owner="opponent"><span id="opponent-name">Oponente</span> <strong id="opponent-lanterns"></strong></p>
@@ -242,6 +255,7 @@
                 <details>
                     <summary>Como jogar</summary>
                     <div class="rules">
+                        <p>Para aprender jogando, abra a Partida guiada no menu. Pode repetir quantas vezes quiser.</p>
                         <p>Cada atributo é um lampião da vila. Acenda 4 dos 6 antes do oponente para vencer.</p>
                         <ol>
                             <li>Cada jogador tem 12 cartas e segura 3 na mão. Depois de cada duelo, uma nova toma o lugar da que saiu.</li>
@@ -271,6 +285,7 @@
                         <dl id="type-chart"></dl>
                     </div>
                 </details>
+                <button id="open-tutorial" class="open-tutorial" type="button">Partida guiada</button>
             </div>
         </main>
 

@@ -45,13 +45,15 @@ export function hideContinueButton() {
     elements.continueButton.hidden = true;
 }
 
-export function showContinueButton(game) {
+export function showContinueButton(label) {
     elements.continueButton.hidden = false;
-    elements.continueButton.innerText = game.isOver ? 'Ver o final' : 'Continuar';
+    elements.continueButton.innerText = label;
+    elements.continueButton.focus({ preventScroll: true });
 }
 
 export function updateTurnMessage(state) {
     const messages = {
+        lesson: 'Partida guiada',
         attack: 'Sua vez de atacar',
         answer: 'Sua vez de responder',
         wind: 'Escolha o vento',
@@ -203,6 +205,7 @@ function createStatButton(card, stat, { owner, bonus, onChoose }) {
     if (bonus) value.append(createElement('small', 'stat-bonus', `+${bonus}`));
     if (owner) mark.dataset.owner = owner;
     button.type = 'button';
+    button.dataset.stat = stat;
     button.disabled = !onChoose;
     button.setAttribute('aria-label', `${card.name}, ${statLabels[stat]} ${getStatValue(card, stat)}${bonus ? ` mais ${bonus}` : ''}${owner ? `, lampião ${owner === 'you' ? 'seu' : `do ${getOpponentName()}`}` : ''}`);
     button.append(createElement('span', 'stat-name', statLabels[stat]), mark, value);
