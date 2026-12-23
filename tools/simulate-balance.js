@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 // Balance report for the rules: how often each stat and each creature win, how
 // the opponent levels compare and how long games last.
-// Usage: node tools/simulate-balance.js [games-per-matchup]
+// Usage: node tools/simulate-balance.js [games-per-matchup] [mode]
 import { bestiaryPack } from '../js/CardData.js';
 import { stats, calculateDefenseBonuses } from '../js/Stat.js';
-import { opponentDifficulties, getDuelScore, chooseAttack, chooseAnswer } from '../js/OpponentAI.js';
+import { opponentDifficulties, getDuelScore, chooseAttack, chooseAnswer, chooseWind } from '../js/OpponentAI.js';
 import { Game, LANTERN_GOAL, getRival, players } from '../js/GameEngine.js';
 import { elementCircle } from '../js/Type.js';
+import { DEFAULT_GAME_MODE, gameModes, isGameMode } from '../js/Modes.js';
 const GAMES = Number(process.argv[2]) || 1000;
+const mode = process.argv[3] ?? DEFAULT_GAME_MODE;
+if (!isGameMode(mode)) throw new Error(`Unknown mode. Use one of: ${gameModes.map(({ id }) => id).join(', ')}`);
 
 const percent = (part, total) => Math.round(100 * part / total);
 const bonuses = calculateDefenseBonuses(bestiaryPack);
@@ -15,7 +18,7 @@ const bonuses = calculateDefenseBonuses(bestiaryPack);
 // What a player knows, as Game shows it to the opponent.
 function getView(game, player, difficulty) {
     return {
-        hand: game.hands[player], player, goal: LANTERN_GOAL, difficulty, pack: game.pack, defenseBonuses: bonuses,
+        hand: game.hands[player], player, goal: LANTERN_GOAL, difficulty, pack: game.pack, defenseBonuses: bonuses, wind: game.wind,
         lanterns: Object.fromEntries(stats.map(stat => [stat, game.lanterns[stat]?.owner ?? null])),
         hiddenCards: game.pack.filter(card => !game.played.includes(card) && !game.hands[player].includes(card))
     };
@@ -23,9 +26,11 @@ function getView(game, player, difficulty) {
 
 // Plays a whole game with a level for each player, through the page's engine.
 function playGame(levels, onDuel = () => {}) {
-    const game = new Game();
+    const game = new Game({ mode });
     game.deal();
     while (!game.isOver) {
+        const { windTurner } = game;
+        if (windTurner) game.turnWind(chooseWind(getView(game, windTurner, levels[windTurner])));
         const { attacker } = game;
         const defender = getRival(attacker);
         const { card, stat } = chooseAttack(getView(game, attacker, levels[attacker]));
@@ -36,7 +41,7 @@ function playGame(levels, onDuel = () => {}) {
     return game;
 }
 
-console.log(`${bestiaryPack.length} cards · defense bonus ${JSON.stringify(bonuses)}`);
+console.log(`${mode} · ${bestiaryPack.length} cards · defense bonus ${JSON.stringify(bonuses)}`);
 console.log('Attacker win rate by stat, over every pair of cards (%):', stats.map(stat => {
     let score = 0;
     for (const a of bestiaryPack) for (const b of bestiaryPack) if (a !== b) score += getDuelScore(a, stat, b, bonuses);

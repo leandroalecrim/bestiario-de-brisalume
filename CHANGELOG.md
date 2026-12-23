@@ -1,5 +1,10 @@
 # Versões
 
+## Próxima versão
+
+- Modo Vento na vila, escolhido no menu: o cata-vento aponta para um elemento, e as criaturas dele somam 20 ao valor final. Quem perde o duelo deixa o vento onde está ou gira uma casa no círculo dos elementos. O modo Clássico continua igual.
+- No Vento na vila, o oponente Difícil usa o vento, o Normal usa metade das vezes e o Fácil gira ao acaso.
+
 ## 1.1.0
 
 - As 32 criaturas ganharam artes novas, em pixel art de 128×96 com muito mais cores, luz e um cenário para cada uma.

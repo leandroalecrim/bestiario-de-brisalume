@@ -35,7 +35,9 @@ export function showAnnouncedStats(usedStats) {
     players.forEach(player => showScore(player, usedStats[player]));
 }
 
-function getLanternMessage({ winner, stats, lantern, stolen }) {
+// newWind: where the wind went by itself on a tie, in the mode that has wind.
+function getLanternMessage({ winner, stats, lantern, stolen }, newWind) {
+    if (!winner && newWind) return `Empate: nenhum lampião se acende, e o vento anda para ${newWind}.`;
     if (!winner) return 'Empate: nenhum lampião se acende, e o ataque muda de lado.';
     const name = statLabels[stats[winner]];
     if (!lantern) return `O lampião de ${name} já era ${winner === 'you' ? 'seu' : 'do oponente'}.`;
@@ -43,20 +45,26 @@ function getLanternMessage({ winner, stats, lantern, stolen }) {
     return `${subject} ${stolen ? 'tomou' : 'acendeu'} o lampião de ${name}.`;
 }
 
-export function showDuelResult(result) {
+export function showDuelResult(result, newWind) {
     elements.gameLog.replaceChildren();
     elements.roundScore.dataset.winner = result.winner;
     players.forEach(player => showScore(player, result.stats[player], result.battles[player].value));
-    addLog(getLanternMessage(result));
+    addLog(getLanternMessage(result, newWind));
 
-    // explain every multiplier that changed a value
+    // explain every multiplier and gust of wind that changed a value
+    const gusts = [];
     players.forEach(player => {
-        const { source, multiplier, baseValue } = result.battles[player];
-        const change = `${statLabels[result.stats[player]]} ${baseValue}\u00a0×\u00a0${formatMultiplier(multiplier)}`;
+        const { source, multiplier, baseValue, windBonus } = result.battles[player];
+        const value = `${statLabels[result.stats[player]]} ${baseValue}`;
+        const gust = windBonus ? ` +\u00a0${windBonus}` : '';
+        const change = `${value}\u00a0×\u00a0${formatMultiplier(multiplier)}${gust && `${gust} do vento`}`;
         if (source === 'type') {
             addLog(`${formatTypes(result.cards[player].types)} contra ${formatTypes(result.cards[getRival(player)].types)}: ${change}`);
         } else if (source === 'defense') {
             addLog(`Equilíbrio do pacote: ${change}`);
+        } else if (gust) {
+            gusts.push(value + gust);
         }
     });
+    if (gusts.length) addLog(`Vento: ${gusts.join(' e ')}`);
 }

@@ -2,15 +2,19 @@
 // saved game. The rules are in GameEngine.js and the drawing in js/ui/.
 import { Game, isValidSavedGame } from './GameEngine.js';
 import { getOpponentStat, statLabels } from './Stat.js';
+import { WIND_BONUS } from './Wind.js';
 import { Collection } from './Collection.js';
 import * as SavedGameStore from './SavedGameStore.js';
 import { elements, getElement, hideElements, showElement } from './ui/dom.js';
 import { addLog, resetLog, showAnnouncedStats, showDuelResult } from './ui/log.js';
 import {
-    hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, showDuelCard, showHiddenCard,
+    hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, updateWind, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard,
     clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, emptyHandPlace
 } from './ui/table.js';
-import { getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker, setResumeVisible, showGameResult } from './ui/menu.js';
+import {
+    getGameMode, setGameMode, setupModePicker, getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker,
+    setResumeVisible, showGameResult
+} from './ui/menu.js';
 import { setupBestiary, showOpenedPages } from './ui/bestiary.js';
 import { setupTypeChart } from './ui/typeChart.js';
 import { setupLayout } from './ui/layout.js';
@@ -81,6 +85,7 @@ function resumeSavedGame() {
     cancelPendingGameTimeouts();
     game = Game.fromSavedGame(savedGame);
     setOpponentDifficulty(game.difficulty);
+    setGameMode(game.mode);
     openTable();
     mountDuel();
 }
@@ -97,7 +102,7 @@ function startGame() {
     cancelPendingGameTimeouts();
     playEffect('openPack');
     openTable();
-    game = new Game({ difficulty: getOpponentDifficulty() });
+    game = new Game({ mode: getGameMode(), difficulty: getOpponentDifficulty() });
     game.deal();
     mountDuel();
 }
@@ -107,12 +112,50 @@ function mountDuel() {
     cancelPendingGameTimeouts();
     answering = false;
     hideContinueButton();
+    hideWindOptions();
     resetLog();
     clearDuelCards();
     updateLanterns(game);
+    updateWind(game);
     playEffect('dealCards');
     saveGame();
+    if (game.windTurner === 'you') return awaitWindChoice();
 
+    const windMessage = game.windTurner ? turnOpponentWind()
+        : game.wind && `Vento em ${game.wind}: esse elemento soma ${WIND_BONUS}.`;
+    startAttack();
+    if (windMessage) addLog(windMessage);
+}
+
+// The loser of the last duel chooses where the wind goes before the next one.
+function awaitWindChoice() {
+    updateTurnMessage('wind');
+    addLog(`Você perdeu, então escolhe para onde vai o vento. O elemento dele soma ${WIND_BONUS}.`);
+    renderHand(game);
+    showWindOptions(game.wind, element => {
+        turnWind(element);
+        hideWindOptions();
+        resetLog();
+        startAttack();
+    });
+}
+
+// Returns what the opponent did, for the notes.
+function turnOpponentWind() {
+    const previous = game.wind;
+    turnWind(game.pickOpponentWind());
+    return game.wind === previous ? `O oponente deixou o vento em ${game.wind}.`
+        : `O oponente girou o vento para ${game.wind}.`;
+}
+
+function turnWind(element) {
+    game.turnWind(element);
+    playEffect('turnWind');
+    updateWind(game);
+    saveGame();
+}
+
+function startAttack() {
     if (game.attacker === 'you') {
         if (game.attack) return awaitOpponentAnswer();
         updateTurnMessage('attack');
@@ -185,9 +228,10 @@ function settleDuel(answerCard) {
     revealOpponentCard(opponentCard, scheduleGameTimeout, () => {
         lastDuel = game.answerAttack(answerCard);
         const { winner, lantern } = lastDuel;
-        showDuelResult(lastDuel);
+        showDuelResult(lastDuel, game.wind);
         markDuelWinner(winner);
         updateLanterns(game, lantern);
+        updateWind(game);
         updateTurnMessage(DUEL_MESSAGES[winner] ?? 'tied');
         playEffect(DUEL_EFFECTS[winner] ?? 'roundTied');
         if (lantern) scheduleGameTimeout(() => playEffect(LANTERN_EFFECTS[winner]), LANTERN_SOUND_DELAY);
@@ -233,6 +277,7 @@ getElement('next-turn').addEventListener('click', continueGame);
 elements.resumeButton.addEventListener('click', resumeSavedGame);
 
 SavedGameStore.remove(localStorage, OLD_SAVED_GAME_KEY);
+setupModePicker();
 setupDifficultyPicker();
 setupBestiary(collection);
 updateResumeOption();

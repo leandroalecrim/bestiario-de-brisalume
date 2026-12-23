@@ -1,4 +1,5 @@
 import { calculateTypeMultiplier } from './Type.js';
+import { getWindBonus } from './Wind.js';
 
 const statProperties = {
     Health: 'health',
@@ -82,7 +83,8 @@ export function applyMultiplier(value, multiplier) {
 // - Strength and Magic always get the element multiplier.
 // - Health and Agility get it only when the card's owner chose the stat.
 // - Armor and Will get the pack's defense bonus.
-export function calculateBattleValue(card, stat, opponentCard, isChooser, defenseBonuses = {}) {
+// - The wind, in the mode that has one, is added after the multiplier.
+export function calculateBattleValue(card, stat, opponentCard, isChooser, defenseBonuses = {}, wind = null) {
     const baseValue = getStatValue(card, stat);
     let multiplier = 1;
     let source = null;
@@ -95,11 +97,13 @@ export function calculateBattleValue(card, stat, opponentCard, isChooser, defens
         source = 'defense';
     }
 
+    const windBonus = getWindBonus(card, wind);
     return {
         baseValue,
         multiplier,
         source: multiplier === 1 ? null : source,
-        value: applyMultiplier(baseValue, multiplier)
+        windBonus,
+        value: applyMultiplier(baseValue, multiplier) + windBonus
     };
 }
 

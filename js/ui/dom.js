@@ -18,7 +18,9 @@ export const elements = {
     cardsLeft: getElement('cards-left'),
     continueButton: getElement('next-turn'),
     resumeButton: getElement('resume-game'),
-    turnMessage: getElement('turn-message')
+    turnMessage: getElement('turn-message'),
+    wind: getElement('wind'),
+    windOptions: getElement('wind-options')
 };
 
 // Display Handling
