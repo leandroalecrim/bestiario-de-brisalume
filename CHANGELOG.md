@@ -1,5 +1,9 @@
 # Versões
 
+## Próxima versão
+
+- Partida guiada: a Gosma Enxerida ensina as regras em uma partida de verdade. Os quatro primeiros duelos mostram os lampiões, os elementos, a dica da carta fechada e como tomar um lampião. O resto é livre, contra o oponente Fácil. O jogo convida quem abre pela primeira vez, e o botão Partida guiada, no menu, repete quando quiser. Dá para sair a qualquer momento, e uma partida salva continua guardada. Só a primeira vitória abre páginas do Bestiário.
+
 ## 1.2.0
 
 - Conquistas: 18 metas de duelos, modos, Jornada, coleção e baralho, cada uma com um selo de cera em pixel art e uma frase, em uma aba nova do Bestiário. Os selos novos aparecem no fim da partida. O que já foi feito na Jornada e na coleção também conta.
