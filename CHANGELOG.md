@@ -2,7 +2,7 @@
 
 ## Próxima versão
 
-- Tela inicial mais enxuta: o pacote Jogar mostra o modo e o oponente escolhidos e começa a partida com um toque. Ao lado ou abaixo dele ficam o evento da vila, a Jornada e o Desafio do dia, e depois o Baralho, o Bestiário e a Ajuda.
+- Tela inicial mais enxuta: o pacote Jogar, no centro e em destaque, mostra o modo e o oponente escolhidos e começa a partida com um toque. Abaixo dele ficam o evento da vila, a Jornada e o Desafio do dia, e depois o Baralho, o Bestiário e a Ajuda.
 - O modo e o oponente são escolhidos em uma tela própria, com a explicação de cada um. As escolhas salvas continuam.
 - A Ajuda reúne a Partida guiada, as regras divididas por assunto, os elementos e o botão Instalar.
 - Jornada, capítulo 2: As placas. Depois da festa, alguém trocou as placas da vila, e seis rivais novos foram parar nos lugares errados. O capítulo abre para quem termina o primeiro, e o progresso de antes continua. O mapa agora é de dia, e cada vitória põe uma placa no lugar.
