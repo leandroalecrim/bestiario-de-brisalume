@@ -8,6 +8,7 @@
 - O jogo pode ser instalado como aplicativo, abre pela tela inicial e funciona sem internet. O botão Instalar aparece no menu quando o navegador permite.
 - As versões novas entram sozinhas quando o jogo abre. Se uma chegar com o jogo aberto, um botão no menu troca de versão. A coleção e a partida salva continuam.
 - No iPhone e no iPad, o aplicativo não enxerga o que foi salvo no Safari. O progresso pode ser copiado de lá e trazido para o aplicativo.
+- No celular em pé, as cartas da mão ficam deitadas, uma por linha, com a arte maior à esquerda e os seis atributos em duas fileiras. O bônus do vento ou do lugar aparece sobre a arte.
 
 ## 1.3.0
 
