@@ -46,32 +46,32 @@ export function calculateTypeMultiplier(offensiveTypes, defensiveTypes) {
 }
 
 
-// What an element does to each one it beats: the verb of "Fogo derrete Gelo" and
-// the reason, for the help.
+// What an element does to each one it beats: the whole sentence, because some languages
+// need articles in it, the verb alone, for the tip, and the reason, for the help.
 export const typeActions = {
     Fogo: {
-        Gelo: { verb: t('derrete'), reason: t('O calor transforma o gelo em água.') },
-        Mata: { verb: t('queima'), reason: t('As folhas pegam fogo bem rápido.') }
+        Gelo: { text: t('Fogo derrete Gelo'), verb: t('derrete'), reason: t('O calor transforma o gelo em água.') },
+        Mata: { text: t('Fogo queima Mata'), verb: t('queima'), reason: t('As folhas pegam fogo bem rápido.') }
     },
     Gelo: {
-        Mata: { verb: t('congela'), reason: t('As plantas não aguentam tanto frio.') },
-        Pedra: { verb: t('racha'), reason: t('A água congela nas frestas e abre a pedra.') }
+        Mata: { text: t('Gelo congela Mata'), verb: t('congela'), reason: t('As plantas não aguentam tanto frio.') },
+        Pedra: { text: t('Gelo racha Pedra'), verb: t('racha'), reason: t('A água congela nas frestas e abre a pedra.') }
     },
     Mata: {
-        Pedra: { verb: t('cobre'), reason: t('As raízes e o musgo tomam conta da pedra.') },
-        Raio: { verb: t('segura'), reason: t('A árvore alta leva o raio para o chão.') }
+        Pedra: { text: t('Mata cobre Pedra'), verb: t('cobre'), reason: t('As raízes e o musgo tomam conta da pedra.') },
+        Raio: { text: t('Mata segura Raio'), verb: t('segura'), reason: t('A árvore alta leva o raio para o chão.') }
     },
     Pedra: {
-        Raio: { verb: t('bloqueia'), reason: t('O raio bate na pedra e não passa.') },
-        Sombra: { verb: t('prende'), reason: t('A sombra fica presa dentro da caverna.') }
+        Raio: { text: t('Pedra bloqueia Raio'), verb: t('bloqueia'), reason: t('O raio bate na pedra e não passa.') },
+        Sombra: { text: t('Pedra prende Sombra'), verb: t('prende'), reason: t('A sombra fica presa dentro da caverna.') }
     },
     Raio: {
-        Sombra: { verb: t('ilumina'), reason: t('O clarão acaba com a escuridão.') },
-        Fogo: { verb: t('apaga'), reason: t('O raio traz a chuva, e a chuva apaga o fogo.') }
+        Sombra: { text: t('Raio ilumina Sombra'), verb: t('ilumina'), reason: t('O clarão acaba com a escuridão.') },
+        Fogo: { text: t('Raio apaga Fogo'), verb: t('apaga'), reason: t('O raio traz a chuva, e a chuva apaga o fogo.') }
     },
     Sombra: {
-        Fogo: { verb: t('engole'), reason: t('A noite escura some com a chama.') },
-        Gelo: { verb: t('esconde'), reason: t('No escuro, ninguém acha o gelo.') }
+        Fogo: { text: t('Sombra engole Fogo'), verb: t('engole'), reason: t('A noite escura some com a chama.') },
+        Gelo: { text: t('Sombra esconde Gelo'), verb: t('esconde'), reason: t('No escuro, ninguém acha o gelo.') }
     }
 };
 
@@ -80,7 +80,7 @@ export const typeActions = {
 export const getTypeName = type => t(type);
 
 // "Fogo derrete Gelo", for an element that beats the other.
-export const describeAction = (winner, loser) => `${getTypeName(winner)} ${typeActions[winner][loser].verb} ${getTypeName(loser)}`;
+export const describeAction = (winner, loser) => typeActions[winner][loser].text;
 
 // Neighbours in the circle. No element beats one of a pair and loses to the
 // other, so the hint always helps to choose.

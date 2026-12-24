@@ -8,7 +8,7 @@
         // Who already played before there was a choice stays in Portuguese.
         (() => {
             const KEY = 'bestiario-de-brisalume:idioma';
-            const languages = ['pt-BR', 'en'];
+            const languages = ['pt-BR', 'en', 'es', 'fr'];
             const find = code => languages.find(language => language.slice(0, 2) === code.slice(0, 2).toLowerCase());
             // Where nothing can be saved, the language button puts the choice in the address.
             const inAddress = languages.find(language => language === new URLSearchParams(location.search).get('idioma'));
@@ -205,6 +205,11 @@
         <div id="guide-dialog-actions" class="guide-dialog-actions"></div>
     </dialog>
 
+    <dialog id="language-dialog" class="guide-dialog language-dialog" aria-labelledby="language-title">
+        <h2 id="language-title">Idioma</h2>
+        <div id="language-options" class="guide-dialog-actions"></div>
+    </dialog>
+
     <dialog id="daily-dialog" class="guide-dialog daily-dialog" aria-labelledby="daily-title" aria-describedby="daily-result">
         <h2 id="daily-title">Desafio do dia</h2>
         <p id="daily-result" class="daily-result"></p>
@@ -264,7 +269,7 @@
             </button>
             <p id="notice-status" class="notice-status" role="status"></p>
             <h1 class="logo"><span class="logo-kicker">Bestiário de</span> <span class="logo-title">Brisalume</span></h1>
-            <button id="change-language" class="language-button" type="button"></button>
+            <button id="change-language" class="language-button" type="button" aria-haspopup="dialog"></button>
             <button class="sound-toggle" type="button">
                 <svg viewBox="0 0 14 10" aria-hidden="true">
                     <use href="#icon-speaker" /><use class="sound-on" href="#icon-waves" /><use class="sound-off" href="#icon-cross" />

@@ -137,7 +137,7 @@ function showStop(stop, outcome = null) {
     if (outcome) rival.dataset.outcome = outcome;
     else delete rival.dataset.outcome;
     getElement('journey-art').src = getLivingImage(card);
-    getElement('journey-place').innerText = outcome ? `${outcomeNames[outcome]}: ${getStopPlace(stop)}` : getStopPlace(stop);
+    getElement('journey-place').innerText = outcome ? t('{title}: {text}', { title: outcomeNames[outcome], text: getStopPlace(stop) }) : getStopPlace(stop);
     getElement('journey-name').innerText = card.label;
     const icons = document.createElement('span');
     icons.className = 'type-icons';

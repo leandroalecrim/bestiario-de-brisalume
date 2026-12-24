@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 const LIST = new URL('app-files.js', root);
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'manifest.en.webmanifest', 'style.css'];
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'manifest.en.webmanifest', 'manifest.es.webmanifest', 'manifest.fr.webmanifest', 'style.css'];
 const FOLDERS = { fonts: '.woff2', img: '.png', js: '.js' };
 
 export function listAppFiles() {
