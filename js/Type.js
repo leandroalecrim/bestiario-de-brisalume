@@ -44,6 +44,38 @@ export function calculateTypeMultiplier(offensiveTypes, defensiveTypes) {
 }
 
 
+// What an element does to each one it beats: the verb of "Fogo derrete Gelo" and
+// the reason, for the help.
+export const typeActions = {
+    Fogo: {
+        Gelo: { verb: 'derrete', reason: 'O calor transforma o gelo em água.' },
+        Mata: { verb: 'queima', reason: 'As folhas pegam fogo bem rápido.' }
+    },
+    Gelo: {
+        Mata: { verb: 'congela', reason: 'As plantas não aguentam tanto frio.' },
+        Pedra: { verb: 'racha', reason: 'A água congela nas frestas e abre a pedra.' }
+    },
+    Mata: {
+        Pedra: { verb: 'cobre', reason: 'As raízes e o musgo tomam conta da pedra.' },
+        Raio: { verb: 'segura', reason: 'A árvore alta leva o raio para o chão.' }
+    },
+    Pedra: {
+        Raio: { verb: 'bloqueia', reason: 'O raio bate na pedra e não passa.' },
+        Sombra: { verb: 'prende', reason: 'A sombra fica presa dentro da caverna.' }
+    },
+    Raio: {
+        Sombra: { verb: 'ilumina', reason: 'O clarão acaba com a escuridão.' },
+        Fogo: { verb: 'apaga', reason: 'O raio traz a chuva, e a chuva apaga o fogo.' }
+    },
+    Sombra: {
+        Fogo: { verb: 'engole', reason: 'A noite escura some com a chama.' },
+        Gelo: { verb: 'esconde', reason: 'No escuro, ninguém acha o gelo.' }
+    }
+};
+
+// "Fogo derrete Gelo", for an element that beats the other.
+export const describeAction = (winner, loser) => `${winner} ${typeActions[winner][loser].verb} ${loser}`;
+
 // Neighbours in the circle. No element beats one of a pair and loses to the
 // other, so the hint always helps to choose.
 export const typeHintGroups = [

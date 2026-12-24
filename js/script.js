@@ -22,7 +22,7 @@ import * as SavedGameStore from './SavedGameStore.js';
 import { elements, getElement, hideElements, showElement } from './ui/dom.js';
 import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult } from './ui/log.js';
 import {
-    hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, updateWind, updateScene, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard,
+    hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, updateWind, updateScene, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard, showLanternsInPlay, setupLanternPointer,
     clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, showHelperButton, showArrival, emptyHandPlace
 } from './ui/table.js';
 import {
@@ -39,6 +39,7 @@ import { setupJourney, showJourney, updateJourneyButton, updateJourneyRules } fr
 import { getOpponentName, setOpponentName } from './ui/opponent.js';
 import { setupTypeChart } from './ui/typeChart.js';
 import { setupTypeTip } from './ui/typeTip.js';
+import { playDuelScene, setupDuelScene, stopDuelScene } from './ui/duelScene.js';
 import { clearGuideFocus, openGuideDialog, setGuideVisible, setupGuide, showGuide } from './ui/tutorial.js';
 import { setupInstall, welcomeToApp } from './ui/install.js';
 import { setupUpdates } from './ui/update.js';
@@ -49,7 +50,6 @@ import { getJourneyCast, pickCast } from './cutscene/cast.js';
 import { playCutscene, preloadCutscene } from './ui/cutscene.js';
 
 const OPPONENT_THINKING_DELAY = 900;
-const LANTERN_SOUND_DELAY = 350;
 const DUEL_EFFECTS = { you: 'roundWon', opponent: 'roundLost' };
 const LANTERN_EFFECTS = { you: 'lightLantern', opponent: 'rivalLantern' };
 const DUEL_MESSAGES = { you: 'won', opponent: 'lost' };
@@ -117,6 +117,7 @@ function cancelPendingGameTimeouts() {
     gameTimeoutGeneration += 1;
     pendingGameTimeouts.forEach(timeoutId => clearTimeout(timeoutId));
     pendingGameTimeouts.clear();
+    stopDuelScene();
 }
 
 function scheduleGameTimeout(callback, delay) {
@@ -514,7 +515,9 @@ function awaitOpponentAnswer() {
     renderHand(game);
     [card, yourHelper].filter(Boolean).forEach(emptyHandPlace);
     showDuelCard('you', card, yourHelper);
-    showAnnouncedStats({ you: stat, opponent: getOpponentStat(stat) });
+    const usedStats = { you: stat, opponent: getOpponentStat(stat) };
+    showAnnouncedStats(usedStats);
+    showLanternsInPlay(usedStats);
     updateTurnMessage('opponent');
     scheduleGameTimeout(() => {
         const answer = game.pickOpponentAnswer();
@@ -540,7 +543,9 @@ function showOpponentAttack() {
     const source = [rivalHelper?.name, keepsake].filter(Boolean).join(' e ');
     resetLog();
     showHiddenCard('opponent', card, rivalHelper);
-    showAnnouncedStats({ you: answerStat, opponent: stat });
+    const usedStats = { you: answerStat, opponent: stat };
+    showAnnouncedStats(usedStats);
+    showLanternsInPlay(usedStats);
     updateTurnMessage('answer');
     openTurn(answer, `O ${getOpponentName()} atacou com ${statLabels[stat]}${bonus ? ` (+${bonus} de ${source})` : ''}. Escolha quem responde com ${statLabels[answerStat]}.`);
 }
@@ -564,16 +569,26 @@ function settleDuel(answerCard, answerHelper) {
         lastDuel = game.answerAttack(answerCard, answerHelper);
         const { winner, lantern, second, fireworks } = lastDuel;
         const lit = [lantern, second?.lantern].filter(Boolean);
-        showDuelResult(lastDuel, game);
-        markDuelWinner(winner);
-        updateLanterns(game, lit);
-        updateWind(game);
-        updateTurnMessage(DUEL_MESSAGES[winner] ?? 'tied');
-        playEffect(DUEL_EFFECTS[winner] ?? 'roundTied');
-        if (isTutorial()) showGuide(game.getComment(lastDuel));
-        if (winner && fireworks) playEffect('firework');
-        if (lit.length) scheduleGameTimeout(() => playEffect(LANTERN_EFFECTS[winner]), LANTERN_SOUND_DELAY);
-        finishDuel();
+        // Before the scene, so leaving in the middle of it loses nothing.
+        recordDuel();
+        playDuelScene(lastDuel, scheduleGameTimeout, {
+            onResult: () => {
+                showDuelResult(lastDuel, game);
+                markDuelWinner(winner);
+                updateWind(game);
+                updateTurnMessage(DUEL_MESSAGES[winner] ?? 'tied');
+                playEffect(DUEL_EFFECTS[winner] ?? 'roundTied');
+                if (winner && fireworks) playEffect('firework');
+            },
+            onLanterns: () => {
+                updateLanterns(game, lit);
+                if (lit.length) playEffect(LANTERN_EFFECTS[winner]);
+            },
+            onEnd: () => {
+                if (isTutorial()) showGuide(game.getComment(lastDuel));
+                showContinueButton(game.isOver ? 'Ver o final' : 'Continuar');
+            }
+        });
     });
 }
 
@@ -586,7 +601,8 @@ function keepNews({ pages = [], seals = [], modes = [] }) {
     notices.add('modes', modes);
 }
 
-function finishDuel() {
+// Saves the duel and, after the last one, what the game earned.
+function recordDuel() {
     if (game.isOver && isTutorial()) {
         // Only the first win gives pages, so repeating isn't a way to collect them.
         const isFirstWin = game.outcome === 'win' && !isTutorialDone();
@@ -618,7 +634,6 @@ function finishDuel() {
     } else {
         saveGame();
     }
-    showContinueButton(game.isOver ? 'Ver o final' : 'Continuar');
 }
 
 // The last win of each chapter of the journey has a cutscene of its own.
@@ -704,6 +719,8 @@ setupSound();
 playSong('menu');
 setupTypeChart();
 setupTypeTip();
+setupDuelScene();
+setupLanternPointer();
 setupLayout();
 setupHand();
 setupInstall(hasSavedData);

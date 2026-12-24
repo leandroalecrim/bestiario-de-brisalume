@@ -1,16 +1,16 @@
 // The table: the lanterns, the two cards of the duel and your hand.
-import { elements, getElement, prefersReducedMotion } from './dom.js';
+import { createIcon, createStatIcon, createUse, elements, getElement, prefersReducedMotion } from './dom.js';
 import { playEffect } from './sound.js';
 import { getOpponentName } from './opponent.js';
 import { arrangeHand, bringForwardAny } from './hand.js';
-import { addTypeTip } from './typeTip.js';
+import { addTip, addTypeTip, createElement as createNode } from './typeTip.js';
 import { getHintByType, getHintMatchup, getTypeHint, formatTypes } from '../Type.js';
-import { stats, statLabels, getStatValue, getOpponentStat } from '../Stat.js';
+import { stats, statLabels, statMeanings, getStatValue, getOpponentStat } from '../Stat.js';
 import { getWindOptions } from '../Wind.js';
 import { PLACE_BONUS, getHinderedElement, getPlace } from '../Places.js';
-import { LANTERN_GOAL } from '../GameEngine.js';
+import { LANTERN_GOAL, players } from '../GameEngine.js';
 
-const SVG = 'http://www.w3.org/2000/svg';
+const LANTERN_BOX = '0 0 16 20';
 const matchupLabels = { strong: 'Forte', weak: 'Fraco' };
 const lanternOwners = { you: 'Seu', opponent: 'Rival' };
 const getElementImage = type => `img/elementos/${type.toLowerCase()}.png`;
@@ -75,16 +75,71 @@ export function updateTurnMessage(state) {
 }
 
 // Lanterns
+const lanternHints = {
+    you: () => `Este é seu! Defenda: o ${getOpponentName()} pode tomar.`,
+    opponent: stat => `Este é do ${getOpponentName()}. Vença com ${statLabels[stat]} para tomar!`,
+    none: stat => `Está apagado. Vença com ${statLabels[stat]} para acender!`
+};
+
+const createStatName = stat => createNode('span', 'tip-stat', createStatIcon(stat), statLabels[stat]);
+
+function createLanternTip(stat, owner) {
+    return createNode('div', 'lantern-tip',
+        createNode('p', 'type-tip-title', createStatName(stat)),
+        createNode('p', '', statMeanings[stat]),
+        createNode('p', 'lantern-tip-facing', createStatName(stat), ' contra ', createStatName(getOpponentStat(stat))),
+        createNode('p', 'lantern-tip-hint', lanternHints[owner](stat)));
+}
+
+// The drawing of the power is inside the glass, and the lantern opens its tip.
 function createLantern(stat) {
     const lantern = createElement('li', 'lantern');
-    const icon = document.createElementNS(SVG, 'svg');
-    const shape = document.createElementNS(SVG, 'use');
-    icon.setAttribute('viewBox', '0 0 16 20');
-    icon.setAttribute('aria-hidden', 'true');
-    shape.setAttribute('href', '#icon-lantern');
-    icon.append(shape);
-    lantern.append(icon, createElement('span', 'lantern-name', statLabels[stat]), createElement('span', 'lantern-owner'));
+    const button = createElement('button', 'lantern-button');
+    const icon = createIcon('big-lantern', 'lantern-art', LANTERN_BOX);
+    const power = createUse(stat, 'translate(4 7)');
+    power.setAttribute('class', 'lantern-power');
+    icon.append(power);
+    button.type = 'button';
+    button.append(icon, createElement('span', 'lantern-name', statLabels[stat]), createElement('span', 'lantern-owner'));
+    addTip(button, () => createLanternTip(stat, lantern.dataset.owner));
+    lantern.append(button);
     return lantern;
+}
+
+export const getLantern = stat => elements.lanterns.children[stats.indexOf(stat)];
+
+// The small lanterns beside the name of a player: one for each it needs to win.
+function showGoal(element, player, lit) {
+    element.setAttribute('role', 'img');
+    element.setAttribute('aria-label', `${lit} de ${LANTERN_GOAL} lampiões`);
+    element.replaceChildren(...Array.from({ length: LANTERN_GOAL }, (_, i) => {
+        const icon = createIcon('lantern', 'goal-lantern', LANTERN_BOX);
+        if (i < lit) icon.dataset.owner = player;
+        // Only one to go
+        else if (lit === LANTERN_GOAL - 1) icon.classList.add('last');
+        return icon;
+    }));
+}
+
+// The lanterns that each player lights by winning the duel. usedStats: { you, opponent }
+export function showLanternsInPlay(usedStats) {
+    stats.forEach(stat => {
+        const candidates = players.filter(player => usedStats[player] === stat);
+        if (candidates.length) getLantern(stat).dataset.play = candidates.length > 1 ? 'both' : candidates[0];
+        else delete getLantern(stat).dataset.play;
+    });
+}
+
+// Shows where the lantern of a stat is while the mouse or the keyboard is over it.
+function pointLantern(stat) {
+    [...elements.lanterns.children].forEach((lantern, i) => lantern.classList.toggle('pointed', stats[i] === stat));
+}
+
+export function setupLanternPointer() {
+    ['pointerover', 'focusin'].forEach(type => elements.hand.addEventListener(type, event => {
+        if (event.pointerType !== 'touch') pointLantern(event.target.closest('.stat:enabled')?.dataset.stat);
+    }));
+    ['pointerleave', 'focusout', 'click'].forEach(type => elements.hand.addEventListener(type, () => pointLantern(null)));
 }
 
 // changedStats: the lanterns that were just lit or taken, to call attention to them.
@@ -95,12 +150,14 @@ export function updateLanterns(game, changedStats = []) {
         const owner = game.lanterns[stat]?.owner;
         lantern.dataset.owner = owner ?? 'none';
         lantern.classList.toggle('changed', changedStats.includes(stat));
+        lantern.classList.remove('already');
+        delete lantern.dataset.play;
         lantern.querySelector('.lantern-owner').innerText = lanternOwners[owner] ?? 'Apagado';
     });
     // The fireworks can light one more than needed.
     const countShown = player => Math.min(game.countLanterns(player), LANTERN_GOAL);
-    elements.yourLanterns.innerText = `${countShown('you')} de ${LANTERN_GOAL}`;
-    elements.opponentLanterns.innerText = `${countShown('opponent')} de ${LANTERN_GOAL}`;
+    showGoal(elements.yourLanterns, 'you', countShown('you'));
+    showGoal(elements.opponentLanterns, 'opponent', countShown('opponent'));
 }
 
 // Wind
@@ -202,18 +259,24 @@ function fillDuelCard(element, card, helper) {
 }
 
 export function showDuelCard(player, card, helper = null) {
-    fillDuelCard(getCardElement(player), card, helper);
+    const element = getCardElement(player);
+    fillDuelCard(element, card, helper);
+    element.classList.add('arriving');
 }
 
 // The back of a card shows only the hint of its element.
 export function showHiddenCard(player, card, helper = null) {
     const element = getCardElement(player);
     const hint = getTypeHint(card.types);
-    const type = createTypeButton('duel-type', [...new Set(card.types.flatMap(getHintByType))], hint);
+    const options = [...new Set(card.types.flatMap(getHintByType))];
+    const type = createTypeButton('duel-type', options, hint);
+    const pictures = createElement('span', 'duel-hint');
+    pictures.append(...options.map(option => createImage(getElementImage(option))));
     type.append(hint);
     delete element.dataset.type;
     element.dataset.face = 'down';
-    element.replaceChildren(createElement('strong', 'duel-name', '???'), createImage('img/emblema.png'), type);
+    element.classList.add('arriving');
+    element.replaceChildren(createElement('strong', 'duel-name', '???'), pictures, type);
     if (helper) element.append(createHelperMark(helper));
 }
 
@@ -233,6 +296,7 @@ export function revealOpponentCard(card, helper, schedule, onRevealed) {
     const halfFlipDuration = prefersReducedMotion() ? 0 : 300;
 
     updateTurnMessage('resolving');
+    element.classList.remove('arriving');
     element.classList.add('card-flipping');
     playEffect('flipCard');
     schedule(() => fillDuelCard(element, card, helper), halfFlipDuration);
@@ -254,12 +318,15 @@ function createStatButton(card, stat, { owner, bonus, onChoose }) {
     const mark = createElement('span', 'stat-lantern');
     const value = createElement('span', 'stat-value', getStatValue(card, stat));
     if (bonus) value.append(createElement('small', 'stat-bonus', `+${bonus}`));
-    if (owner) mark.dataset.owner = owner;
+    if (owner) {
+        mark.dataset.owner = owner;
+        mark.append(createIcon('lantern', '', LANTERN_BOX));
+    }
     button.type = 'button';
     button.dataset.stat = stat;
     button.disabled = !onChoose;
     button.setAttribute('aria-label', `${card.name}, ${statLabels[stat]} ${getStatValue(card, stat)}${bonus ? ` mais ${bonus}` : ''}${owner ? `, lampião ${owner === 'you' ? 'seu' : `do ${getOpponentName()}`}` : ''}`);
-    button.append(createElement('span', 'stat-name', statLabels[stat]), mark, value);
+    button.append(createStatIcon(stat), createElement('span', 'stat-name', statLabels[stat]), mark, value);
     if (onChoose) button.addEventListener('click', () => onChoose(card, stat));
     return button;
 }
@@ -284,6 +351,9 @@ function createTurnButton(card, answerStat, matchup) {
     button.append(tag);
     return button;
 }
+
+// The cards already seen in the hand; the others come in with an animation.
+let shownCards = [];
 
 // While you attack every stat can be chosen; while you answer, only the one
 // that faces the announced stat. With onPick you choose a whole creature, among
@@ -316,6 +386,7 @@ export function renderHand(game, { onChoose = null, helper = null, picks = [], p
         })));
         element.dataset.type = card.type;
         element.dataset.card = card.name;
+        element.classList.toggle('dealt', !shownCards.includes(card));
         element.append(label, createImage(getCardImage(card)), options);
         const matchup = answerStat && !onPick && card !== helper ? getHintMatchup(card.types, game.attack.card.types) : null;
         if (matchup) element.append(createMatchupMark(matchup));
@@ -334,6 +405,7 @@ export function renderHand(game, { onChoose = null, helper = null, picks = [], p
         element.append(createTurnButton(card, answerStat, matchup));
         return element;
     }));
+    shownCards = [...game.hands.you];
     arrangeHand();
     // The card in front may be one that can't be chosen now.
     if (onPick || onChoose) bringForwardAny(onPick ? picks : game.hands.you.filter(card => card !== helper));

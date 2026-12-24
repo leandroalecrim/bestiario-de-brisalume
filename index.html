@@ -26,6 +26,19 @@
             <path class="lantern-glass" d="M4 6h8v10H4z" />
             <path class="lantern-flame" d="M7 8h2v3h1v3H6v-3h1z" />
         </g>
+        <!-- The lanterns of the table, with room in the glass for the drawing of a power -->
+        <g id="icon-big-lantern">
+            <path class="lantern-metal" d="M6 0h4v2H6zM3 2h10v2H3zM1 4h14v2H1zM1 16h14v2H1zM3 18h10v2H3z" />
+            <path class="lantern-frame" d="M1 6h2v10H1zM13 6h2v10h-2z" />
+            <path class="lantern-glass" d="M3 6h10v10H3z" />
+        </g>
+        <!-- The drawings of the six powers -->
+        <path id="icon-Health" d="M1 0h2v1H1zM5 0h2v1H5zM0 1h8v1H0zM0 2h8v1H0zM0 3h8v1H0zM1 4h6v1H1zM2 5h4v1H2zM3 6h2v1H3z" />
+        <path id="icon-Agility" d="M3 0h3v1H3zM3 1h3v1H3zM0 2h2v1H0zM3 2h3v1H3zM3 3h3v1H3zM1 4h1v1H1zM3 4h4v1H3zM3 5h5v1H3zM0 6h2v1H0zM3 6h5v1H3z" />
+        <path id="icon-Strength" d="M6 0h2v1H6zM5 1h3v1H5zM4 2h3v1H4zM0 3h1v1H0zM3 3h3v1H3zM0 4h5v1H0zM1 5h3v1H1zM0 6h4v1H0zM0 7h1v1H0zM3 7h1v1H3z" />
+        <path id="icon-Armor" d="M0 0h8v1H0zM0 1h1v1H0zM3 1h2v1H3zM7 1h1v1H7zM0 2h1v1H0zM3 2h2v1H3zM7 2h1v1H7zM0 3h8v1H0zM0 4h1v1H0zM3 4h2v1H3zM7 4h1v1H7zM0 5h2v1H0zM3 5h2v1H3zM6 5h2v1H6zM1 6h6v1H1zM3 7h2v1H3z" />
+        <path id="icon-Magic" d="M3 0h2v1H3zM3 1h2v1H3zM1 2h6v1H1zM0 3h8v1H0zM0 4h8v1H0zM1 5h6v1H1zM3 6h2v1H3zM3 7h2v1H3z" />
+        <path id="icon-Will" d="M0 0h2v1H0zM0 1h7v1H0zM0 2h8v1H0zM0 3h7v1H0zM0 4h8v1H0zM0 5h2v1H0zM0 6h2v1H0zM0 7h2v1H0z" />
         <path id="icon-bell" d="M5 0h1v1H5zM4 1h3v1H4zM3 2h5v2H3zM2 4h7v3H2zM1 7h9v1H1zM0 8h11v1H0zM4 10h3v1H4z" />
         <g id="icon-sign">
             <path class="sign-post" d="M7 1h2v19H7zM5 18h6v2H5z" />
@@ -368,21 +381,23 @@
                                 <li>Quem vence acende o lampião do poder que usou e ataca de novo.</li>
                                 <li>Quando o oponente ataca, a carta dele fica fechada. Escolha quem responde: a marca Forte ajuda, e a Fraco atrapalha.</li>
                             </ol>
+                            <p>Cada poder tem um desenho, que é o mesmo na carta e no lampião. Na mesa, toque em um lampião para saber mais.</p>
                             <p>Quem enfrenta quem:</p>
                             <ul class="facing-stats">
-                                <li>Força <span>contra</span> Armadura</li>
-                                <li>Magia <span>contra</span> Vontade</li>
-                                <li>Vida <span>contra</span> Vida</li>
-                                <li>Agilidade <span>contra</span> Agilidade</li>
+                                <li><svg class="stat-icon" data-stat="Strength" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Strength" /></svg> Força <span>contra</span> <svg class="stat-icon" data-stat="Armor" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Armor" /></svg> Armadura</li>
+                                <li><svg class="stat-icon" data-stat="Magic" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Magic" /></svg> Magia <span>contra</span> <svg class="stat-icon" data-stat="Will" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Will" /></svg> Vontade</li>
+                                <li><svg class="stat-icon" data-stat="Health" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Health" /></svg> Vida <span>contra</span> <svg class="stat-icon" data-stat="Health" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Health" /></svg> Vida</li>
+                                <li><svg class="stat-icon" data-stat="Agility" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Agility" /></svg> Agilidade <span>contra</span> <svg class="stat-icon" data-stat="Agility" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Agility" /></svg> Agilidade</li>
                             </ul>
                         </div>
                     </details>
                     <details name="help">
                         <summary id="type-chart-title">Elementos</summary>
                         <div class="type-chart">
-                            <p>Cada elemento é forte contra dois outros:</p>
-                            <dl id="type-chart"></dl>
-                            <p>Quem é forte ganha números maiores no duelo. Na mesa, toque no elemento de uma carta para ver contra quem ele é forte ou fraco.</p>
+                            <p>Toque em um elemento da roda. As setas verdes mostram quem ele vence, e as vermelhas, quem vence dele.</p>
+                            <div id="type-wheel" class="type-wheel" role="group" aria-label="Roda dos elementos"></div>
+                            <ul id="type-reasons" class="type-reasons" aria-live="polite"></ul>
+                            <p>Quem é forte leva vantagem nos números do duelo. Na mesa, toque no elemento de uma carta para lembrar.</p>
                         </div>
                     </details>
                     <details name="help">

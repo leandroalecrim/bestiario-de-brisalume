@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { elementCircle, typeChart, typeHintGroups, calculateTypeMultiplier, getTypeHint, getHintMatchup, getTypeMatchups } from '../js/Type.js';
+import { elementCircle, typeChart, typeHintGroups, calculateTypeMultiplier, getTypeHint, getHintMatchup, getTypeMatchups, describeAction, typeActions } from '../js/Type.js';
 
 test('each element beats two others and loses to two others', () => {
     for (const element of elementCircle) {
@@ -47,4 +47,12 @@ test('against a hint, every element is either strong or weak', () => {
     }
     assert.equal(getHintMatchup(['Sombra'], ['Gelo']), 'strong');
     assert.equal(getHintMatchup(['Mata'], ['Gelo']), 'weak');
+});
+
+test('each element says what it does to the two it beats, and only to them', () => {
+    for (const element of elementCircle) {
+        assert.deepEqual(Object.keys(typeActions[element]).sort(), getTypeMatchups(element).strong.sort(), element);
+        assert.ok(Object.values(typeActions[element]).every(({ verb, reason }) => verb && reason));
+    }
+    assert.equal(describeAction('Fogo', 'Gelo'), 'Fogo derrete Gelo');
 });
