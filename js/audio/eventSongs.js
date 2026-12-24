@@ -46,4 +46,5 @@ const virada = {
     ]
 };
 
-export const eventSongs = { natal, virada };
+// The January parties go on with the song of Christmas.
+export const eventSongs = { natal, virada, reis: natal, galette: natal };
