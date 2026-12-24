@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { listAppFiles } from '../tools/list-app-files.js';
+import { stats, statMeanings } from '../js/Stat.js';
 
 const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
@@ -28,5 +29,13 @@ test('the addresses of the manifest work in the subfolder of the site, and its i
         assert.ok(files.includes(src), src);
         const image = readFileSync(new URL(`../${src}`, import.meta.url));
         assert.equal(`${image.readUInt32BE(16)}x${image.readUInt32BE(20)}`, sizes);
+    });
+});
+
+test('every power has its drawing in the page and a meaning', () => {
+    const page = read('index.html');
+    stats.forEach(stat => {
+        assert.ok(page.includes(`<path id="icon-${stat}"`), stat);
+        assert.ok(statMeanings[stat], stat);
     });
 });

@@ -1,7 +1,8 @@
-// The tip of an element: what it beats and what beats it. It opens with the
-// mouse over the element, with the keyboard focus on it or with a tap.
+// The tips of the table: what an element beats and what beats it, and what a
+// lantern is for. They open with the mouse over the element or the lantern, with
+// the keyboard focus on it or with a tap.
 import { elements, getElement } from './dom.js';
-import { getTypeMatchups } from '../Type.js';
+import { getTypeMatchups, typeActions } from '../Type.js';
 
 const SCREEN_MARGIN = 8;
 const TRIGGER_GAP = 8;
@@ -14,7 +15,7 @@ let openTrigger = null;
 let openedByHover = false;
 let leaveTimeout = null;
 
-function createElement(tag, className, ...children) {
+export function createElement(tag, className, ...children) {
     const element = document.createElement(tag);
     element.className = className;
     element.append(...children);
@@ -28,10 +29,11 @@ export function createTypeName(type) {
     return createElement('span', 'type-tip-name', icon, type);
 }
 
-function createMatchup(kind, label, types) {
+// actions: a line for each of the other elements.
+function createMatchup(kind, label, actions) {
     const row = createElement('p', 'type-tip-matchup',
-        createElement('span', 'type-tip-label', `${label} contra `),
-        createElement('span', 'type-tip-names', createTypeName(types[0]), ...types.slice(1).flatMap(type => [' e ', createTypeName(type)])));
+        createElement('span', 'type-tip-label', `${label} `),
+        ...actions.map(action => createElement('span', 'type-tip-action', ...action)));
     row.dataset.kind = kind;
     return row;
 }
@@ -40,8 +42,8 @@ function createSection(type) {
     const { strong, weak } = getTypeMatchups(type);
     return createElement('div', 'type-tip-section',
         createElement('p', 'type-tip-title', createTypeName(type)),
-        createMatchup('strong', 'Forte', strong),
-        createMatchup('weak', 'Fraco', weak));
+        createMatchup('strong', '▲ Forte:', strong.map(other => [`${typeActions[type][other].verb} `, createTypeName(other), ' '])),
+        createMatchup('weak', '▼ Fraco:', weak.map(other => [createTypeName(other), ` ${typeActions[other][type].verb} `])));
 }
 
 // Over the element, so it doesn't cover the stats of the card. Without room
@@ -72,14 +74,14 @@ function closeTip() {
     tip.hidden = true;
 }
 
-function openTip(trigger, types, byHover = false) {
+function openTip(trigger, createContent, byHover = false) {
     clearTimeout(leaveTimeout);
     if (openTrigger === trigger) return;
     closeTip();
     openTrigger = trigger;
     openedByHover = byHover;
     trigger.setAttribute('aria-describedby', tip.id);
-    tip.replaceChildren(createElement('div', 'type-tip-sections', ...types.map(createSection)));
+    tip.replaceChildren(createContent());
     tip.hidden = false;
     placeTip();
 }
@@ -92,26 +94,31 @@ function closeAfterLeaving(event) {
 
 // Makes a button open the tip of one or more elements.
 export function addTypeTip(trigger, types) {
+    addTip(trigger, () => createElement('div', 'type-tip-sections', ...types.map(createSection)));
+}
+
+// Makes a button open a tip with what createContent returns.
+export function addTip(trigger, createContent) {
     // Waits for the mouse to move: a card drawn under a still mouse also gets a
     // pointerenter, and would open the tip by itself.
     let hovered = false;
     trigger.addEventListener('pointermove', event => {
         if (hovered || event.pointerType !== 'mouse') return;
         hovered = true;
-        openTip(trigger, types, true);
+        openTip(trigger, createContent, true);
     });
     trigger.addEventListener('pointerleave', event => {
         hovered = false;
         closeAfterLeaving(event);
     });
     trigger.addEventListener('focus', () => {
-        if (trigger.matches(':focus-visible')) openTip(trigger, types);
+        if (trigger.matches(':focus-visible')) openTip(trigger, createContent);
     });
     trigger.addEventListener('blur', closeTip);
     trigger.addEventListener('click', event => {
         // The mouse already opened it by getting here.
         if (openTrigger === trigger && event.pointerType !== 'mouse') closeTip();
-        else openTip(trigger, types);
+        else openTip(trigger, createContent);
     });
 }
 

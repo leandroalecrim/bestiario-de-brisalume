@@ -35,7 +35,7 @@ const cardNames = {
 export const lessons = [
     {
         steps: [
-            { text: 'Estes são os 6 lampiões da vila. Quem acender 4 primeiro vence!', focus: 'lanterns' },
+            { text: 'Estes são os 6 lampiões da vila, cada um com o desenho de um poder. Quem acender 4 primeiro vence!', focus: 'lanterns' },
             { text: 'Estas são as suas criaturas. Cada uma tem seis poderes, um para cada lampião, e luta uma vez só.', focus: 'hand' }
         ],
         prompt: {
@@ -57,7 +57,7 @@ export const lessons = [
         correct: (card, stat) => card === 'Cogumelo Sem Sossego' && stat === 'Magic' ? null
             : 'Confie em mim! Toque na Magia do Cogumelo Sem Sossego, que está em destaque.',
         comment: ({ you, opponent }) =>
-            `Ops! Mata é fraca contra Fogo, e a sua Magia ${you.baseValue} virou ${you.value}. A Vontade ${opponent.value} venceu e acendeu o lampião dele.`
+            `Ops! Fogo queima Mata, e a sua Magia ${you.baseValue} virou ${you.value}. A Vontade ${opponent.value} venceu e acendeu o lampião dele.`
     },
     {
         prompt: {
@@ -66,7 +66,7 @@ export const lessons = [
         },
         rival: { card: 'Mamute Esquecido', stat: 'Strength' },
         correct: card => ({
-            'Árvore Resmungona': 'A Armadura 91 é alta, mas a marca da Árvore é Fraco: Fogo e Gelo batem mais forte em Mata. Procure a marca Forte.',
+            'Árvore Resmungona': 'A Armadura 91 é alta, mas a marca da Árvore é Fraco: Fogo queima Mata, e Gelo congela. Procure a marca Forte.',
             'Harpia Desafinada': 'A Harpia tem a marca Forte, mas a Armadura 37 é pouca. Outra criatura Forte tem mais!'
         })[card] ?? null,
         comment: ({ opponent }) =>

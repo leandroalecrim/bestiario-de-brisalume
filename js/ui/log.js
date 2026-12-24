@@ -1,9 +1,12 @@
 // The middle of the table: the score between the two cards and the notes.
 import { elements } from './dom.js';
 import { getOpponentName } from './opponent.js';
-import { formatTypes } from '../Type.js';
+import { describeAction } from '../Type.js';
 import { statLabels, applyMultiplier } from '../Stat.js';
 import { players, getRival } from '../GameEngine.js';
+
+// Each count of the scores has a number, so a new one or the result stops it.
+let counting = 0;
 
 const getOwner = player => player === 'you' ? 'Você' : `O ${getOpponentName()}`;
 
@@ -21,6 +24,7 @@ export function setNotes(...messages) {
 }
 
 export function resetLog() {
+    counting += 1;
     elements.gameLog.replaceChildren();
     elements.yourScore.replaceChildren();
     elements.opponentScore.replaceChildren();
@@ -40,6 +44,39 @@ function showScore(player, stat, value) {
 // The stats of an attack that is still waiting for its answer.
 export function showAnnouncedStats(usedStats) {
     players.forEach(player => showScore(player, usedStats[player]));
+}
+
+// The numbers printed on the cards, before anything changes them.
+export function showCardNumbers({ stats, battles }) {
+    elements.gameLog.replaceChildren();
+    players.forEach(player => showScore(player, stats[player], battles[player].baseValue));
+}
+
+function setScore(player, { value, baseValue }) {
+    const score = (player === 'you' ? elements.yourScore : elements.opponentScore).firstElementChild;
+    score.textContent = value;
+    score.setAttribute('aria-label', `${getOwner(player)}: ${value}`);
+    if (value !== baseValue) score.dataset.change = value > baseValue ? 'up' : 'down';
+}
+
+// Takes the scores from the numbers on the cards to the ones that count.
+export function countScores({ battles }, duration) {
+    const id = ++counting;
+    const start = performance.now();
+    const step = now => {
+        if (id !== counting) return;
+        const progress = Math.min(1, Math.max(0, (now - start) / duration));
+        players.forEach(player => {
+            const { baseValue, value } = battles[player];
+            setScore(player, { baseValue, value: Math.round(baseValue + (value - baseValue) * progress) });
+        });
+        if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+}
+
+export function showTypeAction(winner, loser) {
+    setNotes(`${describeAction(winner, loser)}!`);
 }
 
 // "Fogos! Você acendeu os lampiões de Força e Armadura." or, when one was the other
@@ -75,10 +112,12 @@ const bonusNames = {
 // In a mode that adds more than one thing.
 const mixedBonusNames = ['Bônus', 'de bônus'];
 
+// After showCardNumbers.
 export function showDuelResult(result, { mode, wind: newWind }) {
+    counting += 1;
     elements.gameLog.replaceChildren();
     elements.roundScore.dataset.winner = result.winner;
-    players.forEach(player => showScore(player, result.stats[player], result.battles[player].value));
+    players.forEach(player => setScore(player, result.battles[player]));
     addLog(getLanternMessage(result, newWind));
 
     // Explains everything that changed a value, without the multipliers: the number
@@ -91,7 +130,8 @@ export function showDuelResult(result, { mode, wind: newWind }) {
         const sum = bonus ? ` ${bonus > 0 ? '+' : '−'}\u00a0${Math.abs(bonus)}` : '';
         const change = `${baseValue} ${multiplier > 1 ? 'subiu' : 'caiu'} para\u00a0${applyMultiplier(baseValue, multiplier)}${sum && `,${sum} ${bonusName}`}`;
         if (source === 'type') {
-            addLog(`${formatTypes(result.cards[player].types)} ${multiplier > 1 ? 'é forte' : 'enfraquece'} contra ${formatTypes(result.cards[getRival(player)].types)}: ${change}`);
+            const [own, other] = [player, getRival(player)].map(side => result.cards[side].type);
+            addLog(`${multiplier > 1 ? describeAction(own, other) : describeAction(other, own)}: ${change}`);
         } else if (source === 'defense') {
             addLog(`Ajuste da defesa: ${change}`);
         } else if (sum) {
