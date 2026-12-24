@@ -1,7 +1,9 @@
-// The book of creatures: its index and the page of each creature. The other part of the book is in seals.js.
+// The book of creatures: its index and the page of each creature. The other parts of the book are in
+// seals.js and statistics.js.
 import { createImage, createPair, getElement } from './dom.js';
 import { playEffect } from './sound.js';
 import { setupSeals, addNewSeals, showSeal, turnSeal } from './seals.js';
+import { setupStatistics, showStatistics } from './statistics.js';
 import { renderTypeIcons } from './table.js';
 import { bestiaryPack, visitors } from '../CardData.js';
 import { formatEventDates, getEventOf } from '../Events.js';
@@ -19,7 +21,9 @@ const pageCards = [...bestiaryPack, ...visitors];
 const unread = new Set();
 let collection = null;
 let shownCard = null;
-let isShowingSeals = false;
+// The parts of the book, by the id of the tab, and the one being shown.
+const parts = { 'creatures-tab': () => openBook(), 'seals-tab': () => openSeals(), 'stats-tab': () => openStatistics() };
+let shownPart = 'creatures-tab';
 
 export const getCardImage = card => `img/criaturas/${card.slug}.png`;
 
@@ -104,6 +108,13 @@ function showPage(card) {
     updateIndex();
 }
 
+// From the statistics to the page of a creature.
+function turnToCreature(card) {
+    showPart('creatures-tab');
+    turnTo(card);
+    getElement('creatures-tab').focus({ preventScroll: true });
+}
+
 function turnTo(card) {
     showPage(card);
     playEffect(collection.has(card.name) ? 'turnPage' : 'sealedPage');
@@ -122,38 +133,41 @@ function turnPage(direction) {
     }
 }
 
-// Shows one of the two parts of the book: the creatures or the achievements.
-function showPart(seals) {
-    isShowingSeals = seals;
-    getElement('bestiary-book').hidden = seals;
-    getElement('seal-book').hidden = !seals;
-    [['creatures-tab', !seals], ['seals-tab', seals]].forEach(([id, isSelected]) => {
-        getElement(id).setAttribute('aria-selected', isSelected);
-        getElement(id).tabIndex = isSelected ? 0 : -1;
-    });
-}
-
-export function openSeals(achievement) {
+// Opens the book, if it's closed, in one of its parts.
+function showPart(shown) {
     if (!dialog.open) {
         dialog.showModal();
         playEffect('openBook');
         getElement('bestiary-close').focus();
     }
-    showPart(true);
+    shownPart = shown;
+    Object.keys(parts).map(getElement).forEach(tab => {
+        const isShown = tab.id === shown;
+        tab.setAttribute('aria-selected', isShown);
+        tab.tabIndex = isShown ? 0 : -1;
+        getElement(tab.getAttribute('aria-controls')).hidden = !isShown;
+    });
+}
+
+export function openSeals(achievement) {
+    showPart('seals-tab');
     showSeal(achievement);
     // The creatures' pages can disable them; every seal can be seen.
     getElement('bestiary-previous').disabled = false;
     getElement('bestiary-next').disabled = false;
 }
 
+export function openStatistics() {
+    showPart('stats-tab');
+    showStatistics();
+    // There are no other pages to go to.
+    getElement('bestiary-previous').disabled = true;
+    getElement('bestiary-next').disabled = true;
+}
+
 export function openBook(card) {
     const findCard = matches => pageCards.find(({ name }) => matches(name));
-    if (!dialog.open) {
-        dialog.showModal();
-        playEffect('openBook');
-        getElement('bestiary-close').focus();
-    }
-    showPart(false);
+    showPart('creatures-tab');
     showPage(card ?? findCard(name => unread.has(name)) ?? shownCard ??
         findCard(name => collection.has(name)) ?? bestiaryPack[0]);
 }
@@ -173,12 +187,11 @@ export function addToBook({ pages = [], seals = [] }) {
 
 // Goes to the previous or the next page (-1 or 1) of the part being shown.
 function turn(direction) {
-    if (isShowingSeals) turnSeal(direction);
-    else turnPage(direction);
+    if (shownPart === 'seals-tab') turnSeal(direction);
+    if (shownPart === 'creatures-tab') turnPage(direction);
 }
 
 function setupTabs() {
-    const parts = { 'creatures-tab': () => openBook(), 'seals-tab': () => openSeals() };
     const tabs = Object.keys(parts).map(getElement);
     tabs.forEach((tab, i) => {
         tab.addEventListener('click', () => {
@@ -189,15 +202,17 @@ function setupTabs() {
             if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
             // Here the arrows change tabs, not pages.
             event.stopPropagation();
-            tabs[1 - i].focus();
-            tabs[1 - i].click();
+            const next = tabs[(i + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+            next.focus();
+            next.click();
         });
     });
 }
 
-export function setupBestiary(playerCollection, playerAchievements) {
+export function setupBestiary(playerCollection, playerAchievements, playerStatistics) {
     collection = playerCollection;
     setupSeals(playerAchievements);
+    setupStatistics(playerStatistics, turnToCreature);
     setupTabs();
     createIndex();
     updateMenuButton();

@@ -1932,6 +1932,62 @@ body {
     text-wrap: balance;
 }
 
+/* ---- Statistics: the last part of the book ---- */
+.stats-book .bestiary-pairs { width: 100%; margin: 0 0 0.9rem; text-align: center; }
+.stats-book .bestiary-contents h3 { margin-bottom: 0.4rem; font: 400 1.3rem/1 var(--pixel-font); }
+.stats-list { display: grid; gap: 5px; width: 100%; list-style: none; text-align: left; }
+
+.stats-list strong { font: 400 1.15rem/1.05 var(--pixel-font); }
+.stats-list span { color: #4d554f; font-size: 0.85rem; font-weight: 600; }
+
+#stats-modes li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.6rem;
+    padding: 0.3rem 0.6rem;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: #fffbef;
+}
+
+#stats-modes li:first-child { border-left-width: 10px; border-left-color: var(--amber-deep); }
+#stats-modes b { grid-area: 1 / 2 / span 2; font-size: 1.05rem; font-weight: 800; }
+
+.stats-label { color: #5a4a2a; font-size: 0.85rem; font-weight: 600; }
+.stats-book .bestiary-art { width: 160px; height: 120px; }
+.stats-book .empty .bestiary-art { width: 112px; height: 112px; margin-block: 16px; border-radius: 50%; }
+.stats-book .empty .stats-label { display: none; }
+.stats-use { font-weight: 600; text-wrap: balance; }
+
+.stats-open,
+#stats-creatures button {
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: #fffbef;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+}
+
+.stats-open { min-height: 44px; margin-bottom: 0.4rem; padding: 0.2rem 0.9rem; font: 400 1.1rem var(--pixel-font); }
+.stats-open[hidden] { display: none; }
+
+#stats-creatures button {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: center;
+    align-content: center;
+    column-gap: 0.6rem;
+    width: 100%;
+    min-height: 46px;
+    padding: 0 0.6rem 0 0;
+    text-align: left;
+}
+
+#stats-creatures img { grid-row: 1 / span 2; width: 56px; height: 42px; border-radius: 4px 0 0 4px; image-rendering: pixelated; }
+:is(.stats-open, #stats-creatures button):hover { background: var(--amber); }
+:is(.stats-open, #stats-creatures button):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 /* Upright phones: one long page, with the creature over the index */
 @media (max-width: 600px) and (orientation: portrait) {
@@ -2047,8 +2103,12 @@ body {
 .deck-places img { width: 100%; height: 100%; border-radius: 2px; image-rendering: pixelated; }
 
 @media (max-width: 600px) and (orientation: portrait) {
-    .book-tabs { padding-inline: 0.6rem; }
-    .book-tabs button { flex: 1; padding-inline: 0.4rem; }
+    .book-tabs { gap: 0.3rem; padding-inline: 0.6rem; }
+    .book-tabs button { flex: 1 1 auto; gap: 0.25rem; padding-inline: 0.2rem; font-size: 1rem; white-space: nowrap; }
+    .book-tabs .bestiary-count { padding-inline: 0.25rem; font-size: 0.7rem; }
+    /* The numbers come before the creatures. */
+    .stats-book .bestiary-contents { border-radius: 6px 6px 0 0; }
+    .stats-book .bestiary-page { order: 0; min-height: 0; border: 0; border-top: 2px solid #a08a5a; border-radius: 0 0 6px 6px; }
     .seal-art { width: 144px; height: 144px; }
     .seal-page { min-height: 21rem; }
 }
@@ -2056,11 +2116,20 @@ body {
 @media (max-height: 560px) and (orientation: landscape) {
     .book-tabs { margin-bottom: calc(-0.4rem - 3px); }
     .book-tabs button { min-height: 32px; font-size: 1rem; }
+    .stats-book .bestiary-pairs { margin-bottom: 0.5rem; }
+    .stats-book .bestiary-art { width: 96px; height: 72px; }
+    .stats-open { min-height: 36px; }
     .seal-thumbs button { aspect-ratio: auto; height: clamp(30px, 9vh, 44px); padding: 1px; }
     .seal-thumbs .new::after { width: 10px; height: 10px; }
     .seal-art { width: 96px; height: 96px; }
     .seal-state { font-size: 1rem; }
     .seal-goal { padding: 0.3rem 0.5rem; font-size: 0.85rem; }
+}
+
+/* The narrowest phones: the counts of the tabs are also at the top of each part */
+@media (max-width: 380px) and (orientation: portrait) {
+    .book-tabs .bestiary-count { display: none; }
+    .stats-book .bestiary-pairs dt { font-size: 0.68rem; }
 }
 
 /* Upright phones: the creature and the places stay on top while the index scrolls */
@@ -2829,6 +2898,8 @@ body[data-event="virada"] {
 .notice-list [data-kind="seals"] img { width: 42px; }
 
 .games-totals { width: 100%; margin: 0 0 0.7rem; text-align: center; }
+.notice-panel .open-stats { width: 100%; min-height: 44px; margin-bottom: 0.9rem; }
+.notice-panel .open-stats[hidden] { display: none; }
 
 @media (max-height: 560px) and (orientation: landscape) {
     .notices { padding: 0.6rem 0.9rem; }

@@ -68,7 +68,9 @@ function isValidHistory({ history = null, duels }) {
     return history === null || (Array.isArray(history) && history.length === duels && history.every(duel =>
         (duel?.winner === null || players.includes(duel?.winner)) && (duel.lantern === null || stats.includes(duel.lantern)) &&
         (!duel.second || (duel.winner !== null && stats.includes(duel.second.lantern) && typeof duel.second.stolen === 'boolean')) &&
-        typeof duel.stolen === 'boolean' && Array.isArray(duel.boosts) && duel.boosts.every(boost => boosts.includes(boost))));
+        typeof duel.stolen === 'boolean' && Array.isArray(duel.boosts) && duel.boosts.every(boost => boosts.includes(boost)) &&
+        // Older saves don't say which creatures fought.
+        (duel.creatures === undefined || (Array.isArray(duel.creatures) && duel.creatures.every(name => cardCatalog.has(name))))));
 }
 
 export function isValidSavedGame(saved) {
@@ -116,8 +118,8 @@ export class Game {
         // Cards that already fought. Both players saw them.
         this.played = [];
         this.duels = 0;
-        // Each duel's { winner, lantern, stolen, second, boosts }, as answerAttack returns them,
-        // for the achievements. null in a game saved before there was a history.
+        // Each duel's { winner, lantern, stolen, second, boosts, creatures }, as answerAttack returns
+        // them, for the achievements and the statistics. null in a game saved before there was a history.
         this.history = [];
         this.attacker = 'you';
         // The face-down card, the announced stat and the helper or null, while the
@@ -473,7 +475,9 @@ export class Game {
             // The same about the paired lantern, or null when the fireworks lit none.
             second,
             // What added to the winner's value.
-            boosts: winnerBoosts
+            boosts: winnerBoosts,
+            // The names of your creatures in the duel, the helper included.
+            creatures: [cards.you, helpers.you].filter(Boolean).map(card => card.name)
         };
         this.history?.push(record);
         return {

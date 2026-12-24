@@ -1,7 +1,7 @@
 // The bell of the menu and of the journey: what is new, in one tab, and the log of the
 // finished games, in the other.
 import { createImage, createPair, getElement } from './dom.js';
-import { getCardImage, openBook, openSeals } from './bestiary.js';
+import { getCardImage, openBook, openSeals, openStatistics } from './bestiary.js';
 import { getSceneImage, openEventDialog } from './event.js';
 import { difficultyNames } from './journey.js';
 import { getSealImage } from './seals.js';
@@ -17,6 +17,7 @@ const dialog = getElement('notices');
 const bell = getElement('open-notices');
 const tabs = ['news-tab', 'games-tab'].map(getElement);
 let notices = null;
+let statistics = null;
 // A new version waits in the notices until the player changes to it.
 let isVersionUnread = false;
 
@@ -116,12 +117,14 @@ function createGame(game) {
 }
 
 function fillPanels() {
-    const { news, games, totals } = notices;
+    const { news, games } = notices;
+    const { totals } = statistics;
     getElement('news-list').replaceChildren(...news.map(createNews));
     getElement('news-empty').hidden = news.length > 0 || !getElement('update-game').hidden;
     getElement('games-list').replaceChildren(...games.map(createGame));
     getElement('games-empty').hidden = games.length > 0;
     getElement('games-totals').hidden = !games.length;
+    getElement('open-stats').hidden = !games.length;
     getElement('games-totals').replaceChildren(
         createPair('Vitórias', totals.win), createPair('Derrotas', totals.loss), createPair('Empates', totals.draw)
     );
@@ -180,10 +183,12 @@ function openNotices() {
     updateBell();
 }
 
-export function setupNotices(playerNotices) {
+export function setupNotices(playerNotices, playerStatistics) {
     notices = playerNotices;
+    statistics = playerStatistics;
     bell.addEventListener('click', openNotices);
     getElement('notices-close').addEventListener('click', () => dialog.close());
+    getElement('open-stats').addEventListener('click', openStatistics);
     // A click outside closes it.
     dialog.addEventListener('click', event => {
         if (event.target === dialog) dialog.close();

@@ -60,6 +60,7 @@
             <button id="seals-tab" type="button" role="tab" aria-controls="seal-book" aria-selected="false" tabindex="-1">
                 Conquistas <span id="seal-count" class="bestiary-count"></span>
             </button>
+            <button id="stats-tab" type="button" role="tab" aria-controls="stats-book" aria-selected="false" tabindex="-1">Estatísticas</button>
         </div>
         <div id="bestiary-book" class="bestiary-book" role="tabpanel" aria-labelledby="creatures-tab">
             <section class="bestiary-contents">
@@ -91,6 +92,23 @@
                 <p id="seal-state" class="seal-state"></p>
                 <p id="seal-phrase" class="bestiary-lore"></p>
                 <p id="seal-goal" class="seal-goal"></p>
+            </article>
+        </div>
+        <div id="stats-book" class="bestiary-book stats-book" role="tabpanel" aria-labelledby="stats-tab" hidden>
+            <section class="bestiary-contents">
+                <h2>Estatísticas</h2>
+                <p id="stats-progress" class="bestiary-progress"></p>
+                <dl id="stats-totals" class="bestiary-pairs"></dl>
+                <h3 id="stats-modes-title">Onde você mais vence</h3>
+                <ol id="stats-modes" class="stats-list" aria-labelledby="stats-modes-title"></ol>
+            </section>
+            <article id="stats-page" class="bestiary-page">
+                <p class="stats-label">Sua criatura mais usada</p>
+                <img id="stats-art" class="bestiary-art" src="img/emblema.png" alt="">
+                <h3 id="stats-name"></h3>
+                <p id="stats-use" class="stats-use"></p>
+                <button id="stats-open" class="stats-open" type="button">Ver a página dela</button>
+                <ol id="stats-creatures" class="stats-list" start="2" aria-label="As próximas mais usadas"></ol>
             </article>
         </div>
         <nav class="bestiary-controls" aria-label="Páginas do Bestiário">
@@ -189,6 +207,7 @@
         </div>
         <div id="games-panel" class="notice-panel" role="tabpanel" aria-labelledby="games-tab" tabindex="0" hidden>
             <dl id="games-totals" class="bestiary-pairs games-totals"></dl>
+            <button id="open-stats" class="primary-action open-stats" type="button">Ver estatísticas</button>
             <ul id="games-list" class="notice-list"></ul>
             <p id="games-empty">Nenhuma partida ainda. O resultado de cada uma que você terminar fica anotado aqui.</p>
         </div>
@@ -390,6 +409,7 @@
                             <p>Em Baralho, escolha até 12 criaturas entre as que já abriu no Bestiário para começar as partidas com elas. Se escolher menos, o sorteio completa, e o oponente joga com criaturas sorteadas entre as outras. Na Jornada, as criaturas do elemento do rival ficam sempre com ele, e no desafio final os rivais vencidos entram nos lugares vagos.</p>
                             <p>Cada vitória abre páginas do Bestiário, começando pelas criaturas que acenderam os seus lampiões: 2 no Fácil, 3 no Normal e 4 no Difícil.</p>
                             <p>As conquistas são metas para as partidas, a Jornada, a coleção e o baralho. Cada uma dá um selo, na aba Conquistas do Bestiário. O que você já tinha feito na Jornada e na coleção também conta.</p>
+                            <p>A aba Estatísticas do Bestiário mostra as suas criaturas mais usadas, os modos em que você mais vence e a maior sequência de vitórias. A partida guiada não entra na conta.</p>
                             <p>O sino no topo do menu guarda as notificações: as páginas e os selos novos, os eventos da vila e o resultado das últimas 50 partidas.</p>
                         </div>
                     </details>
