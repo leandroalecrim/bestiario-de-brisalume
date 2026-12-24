@@ -1,6 +1,6 @@
 """O mapa da Jornada: a vila de Brisalume com os seis lugares dos rivais, no
 mesmo desenho das criaturas (ver pixel.py). A tela tem 600x375 e vira 240x150.
-Saem a vila no escuro, a luz de cada lugar e a vila toda acesa para o final."""
+Saem a vila de dia, ao entardecer e no escuro, a luz de cada lugar e a vila toda acesa para o final."""
 import math
 import numpy as np
 from PIL import Image
@@ -84,18 +84,20 @@ def cena(dia=False):
     return p+[moita(400,352,16), moita(424,358,12), moita(280,356,13), moita(176,190,10), moita(262,180,9), moita(556,338,12), pedra(330,348,8), pedra(16,300,9), pedra(348,212,6)]
 
 def desenha():
-    """Devolve {nome: imagem}: mapa, mapa-festa e luz-<lugar>, do capítulo 1, e mapa-dia, do capítulo 2."""
+    """Devolve {nome: imagem}: mapa, mapa-festa e luz-<lugar>, do capítulo 1, mapa-dia, do capítulo 2, e mapa-tarde, do capítulo 3."""
     antes = pixel.LARG, pixel.ALT; pixel.LARG, pixel.ALT = LARGURA, ALTURA
     try:
         partes = cena(); base = dict(ceu='noite', estrelas=44)
         acesa = pixel.desenha({**base, 'partes': [{**o, 'brilho': 1} if o.get('luz') else o for o in partes]})[0]
         apagada = pixel.desenha({**base, 'partes': [{**o, 'cor': 'tinta', 'i': 2} if o.get('luz') else o for o in partes]})[0]
         dia = pixel.desenha(dict(ceu='dia', partes=[{**o, 'cor': '#38486c', 'i': 2} if o.get('luz') else o for o in cena(dia=True)]))[0]
+        tarde = pixel.desenha(dict(ceu='tarde', partes=[{**o, 'brilho': 1} if o.get('luz') else o for o in cena(dia=True)]))[0]
     finally: pixel.LARG, pixel.ALT = antes
     escura = (apagada*np.array([.46,.5,.78])+np.array([4,4,16])).clip(0, 255).astype('uint8')
     clara = (acesa*np.array([1.06,1.02,.88])+np.array([10,4,0])).clip(0, 255).astype('uint8')
     yy, xx = np.mgrid[0:ALTURA, 0:LARGURA]; limiar = np.tile(BAYER, (ALTURA//4+1, LARGURA//4))[:ALTURA]
-    saida = {'mapa': Image.fromarray(escura), 'mapa-festa': Image.fromarray(clara), 'mapa-dia': Image.fromarray((dia*np.array([1.3,1.24,1.12])).clip(0, 255).astype('uint8'))}
+    saida = {'mapa': Image.fromarray(escura), 'mapa-festa': Image.fromarray(clara), 'mapa-dia': Image.fromarray((dia*np.array([1.3,1.24,1.12])).clip(0, 255).astype('uint8')),
+             'mapa-tarde': Image.fromarray((tarde*np.array([1.2,.98,.92])+np.array([14,2,10])).clip(0, 255).astype('uint8'))}
     for nome, (x, y, r) in LUGARES.items():
         alcance = (r-np.hypot(xx*2.5-x, yy*2.5-y))/24
         saida[f'luz-{nome}'] = Image.fromarray(np.dstack([clara, np.where(alcance > limiar, 255, 0).astype('uint8')]))

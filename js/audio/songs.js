@@ -3,6 +3,7 @@
 // party, stops halfway when the mill stops, and comes back in a minor key, and
 // then in a major one, under the lamp.
 import { accompany, repeat } from './notes.js';
+import { bandSongs } from './bandSongs.js';
 import { eventSongs } from './eventSongs.js';
 import { placeSongs } from './placeSongs.js';
 
@@ -150,5 +151,5 @@ const defeatLamp = {
 };
 
 export const songs = {
-    menu, match, victoryDawn, victoryParade, victoryParty, defeatStill, defeatStorm, defeatLamp, ...placeSongs, ...eventSongs
+    menu, match, victoryDawn, victoryParade, victoryParty, defeatStill, defeatStorm, defeatLamp, ...placeSongs, ...eventSongs, ...bandSongs
 };

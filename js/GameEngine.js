@@ -7,6 +7,7 @@ import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY, chooseAttack, choose
 import { DEFAULT_GAME_MODE, hasRule, isGameMode } from './Modes.js';
 import { getNextWind, getWindBonus, getWindOptions } from './Wind.js';
 import { DUELS_PER_PLACE, completeRoute, getPlaceBonus, isValidRoute, places } from './Places.js';
+import { DUELS_PER_SONG, areValidSongs } from './Music.js';
 import { getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
 import { HELPER_CALLS, canCallHelper, getHelperBonus } from './Helper.js';
 import { DUELS_PER_SWAP, getGiftBonus, getGiftOptions } from './Gifts.js';
@@ -34,6 +35,12 @@ function isValidWind({ mode, wind = null, windTurner = null }) {
 }
 
 const isValidPlaces = ({ mode, route = null }) => hasRule(mode, 'places') ? isValidRoute(route) : route === null;
+
+function isValidMusic({ mode, songs = null, lanterns }) {
+    const isSafe = stat => lanterns?.[stat]?.safe !== undefined;
+    return hasRule(mode, 'music') ? areValidSongs(songs) && stats.every(stat => !isSafe(stat) || lanterns[stat].safe === true)
+        : songs === null && !stats.some(isSafe);
+}
 
 function areValidKeepsakes({ mode, keepsakes = {}, pendingKeepsake = null, hands, played }) {
     const entries = Object.entries(keepsakes ?? {});
@@ -82,7 +89,7 @@ export function isValidSavedGame(saved) {
     if (!lists.every(Array.isArray)) return false;
     const names = lists.flat();
     if (!names.every(name => cardCatalog.has(name)) || new Set(names).size !== names.length) return false;
-    if (!isValidWind(saved) || !isValidPlaces(saved) || !areValidKeepsakes(saved) || !areValidHelpers(saved) ||
+    if (!isValidWind(saved) || !isValidPlaces(saved) || !isValidMusic(saved) || !areValidKeepsakes(saved) || !areValidHelpers(saved) ||
         !areValidGifts(saved) || !isValidHistory(saved)) return false;
     const [yourHelpers, opponentHelpers] = players.map(player => countHelpers(saved, player));
     if (saved.played.length !== saved.duels * 2 + yourHelpers + opponentHelpers) return false;
@@ -113,7 +120,7 @@ export class Game {
         this.decks = { you: [], opponent: [] };
         this.hands = { you: [], opponent: [] };
         // For each stat, null or { owner, card, duel }: who lit it, with which
-        // creature and in which duel.
+        // creature and in which duel. safe: true once the music keeps it with its owner.
         this.lanterns = Object.fromEntries(stats.map(stat => [stat, null]));
         // Cards that already fought. Both players saw them.
         this.played = [];
@@ -132,6 +139,8 @@ export class Game {
         // In the places mode, the ids of the places in the order the game visits them.
         this.route = null;
         this.firstPlaces = route;
+        // In the modes with music, the stats in the order the band plays for them.
+        this.songs = null;
         // In the keepsake mode, the stat of each creature's keepsake by name and,
         // after a duel, the { player, stat, card } of the one still to be given.
         this.keepsakes = {};
@@ -167,6 +176,7 @@ export class Game {
         game.wind = saved.wind ?? null;
         game.windTurner = saved.windTurner ?? null;
         game.route = saved.route ? [...saved.route] : null;
+        game.songs = saved.songs ? [...saved.songs] : null;
         game.keepsakes = { ...saved.keepsakes };
         game.pendingKeepsake = saved.pendingKeepsake ? { ...saved.pendingKeepsake, card: getCard(saved.pendingKeepsake.card) } : null;
         game.gifts = [...(saved.gifts ?? [])];
@@ -186,6 +196,7 @@ export class Game {
             wind: this.wind,
             windTurner: this.windTurner,
             route: this.route && [...this.route],
+            songs: this.songs && [...this.songs],
             keepsakes: { ...this.keepsakes },
             pendingKeepsake: this.pendingKeepsake && { ...this.pendingKeepsake, card: this.pendingKeepsake.card.name },
             gifts: [...this.gifts],
@@ -232,6 +243,7 @@ export class Game {
         if (hasRule(this.mode, 'places')) {
             this.route = this.firstPlaces ? completeRoute(this.firstPlaces) : this.#shuffle(places.map(({ id }) => id));
         }
+        if (hasRule(this.mode, 'music')) this.songs = this.#shuffle(stats);
     }
 
     // Where the next duel is, and the place after that one. null in the other modes.
@@ -250,6 +262,25 @@ export class Game {
     // Duels still to fight in this place, unless the game ends before.
     get duelsInPlace() {
         return DUELS_PER_PLACE - this.duels % DUELS_PER_PLACE;
+    }
+
+    // The stat the band plays for in the next duel, and the one after it. null in the
+    // other modes.
+    get song() {
+        return this.#getSong(0);
+    }
+
+    get nextSong() {
+        return this.#getSong(1);
+    }
+
+    #getSong(steps) {
+        return this.songs?.[Math.floor(this.duels / DUELS_PER_SONG) + steps] ?? null;
+    }
+
+    // Duels still to fight during this song, unless the game ends before.
+    get duelsInSong() {
+        return DUELS_PER_SONG - this.duels % DUELS_PER_SONG;
     }
 
     // Duels to fight before the one with fireworks, which is the next at 0. null in the
@@ -343,6 +374,8 @@ export class Game {
             defenseBonuses: this.defenseBonuses,
             wind: this.wind,
             place: this.place,
+            song: this.song,
+            safe: stats.filter(stat => this.lanterns[stat]?.safe),
             gifts: this.gifts,
             fireworks: this.countdown === 0,
             keepsakes: Object.fromEntries(this.hands.opponent.map(({ name }) => [name, this.keepsakes[name]])),
@@ -407,12 +440,22 @@ export class Game {
     }
 
     // Lights a lantern for a player, or takes it from the other. Returns null when it
-    // already was the player's: it stays with the creature that lit it.
+    // already was the player's, and stays with the creature that lit it, or when the
+    // music keeps it with the other.
     #light(stat, owner, card) {
         const previous = this.lanterns[stat]?.owner ?? null;
-        if (previous === owner) return null;
+        if (previous === owner || this.lanterns[stat]?.safe) return null;
         this.lanterns[stat] = { owner, card, duel: this.duels };
         return { lantern: stat, stolen: previous !== null };
+    }
+
+    // With music, the lantern of the song stays with who wins with its stat. Returns
+    // whether this duel is the one that made it safe.
+    #keepSafe(stat, owner) {
+        const lantern = this.lanterns[stat];
+        if (lantern.owner !== owner || lantern.safe) return false;
+        lantern.safe = true;
+        return true;
     }
 
     // Answers the attack and settles the duel. The winner lights the lantern of
@@ -420,7 +463,8 @@ export class Game {
     // a tie no lantern is lit and the attack changes sides. Both cards leave the
     // game, with their helpers. With wind, the loser chooses next where it goes; on a
     // tie it moves by itself. With keepsakes, the loser chooses who gets one. With
-    // fireworks, the winner also lights the paired lantern. Returns what happened, for the page to show.
+    // fireworks, the winner also lights the paired lantern. With music, the lantern of the
+    // song doesn't change hands anymore. Returns what happened, for the page to show.
     answerAttack(answer, helper = null) {
         const { attacker } = this;
         const defender = getRival(attacker);
@@ -436,9 +480,11 @@ export class Game {
         const winnerBoosts = winner ? this.#getBoosts(cards[winner], usedStats[winner], helpers[winner]) : [];
 
         const fireworks = this.countdown === 0;
+        const { song } = this;
 
         this.duels += 1;
         const first = winner && this.#light(usedStats[winner], winner, cards[winner]);
+        const secured = !!winner && usedStats[winner] === song && this.#keepSafe(song, winner);
         const second = winner && fireworks ? this.#light(getPairedStat(usedStats[winner]), winner, cards[winner]) : null;
 
         players.forEach(player => {
@@ -474,6 +520,8 @@ export class Game {
             stolen: first?.stolen ?? false,
             // The same about the paired lantern, or null when the fireworks lit none.
             second,
+            // Whether the music made this lantern stay with the winner until the end.
+            secured,
             // What added to the winner's value.
             boosts: winnerBoosts,
             // The names of your creatures in the duel, the helper included.

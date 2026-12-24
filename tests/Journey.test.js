@@ -11,7 +11,7 @@ import { opponentDifficulties } from '../js/OpponentAI.js';
 import { elementCircle } from '../js/Type.js';
 
 const KEY = 'jornada';
-const [lanterns, signs] = journeyChapters;
+const [lanterns, signs, band] = journeyChapters;
 const finals = journeyChapters.map(({ stops }) => stops.at(-1));
 
 function createStorage(value = null) {
@@ -36,8 +36,8 @@ test('each stop of a chapter has a rival of its own element, a known mode and le
     lanterns.stops.forEach(({ id }) => assert.ok(existsSync(new URL(`../img/jornada/luz-${id}.png`, import.meta.url)), id));
 });
 
-test('the first chapter uses the modes without places, and its last stop has the rules of all of them', () => {
-    const modes = gameModes.filter(({ rules }) => !rules.includes('places'));
+test('the first chapter uses the modes without places or music, and its last stop has the rules of all of them', () => {
+    const modes = gameModes.filter(({ rules }) => !rules.includes('places') && !rules.includes('music'));
     assert.deepEqual(new Set(lanterns.stops.map(({ mode }) => mode)), new Set(modes.map(({ id }) => id)));
     assert.deepEqual(new Set(getMode(finals[0].mode).rules), new Set(modes.flatMap(({ rules }) => rules)));
     lanterns.stops.forEach(({ route }) => assert.equal(route, undefined));
@@ -58,6 +58,19 @@ test('in the second chapter each game goes once through the place that helps the
         game.deal(getChosenCards(stop));
         assert.deepEqual(game.route.slice(0, stop.route.length), stop.route);
     });
+});
+
+test('every game of the third chapter has music, and only them', () => {
+    journeyChapters.forEach(chapter => chapter.stops.forEach(({ id, mode }) =>
+        assert.equal(getMode(mode).rules.includes('music'), chapter === band, id)));
+});
+
+test('who finished the second chapter before the third existed goes on from there', () => {
+    const won = [...lanterns.stops, ...signs.stops].map(({ id }) => id);
+    const journey = new Journey(createStorage(JSON.stringify({ version: 1, won })), KEY);
+    assert.equal(journey.next, band.stops[0]);
+    assert.ok(journey.isChapterOpen(band) && !journey.isComplete);
+    assert.deepEqual(journey.prizes, ['festival', 'parade']);
 });
 
 test('the prize of each chapter is the mode of its last game', () => {

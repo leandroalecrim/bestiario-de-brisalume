@@ -1,5 +1,12 @@
 # Versões
 
+## Próxima versão
+
+- Jornada, capítulo 3: A banda. Os instrumentos da banda sumiram, e cada um foi parar na mão de um rival, que achou um uso bem diferente para ele. São seis rivais novos, no mapa ao entardecer. O capítulo abre para quem termina o segundo, e o progresso de antes continua.
+- Nas partidas desse capítulo, a banda toca um poder a cada dois duelos. Quem vencer com ele fica com o lampião até o fim, e ninguém pode tomar. A notinha mostra o lampião da música, o próximo fica sempre à vista, e um cadeado marca os lampiões que não mudam mais de dono.
+- Terminar o capítulo 3 libera no menu o modo Serenata, que junta a música, as lembranças e os ajudantes. O fim do capítulo tem uma cena e uma canção de ninar próprias.
+- Dois selos novos: Bis!, por vencer os seis rivais do capítulo 3, e Deu Canja, por vencer uma partida da Serenata pelo menu.
+
 ## 1.8.1
 
 - O jogo abre e funciona mesmo quando o navegador não deixa salvar nada, o que pode acontecer quando ele aparece dentro da página de outro site. O progresso vale até fechar a página, e um aviso no menu conta isso. Antes, o jogo não começava.
