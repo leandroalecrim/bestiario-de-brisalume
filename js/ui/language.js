@@ -1,13 +1,17 @@
-// Translates what index.html already has, and changes the language of the game.
+// Translates what index.html already has, and changes the language of the game in a dialog
+// with all of them.
 import { getElement } from './dom.js';
+import { playEffect } from './sound.js';
 import { language, languages, t } from '../i18n/language.js';
 import { isStorageBlocked, storage } from '../storage.js';
 
 export const LANGUAGE_KEY = 'bestiario-de-brisalume:idioma';
 const attributes = ['aria-label', 'title'];
 
-// The language the button changes to.
-export const otherLanguage = Object.keys(languages).find(id => id !== language);
+const dialog = getElement('language-dialog');
+
+// The names of the other languages, for who can't read the one of the page.
+export const otherLanguageNames = Object.keys(languages).filter(id => id !== language).map(id => languages[id].name).join(' · ');
 
 export function translatePage() {
     if (languages[language].texts) {
@@ -29,7 +33,7 @@ export function translatePage() {
 }
 
 // The texts are read only once, when the page opens, so it has to open again.
-export function changeLanguage(id = otherLanguage) {
+function changeLanguage(id) {
     if (isStorageBlocked) {
         // Without a place to keep the choice, it goes in the address (see index.html).
         const address = new URL(location.href);
@@ -46,12 +50,36 @@ export function changeLanguage(id = otherLanguage) {
     location.reload();
 }
 
+// onStay: called when the dialog closes in the same language.
+export function openLanguageDialog(onStay = () => {}) {
+    dialog.addEventListener('close', () => {
+        if (dialog.returnValue && dialog.returnValue !== language) changeLanguage(dialog.returnValue);
+        else onStay();
+    }, { once: true });
+    dialog.returnValue = '';
+    dialog.showModal();
+}
+
 export function setupLanguage() {
     const button = getElement('change-language');
-    const { name, short, play } = languages[otherLanguage];
-    button.lang = otherLanguage;
-    button.innerText = short;
-    button.title = name;
-    button.setAttribute('aria-label', play);
-    button.addEventListener('click', () => changeLanguage());
+    button.innerText = languages[language].short;
+    button.title = otherLanguageNames;
+    button.setAttribute('aria-label', `${t('Mudar o idioma')} (${otherLanguageNames})`);
+    button.addEventListener('click', () => {
+        playEffect('select');
+        openLanguageDialog();
+    });
+    getElement('language-options').replaceChildren(...Object.entries(languages).map(([id, { name }]) => {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = id === language ? 'primary-action' : 'primary-action secondary';
+        option.lang = id;
+        option.innerText = name;
+        if (id === language) {
+            option.setAttribute('aria-current', 'true');
+            option.autofocus = true;
+        }
+        option.addEventListener('click', () => dialog.close(id));
+        return option;
+    }));
 }

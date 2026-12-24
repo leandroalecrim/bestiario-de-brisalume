@@ -4,14 +4,19 @@ import { existsSync } from 'node:fs';
 import { bestiaryPack, cardCatalog, visitors } from '../js/CardData.js';
 import { Collection, PAGES_PER_WIN } from '../js/Collection.js';
 import { Deck } from '../js/Deck.js';
-import { formatEventDates, getActiveEvent, getEventCards, getEventOf, getEventPack, getNextVisitor, villageEvents } from '../js/Events.js';
+import {
+    calendarCountries, formatEventDates, getActiveEvent, getCalendar, getEvent, getEventCards, getEventModeName, getEventOf, getEventPack,
+    getNextVisitor, villageEvents
+} from '../js/Events.js';
 import { DECK_SIZE, Game, isValidSavedGame, players } from '../js/GameEngine.js';
 import { gameModes, isGameMode } from '../js/Modes.js';
 import { calculateDefenseBonuses } from '../js/Stat.js';
 import { songs } from '../js/audio/songs.js';
+import { findCountry } from '../js/i18n/country.js';
 
 const [christmas, newYear] = villageEvents;
 const none = new Set();
+const calendars = [villageEvents, ...calendarCountries.map(getCalendar)];
 
 function memoryStorage(initial = {}) {
     const items = new Map(Object.entries(initial));
@@ -46,7 +51,7 @@ test('another event only has to be in the list', () => {
 test('no day has two events', () => {
     for (let day = 1; day <= 366; day++) {
         const date = new Date(2028, 0, day);
-        assert.ok(villageEvents.filter(event => getActiveEvent(date, [event])).length <= 1, date.toString());
+        calendars.forEach(events => assert.ok(events.filter(event => getActiveEvent(date, [event])).length <= 1, date.toString()));
     }
 });
 
@@ -56,13 +61,46 @@ test('the dates are written as people say them', () => {
 });
 
 test('every event has a mode, a song, a scenery and visitors, and every visitor has an event', () => {
-    villageEvents.forEach(event => {
+    calendars.flat().forEach(event => {
         assert.ok(isGameMode(event.mode), event.mode);
         assert.ok(songs[event.id], event.id);
         assert.ok(existsSync(new URL(`../img/eventos/${event.id}.png`, import.meta.url)), event.id);
         assert.ok(event.visitors.length >= players.length);
     });
-    visitors.forEach(({ name }) => assert.ok(getEventOf(name), name));
+    visitors.forEach(({ name }) => {
+        assert.ok(getEventOf(name), name);
+        calendars.forEach(events => assert.ok(events.some(event => event.visitors.includes(name)), name));
+    });
+});
+
+test('the country comes from the time zone, and from the language only when the browser hides it', () => {
+    assert.equal(findCountry('Europe/Madrid', 'fr-FR'), 'ES');
+    assert.equal(findCountry('America/Argentina/Ushuaia', 'en-US'), 'AR');
+    assert.equal(findCountry('America/Sao_Paulo', 'es-MX'), null);
+    assert.equal(findCountry('UTC', 'es-MX'), 'MX');
+    assert.equal(findCountry('Etc/UTC', 'fr-Latn-CH'), 'CH');
+    assert.equal(findCountry('UTC', 'pt-BR'), null);
+    assert.equal(findCountry('UTC', 'es'), null);
+    assert.equal(findCountry(undefined, undefined), null);
+});
+
+test('each country has its own event on the first days of January', () => {
+    const find = (country, month, day) => getActiveEvent(new Date(2027, month - 1, day), getCalendar(country))?.id ?? null;
+    assert.deepEqual(['BR', 'ES', 'MX', 'AR', 'FR', null].map(country => find(country, 1, 5)), ['virada', 'reis', 'reis', 'reis', 'galette', 'virada']);
+    calendarCountries.forEach(country => {
+        assert.equal(find(country, 12, 25), 'natal');
+        assert.equal(find(country, 1, 2), 'virada');
+        assert.notEqual(find(country, 1, 3), 'virada');
+        assert.notEqual(find(country, 1, 6), null);
+        assert.equal(find(country, 1, 7), null);
+    });
+});
+
+test('a game of an event of another country can go on after a trip', () => {
+    calendars.flat().forEach(event => assert.equal(getEvent(event.id)?.mode, event.mode));
+    assert.equal(getEvent('outro'), undefined);
+    assert.equal(getEventModeName(getEvent('natal')), 'Amigo secreto');
+    assert.equal(getEventModeName(getEvent('reis')), 'Troca de presentes');
 });
 
 test('the visitors stay out of the other games', () => {

@@ -1,5 +1,18 @@
 # Versões
 
+## 1.9.0
+
+- Jornada, capítulo 3: A banda. Os instrumentos da banda sumiram, e cada um foi parar na mão de um rival, que achou um uso bem diferente para ele. São seis rivais novos, no mapa ao entardecer. O capítulo abre para quem termina o segundo, e o progresso de antes continua.
+- Nas partidas desse capítulo, a banda toca um poder a cada dois duelos. Quem vencer com ele fica com o lampião até o fim, e ninguém pode tomar. A notinha mostra o lampião da música, o próximo fica sempre à vista, e um cadeado marca os lampiões que não mudam mais de dono.
+- Terminar o capítulo 3 libera no menu o modo Serenata, que junta a música, as lembranças e os ajudantes. O fim do capítulo tem uma cena e uma canção de ninar próprias.
+- Dois selos novos: Bis!, por vencer os seis rivais do capítulo 3, e Deu Canja, por vencer uma partida da Serenata pelo menu.
+- O jogo agora também existe em espanhol e em francês: todas as telas, as criaturas, a Jornada, a Partida guiada, o Desafio do dia, os eventos e as cenas. Os nomes e as piadas foram adaptados: o Yeti Mão-na-Massa virou Yeti Manos en la Masa e Yéti dans le Pétrin.
+- O botão de idioma, ao lado do som, mostra o idioma atual e abre a lista com os quatro. O convite da Partida guiada abre a mesma lista.
+- Na primeira visita, os aparelhos em espanhol e em francês já abrem o jogo no idioma deles. Quem já jogava continua no idioma de antes.
+- Os eventos do fim do ano agora seguem o país de quem joga. Na Espanha, no México, na Argentina, no Uruguai, no Paraguai, na República Dominicana e em Porto Rico, a Virada conta a história das doze uvas e termina em 2 de janeiro, e de 3 a 6 vem o Dia de Reis na Vila, com camelos, sapatos e presentes. Na França, na Bélgica, em Luxemburgo e na Suíça, é o Bolo de Reis na Vila. Nos outros países, como o Brasil, nada muda.
+- O Amigo secreto usa o nome de cada lugar em espanhol, como Amigo invisible na Espanha.
+- O país vem do fuso horário do aparelho. O jogo não pede a localização, e isso funciona sem internet.
+
 ## 1.8.1
 
 - O jogo abre e funciona mesmo quando o navegador não deixa salvar nada, o que pode acontecer quando ele aparece dentro da página de outro site. O progresso vale até fechar a página, e um aviso no menu conta isso. Antes, o jogo não começava.

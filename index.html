@@ -8,7 +8,7 @@
         // Who already played before there was a choice stays in Portuguese.
         (() => {
             const KEY = 'bestiario-de-brisalume:idioma';
-            const languages = ['pt-BR', 'en'];
+            const languages = ['pt-BR', 'en', 'es', 'fr'];
             const find = code => languages.find(language => language.slice(0, 2) === code.slice(0, 2).toLowerCase());
             // Where nothing can be saved, the language button puts the choice in the address.
             const inAddress = languages.find(language => language === new URLSearchParams(location.search).get('idioma'));
@@ -25,8 +25,8 @@
         })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <link rel="stylesheet" href="style.css?v=1.8.1">
-    <script type="module" src="js/script.js?v=1.8.1"></script>
+    <link rel="stylesheet" href="style.css?v=1.9.0">
+    <script type="module" src="js/script.js?v=1.9.0"></script>
     <title>Bestiário de Brisalume</title>
     <meta name="description" content="Jogo de cartas com criaturas de fantasia: vença duelos e acenda os lampiões da vila.">
     <link rel="icon" href="img/emblema.png">
@@ -61,6 +61,15 @@
         <path id="icon-Magic" d="M3 0h2v1H3zM3 1h2v1H3zM1 2h6v1H1zM0 3h8v1H0zM0 4h8v1H0zM1 5h6v1H1zM3 6h2v1H3zM3 7h2v1H3z" />
         <path id="icon-Will" d="M0 0h2v1H0zM0 1h7v1H0zM0 2h8v1H0zM0 3h7v1H0zM0 4h8v1H0zM0 5h2v1H0zM0 6h2v1H0zM0 7h2v1H0z" />
         <path id="icon-bell" d="M5 0h1v1H5zM4 1h3v1H4zM3 2h5v2H3zM2 4h7v3H2zM1 7h9v1H1zM0 8h11v1H0zM4 10h3v1H4z" />
+        <g id="icon-note">
+            <path class="note-edge" d="M4 0h7v5H8v6H7v2H5v1H1v-1H0V9h1V8h3z" />
+            <path class="note-body" d="M5 1h5v3H7v6H6v2H5v1H2v-1H1v-2h1V9h3z" />
+        </g>
+        <g id="icon-lock">
+            <path class="note-edge" d="M2 1h1V0h4v1h1v3h2v8H0V4h2z" />
+            <path class="note-body" d="M3 2h1V1h2v1h1v3H6V2H4v3H3zM1 5h8v6H1z" />
+            <path class="note-edge" d="M4 7h2v2H4z" />
+        </g>
         <g id="icon-sign">
             <path class="sign-post" d="M7 1h2v19H7zM5 18h6v2H5z" />
             <path class="sign-edge" d="M1 3h12v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H1z" />
@@ -196,6 +205,11 @@
         <div id="guide-dialog-actions" class="guide-dialog-actions"></div>
     </dialog>
 
+    <dialog id="language-dialog" class="guide-dialog language-dialog" aria-labelledby="language-title">
+        <h2 id="language-title">Idioma</h2>
+        <div id="language-options" class="guide-dialog-actions"></div>
+    </dialog>
+
     <dialog id="daily-dialog" class="guide-dialog daily-dialog" aria-labelledby="daily-title" aria-describedby="daily-result">
         <h2 id="daily-title">Desafio do dia</h2>
         <p id="daily-result" class="daily-result"></p>
@@ -255,7 +269,7 @@
             </button>
             <p id="notice-status" class="notice-status" role="status"></p>
             <h1 class="logo"><span class="logo-kicker">Bestiário de</span> <span class="logo-title">Brisalume</span></h1>
-            <button id="change-language" class="language-button" type="button"></button>
+            <button id="change-language" class="language-button" type="button" aria-haspopup="dialog"></button>
             <button class="sound-toggle" type="button">
                 <svg viewBox="0 0 14 10" aria-hidden="true">
                     <use href="#icon-speaker" /><use class="sound-on" href="#icon-waves" /><use class="sound-off" href="#icon-cross" />
@@ -447,6 +461,7 @@
                                 <div><dt>Passeio pela vila</dt><dd>A cada três duelos, a partida muda de lugar. Em cada lugar, um elemento ganha +10 e outro perde 10. O próximo aparece acima da mesa.</dd></div>
                                 <div><dt>Festa</dt><dd>Vento, lembranças e ajudantes na mesma partida.</dd></div>
                                 <div><dt>Cortejo</dt><dd>Lugares, lembranças e ajudantes na mesma partida.</dd></div>
+                                <div><dt>Serenata</dt><dd>Música, lembranças e ajudantes na mesma partida. A cada dois duelos, a banda toca um poder. Quem vencer com ele fica com o lampião até o fim, e ninguém pode tomar.</dd></div>
                             </dl>
                         </div>
                     </details>
@@ -456,9 +471,7 @@
                             <dl class="rule-list">
                                 <div><dt>Jornada por Brisalume</dt><dd>Vença seis rivais em cada capítulo, um em cada lugar da vila. Pode tentar quantas vezes quiser. No fim de cada capítulo, você ganha um modo novo no menu.</dd></div>
                                 <div><dt>Desafio do dia</dt><dd>As cartas são as mesmas para todo mundo, e o seu baralho não entra. Vale uma tentativa por dia. Se sair no meio, dá para continuar até a meia-noite.</dd></div>
-                                <div><dt>Eventos da vila</dt><dd>Em algumas datas, duas criaturas vêm de visita, uma para cada jogador. Cada vitória abre a página de uma delas. Elas só jogam no evento e não contam para completar o Bestiário.</dd></div>
-                                <div><dt>Natal na Vila, de 18 a 28 de dezembro</dt><dd>A cada dois duelos, cada jogador dá uma criatura de presente ao outro. O presente ganha +15 e não pode ser dado de novo.</dd></div>
-                                <div><dt>Virada na Vila, de 29 de dezembro a 6 de janeiro</dt><dd>Depois de três duelos vem um com fogos, que acende dois lampiões: o que você usou e o par dele. Os pares são Vida e Agilidade, Força e Armadura, Magia e Vontade.</dd></div>
+                                <div id="help-events"><dt>Eventos da vila</dt><dd>Em algumas datas, duas criaturas vêm de visita, uma para cada jogador. Cada vitória abre a página de uma delas. Elas só jogam no evento e não contam para completar o Bestiário.</dd></div>
                             </dl>
                         </div>
                     </details>

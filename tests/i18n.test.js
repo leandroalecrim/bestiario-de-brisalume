@@ -7,10 +7,12 @@ const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'
 // The game modules read the language when they load, so this file runs all of them in English.
 globalThis.document = { documentElement: { lang: 'en' } };
 const { language, languages, t } = await import('../js/i18n/language.js');
+const { findCountry } = await import('../js/i18n/country.js');
 const { bestiaryPack, visitors, cardCatalog } = await import('../js/CardData.js');
 const { elementCircle, describeAction, getTypeHint } = await import('../js/Type.js');
 const { formatEventDates, formatEventEnd, villageEvents } = await import('../js/Events.js');
 const { describeResult, getShareText } = await import('../js/Daily.js');
+const { journeyChapters } = await import('../js/Journey.js');
 const { DailyGame } = await import('../js/Daily.js');
 const { lore } = await import('../js/Lore.js');
 
@@ -52,6 +54,31 @@ for (const [id, { texts: dictionary }] of Object.entries(languages).filter(([, {
         assert.equal(new Set(names).size, names.length);
     });
 }
+
+test('the words of a country replace texts that exist, in a country the game knows', () => {
+    Object.values(languages).filter(({ byCountry }) => byCountry).forEach(({ texts, byCountry }) => {
+        Object.entries(byCountry).forEach(([country, words]) => {
+            assert.equal(findCountry('UTC', `es-${country}`), country);
+            Object.keys(words).forEach(text => assert.ok(texts[text], text));
+        });
+    });
+});
+
+// "El {opponent}" and "Le {opponent}" are followed by these names.
+test('the names of the rivals go after the articles of the sentences', () => {
+    const names = ['oponente', ...journeyChapters.flatMap(({ stops }) => stops.map(({ rival }) => rival.split(' ')[0]))];
+    const { fr } = languages;
+    names.map(name => fr.texts[name]).forEach(name => assert.doesNotMatch(name, /^[aeiouhàâéèêîôœ]/i, name));
+});
+
+test('a line never breaks before a French punctuation mark', () => {
+    Object.values(languages.fr.texts).forEach(text => assert.doesNotMatch(text, / [!?:;»]|[^\s\u00a0!?.}][!?;]/, text));
+});
+
+test('every Spanish question and exclamation has both marks', () => {
+    const count = (text, mark) => text.split(mark).length;
+    Object.values(languages.es.texts).forEach(text => ['¿?', '¡!'].forEach(([open, close]) => assert.equal(count(text, open), count(text, close), text)));
+});
 
 test('the page knows every language', () => {
     const [, list] = read('index.html').match(/const languages = \[(.+)\];/);

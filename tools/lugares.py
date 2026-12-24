@@ -64,7 +64,30 @@ def chamine():
     p += [P([(206,226),(232,210),(270,216),(330,212),(372,208),(398,226)], 'neve', .74, 9)]
     return 'forja', p+[F(E(x,y,2.6), 'brasa', 4, brilho=1) for x, y in ((250,40),(340,30),(306,14),(372,64),(226,72),(276,22))]
 
-LUGARES = {'ponte': ponte, 'mata': mata, 'moinho': moinho, 'sotao': sotao, 'padaria': padaria, 'chamine': chamine}
+def nota(x, y, k, cor='ouro', dupla=False):
+    """Nota musical com a cabeça em (x, y)."""
+    p = [F(E(x,y,8*k,6*k,-18), cor, 5, brilho=1), L([(x+7*k,y-2*k),(x+7*k,y-32*k)], 3.4*k, cor, 5, reto=1)]
+    if dupla: return p+[F(E(x+26*k,y-5*k,8*k,6*k,-18), cor, 5, brilho=1), L([(x+33*k,y-7*k),(x+33*k,y-37*k)], 3.4*k, cor, 5, reto=1), L([(x+7*k,y-31*k),(x+33*k,y-36*k)], 7*k, cor, 5, reto=1)]
+    return p+[L([(x+7*k,y-32*k),(x+17*k,y-24*k),(x+15*k,y-14*k)], 4*k, cor, 5)]
+
+def coreto():
+    """O coreto da praça, onde a banda toca no capítulo 3 da Jornada e na Serenata."""
+    p = [morro([(-60,150),(80,104),(200,136),(330,96),(470,132),(660,100)], '#8c4c7c', .5)]
+    p += [pinheiro(x, y, h, '#4c4470') for x, y, h in ((40,206,80),(96,212,62),(510,210,66),(566,206,88))]
+    p += [morro([(-60,222),(140,210),(300,216),(460,210),(660,222)], '#6c5c8c', .6)]
+    p += [P(R(188,206,412,240), 'pedra', .66, 6, reto=1), P(R(174,232,426,254), 'pedra', .56, 6, reto=1), P(R(180,200,420,212), 'papel', .74, 5, reto=1)]
+    p += [P(R(x-5,108,x+5,204), 'papel', .74, 4, reto=1) for x in (200,262,338,400)]
+    p += [L([(200,178),(262,178)], 5, 'papel', 3, reto=1), L([(338,178),(400,178)], 5, 'papel', 3, reto=1)]
+    p += [L([(x,180),(x,200)], 3, 'papel', 3, reto=1) for x in (215,231,247,353,369,385)]
+    p += [P([(166,112),(236,62),(300,40),(364,62),(434,112)], '#c8485c', .68, 24, reto=1), *(L([(300,44),(x,110)], 3, '#c8485c', 1, reto=1) for x in (216,268,332,384))]
+    p += [P(E(x,113,17,9), 'papel' if k % 2 else '#c8485c', .76, 7) for k, x in enumerate(range(180,430,30))]
+    p += [L([(300,42),(300,18)], 4, 'ouro', 4, reto=1), P(E(300,18,7), 'ouro', .8, 6)]
+    # o banquinho e o tambor que esperam a banda
+    p += [P(R(282,172,318,202), '#c83c3c', .66, 10, reto=1), P(E(300,172,18,6), 'papel', .84, 5), L([(282,180),(291,196),(300,180),(309,196),(318,180)], 2.6, 'ouro', 4, reto=1)]
+    p += [L([(124,250),(124,150)], 5, 'tinta', 2, reto=1), F(E(124,144,10), 'brasa', 4, brilho=1), L([(476,250),(476,150)], 5, 'tinta', 2, reto=1), F(E(476,144,10), 'brasa', 4, brilho=1)]
+    return 'tarde', p+nota(66,96,1.1,dupla=True)+nota(500,84,1.2)+nota(146,60,.8,'#f0a0c0')+nota(438,46,.8,'#a0e0e0',True)
+
+LUGARES = {'ponte': ponte, 'mata': mata, 'moinho': moinho, 'sotao': sotao, 'padaria': padaria, 'chamine': chamine, 'coreto': coreto}
 
 def renderiza(cenas, estrelas):
     """Devolve {nome: imagem} no tamanho dos cenários. estrelas: quantas, por nome."""

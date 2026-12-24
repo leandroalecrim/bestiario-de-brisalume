@@ -10,7 +10,7 @@ import { playEffect } from './sound.js';
 import { achievements } from '../Achievements.js';
 import { cardCatalog } from '../CardData.js';
 import { describeResult } from '../Daily.js';
-import { formatEventEnd, getActiveEvent, getEvent } from '../Events.js';
+import { formatEventEnd, getActiveEvent, getEvent, getEventModeName } from '../Events.js';
 import { getStop, getStopCard, getStopPlace } from '../Journey.js';
 import { getMode } from '../Modes.js';
 
@@ -102,10 +102,11 @@ function createNews({ at, kind, items, isRead }) {
 
 function describePlace({ mode, difficulty, stop, event, day }) {
     const rival = getStop(stop);
+    const played = getEvent(event);
     const place = rival ? t('Jornada: {rival}, {place}', { rival: getStopCard(rival).label, place: getStopPlace(rival) })
         : day ? t('Desafio do dia nº {day}', { day })
-        : getEvent(event)?.name;
-    return [place, getMode(mode).name, difficultyNames[difficulty]].filter(Boolean).join(' · ');
+        : played?.name;
+    return [place, played ? getEventModeName(played) : getMode(mode).name, difficultyNames[difficulty]].filter(Boolean).join(' · ');
 }
 
 function createGame(game) {

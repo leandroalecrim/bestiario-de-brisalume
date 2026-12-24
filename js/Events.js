@@ -2,25 +2,55 @@
 // and visiting creatures of their own. No DOM: the page (js/ui/event.js) and the
 // tests use it.
 //
-// To add one, put it in the list below, its visitors in CardData.js and Lore.js, its
-// mode in Modes.js (or use one that exists), its song in audio/eventSongs.js and its
-// scenery in tools/eventos.py. Song and scenery have the id of the event as their name.
+// To add one, put it in the calendars below, its visitors in CardData.js and Lore.js (or
+// use ones that exist), its mode in Modes.js (or use one that exists), its song in
+// audio/eventSongs.js, its scenery in tools/eventos.py and what falls behind the menu in
+// style.css. Song and scenery have the id of the event as their name.
 import { t } from './i18n/language.js';
+import { country } from './i18n/country.js';
 import { bestiaryPack, cardCatalog } from './CardData.js';
+import { getMode } from './Modes.js';
 
 // from and to: [month, day], both included. An event can cross the turn of the year.
-export const villageEvents = [
-    {
-        id: 'natal', name: t('Natal na Vila'), mode: 'gifts', from: [12, 18], to: [12, 28],
-        visitors: ['Rena Estagiária', 'Duende Embrulhão'],
-        story: t('A praça amanheceu com neve, luzes e uma pilha de pacotes sem nome. Alguém vai ter que descobrir de quem é cada um.')
-    },
-    {
-        id: 'virada', name: t('Virada na Vila'), mode: 'countdown', from: [12, 29], to: [1, 6],
-        visitors: ['Sapo Fogueteiro', 'Cuco Adiantado'],
-        story: t('A vila inteira olha para o relógio da torre. Ele já deu meia-noite três vezes hoje, então ninguém larga os fogos.')
-    }
-];
+// modeName: only when the name of the mode doesn't suit the event.
+const christmas = {
+    id: 'natal', name: t('Natal na Vila'), mode: 'gifts', from: [12, 18], to: [12, 28],
+    visitors: ['Rena Estagiária', 'Duende Embrulhão'],
+    story: t('A praça amanheceu com neve, luzes e uma pilha de pacotes sem nome. Alguém vai ter que descobrir de quem é cada um.')
+};
+const newYear = {
+    id: 'virada', name: t('Virada na Vila'), mode: 'countdown', from: [12, 29], to: [1, 6],
+    visitors: ['Sapo Fogueteiro', 'Cuco Adiantado'],
+    story: t('A vila inteira olha para o relógio da torre. Ele já deu meia-noite três vezes hoje, então ninguém larga os fogos.')
+};
+// Where January 6 has a party of its own, New Year ends earlier.
+const shortNewYear = { ...newYear, to: [1, 2] };
+const grapes = {
+    ...shortNewYear,
+    story: t('São doze uvas, uma para cada badalada. O relógio da torre já deu meia-noite três vezes hoje, e a vila inteira está de boca cheia.')
+};
+// The visitors of Christmas come back with the last presents.
+const threeKings = {
+    ...christmas, id: 'reis', name: t('Dia de Reis na Vila'), modeName: t('Troca de presentes'), from: [1, 3], to: [1, 6],
+    story: t('Os três camelos ainda nem chegaram, e a Rena Estagiária já se apresentou como o quarto. Todo mundo deixou os sapatos na praça, e agora ninguém acha o par do seu.')
+};
+const kingsCake = {
+    ...threeKings, id: 'galette', name: t('Bolo de Reis na Vila'),
+    story: t('O Yeti Mão-na-Massa escondeu uma fava em uma fatia do bolo e esqueceu em qual. Quem achar vira rei por um dia, então ninguém come: todo mundo só troca de fatia.')
+};
+
+const everywhere = [christmas, newYear];
+const withThreeKings = [christmas, grapes, threeKings];
+const withKingsCake = [christmas, shortNewYear, kingsCake];
+const calendars = {
+    ES: withThreeKings, MX: withThreeKings, AR: withThreeKings, UY: withThreeKings,
+    PY: withThreeKings, DO: withThreeKings, PR: withThreeKings,
+    FR: withKingsCake, BE: withKingsCake, LU: withKingsCake, CH: withKingsCake
+};
+export const calendarCountries = Object.keys(calendars);
+
+export const getCalendar = country => calendars[country] ?? everywhere;
+export const villageEvents = getCalendar(country);
 
 const monthNames = [
     t('janeiro'), t('fevereiro'), t('março'), t('abril'), t('maio'), t('junho'),
@@ -28,7 +58,10 @@ const monthNames = [
 ];
 const toNumber = ([month, day]) => month * 100 + day;
 
-export const getEvent = id => villageEvents.find(event => event.id === id);
+// Also finds the ones of other countries: a game or a notice stays after a trip.
+export const getEvent = id => [...villageEvents, ...withThreeKings, ...withKingsCake].find(event => event.id === id);
+
+export const getEventModeName = event => event.modeName ?? getMode(event.mode).name;
 
 // The event of a date on the player's own calendar, or null.
 export function getActiveEvent(date = new Date(), events = villageEvents) {
@@ -49,6 +82,7 @@ export const formatEventDates = ({ from, to }) => from[0] === to[0]
     ? t('{first} a {last} de {month}', { first: from[1], last: to[1], month: monthNames[to[0] - 1] })
     : t('{from} a {to}', { from: formatDay(from), to: formatDay(to) });
 
+// The first one of the calendar, for a visitor that comes to more than one.
 export const getEventOf = visitor => villageEvents.find(event => event.visitors.includes(visitor));
 
 const packs = new Map();

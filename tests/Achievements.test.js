@@ -112,6 +112,8 @@ test('each chapter of the journey has a seal of its own', () => {
     assert.deepEqual(create({ won: [...first, second[0]] }).getProgress(achievements.find(({ id }) => id === 'bom-de-rumo')), [1, 6]);
     assert.ok(award({ mode: 'parade' }).includes('abre-alas'));
     assert.ok(!award({ mode: 'parade' }, { stop: journeyStops.at(-1) }).includes('abre-alas'));
+    assert.ok(award({ mode: 'serenade' }).includes('canja'));
+    assert.ok(!award({ mode: 'serenade' }, { stop: journeyStops.at(-1) }).includes('canja'));
 });
 
 test('the festival seal asks for a win from the menu, not at the last stop', () => {
@@ -152,7 +154,7 @@ test('a damaged save starts again and unknown seals are ignored', t => {
 });
 
 test('the history of a real game matches its lanterns and survives a save', () => {
-    for (const mode of ['classic', 'festival']) {
+    for (const mode of ['classic', 'festival', 'serenade']) {
         let game = new Game({ mode });
         game.deal();
         while (!game.isOver) {
@@ -160,8 +162,8 @@ test('the history of a real game matches its lanterns and survives a save', () =
             if (game.pendingKeepsake) game.giveKeepsake(game.hands[game.pendingKeepsake.player].find(card => !game.keepsakes[card.name]));
             game = Game.fromSavedGame(JSON.parse(JSON.stringify(game.toSavedGame())));
             game.declareAttack(game.hands[game.attacker][0], 'Health');
-            const { winner, lantern, stolen, second, boosts, creatures } = game.answerAttack(game.hands[getRival(game.attacker)][0]);
-            assert.deepEqual(game.history.at(-1), { winner, lantern, stolen, second, boosts, creatures });
+            const { winner, lantern, stolen, second, secured, boosts, creatures } = game.answerAttack(game.hands[getRival(game.attacker)][0]);
+            assert.deepEqual(game.history.at(-1), { winner, lantern, stolen, second, secured, boosts, creatures });
         }
         assert.equal(game.history.length, game.duels);
         ['you', 'opponent'].forEach(player => {

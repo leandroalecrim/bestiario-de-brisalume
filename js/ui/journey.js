@@ -18,7 +18,8 @@ const outcomeNames = { win: t('Vitória'), loss: t('Derrota'), draw: t('Empate')
 // What stands at the stops of each chapter, and how it is described before and after a win.
 const markers = {
     lampioes: { icon: '#icon-lantern', won: t('lampião aceso') },
-    placas: { icon: '#icon-sign', won: t('placa no lugar') }
+    placas: { icon: '#icon-sign', won: t('placa no lugar') },
+    banda: { icon: '#icon-note', won: t('instrumento encontrado') }
 };
 const SVG = 'http://www.w3.org/2000/svg';
 const stopButtons = new Map();
@@ -136,7 +137,7 @@ function showStop(stop, outcome = null) {
     if (outcome) rival.dataset.outcome = outcome;
     else delete rival.dataset.outcome;
     getElement('journey-art').src = getLivingImage(card);
-    getElement('journey-place').innerText = outcome ? `${outcomeNames[outcome]}: ${getStopPlace(stop)}` : getStopPlace(stop);
+    getElement('journey-place').innerText = outcome ? t('{title}: {text}', { title: outcomeNames[outcome], text: getStopPlace(stop) }) : getStopPlace(stop);
     getElement('journey-name').innerText = card.label;
     const icons = document.createElement('span');
     icons.className = 'type-icons';
@@ -174,7 +175,7 @@ export function updateJourneyButton() {
     const won = next && journey.countWon(chapter);
     getElement('open-journey').dataset.started = size > 0;
     getElement('open-journey').dataset.chapter = (chapter ?? journeyChapters.at(-1)).id;
-    getElement('journey-summary').innerText = !next ? t('Os lampiões estão acesos, e as placas, no lugar.')
+    getElement('journey-summary').innerText = !next ? t('Os lampiões estão acesos, as placas, no lugar, e a banda, completa.')
         : won ? t('{won} de {total} {items} · próximo: {place}', { won, total: chapter.stops.length, items: chapter.items, place: getStopPlace(next) })
         : size ? t('Capítulo {number}: {intro}', { number: journeyChapters.indexOf(chapter) + 1, intro: chapter.intro })
         : chapter.intro;
@@ -191,7 +192,8 @@ export function setupJourney(playerJourney, playerDeck, { onPlay, onLeave }) {
     getElement('journey-map').append(
         createImage('img/jornada/mapa.png'), ...lights.values(),
         createImage('img/jornada/mapa-festa.png', 'journey-light journey-festival'),
-        createImage('img/jornada/mapa-dia.png', 'journey-day'), ...stopButtons.values()
+        createImage('img/jornada/mapa-dia.png', 'journey-day'),
+        createImage('img/jornada/mapa-tarde.png', 'journey-dusk'), ...stopButtons.values()
     );
     journeyChapters.forEach((chapter, i) => chapterButtons.set(chapter, createChapterButton(chapter, i)));
     getElement('journey-chapters').append(...chapterButtons.values());
