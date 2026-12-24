@@ -3,6 +3,19 @@
 // works without internet and asks for nothing. The language doesn't tell it: Spanish is
 // spoken in more than twenty countries. Only the countries that change something are here.
 const timeZones = {
+    BR: [
+        'America/Sao_Paulo', 'America/Bahia', 'America/Fortaleza', 'America/Recife', 'America/Maceio', 'America/Belem', 'America/Santarem',
+        'America/Araguaina', 'America/Manaus', 'America/Cuiaba', 'America/Campo_Grande', 'America/Porto_Velho', 'America/Boa_Vista',
+        'America/Rio_Branco', 'America/Porto_Acre', 'America/Eirunepe', 'America/Noronha'
+    ],
+    PT: ['Europe/Lisbon', 'Atlantic/Madeira', 'Atlantic/Azores'],
+    IT: ['Europe/Rome'],
+    DE: ['Europe/Berlin', 'Europe/Busingen'],
+    BO: ['America/La_Paz'],
+    CO: ['America/Bogota'],
+    EC: ['America/Guayaquil', 'Pacific/Galapagos'],
+    PA: ['America/Panama'],
+    VE: ['America/Caracas'],
     ES: ['Europe/Madrid', 'Africa/Ceuta', 'Atlantic/Canary'],
     MX: [
         'America/Mexico_City', 'America/Cancun', 'America/Merida', 'America/Monterrey', 'America/Matamoros', 'America/Chihuahua',

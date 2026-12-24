@@ -61,5 +61,7 @@ export const lore = {
     'Rena Estagiária': t('No primeiro dia pediram que iluminasse o caminho, e ela trouxe a extensão de casa.'),
     'Duende Embrulhão': t('Embrulha qualquer coisa em dez segundos, inclusive quem estiver por perto.'),
     'Sapo Fogueteiro': t('Engoliu um rojão achando que era vaga-lume, gostou, e agora faz isso todo fim de ano.'),
-    'Cuco Adiantado': t('Comemora a meia-noite às onze e meia para pegar o melhor lugar na festa.')
+    'Cuco Adiantado': t('Comemora a meia-noite às onze e meia para pegar o melhor lugar na festa.'),
+    'Pinguim Folião': t('Este ano ele se fantasiou de pinguim e, até agora, ninguém percebeu.'),
+    'Tatu Batuqueiro': t('Batuca no próprio casco até dormindo, e a vila já aprendeu a dançar às três da manhã.')
 };

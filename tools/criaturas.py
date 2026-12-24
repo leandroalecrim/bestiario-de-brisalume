@@ -1008,6 +1008,65 @@ def cuco():
     p += [F(R(x-3,y-3,x+3,y+3), LUZES[k % 5], 4, reto=1) for k, (x, y) in enumerate(((20,30),(50,20),(90,22),(24,70),(236,16),(280,34),(300,70),(18,150),(304,150),(22,200),(110,30),(212,28)))]
     return cena('sombra', p, (.9,0,12))
 
+def serpentina(pts, k): return L(pts, 4, LUZES[k], 3)
+
+def confete(pontos): return [F(R(x-3,y-3,x+3,y+3), LUZES[k % 5], 4, reto=1) for k, (x, y) in enumerate(pontos)]
+
+def pinguim():
+    import math
+    c = '#3c5488'; p = [*varal_da_praca(), chao('#4c6c9c',222)]
+    # as plumas da fantasia, em leque atrás da cabeça
+    for k, g in enumerate((-78,-52,-26,0,26,52,78)):
+        a = math.radians(g); x, y = 160+math.sin(a)*78, 92-math.cos(a)*86
+        p += [P(E(160+math.sin(a)*52,92-math.cos(a)*56,15,44,g), LUZES[(k*2) % 5], .66, 14), L([(160+math.sin(a)*22,92-math.cos(a)*24),(x,y)], 2.4, LUZES[(k*2) % 5], 1), P(E(x,y,11,11), 'ouro', .78, 9)]
+    p += [P([(92,BAIXO),(86,214),(98,164),(128,140),(192,140),(222,164),(234,214),(228,BAIXO)], c, .6, 40), P([(112,BAIXO),(110,212),(124,172),(160,158),(196,172),(210,212),(208,BAIXO)], 'neve', .74, 30, sem=1)]
+    # nadadeiras: uma para cima, a outra segura a máscara
+    p += [P([(104,170),(84,152),(58,134),(40,138),(50,154),(70,178),(96,204)], c, .58, 14)]
+    p += [P([(98,98),(106,62),(134,42),(186,42),(214,62),(222,98),(212,134),(186,152),(134,152),(108,134)], c, .72, 42)]
+    p += [P([(160,86),(142,68),(118,76),(112,102),(124,130),(160,142),(196,130),(208,102),(202,76),(178,68)], 'neve', .78, 24, sem=1)]
+    p += par(F(E(126,122,9,6), '#e88c9c', 4), L([(120,68),(134,62),(148,68)], 4, c, 0))
+    p += [*olho(138,96,15,17,3,1,'olho',.46), *olho(182,96,15,17,-1,1,'olho',.46)]
+    p += [P([(144,112),(160,104),(176,112),(172,122),(160,126),(148,122)], 'ouro', .82, 9), F([(149,121),(160,124),(171,121),(167,133),(160,137),(153,133)], 'boca', 1), F(E(160,132,5,3.4), 'boca', 4)]
+    # a tiara e o colar de contas
+    p += [P([(108,64),(132,44),(160,38),(188,44),(212,64),(208,74),(186,58),(160,52),(134,58),(112,74)], '#e84c3c', .7, 7), *(P(E(x,y,6,6), 'ouro', .84, 5) for x, y in ((134,51),(186,51))), P(E(160,44,9,9), '#58b8c0', .84, 7)]
+    p += [P(E(160+x,154+14*(1-(x/52)**2),6,6), LUZES[k % 5], .76, 5) for k, x in enumerate(range(-48,49,12))]
+    # a máscara de pinguim, no palito
+    p += [L([(250,218),(250,150)], 5, 'madeira', 4, reto=1), P(E(250,134,33,31), c, .74, 18), P([(250,126),(238,116),(224,124),(226,146),(250,158),(274,146),(276,124),(262,116)], 'neve', .8, 12, sem=1), F(E(239,134,6,7), 'tinta', 0), F(E(261,134,6,7), 'tinta', 0), P([(242,144),(250,139),(258,144),(250,152)], 'ouro', .82, 5)]
+    p += [P([(214,176),(238,184),(260,190),(264,202),(250,212),(224,212),(206,202)], c, .62, 13)]
+    p += confete(((24,96),(66,70),(18,150),(292,66),(300,176),(38,196),(290,214),(70,114),(22,40),(286,100)))
+    return cena('noite', p, (.94,0,8), 20)
+
+def varal_da_praca():
+    """Casas de janelas acesas com serpentinas, atrás de quem veio para o Carnaval."""
+    return [casa(28,150,112,'#4c2a5c'), casa(292,154,108,'#4c2a5c'), *janela(14,190,18,20), *janela(288,192,18,20),
+            *fora([serpentina([(-10,30),(14,44),(28,28),(44,46),(60,32)], 0), serpentina([(330,26),(306,42),(292,26),(276,44),(262,30)], 1)])]
+
+def tatu():
+    c = '#c89468'; k = '#8c6c5c'
+    p = [*varal_da_praca(), chao('#6c4c5c',224)]
+    # o casco, que também é o tambor
+    p += [P([(206,236),(268,226),(306,232),(300,240),(240,250)], k, .56, 8)]
+    p += [P([(96,BAIXO),(92,190),(106,120),(148,74),(204,64),(254,92),(280,146),(282,206),(270,BAIXO)], k, .68, 46)]
+    for q in ([(124,96),(150,136),(160,196),(158,246)],[(154,74),(186,120),(196,190),(192,246)],[(188,65),(220,112),(232,186),(228,246)],[(224,72),(252,124),(262,192),(256,246)]): p += [L(q, 7, k, 1), L([(x+5,y) for x, y in q], 2.6, k, 5)]
+    # barriga, faixa do bloco e pernas
+    p += [P([(82,BAIXO),(80,206),(98,168),(134,162),(158,184),(162,226),(154,BAIXO)], '#ecc898', .7, 28), P([(86,184),(98,170),(160,214),(158,232)], '#e84c3c', .7, 6, reto=1), P(E(122,202,12,12), 'ouro', .84, 9)]
+    # orelhas, cabeça e focinho
+    p += [P([(130,92),(132,48),(152,24),(166,52),(162,96)], c, .6, 13), P([(140,86),(142,56),(151,42),(157,62),(154,88)], '#e8a494', .6, 7, sem=1)]
+    p += [P([(88,96),(76,52),(88,26),(108,46),(118,90)], c, .72, 13), P([(94,88),(86,56),(91,42),(102,56),(108,86)], '#e8a494', .7, 7, sem=1)]
+    p += [P([(166,116),(158,90),(134,76),(104,78),(82,94),(62,116),(36,130),(26,142),(34,154),(62,158),(96,164),(134,162),(158,144)], c, .74, 32)]
+    p += [L(q, 3, c, 1) for q in ([(112,80),(122,94),(142,90)],[(126,76),(136,86),(150,84)])]
+    p += [P(E(31,141,11,10), '#5c3c4c', .74, 7), F([(50,148),(74,148),(100,142),(114,134),(110,150),(90,160),(66,158)], 'boca', 1), F([(70,155),(86,150),(100,150),(90,159),(74,158)], 'boca', 4), L([(46,148),(74,147),(100,141),(116,131)], 3)]
+    p += [*olho(86,112,11,13,-3,1,'olho',.46), *olho(122,108,13,15,-4,1,'olho',.46), L([(74,96),(86,90),(97,95)], 4, c, 0), L([(110,90),(124,84),(138,91)], 4, c, 0), F(E(136,132,8,5.4), '#e88c7c', 4)]
+    # chapeuzinho
+    p += [P([(98,82),(108,44),(142,44),(148,78),(122,72)], 'olho', .74, 12), P([(100,76),(104,62),(146,60),(148,74),(122,68)], '#e84c3c', .7, 5, reto=1, sem=1), P([(88,86),(120,70),(160,78),(158,86),(122,80),(94,92)], 'olho', .8, 5)]
+    # braços e baquetas: uma no ar, a outra no casco
+    p += [L([(196,150),(238,112)], 6, 'madeira', 4, reto=1), P(E(241,109,9,9), 'olho', .84, 7), *tubo([(142,186),(168,180),(192,154)], 17, c), P(E(196,150,12,11), c, .76, 9)]
+    p += [L([(46,190),(26,58)], 6, 'madeira', 4, reto=1), P(E(25,52,9,9), 'olho', .84, 7), *tubo([(92,194),(68,204),(48,190)], 17, c), P(E(46,184,12,11), c, .78, 9)]
+    # as batidas
+    p += fora([L(q, 3.6, 'ouro', 5) for q in ([(254,92),(264,78)],[(262,104),(280,98)],[(240,88),(242,72)])])
+    p += confete(((58,40),(16,100),(186,36),(222,40),(296,66),(304,120),(14,214),(60,226),(296,180),(212,20)))
+    return cena('tarde', p, (.94,0,6))
+
 CRIATURAS = {
     'Dragão Friorento': dragao, 'Armadura Desabitada': armadura, 'Salamandra Esquentada': salamandra, 'Diabrete Apimentado': diabrete, 'Cão Chamuscado': cao, 'Fênix Atrasada': fenix, 'Quimera Briguenta': quimera, 'Ogro Churrasqueiro': ogro,
     'Lobisomem Rouco': lobisomem, 'Yeti Mão-na-Massa': yeti, 'Bruxa Resfriada': bruxa, 'Cavaleiro Indeciso': cavaleiro, 'Troll Distraído': troll, 'Mamute Esquecido': mamute, 'Kraken Carente': kraken, 'Boneco de Neve Sensível': boneco,
@@ -1015,5 +1074,5 @@ CRIATURAS = {
     'Golem Boa-Praça': golem, 'Gárgula Espirrenta': gargula, 'Anão Colecionador': anao, 'Minotauro Perdido': minotauro, 'Basilisco Encabulado': basilisco, 'Mímico Guloso': mimico, 'Esfinge Linguaruda': esfinge, 'Medusa Cacheada': medusa,
     'Grifo Zonzo': grifo, 'Harpia Desafinada': harpia, 'Mago Descabelado': mago, 'Serpente Encrespada': serpente, 'Ciclope Arregalado': ciclope, 'Gênio Desligado': genio, 'Autômato Enguiçado': automato, 'Gremlin Eletricista': gremlin,
     'Esqueleto Jardineiro': esqueleto, 'Vampiro Bocejador': vampiro, 'Fantasma Remendado': fantasma, 'Aranha Prendada': aranha, 'Múmia Enrolada': mumia, 'Corvo Fofoqueiro': corvo, 'Gata Supersticiosa': gata, 'Bicho-Papão Assustado': bicho_papao, 'Morcego do Contra': morcego,
-    'Rena Estagiária': rena, 'Duende Embrulhão': duende, 'Sapo Fogueteiro': sapo, 'Cuco Adiantado': cuco,
+    'Rena Estagiária': rena, 'Duende Embrulhão': duende, 'Sapo Fogueteiro': sapo, 'Cuco Adiantado': cuco, 'Pinguim Folião': pinguim, 'Tatu Batuqueiro': tatu,
 }

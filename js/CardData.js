@@ -71,7 +71,9 @@ export const visitors = [
     creature('Rena Estagiária', 'Raio',       62, 87, 50, 42, 76, 46),
     creature('Duende Embrulhão', 'Mata',      62, 85, 44, 58, 84, 68),
     creature('Sapo Fogueteiro', 'Fogo',       78, 86, 52, 54, 86, 42),
-    creature('Cuco Adiantado', 'Sombra',      52, 90, 48, 70, 62, 72)
+    creature('Cuco Adiantado', 'Sombra',      52, 90, 48, 70, 62, 72),
+    creature('Pinguim Folião', 'Gelo',        64, 86, 46, 56, 82, 66),
+    creature('Tatu Batuqueiro', 'Pedra',      86, 50, 82, 88, 44, 52)
 ];
 
 export const cardCatalog = new Map([...bestiaryPack, ...visitors].map(card => [card.name, card]));

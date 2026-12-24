@@ -189,6 +189,8 @@ GESTOS = {
     'Duende Embrulhão': [gira((228,54,274,88), (238,50), 15, O(2)), *asas((24,84,114,150), (112,138), 8, O(2)), move((112,92,208,114), dy=O(2), cor='#8c5438'), move((20,4,274,190), dy=lambda t: -(math.sin(10*math.pi*t) > 0)*(t < .6))],
     'Sapo Fogueteiro': [*(estica((x-r-8,y-r-8,x+r+8,y+r+10), (x,y), -.8, -.8, lambda t, f=f: 1-min(1, ((t+f) % 1)*1.8), cor=c) for x, y, r, f, c in ((44,52,40,0,'#f0c040'),(274,46,44,.4,'#e070a8'),(286,150,26,.7,'#58b8c0'),(24,146,24,.2,'#6cc85c'))), estica((74,138,246,196), (160,140), .02, .12, O(2), cor='#f4d490'), move((62,38,258,140), dy=O(2), menos=('boca','papel'))],
     'Cuco Adiantado': [estica((136,170,184,244), (160,240), 0, .12, O(2), cor='metal'), *asas((32,88,122,172), (118,158), 14, O(4), cor='#5c70b8'), move((66,-22,282,216), dy=vezes(-1, O(2)), k=5, menos=('metal',)), move((-10,10,320,206), dy=lambda t: 5*t, cor=('#e84c3c','#f0c040','#58b8c0','#e070a8','#6cc85c'))],
+    'Pinguim Folião': [gira((36,130,108,208), (102,186), 22, O(2)), gira((60,-20,260,100), (160,96), 5, O(1), cor=('ouro','#e84c3c','#f0c040','#58b8c0','#e070a8','#6cc85c')), cabeca(96,40,224,154), gira((214,100,286,220), (250,200), 9, O(2, .25))],
+    'Tatu Batuqueiro': [gira((10,36,60,198), (50,196), 16, O(2, .25)), gira((184,94,256,164), (180,170), 14, martelada), cabeca(20,20,168,166), some((236,68,284,108), lambda t: .3 < t*2 % 1 < .7, tudo=1, cor='ouro')],
 }
 # Olhos sem marca: (x, y, rx, ry, cor do fundo)
 OLHOS = {

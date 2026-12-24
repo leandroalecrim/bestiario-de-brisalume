@@ -76,6 +76,13 @@ export function countScores({ battles }, duration) {
     requestAnimationFrame(step);
 }
 
+// Two creatures of the same element have nothing to trade.
+export const hasTradedCostumes = ({ costumes, elements }) => costumes && elements.you !== elements.opponent;
+
+export function showCostumes() {
+    setNotes(t('As criaturas trocaram de fantasia!'));
+}
+
 export function showTypeAction(winner, loser) {
     setNotes(t('{action}!', { action: describeAction(winner, loser) }));
 }
@@ -132,6 +139,7 @@ export function showDuelResult(result, game) {
     elements.roundScore.dataset.winner = result.winner;
     players.forEach(player => setScore(player, result.battles[player]));
     addLog(getLanternMessage(result, game));
+    if (hasTradedCostumes(result)) addLog(t('As criaturas trocaram de fantasia.'));
     if (result.secured) addLog(t('Com a música, ele fica com o dono até o fim.'));
 
     // Explains everything that changed a value, without the multipliers: the number
@@ -145,7 +153,7 @@ export function showDuelResult(result, game) {
         const numbers = { before: baseValue, after: applyMultiplier(baseValue, multiplier) };
         const change = `${multiplier > 1 ? t('{before} subiu para\u00a0{after}', numbers) : t('{before} caiu para\u00a0{after}', numbers)}${sum && `,${sum} ${bonusName}`}`;
         if (source === 'type') {
-            const [own, other] = [player, getRival(player)].map(side => result.cards[side].type);
+            const [own, other] = [player, getRival(player)].map(side => result.elements[side]);
             addLog(t('{title}: {text}', { title: multiplier > 1 ? describeAction(own, other) : describeAction(other, own), text: change }));
         } else if (source === 'defense') {
             addLog(t('Ajuste da defesa: {change}', { change }));
