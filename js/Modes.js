@@ -10,12 +10,16 @@ export const gameModes = [
     { id: 'stroll', name: t('Passeio pela vila'), rules: ['places'], description: t('O lugar muda a cada três duelos. Um elemento ganha +10 e outro perde 10.') },
     // The last game of each chapter of the journey. The menu offers it once the chapter is complete.
     { id: 'festival', name: t('Festa'), rules: ['wind', 'keepsake', 'helpers'], description: t('Vento, lembranças e ajudantes na mesma partida.') },
-    { id: 'parade', name: t('Cortejo'), rules: ['places', 'keepsake', 'helpers'], description: t('Lugares, lembranças e ajudantes na mesma partida.') }
+    { id: 'parade', name: t('Cortejo'), rules: ['places', 'keepsake', 'helpers'], description: t('Lugares, lembranças e ajudantes na mesma partida.') },
+    { id: 'serenade', name: t('Serenata'), rules: ['music', 'keepsake', 'helpers'], description: t('Música, lembranças e ajudantes na mesma partida.') }
 ];
-// Modes that only the second chapter of the journey uses.
+// Modes that only the second and the third chapters of the journey use.
 export const journeyModes = [
     { id: 'stroll-helpers', name: t('Passeio com ajudantes'), rules: ['places', 'helpers'], description: t('O lugar muda a cada três duelos. Duas vezes por partida, chame mais uma criatura para o duelo.') },
-    { id: 'stroll-keepsake', name: t('Passeio com lembranças'), rules: ['places', 'keepsake'], description: t('O lugar muda a cada três duelos. Quem perde o duelo deixa +30 para uma criatura da sua mão.') }
+    { id: 'stroll-keepsake', name: t('Passeio com lembranças'), rules: ['places', 'keepsake'], description: t('O lugar muda a cada três duelos. Quem perde o duelo deixa +30 para uma criatura da sua mão.') },
+    { id: 'band', name: t('Banda'), rules: ['music'], description: t('A cada dois duelos, a banda toca um poder. Quem vencer com ele fica com o lampião até o fim.') },
+    { id: 'band-helpers', name: t('Banda com ajudantes'), rules: ['music', 'helpers'], description: t('A cada dois duelos, a banda toca um poder. Quem vencer com ele fica com o lampião até o fim. Duas vezes por partida, chame mais uma criatura para o duelo.') },
+    { id: 'band-keepsake', name: t('Banda com lembranças'), rules: ['music', 'keepsake'], description: t('A cada dois duelos, a banda toca um poder. Quem vencer com ele fica com o lampião até o fim. Quem perde o duelo deixa +30 para uma criatura da sua mão.') }
 ];
 // The modes of the events of the village (see Events.js). They aren't in the menu nor in
 // the challenge of the day.
@@ -25,7 +29,7 @@ export const eventModes = [
 ];
 export const DEFAULT_GAME_MODE = 'classic';
 // The modes the journey opens in the menu, one for each chapter.
-export const prizeModes = ['festival', 'parade'];
+export const prizeModes = ['festival', 'parade', 'serenade'];
 
 export const getMode = id => [...gameModes, ...journeyModes, ...eventModes].find(mode => mode.id === id);
 export const isGameMode = id => !!getMode(id);

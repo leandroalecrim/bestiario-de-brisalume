@@ -112,6 +112,53 @@ const signStops = [
     }
 ];
 
+// The band of the village lost its instruments, and each rival found one. All the games
+// have music (js/Music.js).
+const bandStops = [
+    {
+        id: 'banda-ponte', site: 'ponte', rival: 'Kraken Carente', nickname: t('Kraken'), mode: 'band', difficulty: 'easy',
+        prologue: t('Achei esta sanfona no rio, e ela suspira toda vez que eu abraço! Se me vencer, eu devolvo. Depois de mais um abraço.'),
+        retry: t('Você voltou para um abraço! Ou foi para jogar? Dá para fazer os dois.'),
+        win: t('Está bem, pode levar a sanfona... Ela caiu do céu de madrugada, junto com um bocejo enorme. Um tambor caiu também, para os lados da padaria.'),
+        loss: t('Ganhei! Venha cá, abraço de consolo. São oito braços, não demora.')
+    },
+    {
+        id: 'banda-padaria', site: 'padaria', rival: 'Diabrete Apimentado', nickname: t('Diabrete'), mode: 'band-helpers', difficulty: 'normal',
+        prologue: t('Que tambor? Isto é a minha panela! Coube sopa para a vila inteira, com uma pitada de pimenta. Chame os amigos para provar. E traga água.'),
+        retry: t('Voltou para repetir o prato? Hoje pus só uma pitada. Com a outra mão.'),
+        win: t('Era um tambor mesmo! Bem que a sopa fazia tum-tum. Quem largou isto aqui bocejava tanto que nem sentiu a pimenta. Agora siga o assobio que vem da mata.'),
+        loss: t('Ganhei! Tome um copo de leite, que a pimenta só chega daqui a pouco.')
+    },
+    {
+        id: 'banda-mata', site: 'mata', rival: 'Autômato Enguiçado', nickname: t('Autômato'), mode: 'band-keepsake', difficulty: 'normal',
+        prologue: t('Bip! Perdi um parafuso no domingo e pus esta flauta no lugar. Agora assobio a cada passo. Funciona muito bem. Fiii!'),
+        retry: t('Bip! Eu lembro de você. Guardei a lembrança no joelho esquerdo. Fiii!'),
+        win: t('Bip. Sem a flauta eu ando em silêncio, e a perna só caiu uma vez. Os corvos falam de uma tuba no alto da chaminé. Pergunte por lá.'),
+        loss: t('Vitória! Fiii! Desculpe, foi o cotovelo.')
+    },
+    {
+        id: 'banda-chamine', site: 'chamine', rival: 'Espantalho Hospitaleiro', nickname: t('Espantalho'), mode: 'band', difficulty: 'hard',
+        prologue: t('Entre, a casa é sua! Abri um hotel para os corvos dentro desta tuba. Tem cama, café e eco. Se me vencer, eu mudo os hóspedes de lugar.'),
+        retry: t('Que bom ver você de novo! Guardei um quarto com vista para o milharal.'),
+        win: t('Pronto, os corvos se mudaram para o meu chapéu. Eles viram uma capa preta entrar no sótão com um pandeiro e sair sem ele. Leve um café para a viagem!'),
+        loss: t('Ganhei de uma visita, que vergonha! Fique para o café, por favor.')
+    },
+    {
+        id: 'banda-sotao', site: 'sotao', rival: 'Mímico Guloso', nickname: t('Mímico'), mode: 'band-helpers', difficulty: 'hard',
+        prologue: t('Eu sou só um baú. Baú não fala, não joga e não engoliu pandeiro nenhum. Tchic-tchic! Isso foi... a fechadura.'),
+        retry: t('Continuo sendo só um baú. Um baú que quer revanche. Tchic-tchic!'),
+        win: t('Burp! Desculpe. Pronto, o pandeiro saiu inteiro. Quem me deu esse lanche foi o Vampiro. Ele mora no moinho e dorme de ponta-cabeça. Quer dizer, dormia.'),
+        loss: t('Venci! Isso me deu fome. O seu chapéu é de quê?')
+    },
+    {
+        id: 'banda-moinho', site: 'moinho', rival: 'Vampiro Bocejador', nickname: t('Vampiro'), mode: 'serenade', difficulty: 'hard',
+        prologue: t('Uaaah... A banda ensaia de dia, bem na hora em que eu durmo. Espalhei os instrumentos e fiz do violão um travesseiro. Só que agora o silêncio não me deixa dormir!'),
+        retry: t('Uaaah... Você de novo? Que bom, eu não ia dormir mesmo.'),
+        win: t('Pode levar o violão... Espere, a banda também toca canção de ninar? Para mim? Bem baixinho? Então eu conto as ovelhas, e vocês... zzz...'),
+        loss: t('Ganhei... uaaah... e nem assim me deu sono.')
+    }
+];
+
 // scene: the cutscene of its last win. prize: the mode it opens in the menu.
 // intro and items: what the menu says before it starts and while it goes on.
 export const journeyChapters = [
@@ -124,6 +171,11 @@ export const journeyChapters = [
         id: 'placas', name: t('As placas'), stops: signStops, scene: 'signs', prize: 'parade',
         intro: t('Alguém trocou as placas da vila, e ninguém acha o caminho de casa.'), items: t('placas'),
         stopWon: t('A placa deste lugar voltou para o poste.'), won: t('As seis placas estão no lugar!')
+    },
+    {
+        id: 'banda', name: t('A banda'), stops: bandStops, scene: 'band', prize: 'serenade',
+        intro: t('A banda ia tocar hoje, mas os instrumentos sumiram. Ajude a achar todos!'), items: t('instrumentos'),
+        stopWon: t('Mais um instrumento voltou para a banda.'), won: t('A banda está completa!')
     }
 ];
 export const journeyStops = journeyChapters.flatMap(({ stops }) => stops);

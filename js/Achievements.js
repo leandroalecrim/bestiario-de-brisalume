@@ -138,6 +138,16 @@ export const achievements = [
         phrase: t('Você foi na frente, e a vila inteira veio atrás pisando no seu calcanhar.'),
         isEarned: facts => isWin(facts) && facts.game.mode === 'parade' && !facts.stop
     },
+    {
+        id: 'bis', chapter: 'journey', name: t('Bis!'), goal: t('Vença os 6 rivais do capítulo 3 da Jornada.'),
+        phrase: t('A plateia pediu mais uma, e o Vampiro Bocejador pediu mais baixo.'),
+        getProgress: ({ journey }) => countRivals(journey, journeyChapters[2])
+    },
+    {
+        id: 'canja', chapter: 'journey', name: t('Deu Canja'), goal: t('Termine o capítulo 3 da Jornada e vença uma partida da Serenata pelo menu.'),
+        phrase: t('Você subiu no coreto para tocar só uma, e já faz três horas.'),
+        isEarned: facts => isWin(facts) && facts.game.mode === 'serenade' && !facts.stop
+    },
 
     {
         id: 'traca-letrada', chapter: 'collection', name: t('Traça Letrada'), goal: t('Abra 12 páginas do Bestiário.'),

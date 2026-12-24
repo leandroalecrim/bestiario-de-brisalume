@@ -4,7 +4,7 @@
 // Each shot also names its song and the sound effects that follow the drawing:
 // at is the time in the shot, and every repeats the effect from then on.
 import { t } from '../i18n/language.js';
-import { WIDTH, HEIGHT } from './Stage.js';
+import { WIDTH, HEIGHT, flipSprite } from './Stage.js';
 import {
     clamp, progress, easeOut, spring,
     drawStars, drawWind, drawRain, drawConfetti, drawFireworks
@@ -341,7 +341,105 @@ const homecoming = {
     ]
 };
 
-export const scenes = { win: victory, loss: defeat, journey: festival, signs: homecoming };
+// The end of the third chapter: the band is back, and its last song puts the rival to sleep.
+// A note of a few dots, with its head at x, y.
+function drawNote(stage, x, y, paint, isDouble) {
+    const head = left => [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [1, -1], [2, -1]].forEach(([dx, dy]) => stage.dot(left + dx, y + dy, 3, paint));
+    const stem = left => { for (let up = 1; up < 9; up++) stage.dot(left + 3, y - up, 3, paint); };
+    head(x);
+    stem(x);
+    if (isDouble) {
+        head(x + 6);
+        stem(x + 6);
+        for (let dx = 3; dx < 10; dx++) [8, 9].forEach(up => stage.dot(x + dx, y - up, 3, paint));
+    } else {
+        [[4, 7], [5, 6], [5, 5]].forEach(([dx, up]) => stage.dot(x + dx, y - up, 3, paint));
+    }
+}
+
+// Notes that go up swaying, from the bottom of the stage to the top.
+function drawNotes(stage, time, paints, count = 9) {
+    for (let i = 0; i < count; i++) {
+        const y = HEIGHT + 10 - (time * (13 + i % 3 * 3) + i * 41) % (HEIGHT + 22);
+        drawNote(stage, 6 + i * 53 % (WIDTH - 20) + Math.sin(time * 1.6 + i) * 4, y, paints[i % paints.length], i % 2);
+    }
+}
+
+function drawSnore(stage, x, y, size, paint) {
+    for (let i = 0; i < size; i++) [[i, 0], [size - 1 - i, i], [i, size - 1]].forEach(([dx, dy]) => stage.dot(x + dx, y + dy, 3, paint));
+}
+
+// Where each instrument comes from, the way to the mill, and when it leaves.
+const NOTE_STARTS = [[-8, 80], [30, 100], [168, 74], [150, -10], [70, -10], [-8, 20]];
+const noteLeaving = i => 0.5 + i * 0.3;
+// Where the others sing in the last shot. The higher ones are behind.
+const SINGER_PLACES = [{ x: -18, top: 56 }, { x: 114, top: 56 }, { x: 10, top: 36 }, { x: 88, top: 36 }, { x: 48, top: 26 }];
+
+const BEAM = 22;
+
+const goodnight = {
+    title: t('Boa noite!'),
+    palettes: art => [
+        NIGHT, FESTIVE, art.hero.palette, WOOD, FESTIVE, FESTIVE, ...partyPalettes,
+        ...art.companions.map(({ palette }) => palette)
+    ],
+    shots: [
+        {
+            length: () => 4.4,
+            caption: () => t('Os seis instrumentos voltaram para a banda.'),
+            song: 'victoryDawn',
+            effects: [{ at: 2.6, name: 'lights' }],
+            draw(stage, time, art) {
+                drawVillage(stage, art, { time, angle: time * 6, light: Math.max(0, time - 2.6) * 125 });
+                NOTE_STARTS.forEach(([x, y], i) => {
+                    const way = easeOut(progress(time, noteLeaving(i), noteLeaving(i) + 1.3));
+                    if (way > 0 && way < 1) drawNote(stage, x + (MILL.x - x) * way, y + (MILL.y - y) * way - Math.sin(way * Math.PI) * 10, partyPaints[i % partyPaints.length], i % 2);
+                });
+            }
+        },
+        {
+            length: cast => getParadeLength(cast.companions.length),
+            caption: ({ rival }) => t('Todos foram ao moinho tocar para {rival}.', { rival: rival.label }),
+            song: 'victoryParade',
+            draw(stage, time, art) {
+                drawParade(stage, time, art, art.companions.map((sprite, i) => ({ sprite, paint: RIVALS + i })));
+                drawNotes(stage, time, partyPaints, 6);
+            }
+        },
+        {
+            length: () => Infinity,
+            still: 4,
+            caption: ({ rival }) => t('{rival} dormiu antes do refrão. Boa noite, Brisalume!', { rival: rival.label }),
+            song: 'lullaby',
+            draw(stage, time, art) {
+                const moon = { x: 138, y: 34 };
+                stage.fill((x, y) => distance(x, y, moon) < 11 ? 3 : Math.max(0.1 + y / 90, 1.7 - (distance(x, y, moon) - 11) / 20), COLD);
+                drawStars(stage, time);
+                stage.sprite(art.nuvens, time * 3, -22, { wrap: true, toneMap: [0.6, 1, 1.5, 2] });
+                drawNotes(stage, time * 0.6, partyPaints, 7);
+                // Upside down, as vampires sleep, on a beam of the mill, below the title.
+                const down = easeOut(progress(time, 0.2, 1.2));
+                const breath = Math.round(Math.sin(time * 1.5));
+                stage.sprite(flipSprite(art.hero), 48, BEAM + 2 - (1 - down) * 80 + breath, { paint: HERO });
+                for (let y = 0; y < 5; y++) {
+                    for (let x = 0; x < WIDTH; x++) stage.dot(x, BEAM + y, y % 4 === 0 ? 0 : (x + y * 7) % 23 < 2 ? 1 : 2, COMPANIONS);
+                }
+                [0, 1, 2].forEach(i => {
+                    const rise = (time * 0.45 + i / 3) % 1;
+                    if (time > 1.4) drawSnore(stage, 98 + rise * 12 + Math.sin(rise * 6) * 2, 62 - rise * 28, 4 + Math.floor(rise * 4), PARTY + 4);
+                });
+                const singers = art.companions.map((sprite, i) => ({ sprite, i, ...SINGER_PLACES[i % SINGER_PLACES.length] }));
+                singers.sort((a, b) => b.top - a.top).forEach(({ sprite, i, x, top }) => {
+                    const rise = spring(progress(time, 0.5 + i * 0.15, 1.1 + i * 0.15));
+                    stage.sprite(sprite, x + Math.sin(time * 1.6 + i) * 1.5, HEIGHT - rise * top, { paint: RIVALS + i });
+                });
+                stage.sprite(art.mureta, 0, HEIGHT - 12, { paint: WARM });
+            }
+        }
+    ]
+};
+
+export const scenes = { win: victory, loss: defeat, journey: festival, signs: homecoming, band: goodnight };
 
 // The shot on screen at a time, and the time since it began.
 export function findShot(scene, cast, time) {

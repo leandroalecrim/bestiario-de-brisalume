@@ -56,23 +56,27 @@ const getPower = (card, view) => Math.max(...Object.values(getWinRates(view).get
 
 // How much a player wants to win with a stat. A lantern of its own is worth
 // little, taking one from the rival is worth more than lighting a new one, and
-// the lantern that decides the game is worth the most.
-function getLanternWorth(owner, player, ownCount, rivalCount, goal) {
-    if (owner === player) return 0.12;
-    if (owner !== null) return 1.25 + (rivalCount >= goal - 1 ? 0.8 : 0);
-    return 1 + (ownCount >= goal - 1 ? 1 : 0);
+// the lantern that decides the game is worth the most. isSafe: the music keeps it with
+// its owner. isPlaying: it would stay with whoever wins now.
+function getLanternWorth(owner, player, ownCount, rivalCount, goal, { isSafe, isPlaying }) {
+    if (isSafe) return 0.05;
+    const forever = isPlaying ? 0.4 : 0;
+    if (owner === player) return 0.12 + forever;
+    if (owner !== null) return 1.25 + (rivalCount >= goal - 1 ? 0.8 : 0) + forever;
+    return 1 + (ownCount >= goal - 1 ? 1 : 0) + forever;
 }
 
 // Functions that value a win for the player choosing and for its rival.
 // With fireworks, a win also gives the paired lantern.
-function getWorths({ lanterns, player, goal, fireworks = false }) {
+function getWorths({ lanterns, player, goal, fireworks = false, song = null, safe = [] }) {
     const rival = player === 'you' ? 'opponent' : 'you';
     const count = owner => Object.values(lanterns).filter(other => other === owner).length;
     const [own, others] = [count(player), count(rival)];
     const getWorth = (stat, side, sideCount, otherCount) => {
         const won = fireworks ? [stat, getPairedStat(stat)] : [stat];
         const isLastPair = won.length === 2 && sideCount === goal - 2 && won.every(other => lanterns[other] !== side);
-        return won.reduce((sum, other) => sum + getLanternWorth(lanterns[other], side, sideCount, otherCount, goal), isLastPair ? 1 : 0);
+        return won.reduce((sum, other) => sum + getLanternWorth(lanterns[other], side, sideCount, otherCount, goal,
+            { isSafe: safe.includes(other), isPlaying: other === song }), isLastPair ? 1 : 0);
     };
     return {
         own: stat => getWorth(stat, player, own, others),

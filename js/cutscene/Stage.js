@@ -54,6 +54,11 @@ export function doubleSprite({ width, height, palette, tones }) {
     return { width: width * 2, height: height * 2, palette, tones: doubled };
 }
 
+// The sprite upside down.
+export function flipSprite({ width, height, palette, tones }) {
+    return { width, height, palette, tones: tones.map((_, i) => tones[(height - 1 - Math.floor(i / width)) * width + i % width]) };
+}
+
 export class Stage {
     constructor() {
         this.tones = new Float32Array(WIDTH * HEIGHT);
