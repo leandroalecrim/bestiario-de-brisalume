@@ -5,6 +5,7 @@ import { Game, isValidSavedGame } from './GameEngine.js';
 import { getOpponentStat, statLabels } from './Stat.js';
 import { getTypeName } from './Type.js';
 import { WIND_BONUS } from './Wind.js';
+import { DUELS_PER_SONG } from './Music.js';
 import { DUELS_PER_PLACE, getPlace } from './Places.js';
 import { KEEPSAKE_BONUS, getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
 import { Achievements } from './Achievements.js';
@@ -351,7 +352,7 @@ function mountDuel() {
     updateLanterns(game);
     updateWind(game);
     updateScene(game, event);
-    playSong(event?.id ?? game.place ?? 'match');
+    playSong(event?.id ?? game.place ?? (game.song ? 'band' : 'match'));
     playEffect('dealCards');
     saveGame();
     if (awaitYourChoice()) return;
@@ -382,6 +383,7 @@ function settleOpponentChoices() {
     }
     if (!notes.length && game.wind) notes.push(t('Vento em {type}: esse elemento ganha +{bonus}.', { type: getTypeName(game.wind), bonus: WIND_BONUS }));
     if (game.duelsInPlace === DUELS_PER_PLACE && game.place) notes.push(t('Agora: {place}.', { place: getPlace(game.place).name }));
+    if (game.song && game.duelsInSong === DUELS_PER_SONG) notes.push(t('A banda toca {stat}: quem vencer com esse poder não perde mais o lampião.', { stat: statLabels[game.song] }));
     return notes;
 }
 
@@ -595,6 +597,7 @@ function settleDuel(answerCard, answerHelper) {
             onLanterns: () => {
                 updateLanterns(game, lit);
                 if (lit.length) playEffect(LANTERN_EFFECTS[winner]);
+                if (lastDuel.secured) playEffect('keepLantern');
             },
             onEnd: () => {
                 if (isTutorial()) showGuide(game.getComment(lastDuel));

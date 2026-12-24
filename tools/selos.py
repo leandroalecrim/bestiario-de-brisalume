@@ -92,6 +92,17 @@ def bandeira():
     return [L([(38,18),(46,86)], 4.6, 'madeira', 4), P([(39,22),(60,28),(84,20),(80,38),(88,54),(64,60),(43,54)], '#e85848', .68, 12), P(E(38,17,5), 'ouro', .85, 4),
             F([(62+(13 if k % 2 == 0 else 5.4)*math.sin(k*math.pi/5), 41-(13 if k % 2 == 0 else 5.4)*math.cos(k*math.pi/5)) for k in range(10)], 'ouro', 5, reto=1), *(F(E(x,y,2.6), cor, 4) for x, y, cor in ((60,74,'#58b8c0'),(74,70,'ouro'),(82,78,'#6cc85c'),(68,82,'#e070a8')))]
 
+def bis():
+    """Duas notas ligadas, com brilhos em volta."""
+    p = [L([(47,68),(47,32)], 5, 'ouro', 4, reto=1), L([(78,62),(78,26)], 5, 'ouro', 4, reto=1), P([(44,30),(81,22),(81,34),(44,42)], 'ouro', .78, 5, reto=1)]
+    p += [P(E(39,70,11,8.5,-18), 'ouro', .78, 8), P(E(70,64,11,8.5,-18), 'ouro', .78, 8)]
+    return p+[F([(x,y-r),(x+r*.3,y-r*.3),(x+r,y),(x+r*.3,y+r*.3),(x,y+r),(x-r*.3,y+r*.3),(x-r,y),(x-r*.3,y-r*.3)], 'papel', 5, reto=1) for x, y, r in ((30,38,7),(91,48,6),(56,83,6))]
+
+def violao():
+    p = [L([(66,54),(88,24)], 8, 'madeira', 2, reto=1), P([(83,21),(90,14),(98,20),(92,29)], 'madeira', .56, 4, reto=1)]
+    p += [P(E(47,71,19,17,-50), '#e09040', .68, 13), P(E(62,54,14,13,-50), '#e09040', .74, 11), P(E(54,63,13,13), '#e09040', .74, 12, sem=1)]
+    return p+[F(E(57,59,6.5), 'tinta', 0), L([(38,69),(49,80)], 4.4, 'madeira', 1, reto=1), L([(43,75),(89,22)], 2.4, 'papel', 5, reto=1)]
+
 def livro():
     return [P([(30,36),(90,36),(92,78),(62,82),(58,82),(28,78)], '#8c3b2e', .6, 5, reto=1), P([(33,34),(48,31),(60,37),(60,78),(48,73),(33,75)], 'papel', .72, 7), P([(87,34),(72,31),(60,37),(60,78),(72,73),(87,75)], 'papel', .76, 7),
             *(L([(38,y),(54,y+2)], 2.4, 'papel', 1) for y in (43,50,57,64)), F([(79,28),(86,28),(86,52),(82.5,48),(79,52)], '#d84840', 3, reto=1), *(L([(66,y+2),(76,y)], 2.4, 'papel', 1) for y in (43,50)), L([(66,61),(82,58)], 2.4, 'papel', 1)]
@@ -119,7 +130,7 @@ SELOS = {
     'mao-leve': ('duelos', saco), 'virada-de-panqueca': ('duelos', panqueca), 'osso-duro': ('duelos', osso),
     'vento-nas-costas': ('modos', catavento), 'heranca-de-familia': ('modos', lembranca), 'muitas-patas': ('modos', patas), 'trevo-de-quatro-modos': ('modos', trevo),
     'meia-sola': ('jornada', bota), 'lugar-na-fogueira': ('jornada', fogueira), 'arroz-de-festa': ('jornada', arroz),
-    'bom-de-rumo': ('jornada', seta), 'abre-alas': ('jornada', bandeira),
+    'bom-de-rumo': ('jornada', seta), 'abre-alas': ('jornada', bandeira), 'bis': ('jornada', bis), 'canja': ('jornada', violao),
     'traca-letrada': ('colecao', livro), 'retrato-de-familia': ('colecao', retrato), 'ponto-final': ('colecao', ponto),
     'feito-em-casa': ('baralho', pote), 'panelinha': ('baralho', panela),
 }

@@ -25,6 +25,7 @@ const bonuses = calculateDefenseBonuses(pack);
 function getView(game, player, difficulty) {
     return {
         hand: game.hands[player], player, goal: LANTERN_GOAL, difficulty, pack: game.pack, defenseBonuses: bonuses, wind: game.wind, place: game.place,
+        song: game.song, safe: stats.filter(stat => game.lanterns[stat]?.safe),
         gifts: game.gifts, fireworks: game.countdown === 0, keepsakes: game.keepsakes, calls: game.calls[player],
         lanterns: Object.fromEntries(stats.map(stat => [stat, game.lanterns[stat]?.owner ?? null])),
         hiddenCards: game.pack.filter(card => card !== game.attack?.helper && !game.played.includes(card) && !game.hands[player].includes(card))

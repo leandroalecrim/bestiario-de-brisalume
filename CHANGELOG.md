@@ -2,6 +2,10 @@
 
 ## Próxima versão
 
+- Jornada, capítulo 3: A banda. Os instrumentos da banda sumiram, e cada um foi parar na mão de um rival, que achou um uso bem diferente para ele. São seis rivais novos, no mapa ao entardecer. O capítulo abre para quem termina o segundo, e o progresso de antes continua.
+- Nas partidas desse capítulo, a banda toca um poder a cada dois duelos. Quem vencer com ele fica com o lampião até o fim, e ninguém pode tomar. A notinha mostra o lampião da música, o próximo fica sempre à vista, e um cadeado marca os lampiões que não mudam mais de dono.
+- Terminar o capítulo 3 libera no menu o modo Serenata, que junta a música, as lembranças e os ajudantes. O fim do capítulo tem uma cena e uma canção de ninar próprias.
+- Dois selos novos: Bis!, por vencer os seis rivais do capítulo 3, e Deu Canja, por vencer uma partida da Serenata pelo menu.
 - O jogo agora também existe em espanhol e em francês: todas as telas, as criaturas, a Jornada, a Partida guiada, o Desafio do dia, os eventos e as cenas. Os nomes e as piadas foram adaptados: o Yeti Mão-na-Massa virou Yeti Manos en la Masa e Yéti dans le Pétrin.
 - O botão de idioma, ao lado do som, mostra o idioma atual e abre a lista com os quatro. O convite da Partida guiada abre a mesma lista.
 - Na primeira visita, os aparelhos em espanhol e em francês já abrem o jogo no idioma deles. Quem já jogava continua no idioma de antes.

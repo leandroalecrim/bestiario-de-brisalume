@@ -99,12 +99,13 @@ function getFireworksMessage(winner, lit) {
     return winner === 'you' ? yours : theirs;
 }
 
-// newWind: where the wind went by itself on a tie, in the mode that has wind.
-function getLanternMessage({ winner, stats, lantern, stolen, second, fireworks }, newWind) {
+// game.wind: where the wind went by itself on a tie, in the mode that has wind.
+function getLanternMessage({ winner, stats, lantern, stolen, second, fireworks }, { wind: newWind, lanterns }) {
     if (!winner && newWind) return t('Empate: nenhum lampião se acende, e o vento anda para {type}.', { type: getTypeName(newWind) });
     if (!winner) return t('Empate: nenhum lampião se acende, e o ataque muda de lado.');
     if (fireworks) return getFireworksMessage(winner, [{ lantern, stolen }, second].filter(lit => lit?.lantern));
     const name = statLabels[stats[winner]];
+    if (!lantern && lanterns[stats[winner]].owner !== winner) return t('O lampião de {name} não muda mais de dono.', { name });
     if (!lantern) return winner === 'you' ? t('O lampião de {name} já era seu.', { name })
         : t('O lampião de {name} já era do {opponent}.', { name, opponent: getOpponentName() });
     const values = { name, opponent: getOpponentName() };
@@ -124,17 +125,19 @@ const bonusNames = {
 const mixedBonusNames = [t('Bônus'), t('de bônus')];
 
 // After showCardNumbers.
-export function showDuelResult(result, { mode, wind: newWind }) {
+// game: already with the duel settled.
+export function showDuelResult(result, game) {
     counting += 1;
     elements.gameLog.replaceChildren();
     elements.roundScore.dataset.winner = result.winner;
     players.forEach(player => setScore(player, result.battles[player]));
-    addLog(getLanternMessage(result, newWind));
+    addLog(getLanternMessage(result, game));
+    if (result.secured) addLog(t('Com a música, ele fica com o dono até o fim.'));
 
     // Explains everything that changed a value, without the multipliers: the number
     // on the card and what it became.
     const bonuses = [];
-    const [bonusTitle, bonusName] = bonusNames[mode] ?? mixedBonusNames;
+    const [bonusTitle, bonusName] = bonusNames[game.mode] ?? mixedBonusNames;
     players.forEach(player => {
         const { source, multiplier, baseValue, bonus } = result.battles[player];
         const value = `${statLabels[result.stats[player]]} ${baseValue}`;

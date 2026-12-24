@@ -12,6 +12,8 @@ import { PLACE_BONUS, getHinderedElement, getPlace } from '../Places.js';
 import { LANTERN_GOAL, players } from '../GameEngine.js';
 
 const LANTERN_BOX = '0 0 16 20';
+const NOTE_BOX = '0 0 12 14';
+const LOCK_BOX = '0 0 10 12';
 const matchupLabels = { strong: t('Forte'), weak: t('Fraco') };
 const lanternOwners = { you: t('Seu'), opponent: t('Rival') };
 const getElementImage = type => `img/elementos/${type.toLowerCase()}.png`;
@@ -81,14 +83,26 @@ const lanternHints = {
     none: stat => t('Está apagado. Vença com {stat} para acender!', { stat: statLabels[stat] })
 };
 
+// With music, what matters about a lantern is who keeps it until the end.
+const safeHints = {
+    you: () => t('Este é seu até o fim da partida!'),
+    opponent: () => t('Este é do {opponent} até o fim da partida.', { opponent: getOpponentName() })
+};
+const getSongHint = stat => t('A banda toca {stat}. Quem vencer com esse poder fica com este lampião até o fim.', { stat: statLabels[stat] });
+
+function getLanternHint(stat, { owner, safe, song }) {
+    if (safe !== undefined) return safeHints[owner]();
+    return song !== undefined ? getSongHint(stat) : lanternHints[owner](stat);
+}
+
 const createStatName = stat => createNode('span', 'tip-stat', createStatIcon(stat), statLabels[stat]);
 
-function createLanternTip(stat, owner) {
+function createLanternTip(stat, state) {
     return createNode('div', 'lantern-tip',
         createNode('p', 'type-tip-title', createStatName(stat)),
         createNode('p', '', statMeanings[stat]),
         createNode('p', 'lantern-tip-facing', createStatName(stat), ` ${t('contra')} `, createStatName(getOpponentStat(stat))),
-        createNode('p', 'lantern-tip-hint', lanternHints[owner](stat)));
+        createNode('p', 'lantern-tip-hint', getLanternHint(stat, state)));
 }
 
 // The drawing of the power is inside the glass, and the lantern opens its tip.
@@ -100,8 +114,9 @@ function createLantern(stat) {
     power.setAttribute('class', 'lantern-power');
     icon.append(power);
     button.type = 'button';
-    button.append(icon, createElement('span', 'lantern-name', statLabels[stat]), createElement('span', 'lantern-owner'));
-    addTip(button, () => createLanternTip(stat, lantern.dataset.owner));
+    button.append(icon, createElement('span', 'lantern-name', statLabels[stat]), createElement('span', 'lantern-owner'),
+        createIcon('note', 'lantern-song', NOTE_BOX), createIcon('lock', 'lantern-lock', LOCK_BOX));
+    addTip(button, () => createLanternTip(stat, lantern.dataset));
     lantern.append(button);
     return lantern;
 }
@@ -149,6 +164,8 @@ export function updateLanterns(game, changedStats = []) {
         const lantern = elements.lanterns.children[i];
         const owner = game.lanterns[stat]?.owner;
         lantern.dataset.owner = owner ?? 'none';
+        // Set only while it's true, so the styles and the tip can just look for them.
+        lantern.toggleAttribute('data-safe', !!game.lanterns[stat]?.safe);
         lantern.classList.toggle('changed', changedStats.includes(stat));
         lantern.classList.remove('already');
         delete lantern.dataset.play;
@@ -186,6 +203,13 @@ function showScene(image, name, effects, next, isHot = false) {
     getElement('next-place').innerText = next;
 }
 
+// The band plays in the square, and the strip says for which lantern.
+function showSong(game) {
+    const name = t('Música: {stat}', { stat: statLabels[game.song] });
+    const next = game.nextSong ? `${formatWait(game.duelsInSong)}: ${statLabels[game.nextSong]}` : '';
+    showScene('img/lugares/coreto.png', name, [createIcon('note', 'place-note', NOTE_BOX)], next);
+}
+
 const formatWait = duels => duels === 1 ? t('Em 1 duelo') : t('Em {duels} duelos', { duels });
 
 function showEvent(event, { countdown, duelsToSwap }) {
@@ -199,8 +223,10 @@ function showEvent(event, { countdown, duelsToSwap }) {
 // Called before a duel, so the place only changes after the result was seen. event: the
 // one the game belongs to, or null.
 export function updateScene(game, event) {
+    stats.forEach(stat => getLantern(stat).toggleAttribute('data-song', game.song === stat));
     const place = getPlace(game.place);
     if (event) return showEvent(event, game);
+    if (game.song) return showSong(game);
     if (!place) {
         elements.place.hidden = true;
         delete elements.table.dataset.scene;
