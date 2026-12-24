@@ -35,6 +35,37 @@ export function createImage(src, className = '') {
     return image;
 }
 
+// The moving picture of a creature, for where it appears big. The small ones and
+// who asks for less motion on the device get the still picture.
+export const getLivingImage = ({ slug }) => `img/criaturas/${prefersReducedMotion() ? '' : 'vivas/'}${slug}.png`;
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+// One of the drawings in the first svg of index.html.
+export function createIcon(name, className = '', viewBox = '0 0 8 8') {
+    const icon = document.createElementNS(SVG, 'svg');
+    icon.setAttribute('viewBox', viewBox);
+    icon.setAttribute('class', className);
+    icon.setAttribute('aria-hidden', 'true');
+    icon.append(createUse(name));
+    return icon;
+}
+
+// transform: places a drawing inside another.
+export function createUse(name, transform) {
+    const shape = document.createElementNS(SVG, 'use');
+    shape.setAttribute('href', `#icon-${name}`);
+    if (transform) shape.setAttribute('transform', transform);
+    return shape;
+}
+
+// The drawing of a power: the same on the cards and on its lantern.
+export function createStatIcon(stat) {
+    const icon = createIcon(stat, 'stat-icon');
+    icon.dataset.stat = stat;
+    return icon;
+}
+
 // A term and its value, for a <dl>.
 export function createPair(label, value) {
     const pair = document.createElement('div');

@@ -1,6 +1,6 @@
 // The player's own deck: the creatures to choose from, the places of the deck
 // and the buttons that open it, in the menu and in the journey.
-import { createImage, createPair, getElement } from './dom.js';
+import { createImage, createPair, getElement, getLivingImage } from './dom.js';
 import { playEffect } from './sound.js';
 import { renderTypeIcons } from './table.js';
 import { bestiaryPack } from '../CardData.js';
@@ -59,7 +59,7 @@ function showCreature(card) {
     const page = getElement('deck-page');
     page.dataset.type = card?.type ?? '';
     page.classList.toggle('empty', !card);
-    getElement('deck-art').src = card ? getCardImage(card) : SEAL;
+    getElement('deck-art').src = card ? getLivingImage(card) : SEAL;
     getElement('deck-name').innerText = card?.name ?? 'Nenhuma página aberta';
     getElement('deck-type').innerText = card ? formatTypes(card.types) : 'Vença uma partida para abrir as primeiras.';
     getElement('deck-stats').hidden = !card;

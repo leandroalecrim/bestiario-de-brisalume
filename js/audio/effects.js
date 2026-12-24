@@ -25,6 +25,9 @@ export const effects = {
     flipCard: [noise(0, 0.28, 800, 3600, 0.65), { at: 0.28, wave: 'pulse12', frequency: hz('D6'), duration: 0.04, volume: 0.12 }],
 
     // Duels
+    throwElement: [noise(0, 0.4, 700, 3000, 0.45)],
+    numberUp: [thud(0, 0.35), ...run('C5 D5 E5 G5 A5 C6', 0.075, { wave: 'pulse12', volume: 0.12 })],
+    numberDown: [thud(0, 0.35), ...run('A4 G4 E4 D4 C4 A3', 0.075, { wave: 'pulse12', volume: 0.12 })],
     roundWon: [thud(0, 0.4), ...run('F4 C5 A5', 0.08), ...run('A4 F5 C6', 0.08, { wave: 'pulse12', volume: 0.1 })],
     roundLost: [
         thud(0, 0.4), ...run('A4 F4', 0.12, { wave: 'pulse50', volume: 0.15 }),

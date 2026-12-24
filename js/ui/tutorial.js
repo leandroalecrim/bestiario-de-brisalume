@@ -1,6 +1,6 @@
 // The guide of the guided game: what it says on the table, what it points at
 // and its dialog, which invites new players and says goodbye at the end.
-import { elements, getElement } from './dom.js';
+import { elements, getElement, getLivingImage } from './dom.js';
 import { bringForward } from './hand.js';
 import { playEffect } from './sound.js';
 import { cardCatalog } from '../CardData.js';
@@ -66,8 +66,8 @@ export function openGuideDialog({ title, text, actions, dismiss = () => {} }) {
 }
 
 export function setupGuide({ onStart, onLeave }) {
-    const { slug } = cardCatalog.get(GUIDE);
-    document.querySelectorAll('.guide-art').forEach(image => { image.src = `img/criaturas/${slug}.png`; });
+    const guide = cardCatalog.get(GUIDE);
+    document.querySelectorAll('.guide-art').forEach(image => { image.src = getLivingImage(guide); });
     getElement('open-tutorial').addEventListener('click', onStart);
     getElement('guide-leave').addEventListener('click', () => {
         playEffect('select');

@@ -7,7 +7,7 @@ import { DUELS_PER_PLACE, getPlace } from './Places.js';
 import { KEEPSAKE_BONUS, getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
 import { Achievements } from './Achievements.js';
 import { cardCatalog } from './CardData.js';
-import { Collection } from './Collection.js';
+import { Collection, PAGES_PER_WIN } from './Collection.js';
 import { DailyGame, DailyRecord, getDay } from './Daily.js';
 import { Deck } from './Deck.js';
 import { getEvent, getEventCards, getEventPack, getNextVisitor } from './Events.js';
@@ -15,17 +15,19 @@ import { GIFT_BONUS, getGiftOptions } from './Gifts.js';
 import { eventModes } from './Modes.js';
 import { Journey, getChosenCards, getChapter, getStop, getStopCard, isLastStop } from './Journey.js';
 import { TutorialGame } from './Tutorial.js';
+import { LevelTip } from './LevelTip.js';
 import { Notices } from './Notices.js';
 import { Statistics } from './Statistics.js';
 import * as SavedGameStore from './SavedGameStore.js';
 import { elements, getElement, hideElements, showElement } from './ui/dom.js';
 import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult } from './ui/log.js';
 import {
-    hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, updateWind, updateScene, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard,
+    hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, updateWind, updateScene, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard, showLanternsInPlay, setupLanternPointer,
     clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, showHelperButton, showArrival, emptyHandPlace
 } from './ui/table.js';
 import {
     getGameMode, setGameMode, setupModePicker, getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker,
+    DIFFICULTY_KEY, chooseOpponentDifficulty, getDifficultyName,
     setResumeVisible, showGameResult, openPrizeModes, setupMenuViews, showMenuView
 } from './ui/menu.js';
 import { addToBook, setupBestiary } from './ui/bestiary.js';
@@ -37,6 +39,7 @@ import { setupJourney, showJourney, updateJourneyButton, updateJourneyRules } fr
 import { getOpponentName, setOpponentName } from './ui/opponent.js';
 import { setupTypeChart } from './ui/typeChart.js';
 import { setupTypeTip } from './ui/typeTip.js';
+import { playDuelScene, setupDuelScene, stopDuelScene } from './ui/duelScene.js';
 import { clearGuideFocus, openGuideDialog, setGuideVisible, setupGuide, showGuide } from './ui/tutorial.js';
 import { setupInstall, welcomeToApp } from './ui/install.js';
 import { setupUpdates } from './ui/update.js';
@@ -47,7 +50,6 @@ import { getJourneyCast, pickCast } from './cutscene/cast.js';
 import { playCutscene, preloadCutscene } from './ui/cutscene.js';
 
 const OPPONENT_THINKING_DELAY = 900;
-const LANTERN_SOUND_DELAY = 350;
 const DUEL_EFFECTS = { you: 'roundWon', opponent: 'roundLost' };
 const LANTERN_EFFECTS = { you: 'lightLantern', opponent: 'rivalLantern' };
 const DUEL_MESSAGES = { you: 'won', opponent: 'lost' };
@@ -61,6 +63,7 @@ const JOURNEY_KEY = 'bestiario-de-brisalume:jornada:v1';
 const ACHIEVEMENTS_KEY = 'bestiario-de-brisalume:conquistas:v1';
 const NOTICES_KEY = 'bestiario-de-brisalume:avisos:v1';
 const STATISTICS_KEY = 'bestiario-de-brisalume:estatisticas:v1';
+const LEVEL_TIP_KEY = 'bestiario-de-brisalume:sugestao-nivel:v1';
 const TUTORIAL_KEY = 'bestiario-de-brisalume:tutorial:v1';
 // The challenge of the day has a saved game of its own, beside the one of the menu.
 const DAILY_GAME_KEY = 'bestiario-de-brisalume:desafio-partida:v1';
@@ -74,6 +77,7 @@ const journey = new Journey(localStorage, JOURNEY_KEY);
 const achievements = new Achievements(localStorage, ACHIEVEMENTS_KEY, collection, journey);
 const notices = new Notices(localStorage, NOTICES_KEY);
 const statistics = new Statistics(localStorage, STATISTICS_KEY);
+const levelTip = new LevelTip(localStorage, LEVEL_TIP_KEY);
 const dailyRecord = new DailyRecord(localStorage, DAILY_RECORD_KEY);
 
 let game = null;
@@ -96,10 +100,11 @@ let guideSteps = [];
 let gameTimeoutGeneration = 0;
 const pendingGameTimeouts = new Set();
 
-// The notices alone aren't progress: an event is announced even to who never played.
+// The notices and the level alone aren't progress: an event is announced and the first
+// level is stored even to who never played.
 function hasSavedData() {
     try {
-        return Object.keys(localStorage).some(key => key.startsWith('bestiario-de-brisalume:') && key !== NOTICES_KEY);
+        return Object.keys(localStorage).some(key => key.startsWith('bestiario-de-brisalume:') && ![NOTICES_KEY, DIFFICULTY_KEY].includes(key));
     } catch {
         return false;
     }
@@ -112,6 +117,7 @@ function cancelPendingGameTimeouts() {
     gameTimeoutGeneration += 1;
     pendingGameTimeouts.forEach(timeoutId => clearTimeout(timeoutId));
     pendingGameTimeouts.clear();
+    stopDuelScene();
 }
 
 function scheduleGameTimeout(callback, delay) {
@@ -309,6 +315,22 @@ function endTutorial(pages) {
     });
 }
 
+// Who is winning in a level is invited to the next one.
+function suggestLevel() {
+    const suggestion = levelTip.suggest(notices.games, game.difficulty);
+    if (!suggestion) return;
+    const { next, streak } = suggestion;
+    const [name, nextName] = [game.difficulty, next].map(getDifficultyName);
+    openGuideDialog({
+        title: 'Você está mandando bem!',
+        text: `Já são ${streak} vitórias seguidas no ${name}. Quer tentar o ${nextName}? Lá, cada vitória abre ${PAGES_PER_WIN[next]} páginas do Bestiário.`,
+        actions: [
+            { label: `Mudar para o ${nextName}`, onClick: () => chooseOpponentDifficulty(next) },
+            { label: `Continuar no ${name}`, onClick: () => {} }
+        ]
+    });
+}
+
 // Shows the start of a duel, or the middle of it in a saved game.
 function mountDuel() {
     cancelPendingGameTimeouts();
@@ -351,7 +373,7 @@ function settleOpponentChoices() {
         giveKeepsake(game.pickOpponentHeir());
         notes.push(`O ${getOpponentName()} guardou uma lembrança de ${statLabels[stat]}.`);
     }
-    if (!notes.length && game.wind) notes.push(`Vento em ${game.wind}: esse elemento soma ${WIND_BONUS}.`);
+    if (!notes.length && game.wind) notes.push(`Vento em ${game.wind}: esse elemento ganha +${WIND_BONUS}.`);
     if (game.duelsInPlace === DUELS_PER_PLACE && game.place) notes.push(`Agora: ${getPlace(game.place).name}.`);
     return notes;
 }
@@ -359,7 +381,7 @@ function settleOpponentChoices() {
 // The loser of the last duel chooses where the wind goes before the next one.
 function awaitWindChoice() {
     updateTurnMessage('wind');
-    addLog(`Você perdeu, então escolhe para onde vai o vento. O elemento dele soma ${WIND_BONUS}.`);
+    addLog(`Você perdeu, então escolha o vento. O elemento dele ganha +${WIND_BONUS}.`);
     renderHand(game);
     showWindOptions(game.wind, element => {
         turnWind(element);
@@ -437,7 +459,7 @@ function openTurn(onChoose, ...notes) {
 function renderTurn() {
     updateTurnMessage(choosingHelper ? 'helper' : turn.state);
     if (choosingHelper) {
-        setNotes('A ajudante soma metade do valor dela e sai do jogo junto.');
+        setNotes('A ajudante dá metade do número dela e sai do jogo junto.');
         renderHand(game, { picks: game.hands.you, pickLabel: 'Chamar', onPick: chooseHelper });
         showHelperButton('Voltar', () => chooseHelper(null));
         return;
@@ -467,7 +489,7 @@ function startAttack(...notes) {
     if (game.attacker === 'you') {
         if (game.attack) return awaitOpponentAnswer();
         updateTurnMessage('attack');
-        openTurn(attack, 'Toque em um atributo de uma das suas criaturas.', ...notes);
+        openTurn(attack, 'Toque em um número alto para acender o lampião dele.', ...notes);
     } else {
         if (game.attack) return showOpponentAttack();
         updateTurnMessage('opponent');
@@ -493,7 +515,9 @@ function awaitOpponentAnswer() {
     renderHand(game);
     [card, yourHelper].filter(Boolean).forEach(emptyHandPlace);
     showDuelCard('you', card, yourHelper);
-    showAnnouncedStats({ you: stat, opponent: getOpponentStat(stat) });
+    const usedStats = { you: stat, opponent: getOpponentStat(stat) };
+    showAnnouncedStats(usedStats);
+    showLanternsInPlay(usedStats);
     updateTurnMessage('opponent');
     scheduleGameTimeout(() => {
         const answer = game.pickOpponentAnswer();
@@ -519,7 +543,9 @@ function showOpponentAttack() {
     const source = [rivalHelper?.name, keepsake].filter(Boolean).join(' e ');
     resetLog();
     showHiddenCard('opponent', card, rivalHelper);
-    showAnnouncedStats({ you: answerStat, opponent: stat });
+    const usedStats = { you: answerStat, opponent: stat };
+    showAnnouncedStats(usedStats);
+    showLanternsInPlay(usedStats);
     updateTurnMessage('answer');
     openTurn(answer, `O ${getOpponentName()} atacou com ${statLabels[stat]}${bonus ? ` (+${bonus} de ${source})` : ''}. Escolha quem responde com ${statLabels[answerStat]}.`);
 }
@@ -543,16 +569,26 @@ function settleDuel(answerCard, answerHelper) {
         lastDuel = game.answerAttack(answerCard, answerHelper);
         const { winner, lantern, second, fireworks } = lastDuel;
         const lit = [lantern, second?.lantern].filter(Boolean);
-        showDuelResult(lastDuel, game);
-        markDuelWinner(winner);
-        updateLanterns(game, lit);
-        updateWind(game);
-        updateTurnMessage(DUEL_MESSAGES[winner] ?? 'tied');
-        playEffect(DUEL_EFFECTS[winner] ?? 'roundTied');
-        if (isTutorial()) showGuide(game.getComment(lastDuel));
-        if (winner && fireworks) playEffect('firework');
-        if (lit.length) scheduleGameTimeout(() => playEffect(LANTERN_EFFECTS[winner]), LANTERN_SOUND_DELAY);
-        finishDuel();
+        // Before the scene, so leaving in the middle of it loses nothing.
+        recordDuel();
+        playDuelScene(lastDuel, scheduleGameTimeout, {
+            onResult: () => {
+                showDuelResult(lastDuel, game);
+                markDuelWinner(winner);
+                updateWind(game);
+                updateTurnMessage(DUEL_MESSAGES[winner] ?? 'tied');
+                playEffect(DUEL_EFFECTS[winner] ?? 'roundTied');
+                if (winner && fireworks) playEffect('firework');
+            },
+            onLanterns: () => {
+                updateLanterns(game, lit);
+                if (lit.length) playEffect(LANTERN_EFFECTS[winner]);
+            },
+            onEnd: () => {
+                if (isTutorial()) showGuide(game.getComment(lastDuel));
+                showContinueButton(game.isOver ? 'Ver o final' : 'Continuar');
+            }
+        });
     });
 }
 
@@ -565,7 +601,8 @@ function keepNews({ pages = [], seals = [], modes = [] }) {
     notices.add('modes', modes);
 }
 
-function finishDuel() {
+// Saves the duel and, after the last one, what the game earned.
+function recordDuel() {
     if (game.isOver && isTutorial()) {
         // Only the first win gives pages, so repeating isn't a way to collect them.
         const isFirstWin = game.outcome === 'win' && !isTutorialDone();
@@ -597,7 +634,6 @@ function finishDuel() {
     } else {
         saveGame();
     }
-    showContinueButton(game.isOver ? 'Ver o final' : 'Continuar');
 }
 
 // The last win of each chapter of the journey has a cutscene of its own.
@@ -629,7 +665,8 @@ async function handleGameOver() {
         openMenu();
         showGameResult(game.outcome);
         if (isTutorial()) endTutorial(bookNews.pages);
-        if (isDaily()) showDailyResult(dailyRecord.getResult(game.day));
+        else if (isDaily()) showDailyResult(dailyRecord.getResult(game.day));
+        else if (game.outcome === 'win') suggestLevel();
     }
     addToBook(bookNews);
     announceNews(bookNews);
@@ -660,7 +697,7 @@ elements.resumeButton.addEventListener('click', resumeSavedGame);
 SavedGameStore.remove(localStorage, OLD_SAVED_GAME_KEY);
 setupMenuViews();
 setupModePicker(journey.prizes);
-setupDifficultyPicker();
+setupDifficultyPicker(isFirstVisit);
 setupBestiary(collection, achievements, statistics);
 // What was done before the achievements existed counts too.
 keepNews({ seals: achievements.award() });
@@ -682,6 +719,8 @@ setupSound();
 playSong('menu');
 setupTypeChart();
 setupTypeTip();
+setupDuelScene();
+setupLanternPointer();
 setupLayout();
 setupHand();
 setupInstall(hasSavedData);

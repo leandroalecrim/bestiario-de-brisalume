@@ -1,5 +1,21 @@
 # Versões
 
+## 1.7.0
+
+- Informações mais simples, para quem está começando e para as crianças. As regras e os números das cartas continuam iguais.
+- O resultado do duelo conta o que aconteceu, sem multiplicação: "Raio enfraquece contra Pedra: 77 caiu para 38".
+- Quando o oponente ataca, as criaturas da sua mão ganham a marca Forte ou Fraco, de acordo com a dica da carta fechada.
+- A Ajuda ficou mais curta: Como jogar tem quatro passos, os elementos mostram contra quem cada um é forte, e os detalhes foram para a parte Dúvidas.
+- Textos mais curtos nos modos, nos oponentes e na Partida guiada, que agora ensina a usar as marcas.
+- Quem abre o jogo pela primeira vez começa contra o oponente Fácil. Quem já jogava continua no nível de antes.
+- Depois de duas vitórias seguidas em um nível, o jogo sugere o próximo. Quem prefere continuar só recebe a sugestão de novo depois de cinco vitórias seguidas. A Jornada e o Desafio do dia não entram na conta.
+- O duelo agora mostra o que acontece: o elemento mais forte voa até a outra carta, os números sobem ou descem, e a luz de quem venceu voa até o lampião. Um toque na mesa pula a animação.
+- Cada vantagem dos elementos tem um motivo, como "Fogo derrete Gelo". Ele aparece no duelo, no balão do elemento e na Ajuda, que ganhou uma roda dos elementos com setas.
+- Cada poder tem um desenho, igual na carta e no lampião. Tocar em um lampião explica para que ele serve e como acender.
+- Os lampiões que valem no duelo balançam, e quatro lampiõezinhos ao lado de cada nome mostram quanto falta para vencer.
+- A carta fechada mostra os desenhos dos dois elementos possíveis.
+- As 48 criaturas ganharam vida: piscam, batem as asas, balançam a cauda, e cada uma tem um gesto só dela. O dragão treme de frio, a bruxa espirra, o golem acena e o vampiro boceja. Elas se mexem nas cartas da mão e da mesa, no menu, no Bestiário, na Jornada e nos eventos. Quem pede menos movimento no aparelho continua sem animações.
+
 ## 1.6.0
 
 - Notificações: um sino no topo do menu e da Jornada mostra quantas novidades você ainda não viu. A aba Novidades junta as páginas novas do Bestiário, as conquistas, os modos liberados pela Jornada, os eventos da vila e o botão da versão nova, que antes ocupavam a tela inicial. Um toque na criatura ou no selo abre a página dele.

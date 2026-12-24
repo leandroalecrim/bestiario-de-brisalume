@@ -1,6 +1,6 @@
 // The statistics in the Bestiary: the results and the modes on one page, and the
 // creatures the player uses the most on the other.
-import { createImage, createPair, getElement } from './dom.js';
+import { createImage, createPair, getElement, getLivingImage } from './dom.js';
 import { getMode } from '../Modes.js';
 
 // Creatures listed below the most used one.
@@ -58,7 +58,7 @@ function fillCreatures() {
     const [favorite, ...others] = statistics.creatures;
     const art = getElement('stats-art');
     page.classList.toggle('empty', !favorite);
-    art.src = favorite ? getCardImage(favorite.card) : 'img/emblema.png';
+    art.src = favorite ? getLivingImage(favorite.card) : 'img/emblema.png';
     page.dataset.type = favorite?.card.type ?? '';
     getElement('stats-name').innerText = favorite?.card.name ?? 'Ninguém ainda';
     getElement('stats-use').innerText = favorite ? describeUse(favorite) : 'As criaturas que lutam por você aparecem aqui.';

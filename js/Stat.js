@@ -20,6 +20,16 @@ export const statLabels = {
     Will: 'Vontade'
 };
 
+// What each one tells about a creature, in the tip of its lantern.
+export const statMeanings = {
+    Health: 'Quem aguenta mais.',
+    Agility: 'Quem é mais rápido.',
+    Strength: 'Quem bate mais forte.',
+    Armor: 'Quem se protege melhor dos golpes.',
+    Magic: 'Quem faz o feitiço mais forte.',
+    Will: 'Quem não se deixa levar por feitiços.'
+};
+
 export function getStatValue(card, stat) {
     if (Object.hasOwn(statProperties, stat)) return card[statProperties[stat]];
 

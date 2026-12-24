@@ -26,6 +26,9 @@ def E(cx, cy, rx, ry=None, rot=0, n=28):
     ry = rx if ry is None else ry; c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
     return [(cx+rx*math.cos(a)*c-ry*math.sin(a)*s, cy+rx*math.cos(a)*s+ry*math.sin(a)*c) for a in (2*math.pi*k/n for k in range(n))]
 def R(x0, y0, x1, y1): return [(x0,y0), (x1,y0), (x1,y1), (x0,y1)]
+def marca(partes, vivo):
+    """Diz a movimentos.py o que estas partes são, para se mexerem sozinhas."""
+    return [{**o, 'vivo': vivo} for o in partes]
 def espelho(partes, eixo=160):
     v = lambda pts: [(2*eixo-x, y) for x, y in pts]
     return [{**o, 'pts': v(o['pts']), **({'clip': v(o['clip'])} if 'clip' in o else {})} for o in partes]
@@ -33,7 +36,8 @@ def par(*partes): return [*partes, *espelho(partes)]
 def olho(x, y, rx, ry, px=0, py=0, cor='olho', pr=.45):
     """Olho com a pupila deslocada em (px, py)."""
     a, b = x+px, y+py
-    return [F(E(x,y,rx+2.6,ry+2.6), 'tinta', 0), F(E(x,y,rx,ry), cor, 4), F(E(a,b,rx*pr,ry*pr*1.5), 'tinta', 0), F(E(a-rx*.25,b-ry*.35,2), 'olho', 5)]
+    p = [F(E(x,y,rx+2.6,ry+2.6), 'tinta', 0), F(E(x,y,rx,ry), cor, 4), F(E(a,b,rx*pr,ry*pr*1.5), 'tinta', 0), F(E(a-rx*.25,b-ry*.35,2), 'olho', 5)]
+    return [{**o, 'vivo': v} for o, v in zip(p, ('orbita', 'olho', 'pupila', 'pupila'))]
 def dente(x, y, w=8, h=10): return F([(x-w/2,y), (x+w/2,y), (x+w/4,y+h), (x-w/4,y+h)], 'olho', 4, reto=1)
 
 # ---- Cores ----
@@ -97,25 +101,39 @@ def luz(m, r):
     gy, gx = np.gradient(h, 1/S); z = 1/np.sqrt(1+gx*gx+gy*gy)
     return np.clip((gx*LUZ[0]+gy*LUZ[1])*z*.62+z*.5, 0, 1.2)
 
-def ceu(nome, estrelas):
+def volume(m, r):
+    """A luz de uma parte em cada pixel. A conta é feita só em volta da parte, para ser rápida."""
+    t = np.zeros(m.shape); ys, xs = np.where(m.any(1))[0], np.where(m.any(0))[0]
+    if len(ys):
+        f = 36; corte = np.s_[max(0, ys[0]-f):ys[-1]+f+1, max(0, xs[0]-f):xs[-1]+f+1]; t[corte] = luz(m[corte], r)
+    return media(t)
+
+def ceu(nome, estrelas, instante=None):
     yy, xx = np.mgrid[0:ALT, 0:LARG]; tons = np.array(CEUS[nome], 'uint8')
     b = np.clip(yy/ALT*5.2+.35*np.sin(xx/9+np.floor(yy/16)), 0, 5.99); i = np.floor(b).astype(int)
     img = tons[np.where((b % 1 > .86) & ((xx+yy) % 2 == 1), np.minimum(i+1, 5), i)]
-    for k in range(estrelas): img[(k*29+7) % 52, (k*47+13) % LARG] = tons[5] if k % 3 else (255,244,214)
+    for k in range(estrelas):
+        apagada = instante is not None and (instante+k*.37) % 1 < .25
+        img[(k*29+7) % 52, (k*47+13) % LARG] = tons[3] if apagada else tons[5] if k % 3 else (255,244,214)
     return img
 
-def desenha(cena):
-    """Devolve a arte e a máscara da criatura, sem o cenário."""
-    img = ceu(cena['ceu'], cena.get('estrelas', 0)); frente = np.zeros((ALT, LARG), bool); corpo = frente.copy(); z = cena.get('z', (1,0,0))
+def desenha(cena, instante=None, memoria=None, fixas=()):
+    """Devolve a arte e a máscara da criatura, sem o cenário. Nas animações, instante vai
+    de 0 a 1 e memoria guarda as contas das partes fixas (por id), que ficam paradas entre os quadros."""
+    def lembra(conta, o, *a):
+        if memoria is None or id(o) not in fixas: return conta(*a)
+        if (conta, id(o)) not in memoria: memoria[conta, id(o)] = conta(*a)
+        return memoria[conta, id(o)]
+    img = ceu(cena['ceu'], cena.get('estrelas', 0), instante); frente = np.zeros((ALT, LARG), bool); corpo = frente.copy(); z = cena.get('z', (1,0,0))
     for o in cena['partes']:
-        m = mascara(o, z).astype('float32'); cob = media(m); tons = rampa(o['cor']); q = cob > (.38 if o['k'] == 'L' else .5)
+        m = lembra(mascara, o, o, z).astype('float32'); cob = media(m); tons = rampa(o['cor']); q = cob > (.38 if o['k'] == 'L' else .5)
         if o['k'] != 'P':
             if o.get('brilho'):
                 g = np.floor((media(gaussian_filter(m, 9*S))*2.2).clip(0, .42)*8)[..., None]/8; img = (img*(1-g)+tons[3]*g).astype('uint8')
             img[q] = tons[o['i']]
             if o['k'] == 'L' and o['w'] >= 8 and not o.get('fora'): corpo |= q      # pernas, caudas e cabos
             continue
-        t = media(luz(m > .5, o['r'])); n = np.clip(np.floor((t*.95+(o['tom']-.62)*.35)*5.4), 1, 5).astype(int); fundo = o.get('fundo')
+        t = lembra(volume, o, m > .5, o['r']); n = np.clip(np.floor((t*.95+(o['tom']-.62)*.35)*5.4), 1, 5).astype(int); fundo = o.get('fundo')
         if fundo: n = np.clip(n-1, 1, 4)
         elif not o.get('sem'):
             s = np.roll(q, (2, 1), (0, 1)) & ~q & frente; img[s] = (img[s]*np.array([.62,.55,.72])).astype('uint8')   # sombra projetada

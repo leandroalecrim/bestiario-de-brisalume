@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <link rel="stylesheet" href="style.css?v=1.6.0">
-    <script type="module" src="js/script.js?v=1.6.0"></script>
+    <link rel="stylesheet" href="style.css?v=1.7.0">
+    <script type="module" src="js/script.js?v=1.7.0"></script>
     <title>Bestiário de Brisalume</title>
     <meta name="description" content="Jogo de cartas com criaturas de fantasia: vença duelos e acenda os lampiões da vila.">
     <link rel="icon" href="img/emblema.png">
@@ -26,6 +26,19 @@
             <path class="lantern-glass" d="M4 6h8v10H4z" />
             <path class="lantern-flame" d="M7 8h2v3h1v3H6v-3h1z" />
         </g>
+        <!-- The lanterns of the table, with room in the glass for the drawing of a power -->
+        <g id="icon-big-lantern">
+            <path class="lantern-metal" d="M6 0h4v2H6zM3 2h10v2H3zM1 4h14v2H1zM1 16h14v2H1zM3 18h10v2H3z" />
+            <path class="lantern-frame" d="M1 6h2v10H1zM13 6h2v10h-2z" />
+            <path class="lantern-glass" d="M3 6h10v10H3z" />
+        </g>
+        <!-- The drawings of the six powers -->
+        <path id="icon-Health" d="M1 0h2v1H1zM5 0h2v1H5zM0 1h8v1H0zM0 2h8v1H0zM0 3h8v1H0zM1 4h6v1H1zM2 5h4v1H2zM3 6h2v1H3z" />
+        <path id="icon-Agility" d="M3 0h3v1H3zM3 1h3v1H3zM0 2h2v1H0zM3 2h3v1H3zM3 3h3v1H3zM1 4h1v1H1zM3 4h4v1H3zM3 5h5v1H3zM0 6h2v1H0zM3 6h5v1H3z" />
+        <path id="icon-Strength" d="M6 0h2v1H6zM5 1h3v1H5zM4 2h3v1H4zM0 3h1v1H0zM3 3h3v1H3zM0 4h5v1H0zM1 5h3v1H1zM0 6h4v1H0zM0 7h1v1H0zM3 7h1v1H3z" />
+        <path id="icon-Armor" d="M0 0h8v1H0zM0 1h1v1H0zM3 1h2v1H3zM7 1h1v1H7zM0 2h1v1H0zM3 2h2v1H3zM7 2h1v1H7zM0 3h8v1H0zM0 4h1v1H0zM3 4h2v1H3zM7 4h1v1H7zM0 5h2v1H0zM3 5h2v1H3zM6 5h2v1H6zM1 6h6v1H1zM3 7h2v1H3z" />
+        <path id="icon-Magic" d="M3 0h2v1H3zM3 1h2v1H3zM1 2h6v1H1zM0 3h8v1H0zM0 4h8v1H0zM1 5h6v1H1zM3 6h2v1H3zM3 7h2v1H3z" />
+        <path id="icon-Will" d="M0 0h2v1H0zM0 1h7v1H0zM0 2h8v1H0zM0 3h7v1H0zM0 4h8v1H0zM0 5h2v1H0zM0 6h2v1H0zM0 7h2v1H0z" />
         <path id="icon-bell" d="M5 0h1v1H5zM4 1h3v1H4zM3 2h5v2H3zM2 4h7v3H2zM1 7h9v1H1zM0 8h11v1H0zM4 10h3v1H4z" />
         <g id="icon-sign">
             <path class="sign-post" d="M7 1h2v19H7zM5 18h6v2H5z" />
@@ -293,9 +306,9 @@
                 <div class="menu-match">
                     <button type="button" id="bestiary-pack" class="creature-pack">
                         <span class="pack-art" aria-hidden="true">
-                            <img src="img/criaturas/cogumelo-sem-sossego.png" alt="">
-                            <img src="img/criaturas/dragao-friorento.png" alt="">
-                            <img src="img/criaturas/golem-boa-praca.png" alt="">
+                            <img data-creature="cogumelo-sem-sossego" src="img/criaturas/cogumelo-sem-sossego.png" alt="">
+                            <img data-creature="dragao-friorento" src="img/criaturas/dragao-friorento.png" alt="">
+                            <img data-creature="golem-boa-praca" src="img/criaturas/golem-boa-praca.png" alt="">
                         </span>
                         <span class="pack-name">Jogar</span>
                         <small id="match-summary"></small>
@@ -361,56 +374,80 @@
                     <details name="help">
                         <summary>Como jogar</summary>
                         <div class="rules">
-                            <p>Cada atributo é um lampião da vila. Acenda 4 dos 6 antes do oponente para vencer.</p>
+                            <p>Acenda 4 dos 6 lampiões antes do oponente!</p>
                             <ol>
-                                <li>Cada jogador tem 12 cartas e segura 3 na mão. Depois de cada duelo, uma nova toma o lugar da que saiu.</li>
-                                <li>Você começa atacando: toque em um atributo de uma das suas criaturas. O oponente responde com uma carta da mão dele.</li>
-                                <li>Quando o oponente ataca, a carta dele fica fechada. Você vê o atributo e uma dica com dois elementos possíveis, e escolhe quem responde. Ele vê a mesma dica da sua carta.</li>
-                                <li>Força enfrenta Armadura, e Magia enfrenta Vontade. Vida e Agilidade enfrentam o mesmo atributo.</li>
-                                <li>O elemento multiplica Força e Magia sempre, e Vida ou Agilidade só para quem ataca. Passe o mouse ou toque no elemento de uma carta da mesa para ver as vantagens e desvantagens dele.</li>
-                                <li>O maior valor vence e acende o lampião do atributo que usou, mesmo respondendo. Se o lampião era do outro, muda de dono. Quem vence ataca em seguida.</li>
-                                <li>No empate, ninguém acende lampião e o ataque muda de lado. As duas cartas sempre saem do jogo.</li>
-                                <li>Se as cartas acabarem, vence quem tiver mais lampiões. Com o mesmo número, vence quem acendeu o último.</li>
+                                <li>Na sua vez, toque em um número alto de uma criatura.</li>
+                                <li>O oponente responde com uma criatura dele. O maior número vence.</li>
+                                <li>Quem vence acende o lampião do poder que usou e ataca de novo.</li>
+                                <li>Quando o oponente ataca, a carta dele fica fechada. Escolha quem responde: a marca Forte ajuda, e a Fraco atrapalha.</li>
                             </ol>
+                            <p>Cada poder tem um desenho, que é o mesmo na carta e no lampião. Na mesa, toque em um lampião para saber mais.</p>
+                            <p>Quem enfrenta quem:</p>
+                            <ul class="facing-stats">
+                                <li><svg class="stat-icon" data-stat="Strength" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Strength" /></svg> Força <span>contra</span> <svg class="stat-icon" data-stat="Armor" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Armor" /></svg> Armadura</li>
+                                <li><svg class="stat-icon" data-stat="Magic" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Magic" /></svg> Magia <span>contra</span> <svg class="stat-icon" data-stat="Will" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Will" /></svg> Vontade</li>
+                                <li><svg class="stat-icon" data-stat="Health" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Health" /></svg> Vida <span>contra</span> <svg class="stat-icon" data-stat="Health" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Health" /></svg> Vida</li>
+                                <li><svg class="stat-icon" data-stat="Agility" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Agility" /></svg> Agilidade <span>contra</span> <svg class="stat-icon" data-stat="Agility" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Agility" /></svg> Agilidade</li>
+                            </ul>
                         </div>
                     </details>
                     <details name="help">
                         <summary id="type-chart-title">Elementos</summary>
                         <div class="type-chart">
-                            <label class="attacker-picker">Elemento da carta <select id="attacking-type"></select></label>
-                            <p>Multiplicador contra cada elemento</p>
-                            <dl id="type-chart"></dl>
+                            <p>Toque em um elemento da roda. As setas verdes mostram quem ele vence, e as vermelhas, quem vence dele.</p>
+                            <div id="type-wheel" class="type-wheel" role="group" aria-label="Roda dos elementos"></div>
+                            <ul id="type-reasons" class="type-reasons" aria-live="polite"></ul>
+                            <p>Quem é forte leva vantagem nos números do duelo. Na mesa, toque no elemento de uma carta para lembrar.</p>
+                        </div>
+                    </details>
+                    <details name="help">
+                        <summary>Dúvidas</summary>
+                        <div class="rules">
+                            <dl class="rule-list">
+                                <div><dt>O lampião já era do outro?</dt><dd>Quem vence toma o lampião para si.</dd></div>
+                                <div><dt>E se empatar?</dt><dd>Nenhum lampião se acende, e o ataque muda de lado.</dd></div>
+                                <div><dt>Para onde vão as cartas?</dt><dd>As duas saem do jogo depois do duelo, e cada jogador pega uma nova. São 12 para cada um.</dd></div>
+                                <div><dt>E se as cartas acabarem?</dt><dd>Vence quem tiver mais lampiões. Se for igual, vence quem acendeu o último.</dd></div>
+                                <div><dt>O oponente vê a minha carta?</dt><dd>Não. Ele vê só a mesma dica que você: dois elementos possíveis.</dd></div>
+                                <div><dt>Quanto o elemento muda?</dt><dd>Forte vale uma vez e meia o número, e fraco vale a metade. Isso muda Força e Magia sempre, e Vida e Agilidade só de quem ataca.</dd></div>
+                            </dl>
                         </div>
                     </details>
                     <details name="help">
                         <summary>Modos de jogo</summary>
                         <div class="rules">
-                            <p>No modo Vento na vila, o cata-vento aponta para um elemento, e as criaturas dele somam 20 ao valor final. Quem perde o duelo escolhe se o vento fica ou anda uma casa no círculo dos elementos: Fogo, Gelo, Mata, Pedra, Raio, Sombra e Fogo de novo. No empate, ele anda uma casa sozinho.</p>
-                            <p>No modo Lembrança, a criatura que perde deixa uma lembrança para uma companheira da sua mão, à escolha do dono. Ela soma 30 quando lutar com o atributo que a derrotada usou. Cada criatura carrega uma lembrança só.</p>
-                            <p>No modo Mutirão, cada jogador pode chamar uma ajudante em dois duelos da partida, atacando ou respondendo. Ela entra aberta, soma metade do valor dela no atributo do duelo e sai do jogo junto com a principal. Se um dos dois ficar sem cartas, a partida acaba.</p>
-                            <p>No modo Passeio pela vila, a partida fica três duelos em cada lugar, e o próximo aparece acima da mesa. O elemento do lugar soma 10 ao valor final, e o que fica do outro lado do círculo dos elementos perde 10: na Ponte do Rio, Pedra ganha e Fogo perde. Vale igual para os dois jogadores.</p>
-                            <p>No modo Festa, valem o vento, as lembranças e as ajudantes na mesma partida.</p>
-                            <p>No modo Cortejo, a partida muda de lugar a cada três duelos, com lembranças e ajudantes.</p>
+                            <dl class="rule-list">
+                                <div><dt>Vento na vila</dt><dd>O elemento do vento ganha +20. Quem perde o duelo escolhe se o vento fica ou anda uma casa: Fogo, Gelo, Mata, Pedra, Raio, Sombra e Fogo de novo. No empate, ele anda sozinho.</dd></div>
+                                <div><dt>Lembrança</dt><dd>A criatura que perde deixa +30 para uma amiga da sua mão, no poder que ela usou. Cada uma guarda só uma lembrança.</dd></div>
+                                <div><dt>Mutirão</dt><dd>Em dois duelos da partida, você pode chamar uma ajudante. Ela dá metade do número dela e sai do jogo junto. Se alguém ficar sem cartas, a partida acaba.</dd></div>
+                                <div><dt>Passeio pela vila</dt><dd>A cada três duelos, a partida muda de lugar. Em cada lugar, um elemento ganha +10 e outro perde 10. O próximo aparece acima da mesa.</dd></div>
+                                <div><dt>Festa</dt><dd>Vento, lembranças e ajudantes na mesma partida.</dd></div>
+                                <div><dt>Cortejo</dt><dd>Lugares, lembranças e ajudantes na mesma partida.</dd></div>
+                            </dl>
                         </div>
                     </details>
                     <details name="help">
                         <summary>Jornada, desafio e eventos</summary>
                         <div class="rules">
-                            <p>Na Jornada por Brisalume, você enfrenta seis rivais, um em cada lugar da vila. Cada um joga com as criaturas do elemento dele e escolhe o modo da partida. Vencer acende o lampião do lugar e abre o próximo. Pode tentar quantas vezes quiser e jogar de novo com quem já venceu. No fim, o modo Festa entra no menu.</p>
-                            <p>No Desafio do dia, as cartas são as mesmas para todo mundo, contra o oponente Normal, e o modo muda a cada dia. Vale uma tentativa: se sair no meio, dá para continuar até a meia-noite. O baralho próprio não entra. No fim, compartilhe o resultado, que não revela as cartas.</p>
-                            <p>Em algumas datas, a vila tem um evento, com um botão próprio no menu. Duas criaturas vêm de visita: uma joga com você e a outra com o oponente. Cada vitória abre a página de uma delas, além das páginas de sempre. As visitas só jogam no evento e não contam para completar o Bestiário.</p>
-                            <p>No Natal na Vila, de 18 a 28 de dezembro, vale o Amigo secreto: a cada dois duelos, cada jogador dá uma criatura da mão ao outro, ao mesmo tempo. Quem é dada de presente soma 15 ao valor final e não pode ser dada de novo.</p>
-                            <p>Na Virada na Vila, de 29 de dezembro a 6 de janeiro, vale a Contagem regressiva: depois de três duelos vem um com fogos, em que o vencedor acende também o lampião do par. Os pares são Vida e Agilidade, Força e Armadura, Magia e Vontade.</p>
+                            <dl class="rule-list">
+                                <div><dt>Jornada por Brisalume</dt><dd>Vença seis rivais em cada capítulo, um em cada lugar da vila. Pode tentar quantas vezes quiser. No fim de cada capítulo, você ganha um modo novo no menu.</dd></div>
+                                <div><dt>Desafio do dia</dt><dd>As cartas são as mesmas para todo mundo, e o seu baralho não entra. Vale uma tentativa por dia. Se sair no meio, dá para continuar até a meia-noite.</dd></div>
+                                <div><dt>Eventos da vila</dt><dd>Em algumas datas, duas criaturas vêm de visita, uma para cada jogador. Cada vitória abre a página de uma delas. Elas só jogam no evento e não contam para completar o Bestiário.</dd></div>
+                                <div><dt>Natal na Vila, de 18 a 28 de dezembro</dt><dd>A cada dois duelos, cada jogador dá uma criatura de presente ao outro. O presente ganha +15 e não pode ser dado de novo.</dd></div>
+                                <div><dt>Virada na Vila, de 29 de dezembro a 6 de janeiro</dt><dd>Depois de três duelos vem um com fogos, que acende dois lampiões: o que você usou e o par dele. Os pares são Vida e Agilidade, Força e Armadura, Magia e Vontade.</dd></div>
+                            </dl>
                         </div>
                     </details>
                     <details name="help">
                         <summary>Baralho, Bestiário e conquistas</summary>
                         <div class="rules">
-                            <p>Em Baralho, escolha até 12 criaturas entre as que já abriu no Bestiário para começar as partidas com elas. Se escolher menos, o sorteio completa, e o oponente joga com criaturas sorteadas entre as outras. Na Jornada, as criaturas do elemento do rival ficam sempre com ele, e no desafio final os rivais vencidos entram nos lugares vagos.</p>
-                            <p>Cada vitória abre páginas do Bestiário, começando pelas criaturas que acenderam os seus lampiões: 2 no Fácil, 3 no Normal e 4 no Difícil.</p>
-                            <p>As conquistas são metas para as partidas, a Jornada, a coleção e o baralho. Cada uma dá um selo, na aba Conquistas do Bestiário. O que você já tinha feito na Jornada e na coleção também conta.</p>
-                            <p>A aba Estatísticas do Bestiário mostra as suas criaturas mais usadas, os modos em que você mais vence e a maior sequência de vitórias. A partida guiada não entra na conta.</p>
-                            <p>O sino no topo do menu guarda as notificações: as páginas e os selos novos, os eventos da vila e o resultado das últimas 50 partidas.</p>
+                            <dl class="rule-list">
+                                <div><dt>Bestiário</dt><dd>É o livro das criaturas. Cada vitória abre páginas: 2 no Fácil, 3 no Normal e 4 no Difícil.</dd></div>
+                                <div><dt>Baralho</dt><dd>Escolha até 12 criaturas que você já tem no Bestiário para jogar com elas. Se faltar alguma, o sorteio completa. Na Jornada, as criaturas do elemento do rival ficam com ele.</dd></div>
+                                <div><dt>Conquistas</dt><dd>São metas que dão selos. Elas ficam em uma aba do Bestiário.</dd></div>
+                                <div><dt>Estatísticas</dt><dd>Mostram as suas criaturas mais usadas e onde você mais vence. A partida guiada não conta.</dd></div>
+                                <div><dt>Sino</dt><dd>Guarda as novidades e o resultado das últimas 50 partidas.</dd></div>
+                            </dl>
                         </div>
                     </details>
                     <button id="install-app" class="menu-link" type="button" hidden>Instalar</button>

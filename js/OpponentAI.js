@@ -16,6 +16,8 @@ import { stats, calculateBattleValue, getOpponentStat, getStatValue } from './St
 // - normal: plays like hard half of the time and like easy the other half.
 export const opponentDifficulties = ['easy', 'normal', 'hard'];
 export const DEFAULT_OPPONENT_DIFFICULTY = 'normal';
+// Where who opens the game for the first time starts.
+export const FIRST_OPPONENT_DIFFICULTY = 'easy';
 const NORMAL_PLANNING_RATE = 0.5;
 
 const average = (list, getValue) => list.reduce((sum, item) => sum + getValue(item), 0) / (list.length || 1);

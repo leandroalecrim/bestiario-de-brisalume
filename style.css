@@ -186,8 +186,7 @@ img {
     box-shadow: 0 22px 42px rgba(14, 165, 233, 0.45);
 }
 
-.primary-action:focus-visible,
-.attacker-picker select:focus-visible {
+.primary-action:focus-visible {
     outline: 3px solid #fff;
     outline-offset: 3px;
 }
@@ -318,39 +317,85 @@ img {
     padding-left: 0.25rem;
 }
 
-.attacker-picker, #type-chart > div {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-}
+.rule-list { display: grid; gap: clamp(0.5rem, 1.6vw, 0.75rem); }
+.rule-list dt { color: var(--text-primary); font-weight: 750; }
 
-.attacker-picker select {
-    min-height: 44px;
-    max-width: 100%;
-    font: inherit;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid var(--card-border);
-    border-radius: var(--radius-sm);
-    background: var(--navy);
-    color: var(--text-primary);
-}
-
-#type-chart {
+.facing-stats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-    gap: 0.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0.25rem 0.5rem;
+    padding: 0;
+    list-style: none;
 }
 
-#type-chart > div {
-    padding: 0.25rem 0.45rem;
+.facing-stats li {
+    padding: 0.25rem 0.5rem;
     border-radius: 5px;
     background: var(--surface-strong);
-    font-size: 0.85rem;
+    color: var(--text-primary);
+    font-weight: 750;
+    text-align: center;
 }
 
-#type-chart dd { font-weight: 750; color: var(--text-primary); }
+.facing-stats span { color: var(--text-secondary); font-size: 0.85em; font-weight: 400; }
+
+/* The wheel of the elements: the arrows are drawn under the buttons */
+.type-wheel {
+    position: relative;
+    align-self: center;
+    width: min(100%, 19rem);
+    aspect-ratio: 1;
+    margin-block: 0.5rem 1rem;
+}
+
+.type-wheel > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.type-wheel [data-kind="strong"] { --kind: #4de3a0; }
+.type-wheel [data-kind="weak"] { --kind: #ff8a7d; }
+.wheel-line { fill: none; stroke: var(--kind); stroke-width: 4; stroke-dasharray: 6 4; animation: wheel-flow 0.7s linear infinite; }
+.wheel-head { fill: var(--kind); }
+
+@keyframes wheel-flow { from { stroke-dashoffset: 10; } }
+
+.wheel-element {
+    --kind: transparent;
+    position: absolute;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 3px;
+    border: 3px solid var(--kind);
+    border-radius: 10px;
+    background: #1a1236;
+    color: var(--text-primary);
+    font: inherit;
+    font-weight: 750;
+    line-height: 1.1;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+}
+
+.wheel-element .type-tip-name { flex-direction: column; gap: 1px; }
+.wheel-element .type-tip-name img { width: 52px; border: 2px solid var(--ink); border-radius: 5px; image-rendering: pixelated; }
+.wheel-element[aria-pressed="true"] { --kind: var(--amber); animation: wheel-chosen 0.3s steps(4); }
+.wheel-element:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+@keyframes wheel-chosen { 50% { translate: 0 -8px; } }
+
+/* On wide screens the reasons go beside the wheel, so the help keeps its height */
+@media (min-width: 540px) {
+    .type-chart { display: grid; grid-template-columns: 17rem minmax(0, 1fr); align-items: center; column-gap: 1.25rem; }
+    .type-chart > p { grid-column: 1 / -1; }
+    .type-wheel { width: 100%; }
+}
+
+@media (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+    .type-chart { grid-template-columns: 15rem minmax(0, 1fr); row-gap: 0.25rem; line-height: 1.4; }
+    .wheel-element .type-tip-name img { width: 40px; }
+}
+
+.type-reasons { display: grid; gap: 0.25rem; list-style: none; line-height: 1.4; }
+.type-reasons li { padding: 0.3rem 0.5rem; border-left: 4px solid #4de3a0; border-radius: 5px; background: var(--surface-strong); }
+.type-reasons [data-kind="weak"] { border-color: #ff8a7d; }
+.type-reasons strong { color: var(--text-primary); }
 
 
 
@@ -590,6 +635,10 @@ body {
 .creature-pack img:first-child { transform: rotate(-8deg) translate(12%, 6%); }
 .creature-pack img:nth-child(2) { z-index: 1; }
 .creature-pack img:last-child { transform: rotate(8deg) translate(-12%, 6%); }
+.creature-pack img { animation: pack-breathe 1.8s steps(3) infinite alternate; }
+.creature-pack img:nth-child(2) { animation-delay: -0.9s; }
+
+@keyframes pack-breathe { to { translate: 0 -4px; } }
 
 .creature-pack small {
     color: #fff;
@@ -798,6 +847,24 @@ body {
 .hand-card { position: relative; }
 .hand-card.helping:not(.played) { outline: 4px solid var(--amber); }
 
+/* Strong or weak against the face-down card, on the picture */
+.matchup-mark {
+    padding: 0.2rem 0.4rem;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: #7be3a4;
+    color: var(--ink);
+    font-family: var(--pixel-font);
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.matchup-mark::before { content: "▲ "; display: inline-block; font-size: 0.7em; white-space: pre; animation: mark-up 1s steps(2) infinite alternate; }
+@keyframes mark-up { to { translate: 0 -2px; } }
+.matchup-mark[data-kind="weak"] { background: #ff9c8f; }
+.matchup-mark[data-kind="weak"]::before { content: "▼ "; }
+.hand-card > .matchup-mark { position: absolute; top: 3.5rem; left: 12px; pointer-events: none; }
+
 .hand-pick {
     position: absolute;
     inset: 0;
@@ -868,7 +935,7 @@ body {
     line-height: 1.15;
 }
 
-.lantern-count strong { font-size: 1.35rem; font-weight: 400; }
+.lantern-count strong { display: flex; gap: 2px; margin-top: 0.2rem; }
 
 .lanterns {
     display: grid;
@@ -878,15 +945,30 @@ body {
 
 .lantern {
     --glass: #150c2b;
-    --flame: #3a2a6b;
-    display: grid;
-    justify-items: center;
+    --power: #8f7bd0;
     color: var(--text-secondary);
-    font-size: 0.7rem;
-    line-height: 1.2;
 }
 
-.lantern svg { width: 2.1rem; overflow: visible; shape-rendering: crispEdges; }
+.lantern-button {
+    display: grid;
+    justify-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 0 0 3px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.7rem;
+    line-height: 1.2;
+    cursor: help;
+    touch-action: manipulation;
+}
+
+.lantern-button:focus-visible { outline: 3px solid var(--amber); }
+.lantern svg { width: 32px; overflow: visible; shape-rendering: crispEdges; transform-origin: 50% 0; }
+.lantern-power { fill: var(--power); }
 .lantern-metal { fill: var(--amber); }
 .lantern-frame { fill: #8a5a1c; }
 .lantern-glass { fill: var(--glass); }
@@ -896,9 +978,29 @@ body {
 [data-owner="you"] { --owner: var(--mint); }
 [data-owner="opponent"] { --owner: #ff8a7d; }
 .lantern-count { color: var(--owner); }
-.lantern:is([data-owner="you"], [data-owner="opponent"]) { --glass: var(--owner); --flame: #fff; color: var(--owner); }
+.lantern:is([data-owner="you"], [data-owner="opponent"]) { --glass: var(--owner); --power: var(--ink); color: var(--owner); }
 .lantern:is([data-owner="you"], [data-owner="opponent"]) svg { filter: drop-shadow(0 0 6px var(--owner)); }
+.lantern:is([data-owner="you"], [data-owner="opponent"]) .lantern-glass { animation: lantern-glow 1.6s steps(3) infinite alternate; }
+.lantern:nth-child(even) .lantern-glass { animation-delay: -0.7s; }
+
+/* A duel is worth this lantern, or the mouse is over its stat in the hand */
+.lantern:is([data-play], .pointed) svg { animation: lantern-swing 1.2s ease-in-out infinite; }
+.lantern[data-play] .lantern-button { background: #ffffff1a; box-shadow: inset 0 -3px 0 var(--play); }
+[data-play="you"] { --play: var(--mint); }
+[data-play="opponent"] { --play: #ff8a7d; }
+[data-play="both"] { --play: var(--amber); }
+
 .lantern.changed svg { animation: lantern-lit 0.7s steps(6) both; }
+.lantern.already svg { animation: lantern-swing 0.4s ease-in-out 1; }
+
+/* How many lanterns each player has, out of the ones it needs */
+.goal-lantern { --glass: #150c2b; --flame: #3a2a6b; width: 16px; shape-rendering: crispEdges; }
+.goal-lantern[data-owner] { --glass: var(--owner); --flame: #fff; }
+.goal-lantern.last { animation: goal-last 1s steps(2) infinite; }
+
+@keyframes lantern-glow { to { fill: color-mix(in srgb, var(--owner) 78%, #fff); } }
+@keyframes lantern-swing { 25% { transform: rotate(9deg); } 75% { transform: rotate(-9deg); } }
+@keyframes goal-last { 50% { --glass: #ffc83d; } }
 
 @keyframes lantern-lit {
     0%, 30% { transform: scale(1.35); opacity: 0.4; }
@@ -960,9 +1062,33 @@ body {
 
 .type-tip-matchup[data-kind="strong"] { --matchup: #1c7a4c; }
 .type-tip-matchup[data-kind="weak"] { --matchup: #b3303a; }
-.type-tip-label, .type-tip-multiplier { color: var(--matchup); font-weight: 700; }
-.type-tip-names { grid-column: 1 / -1; font-weight: 600; }
-.type-tip-note { width: 0; min-width: 100%; margin-top: 0.5rem; font-size: 0.75rem; }
+.type-tip-label { color: var(--matchup); font-weight: 700; }
+.type-tip-action { grid-column: 1 / -1; font-weight: 600; }
+.lantern-tip { display: grid; gap: 0.35rem; max-width: 17rem; }
+.tip-stat { display: inline-flex; align-items: center; gap: 0.25rem; vertical-align: middle; }
+.lantern-tip-facing { font-weight: 600; }
+.lantern-tip-hint { padding-top: 0.35rem; border-top: 2px dashed #120a2640; }
+
+/* ---- Powers ----
+   Each one has a drawing with its color, on the cards and in the glass of its lantern. */
+.stat-icon { flex: none; width: 16px; height: 16px; fill: var(--power-ink); shape-rendering: crispEdges; }
+.stat-icon[data-stat="Health"] { --power-ink: #d8342b; }
+.stat-icon[data-stat="Agility"] { --power-ink: #1c7fb8; }
+.stat-icon[data-stat="Strength"] { --power-ink: #8a4b12; }
+.stat-icon[data-stat="Armor"] { --power-ink: #3b5bb5; }
+.stat-icon[data-stat="Magic"] { --power-ink: #8a3bc0; }
+.stat-icon[data-stat="Will"] { --power-ink: #1c7a4c; }
+.stat .stat-icon { position: absolute; left: 6px; bottom: 6px; }
+/* On the dark panel of the help */
+.facing-stats .stat-icon { display: inline-block; vertical-align: -2px; fill: color-mix(in srgb, var(--power-ink) 45%, #fff); }
+
+/* ---- Sparks ----
+   What flies over the table (js/ui/sparks.js). Each piece is moved by its center. */
+.sparks { position: fixed; z-index: 9; inset: 0; overflow: hidden; pointer-events: none; }
+.sparks > * { position: absolute; top: 0; left: 0; }
+.sparks > i { width: 8px; height: 8px; margin: -4px; }
+.flying-element { width: 64px; margin: -26px -32px; border: 3px solid #fff; border-radius: 8px; box-shadow: 0 0 0 3px var(--ink), 0 0 18px #fff8; image-rendering: pixelated; }
+.sparks > b { width: 14px; height: 14px; margin: -7px; background: #fff; box-shadow: 0 0 0 4px var(--amber), 0 0 16px 8px var(--owner); }
 
 /* ---- Duel ----
    Both cards, the score and the notes have a fixed place during the whole duel,
@@ -1031,6 +1157,39 @@ body {
 }
 
 .duel-card[data-face="down"] > img { object-fit: contain; border: 0; }
+
+/* The two elements that the closed card can have, lighting up in turns */
+.duel-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    height: 100%;
+}
+
+.duel-hint img { width: 47%; border: 2px solid #fff; border-radius: 5px; box-shadow: 0 3px 0 #120a2680; image-rendering: pixelated; animation: hint-turn 1.6s steps(3) infinite alternate; }
+.duel-hint img:last-child { animation-delay: -1.6s; }
+
+@keyframes hint-turn {
+    from { translate: 0 -3px; }
+    to { translate: 0 3px; filter: brightness(0.6); }
+}
+
+/* The cards on the table breathe, arrive, take the hit of an element, and win or lose */
+.duel-card:is([data-face="up"], [data-face="down"]) { animation: card-breathe 1.8s steps(3) infinite alternate; }
+.duel-card.arriving { animation: card-arrive 0.3s ease-out, card-breathe 1.8s steps(3) 0.3s infinite alternate; }
+#opponent-card { --arrive: -40px; }
+.duel-card.hit { animation: card-hit 0.4s steps(6); }
+.duel-card.winner { animation: card-win 0.35s ease-out 2; }
+.duel-card.loser { animation: card-lose 0.5s ease-out both; }
+
+@keyframes card-breathe { to { translate: 0 -3px; } }
+@keyframes card-arrive { from { translate: 0 var(--arrive, 60px); opacity: 0; } }
+@keyframes card-hit { 20%, 60% { translate: -7px 0; } 40%, 80% { translate: 7px 0; } }
+@keyframes card-win { 50% { translate: 0 -12px; } }
+@keyframes card-lose { 30% { rotate: -5deg; } 60% { rotate: 4deg; } to { translate: 0 3px; } }
+
 .duel-card.winner { outline: 4px solid var(--amber); }
 .duel-card.loser { filter: grayscale(0.7) brightness(0.8); }
 .duel-card.card-flipping { animation: card-flip 0.6s ease-in-out; }
@@ -1090,6 +1249,25 @@ body {
     text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink), 0 4px 0 var(--ink);
 }
 
+/* An arrow over the number that the element changed */
+.score-side strong { position: relative; }
+.score-side strong[data-change]::before {
+    content: "▲";
+    position: absolute;
+    bottom: 88%;
+    left: 50%;
+    font-size: 0.55em;
+    line-height: 1;
+    transform: translateX(-50%);
+    animation: change-in 0.4s steps(3) infinite alternate;
+    animation-iteration-count: 4;
+}
+.score-side strong[data-change="down"]::before { content: "▼"; }
+.score-side strong[data-change="up"], .score-side strong[data-change="up"]::before { color: #7be3a4; }
+.score-side strong[data-change="down"], .score-side strong[data-change="down"]::before { color: #ff9c8f; }
+
+@keyframes change-in { from { translate: 0 3px; } }
+
 .round-score[data-winner="you"] #your-score strong,
 .round-score[data-winner="opponent"] #opponent-score strong { color: var(--amber); }
 
@@ -1142,6 +1320,12 @@ body {
 }
 
 .hand-card.played > * { visibility: hidden; }
+
+.hand-card.dealt:not(.played) { animation: card-dealt 0.35s ease-out backwards; }
+.hand-card.dealt:nth-child(2) { animation-delay: 0.08s; }
+.hand-card.dealt:nth-child(3) { animation-delay: 0.16s; }
+
+@keyframes card-dealt { from { translate: 0 90px; opacity: 0; } }
 
 :is(.hand-card, .duel-card)[data-type="Fogo"]   { --type-ink: #9c3a1e; }
 :is(.hand-card, .duel-card)[data-type="Gelo"]   { --type-ink: #2a6485; }
@@ -1228,19 +1412,17 @@ body {
 
 /* Who has the lantern of this stat */
 .stat-lantern {
+    --glass: var(--owner);
+    --flame: #fff;
     position: absolute;
-    right: 7px;
-    bottom: 9px;
-    width: 9px;
-    height: 9px;
+    right: 5px;
+    bottom: 5px;
+    width: 16px;
 }
 
-.stat-lantern[data-owner] {
-    border: 2px solid var(--ink);
-    background: var(--owner);
-}
-
-.stat-lantern[data-owner="opponent"] { border-radius: 50%; }
+.stat-lantern svg { display: block; width: 100%; shape-rendering: crispEdges; }
+/* The one of the opponent has no white flame, so they differ without the colors too */
+.stat-lantern[data-owner="opponent"] { --flame: var(--ink); }
 
 .cards-left {
     grid-area: left;
@@ -1261,8 +1443,7 @@ body {
     }
     .lanterns { grid-row: 2; grid-column: 1 / -1; }
     .lantern-count { display: flex; justify-content: center; align-items: baseline; gap: 0.4rem; }
-    .lantern-count strong { font-size: 1.15rem; }
-    .lantern svg { width: 1.8rem; }
+    .lantern-count strong { align-self: center; margin: 0; }
     .lantern-name { font-size: min(0.92rem, 3.6vw); }
     .lantern-owner { font-size: min(0.68rem, 2.7vw); }
 
@@ -1324,11 +1505,19 @@ body {
     .hand-card .element-bonus { position: absolute; top: 2.9rem; left: 0.8rem; font-size: 1.1rem; }
     .hand-card[data-place="right"] .element-bonus { left: auto; right: 0.8rem; }
     .hand-note { top: 9rem; }
+    .hand-card > .matchup-mark { top: 2.9rem; right: 0.8rem; left: auto; }
+    .hand-card:not([data-place="front"]) > .matchup-mark { display: none; }
+    /* Only the arrow, since the front card covers part of the ones behind */
+    .hand-turn-tag .matchup-mark { width: 100%; padding: 0.15rem 0; border: 0; border-radius: 4px; font-size: 0; text-align: center; }
+    .hand-turn-tag .matchup-mark::before { font-size: 0.8rem; }
     .stat-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .stat { height: 46px; padding: 0; }
-    .stat-lantern { right: 4px; }
+    .stat .stat-icon { left: 3px; }
+    .stat-lantern { right: 3px; }
     .stat-bonus { margin-left: 1px; padding: 0 1px; }
-    .stat-lantern[data-owner] + .stat-value:has(.stat-bonus) { margin-right: 14px; }
+    /* The bonus takes the place of the drawing */
+    .stat:has(.stat-bonus) .stat-icon { display: none; }
+    .stat-lantern[data-owner] + .stat-value:has(.stat-bonus) { margin-right: 16px; }
 
     .hand-card:not([data-place="front"], .played) .hand-turn {
         position: absolute;
@@ -1390,6 +1579,7 @@ body {
 
 @media (max-width: 600px) and (max-height: 720px) and (orientation: portrait) {
     .duel { grid-template-rows: 7rem 3.4rem 44px; }
+    .log { gap: 0; }
     .duel-card { grid-template-rows: 2.1rem minmax(0, 1fr) 1.3rem; }
     .hand { --card-height: 19.6rem; }
     .creature-label { font-size: 1rem; }
@@ -1417,8 +1607,9 @@ body {
     .lantern-panel { grid-template-columns: 1fr 1fr; gap: 0.1rem; padding: 0.2rem 0.3rem; }
     .lanterns { grid-row: 2; grid-column: 1 / -1; }
     .lantern-count { display: flex; justify-content: center; align-items: baseline; gap: 0.4rem; font-size: 0.9rem; }
-    .lantern-count strong { font-size: 1rem; }
-    .lantern svg { width: 1.3rem; }
+    .lantern-count strong { align-self: center; margin: 0; }
+    .goal-lantern { width: 12px; }
+    .lantern svg { width: 24px; }
     .lantern-name { font-size: 0.85rem; }
     .lantern-owner { font-size: 0.62rem; }
 
@@ -1479,8 +1670,10 @@ body {
     .stat-value { font-size: 0.95rem; }
     .stat-value:has(.stat-bonus) { display: grid; justify-items: end; line-height: 1; }
     .stat-bonus { margin: 0; font-size: 0.66em; line-height: 1.1; }
+    .hand-card > .matchup-mark { top: 2.7rem; left: 8px; padding: 0.15rem 0.25rem; font-size: 0.8rem; }
     .hand-note { top: 2.7rem; padding: 0.15rem 0.3rem; font-size: 0.85rem; }
-    .stat-lantern { position: static; flex: none; width: 8px; height: 8px; margin: 0 auto 0 0.15rem; }
+    .stat .stat-icon { display: none; }
+    .stat-lantern { position: static; flex: none; width: 12px; margin: 0 auto 0 0.15rem; }
 }
 
 @media (max-width: 768px), (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
@@ -2919,7 +3112,8 @@ body[data-event="virada"] {
     .creature-pack:hover, .creature-pack:focus-visible,
     .primary-action:hover, .primary-action:active { transform: none; transition: none; }
     .menu-match .pack-name { animation: none; }
-    .cutscene-title, .score-side > *, .lantern.changed svg, .duel-card.card-flipping, .wind-vane::before { animation: none; }
+    .cutscene-title, .score-side > *, .score-side strong::before, .lantern svg, .lantern .lantern-glass, .goal-lantern.last, .duel-card[data-face], .duel-hint img,
+    .hand-card.dealt:not(.played), .matchup-mark::before, .creature-pack img, .wheel-line, .wheel-element[aria-pressed="true"], .wind-vane::before { animation: none !important; }
     .bestiary-page.turning > * { animation: none; }
     .hand-card { transition: none; }
     .notice-bell.ringing svg { animation: none; }
