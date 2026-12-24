@@ -1,5 +1,6 @@
 // The menu: its views, mode, opponent level, the resume button and the last game's result.
 import { t } from '../i18n/language.js';
+import { storage } from '../storage.js';
 import { elements, getElement, getLivingImage } from './dom.js';
 import { playEffect } from './sound.js';
 import { gameModes, getMode, DEFAULT_GAME_MODE, prizeModes } from '../Modes.js';
@@ -92,7 +93,7 @@ export function openPrizeModes(ids) {
 
 function readChoice(key) {
     try {
-        return localStorage.getItem(key);
+        return storage.getItem(key);
     } catch {
         return null;
     }
@@ -100,7 +101,7 @@ function readChoice(key) {
 
 function storeChoice(key, value) {
     try {
-        localStorage.setItem(key, value);
+        storage.setItem(key, value);
     } catch {
         // The choice still applies to this visit.
     }

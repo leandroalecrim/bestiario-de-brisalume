@@ -3,7 +3,7 @@
 export const PREFIX = 'bestiario-de-brisalume:';
 const APP = 'bestiario-de-brisalume';
 
-const getKeys = storage => Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter(key => key.startsWith(PREFIX));
+export const getKeys = storage => Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter(key => key.startsWith(PREFIX));
 
 export function exportProgress(storage) {
     const data = Object.fromEntries(getKeys(storage).map(key => [key, storage.getItem(key)]));

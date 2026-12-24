@@ -758,6 +758,7 @@ export const en = {
     'Cena do fim da partida': 'Scene from the end of the game',
     'Partes do Bestiário': 'Parts of the Bestiary',
     'As próximas mais usadas': 'The next most used',
+    'Aqui não dá para salvar: o progresso some quando você fechar a página ou trocar o idioma.': "The game can't be saved here: your progress goes away when you close the page or change the language.",
     'Páginas do Bestiário': 'Bestiary pages',
     'Criaturas do baralho': 'Creatures in the deck',
     'Quem acendeu um lampião em cada duelo': 'Who lit a lantern in each duel',

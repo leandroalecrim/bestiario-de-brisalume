@@ -21,6 +21,8 @@ import { LevelTip } from './LevelTip.js';
 import { Notices } from './Notices.js';
 import { Statistics } from './Statistics.js';
 import * as SavedGameStore from './SavedGameStore.js';
+import { getKeys } from './Progress.js';
+import { isStorageBlocked, storage } from './storage.js';
 import { elements, getElement, hideElements, showElement } from './ui/dom.js';
 import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult } from './ui/log.js';
 import {
@@ -75,14 +77,14 @@ const DAILY_RECORD_KEY = 'bestiario-de-brisalume:desafio:v1';
 // Checked before anything is saved: who already played isn't invited to the tutorial.
 translatePage();
 const isFirstVisit = !hasSavedData();
-const collection = new Collection(localStorage, COLLECTION_KEY);
-const deck = new Deck(localStorage, DECK_KEY, collection);
-const journey = new Journey(localStorage, JOURNEY_KEY);
-const achievements = new Achievements(localStorage, ACHIEVEMENTS_KEY, collection, journey);
-const notices = new Notices(localStorage, NOTICES_KEY);
-const statistics = new Statistics(localStorage, STATISTICS_KEY);
-const levelTip = new LevelTip(localStorage, LEVEL_TIP_KEY);
-const dailyRecord = new DailyRecord(localStorage, DAILY_RECORD_KEY);
+const collection = new Collection(storage, COLLECTION_KEY);
+const deck = new Deck(storage, DECK_KEY, collection);
+const journey = new Journey(storage, JOURNEY_KEY);
+const achievements = new Achievements(storage, ACHIEVEMENTS_KEY, collection, journey);
+const notices = new Notices(storage, NOTICES_KEY);
+const statistics = new Statistics(storage, STATISTICS_KEY);
+const levelTip = new LevelTip(storage, LEVEL_TIP_KEY);
+const dailyRecord = new DailyRecord(storage, DAILY_RECORD_KEY);
 
 let game = null;
 // The stop of the journey being played, or null in a game started from the menu.
@@ -107,11 +109,7 @@ const pendingGameTimeouts = new Set();
 // The notices, the language and the level alone aren't progress: an event is announced and the first
 // level is stored even to who never played.
 function hasSavedData() {
-    try {
-        return Object.keys(localStorage).some(key => key.startsWith('bestiario-de-brisalume:') && ![NOTICES_KEY, DIFFICULTY_KEY, LANGUAGE_KEY].includes(key));
-    } catch {
-        return false;
-    }
+    return getKeys(storage).some(key => ![NOTICES_KEY, DIFFICULTY_KEY, LANGUAGE_KEY].includes(key));
 }
 
 const isTutorial = () => game instanceof TutorialGame;
@@ -139,7 +137,7 @@ function scheduleGameTimeout(callback, delay) {
 const isValidMenuGame = saved => isValidSavedGame(saved) && (!eventModes.some(({ id }) => id === saved.mode) || !!getEvent(saved.event));
 
 function readSavedGame() {
-    return SavedGameStore.read(localStorage, SAVED_GAME_KEY, isValidMenuGame);
+    return SavedGameStore.read(storage, SAVED_GAME_KEY, isValidMenuGame);
 }
 
 function updateResumeOption() {
@@ -150,14 +148,14 @@ function updateResumeOption() {
 function saveGame() {
     if (isTutorial()) return;
     if (isDaily()) {
-        SavedGameStore.write(localStorage, DAILY_GAME_KEY, game.toSavedGame());
+        SavedGameStore.write(storage, DAILY_GAME_KEY, game.toSavedGame());
         return;
     }
-    SavedGameStore.write(localStorage, SAVED_GAME_KEY, { ...game.toSavedGame(), stop: stop?.id ?? null, event: event?.id ?? null, ownCards });
+    SavedGameStore.write(storage, SAVED_GAME_KEY, { ...game.toSavedGame(), stop: stop?.id ?? null, event: event?.id ?? null, ownCards });
 }
 
 function clearSavedGame() {
-    SavedGameStore.remove(localStorage, SAVED_GAME_KEY);
+    SavedGameStore.remove(storage, SAVED_GAME_KEY);
     setResumeVisible(false);
 }
 
@@ -212,7 +210,7 @@ function startGame(journeyStop = null, villageEvent = null) {
 }
 
 // Challenge of the day
-const readDailyGame = day => SavedGameStore.read(localStorage, DAILY_GAME_KEY, saved => DailyGame.isValidSave(saved, day));
+const readDailyGame = day => SavedGameStore.read(storage, DAILY_GAME_KEY, saved => DailyGame.isValidSave(saved, day));
 
 // Starts the challenge or continues the one left in the middle today. Your own
 // deck stays out, since the cards are the same for everyone.
@@ -237,10 +235,10 @@ function playDaily() {
 // Tutorial
 const isValidTutorial = saved => saved?.version === 1 && typeof saved.done === 'boolean';
 
-const isTutorialDone = () => !!SavedGameStore.read(localStorage, TUTORIAL_KEY, isValidTutorial)?.done;
+const isTutorialDone = () => !!SavedGameStore.read(storage, TUTORIAL_KEY, isValidTutorial)?.done;
 
 function saveTutorial(done) {
-    SavedGameStore.write(localStorage, TUTORIAL_KEY, { version: 1, done: done || isTutorialDone() });
+    SavedGameStore.write(storage, TUTORIAL_KEY, { version: 1, done: done || isTutorialDone() });
 }
 
 function startTutorial() {
@@ -624,7 +622,7 @@ function recordDuel() {
         if (isFirstWin) saveTutorial(true);
         preloadCutscene(getCast());
     } else if (game.isOver && isDaily()) {
-        SavedGameStore.remove(localStorage, DAILY_GAME_KEY);
+        SavedGameStore.remove(storage, DAILY_GAME_KEY);
         // Finished in another tab before, it gives nothing here.
         if (dailyRecord.finish(game)) {
             notices.addGame(game);
@@ -708,9 +706,11 @@ function openJourney() {
 getElement('next-turn').addEventListener('click', continueGame);
 elements.resumeButton.addEventListener('click', resumeSavedGame);
 
-SavedGameStore.remove(localStorage, OLD_SAVED_GAME_KEY);
+SavedGameStore.remove(storage, OLD_SAVED_GAME_KEY);
 setupMenuViews();
 setupLanguage();
+// Says that the progress lasts only while the page is open.
+getElement('storage-notice').hidden = !isStorageBlocked;
 setupModePicker(journey.prizes);
 setupDifficultyPicker(isFirstVisit);
 setupBestiary(collection, achievements, statistics);
