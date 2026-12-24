@@ -12,6 +12,7 @@ import { getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
 import { HELPER_CALLS, canCallHelper, getHelperBonus } from './Helper.js';
 import { DUELS_PER_SWAP, getGiftBonus, getGiftOptions } from './Gifts.js';
 import { getCountdown, getPairedStat } from './Countdown.js';
+import { getDuelsToCostumes } from './Costumes.js';
 import { elementCircle } from './Type.js';
 
 // Lanterns that win the game, out of one for each stat.
@@ -289,6 +290,12 @@ export class Game {
         return hasRule(this.mode, 'countdown') ? getCountdown(this.duels) : null;
     }
 
+    // Duels to fight before the one with the costumes traded, which is the next at 0. null in
+    // the other modes.
+    get duelsToCostumes() {
+        return hasRule(this.mode, 'costumes') ? getDuelsToCostumes(this.duels) : null;
+    }
+
     // Duels until the next exchange of gifts. null in the other modes.
     get duelsToSwap() {
         return hasRule(this.mode, 'gifts') ? DUELS_PER_SWAP - this.duels % DUELS_PER_SWAP : null;
@@ -378,6 +385,7 @@ export class Game {
             safe: stats.filter(stat => this.lanterns[stat]?.safe),
             gifts: this.gifts,
             fireworks: this.countdown === 0,
+            costumes: this.duelsToCostumes === 0,
             keepsakes: Object.fromEntries(this.hands.opponent.map(({ name }) => [name, this.keepsakes[name]])),
             calls: this.calls.opponent,
             difficulty: this.difficulty,
@@ -463,7 +471,8 @@ export class Game {
     // a tie no lantern is lit and the attack changes sides. Both cards leave the
     // game, with their helpers. With wind, the loser chooses next where it goes; on a
     // tie it moves by itself. With keepsakes, the loser chooses who gets one. With
-    // fireworks, the winner also lights the paired lantern. With music, the lantern of the
+    // fireworks, the winner also lights the paired lantern. With the costumes traded, each
+    // creature fights with the element of the other. With music, the lantern of the
     // song doesn't change hands anymore. Returns what happened, for the page to show.
     answerAttack(answer, helper = null) {
         const { attacker } = this;
@@ -471,9 +480,10 @@ export class Game {
         const cards = { [attacker]: this.attack.card, [defender]: answer };
         const helpers = { [attacker]: this.attack.helper, [defender]: helper };
         const usedStats = { [attacker]: this.attack.stat, [defender]: getOpponentStat(this.attack.stat) };
+        const costumes = this.duelsToCostumes === 0;
         const battles = Object.fromEntries(players.map(player => [player, calculateBattleValue(
             cards[player], usedStats[player], cards[getRival(player)], player === attacker, this.defenseBonuses,
-            this.getBonus(cards[player], usedStats[player], helpers[player])
+            this.getBonus(cards[player], usedStats[player], helpers[player]), costumes
         )]));
         const difference = battles.you.value - battles.opponent.value;
         const winner = difference > 0 ? 'you' : difference < 0 ? 'opponent' : null;
@@ -532,7 +542,10 @@ export class Game {
             ...record, attacker, cards, helpers, stats: usedStats, battles,
             // The element the wind blew for in this duel, or null.
             wind,
-            fireworks
+            fireworks,
+            costumes,
+            // The element each creature fought with, which isn't its own with the costumes traded.
+            elements: { you: cards[costumes ? 'opponent' : 'you'].type, opponent: cards[costumes ? 'you' : 'opponent'].type }
         };
     }
 

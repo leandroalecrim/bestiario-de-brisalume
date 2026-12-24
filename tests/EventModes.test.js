@@ -3,12 +3,15 @@ import assert from 'node:assert/strict';
 import { bestiaryPack } from '../js/CardData.js';
 import { CreatureCard } from '../js/CreatureCard.js';
 import { getCountdown, getPairedStat } from '../js/Countdown.js';
-import { getEventCards, getEventPack, villageEvents } from '../js/Events.js';
+import { getDuelsToCostumes } from '../js/Costumes.js';
+import { getEvent, getEventCards, getEventPack, villageEvents } from '../js/Events.js';
 import { Game, LANTERN_GOAL, getRival, isValidSavedGame, players } from '../js/GameEngine.js';
 import { DUELS_PER_SWAP, GIFT_BONUS, getGiftOptions } from '../js/Gifts.js';
 import { stats } from '../js/Stat.js';
+import { getHintMatchup } from '../js/Type.js';
 
 const [christmas, newYear] = villageEvents;
+const carnival = getEvent('carnaval');
 const save = game => JSON.parse(JSON.stringify(game.toSavedGame()));
 
 function deal(event, difficulty = 'hard') {
@@ -120,7 +123,42 @@ test('without fireworks, a duel lights one lantern', () => {
     assert.equal(game.countLanterns('you'), 1);
 });
 
-for (const event of villageEvents) {
+test('the costumes are traded after two duels', () => {
+    assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(getDuelsToCostumes), [2, 1, 0, 2, 1, 0, 2]);
+    assert.equal(new Game().duelsToCostumes, null);
+});
+
+test('with the costumes traded, each creature fights with the element of the other', () => {
+    const [fire, ice] = ['Fogo', 'Gelo'].map(type => new CreatureCard(type, type, Object.fromEntries(['health', 'agility', 'strength', 'armor', 'magic', 'will'].map(property => [property, 60]))));
+    const fight = duels => {
+        const game = deal(carnival);
+        Object.assign(game, { duels, attacker: 'you', hands: { you: [fire], opponent: [ice] } });
+        return win(game, 'Strength');
+    };
+    const usual = fight(1);
+    assert.deepEqual([usual.winner, usual.costumes, usual.battles.you.value], ['you', false, 90]);
+    assert.deepEqual(usual.elements, { you: 'Fogo', opponent: 'Gelo' });
+    const traded = fight(2);
+    assert.deepEqual([traded.winner, traded.costumes, traded.battles.you.value], ['opponent', true, 30]);
+    assert.deepEqual(traded.elements, { you: 'Gelo', opponent: 'Fogo' });
+});
+
+test('the marks of the hand and the hard opponent take the trade into account', () => {
+    assert.deepEqual([getHintMatchup(['Fogo'], ['Mata']), getHintMatchup(['Fogo'], ['Mata'], true)], ['strong', 'weak']);
+    assert.deepEqual([getHintMatchup(['Sombra'], ['Fogo']), getHintMatchup(['Sombra'], ['Fogo'], true)], ['strong', 'weak']);
+    const creature = (name, type) => new CreatureCard(name, type, Object.fromEntries(['health', 'agility', 'strength', 'armor', 'magic', 'will'].map(property => [property, 60])));
+    // Against Fogo ou Gelo, Sombra beats both and Mata loses to both.
+    for (const [duels, expected] of [[1, 'Sombra'], [2, 'Mata']]) {
+        const game = deal(carnival);
+        Object.assign(game, { duels, attacker: 'you' });
+        game.hands.opponent = [creature('a', 'Sombra'), creature('b', 'Mata')];
+        game.pack = [...game.pack, ...game.hands.opponent];
+        game.declareAttack(bestiaryPack.find(card => card.type === 'Fogo'), 'Agility');
+        assert.equal(game.pickOpponentAnswer().card.type, expected);
+    }
+});
+
+for (const event of [...villageEvents, carnival]) {
     test(`whole games of ${event.id} can be saved after every duel and end with a winner`, () => {
         for (let i = 0; i < 30; i++) {
             let game = deal(event, ['easy', 'normal', 'hard'][i % 3]);

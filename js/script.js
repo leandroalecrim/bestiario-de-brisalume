@@ -383,6 +383,7 @@ function settleOpponentChoices() {
     }
     if (!notes.length && game.wind) notes.push(t('Vento em {type}: esse elemento ganha +{bonus}.', { type: getTypeName(game.wind), bonus: WIND_BONUS }));
     if (game.duelsInPlace === DUELS_PER_PLACE && game.place) notes.push(t('Agora: {place}.', { place: getPlace(game.place).name }));
+    if (game.duelsToCostumes === 0) notes.push(t('Fantasias trocadas: neste duelo, cada criatura usa o elemento da outra.'));
     if (game.song && game.duelsInSong === DUELS_PER_SONG) notes.push(t('A banda toca {stat}: quem vencer com esse poder não perde mais o lampião.', { stat: statLabels[game.song] }));
     return notes;
 }

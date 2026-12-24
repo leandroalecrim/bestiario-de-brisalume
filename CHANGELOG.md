@@ -2,6 +2,10 @@
 
 ## Próxima versão
 
+- Carnaval na Vila: um evento novo, com cenário, música e confete próprios. No modo Troca de fantasias, depois de dois duelos vem um em que as criaturas trocam de fantasia: cada uma luta com o elemento da outra, e quem era fraco fica forte. As marcas Forte e Fraco já levam a troca em conta.
+- Duas visitas novas, animadas e nos quatro idiomas: Pinguim Folião, de Gelo, e Tatu Batuqueiro, de Pedra.
+- O Carnaval muda de data todo ano, junto com a Páscoa. Ele começa no sábado da semana anterior e vai até a terça-feira: em 2027, de 30 de janeiro a 9 de fevereiro. Na República Dominicana, vai de 1º a 27 de fevereiro.
+- O evento aparece no Brasil, em Portugal, na Itália, na Alemanha, na Espanha e em boa parte da América Latina. Na França, na Bélgica, em Luxemburgo e na Suíça, é a Terça-Feira Gorda na Vila, com bolinhos e máscaras. Quem mora em outro país pode ligar o Carnaval em Eventos de outros países.
 - O jogador agora pode receber também os eventos de outros países. A opção fica na tela do evento e na Ajuda, em Jornada, desafio e eventos. Os eventos do país de quem joga continuam aparecendo sempre.
 - Quando dois ou mais eventos caem no mesmo dia, o botão do menu mostra todos, e a tela do evento deixa escolher qual jogar.
 - Seis criaturas novas, uma por elemento, já animadas e nos quatro idiomas: Ogro Churrasqueiro, Boneco de Neve Sensível, Caracol Mochileiro, Medusa Cacheada, Gremlin Eletricista e Morcego do Contra. Agora são 50, e o Bestiário ganhou seis páginas. As páginas já abertas e os selos já ganhos continuam. Na Jornada, os rivais também jogam com a criatura nova do elemento deles.

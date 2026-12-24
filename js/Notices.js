@@ -3,7 +3,7 @@
 // of all the games are in Statistics.js.
 import { achievements } from './Achievements.js';
 import { cardCatalog } from './CardData.js';
-import { getEvent } from './Events.js';
+import { getEvent, getEventDays } from './Events.js';
 import { LANTERN_GOAL, players } from './GameEngine.js';
 import { isGameMode } from './Modes.js';
 import * as SavedGameStore from './SavedGameStore.js';
@@ -82,14 +82,15 @@ export class Notices {
     }
 
     // Tells once about each time an event comes. Returns whether it was news.
-    addEvent({ id, from, to }, now = new Date()) {
+    addEvent(event, now = new Date()) {
+        const { from, to } = getEventDays(event, now);
         // In January, an event that crossed the turn of the year started the year before.
         const hasCrossed = from[0] > to[0] && now.getMonth() + 1 <= to[0];
-        const edition = `${id}-${now.getFullYear() - (hasCrossed ? 1 : 0)}`;
+        const edition = `${event.id}-${now.getFullYear() - (hasCrossed ? 1 : 0)}`;
         this.#load();
         if (this.#saved.events.includes(edition)) return false;
         this.#change({ events: [edition, ...this.#saved.events].slice(0, MAX_EVENTS) });
-        this.add('event', [id], now);
+        this.add('event', [event.id], now);
         return true;
     }
 

@@ -1,5 +1,5 @@
 """Os cenários dos eventos da vila (ver js/Events.js): a praça no Natal, na
-virada do ano e nos dois jeitos de festejar o Dia de Reis, no mesmo desenho e tamanho dos lugares do Passeio (ver lugares.py)."""
+virada do ano, nos dois jeitos de festejar o Dia de Reis e nos dois do Carnaval, no mesmo desenho e tamanho dos lugares do Passeio (ver lugares.py)."""
 import math
 from pixel import P, L, F, E, R
 from criaturas import lua, pinheiro
@@ -101,8 +101,56 @@ def galette():
     p += varal(((134,126),(250,84),18), 7)+varal(((350,84),(466,126),18), 7)
     return 'noite', p
 
-EVENTOS = {'natal': natal, 'virada': virada, 'reis': reis, 'galette': galette}
+def bandeirinhas(x0, y0, x1, y1, queda, n):
+    ponto = lambda t: (x0+(x1-x0)*t, y0+(y1-y0)*t+queda*4*t*(1-t))
+    p = [L([ponto(k/12) for k in range(13)], 2.4, 'tinta', 2)]
+    for k in range(n):
+        (a, b), (c, d) = ponto((k+.2)/n), ponto((k+.8)/n); p.append(F([(a,b),(c,d),((a+c)/2,(b+d)/2+15)], CORES[k % 5], 4, reto=1))
+    return p
+
+def mascara_de_baile(x, y, k, cor, pluma):
+    """Máscara de olhos, com um buquê de plumas de um lado."""
+    v = lambda pts: [(x+a*k, y+b*k) for a, b in pts]
+    p = [P(E(x+a*k,y+b*k,6*k,17*k,g), q, .7, 5) for a, b, g, q in ((14,-26,-14,pluma),(25,-24,14,'#f0c040'),(35,-17,40,pluma))]
+    p += [P(v([(-34,-12),(-14,-13),(0,-6),(14,-13),(34,-12),(32,6),(16,14),(4,6),(0,2),(-4,6),(-16,14),(-32,6)]), cor, .7, 8*k)]
+    return p+[F(E(x+a*k,y-k,8*k,5.4*k,g), 'tinta', 0) for a, g in ((-16,8),(16,-8))]+[F(E(x,y-8*k,3*k), 'ouro', 5)]
+
+def confetes(n, y1=236): return [F(R(x-2.6,y-2.6,x+2.6,y+2.6), CORES[k % 5], 4, reto=1) for k in range(n) for x, y in [((k*97+31) % 600, 12+(k*53+17) % (y1-12))]]
+
+def folia(x, y, k, cor, chapeu):
+    """Alguém do bloco, visto de longe, de braços para cima."""
+    v = lambda pts: [(x+a*k, y+b*k) for a, b in pts]
+    return [L(v([(-9,-28),(-19,-46)]), 6*k, cor, 3), L(v([(9,-28),(19,-46)]), 6*k, cor, 2), P(v([(-12,0),(-13,-24),(-7,-34),(7,-34),(13,-24),(12,0)]), cor, .64, 8*k), P(E(x,y-43*k,10*k,10*k), 'pele', .7, 8*k), P(v([(-10,-49),(0,-72),(10,-49)]), chapeu, .7, 5*k, reto=1), F(E(x,y-72*k,3.4*k), 'neve', 5)]
+
+def carnaval():
+    p = [morro([(-60,150),(90,112),(220,140),(360,108),(500,134),(660,104)], '#a85c78', .5)]
+    p += sobrado(54,218,104,80,'#5c84a4','#8c3c4c')+sobrado(152,214,82,62,'#d8a058','#5c3464')+sobrado(448,214,82,62,'#6ca478','#8c3c4c')+sobrado(546,218,104,80,'#c8705c','#4c3c74')
+    p += [morro([(-60,222),(140,212),(300,218),(460,212),(660,222)], '#8c5c74', .62)]
+    # o estandarte do bloco, com o cata-vento da vila
+    p += [L([(300,244),(300,44)], 6, 'madeira', 4, reto=1), L([(240,56),(360,56)], 6, 'ouro', 3, reto=1), F(E(300,42,7), 'ouro', 5), P([(248,58),(352,58),(352,144),(326,132),(300,152),(274,132),(248,144)], '#8c3c9c', .66, 10, reto=1), L([(250,140),(274,129),(300,148),(326,129),(350,140)], 4, 'ouro', 4, reto=1)]
+    for k in range(8):
+        a = 2*math.pi*k/8; q = lambda d, o: (300+d*math.cos(a+o), 96+d*math.sin(a+o)); p += [P([(300,96), q(18,-.4), q(28,.02), q(16,.42)], 'ouro' if k % 2 else '#e84c3c', .8, 4, reto=1)]
+    p += [F(E(300,96,4.6), 'neve', 5)]
+    p += [q for x, y, k, c, h in ((92,234,1,'#58b8c0','#e84c3c'),(144,240,1.12,'#e070a8','#f0c040'),(200,236,1.06,'#6cc85c','#8c3c9c'),(400,236,1.06,'#f0c040','#58b8c0'),(456,240,1.12,'#e84c3c','#6cc85c'),(508,234,1,'#8468a0','#e070a8')) for q in folia(x, y, k, c, h)]
+    # o bumbo
+    p += [P(R(262,204,338,248), '#e84c3c', .64, 14, reto=1), P(E(300,204,38,10), 'papel', .84, 6), L([(264,214),(282,246),(300,216),(318,246),(336,214)], 3, 'ouro', 4, reto=1), L([(262,248),(338,248)], 4, 'ouro', 3, reto=1)]
+    p += bandeirinhas(100,128,262,62,20,9)+bandeirinhas(338,62,500,128,20,9)
+    return 'tarde', p+confetes(46, 190)
+
+def mardigras():
+    p = [*lua(500,42,20), morro([(-60,150),(80,104),(200,138),(330,100),(470,132),(660,100)], '#6c5494', .5), morro([(-60,216),(140,206),(300,214),(460,206),(660,216)], '#74548c', .6)]
+    p += sobrado(82,218,108,80,'#c89860','#8c3c4c')+sobrado(518,218,108,80,'#5c9484','#4c3c74')
+    p += [P(R(150,226,450,340), '#f0c040', .6, 8, reto=1), *(P([(x,226),(x+30,226),(x+30,340),(x,340)], '#8c3c9c', .6, 4, reto=1, sem=1) for x in range(165,436,60)), P(R(138,214,462,230), 'neve', .8, 5, reto=1)]
+    # a montanha de bolinhos, com açúcar por cima
+    p += [P(E(300,212,96,14), 'metal', .8, 7)]
+    for y, xs in ((198,(222,254,286,318,350,378)), (174,(240,272,304,336,362)), (150,(258,290,322,346)), (127,(276,308,330)), (106,(302,))):
+        for n, x in enumerate(xs): p += [P(E(x,y,19,15,(n % 3-1)*12), '#d08838', .7, 12), F(E(x-4,y-7,8,4.4,-14), 'neve', 5), F(E(x+6,y-3,3,2), 'neve', 4)]
+    p += mascara_de_baile(180,190,1.05,'#8c3c9c','#58b8c0')+mascara_de_baile(424,190,1.05,'#e84c3c','#6cc85c')
+    p += bandeirinhas(134,126,280,60,20,8)+bandeirinhas(330,60,466,126,20,8)
+    return 'noite', p+confetes(40, 200)
+
+EVENTOS = {'natal': natal, 'virada': virada, 'reis': reis, 'galette': galette, 'carnaval': carnaval, 'mardigras': mardigras}
 
 def desenha():
     """Devolve {id do evento: imagem}."""
-    return renderiza(EVENTOS, estrelas={'natal': 34, 'virada': 26, 'reis': 34, 'galette': 26})
+    return renderiza(EVENTOS, estrelas={'natal': 34, 'virada': 26, 'reis': 34, 'galette': 26, 'mardigras': 26})

@@ -212,10 +212,12 @@ function showSong(game) {
 
 const formatWait = duels => duels === 1 ? t('Em 1 duelo') : t('Em {duels} duelos', { duels });
 
-function showEvent(event, { countdown, duelsToSwap }) {
+function showEvent(event, { countdown, duelsToSwap, duelsToCostumes }) {
     const image = `img/eventos/${event.id}.png`;
     if (countdown === 0) showScene(image, t('Fogos!'), [], t('Quem vencer acende 2 lampiões'), true);
     else if (countdown) showScene(image, `${countdown}...`, [], t('{wait}: fogos', { wait: formatWait(countdown) }));
+    else if (duelsToCostumes === 0) showScene(image, t('Fantasias trocadas!'), [], t('O fraco fica forte'), true);
+    else if (duelsToCostumes) showScene(image, event.name, [], t('{wait}: troca de fantasias', { wait: formatWait(duelsToCostumes) }));
     else if (duelsToSwap) showScene(image, event.name, [], t('{wait}: troca de presentes', { wait: formatWait(duelsToSwap) }));
     else showScene(image, event.name, [], '');
 }
@@ -224,6 +226,7 @@ function showEvent(event, { countdown, duelsToSwap }) {
 // one the game belongs to, or null.
 export function updateScene(game, event) {
     stats.forEach(stat => getLantern(stat).toggleAttribute('data-song', game.song === stat));
+    elements.table.toggleAttribute('data-costumes', game.duelsToCostumes === 0);
     const place = getPlace(game.place);
     if (event) return showEvent(event, game);
     if (game.song) return showSong(game);
@@ -274,15 +277,29 @@ function createHelperMark(helper) {
     return mark;
 }
 
-function fillDuelCard(element, card, helper) {
-    const type = createTypeButton('duel-type', card.types, formatTypes(card.types));
+function createDuelType(types) {
+    const type = createTypeButton('duel-type', types, formatTypes(types));
     const icons = createElement('span', 'type-icons');
-    renderTypeIcons(icons, card);
-    type.append(icons, formatTypes(card.types));
+    renderTypeIcons(icons, { types });
+    type.append(icons, formatTypes(types));
+    return type;
+}
+
+function fillDuelCard(element, card, helper) {
+    const type = createDuelType(card.types);
     element.dataset.type = card.type;
     element.dataset.face = 'up';
     element.replaceChildren(createElement('strong', 'duel-name', card.label), createImage(getLivingImage(card)), type);
     if (helper) element.append(createHelperMark(helper));
+}
+
+// Shows the element a creature got with the costume of the other. From here on the
+// elements work as usual, so the tips don't warn about the trade anymore.
+export function dressDuelCard(player, type) {
+    const element = getCardElement(player);
+    element.dataset.type = type;
+    element.querySelector('.duel-type').replaceWith(createDuelType([type]));
+    delete elements.table.dataset.costumes;
 }
 
 export function showDuelCard(player, card, helper = null) {
@@ -418,7 +435,7 @@ export function renderHand(game, { onChoose = null, helper = null, picks = [], p
         element.dataset.card = card.name;
         element.classList.toggle('dealt', !shownCards.includes(card));
         element.append(label, createImage(getLivingImage(card)), options);
-        const matchup = answerStat && !onPick && card !== helper ? getHintMatchup(card.types, game.attack.card.types) : null;
+        const matchup = answerStat && !onPick && card !== helper ? getHintMatchup(card.types, game.attack.card.types, game.duelsToCostumes === 0) : null;
         if (matchup) element.append(createMatchupMark(matchup));
         if (card === helper) {
             element.classList.add('helping');

@@ -46,5 +46,27 @@ const virada = {
     ]
 };
 
-// The January parties go on with the song of Christmas.
-export const eventSongs = { natal, virada, reis: natal, galette: natal };
+// ---- Carnaval na Vila: a street parade that has gone around the square three times ----
+const carnivalChords = 'C Am Dm G C Am Dm/G C F C Dm/G C A Dm F/G C';
+const carnaval = {
+    step: 0.13,
+    barSteps: 8,
+    loop: true,
+    parts: [
+        {
+            instrument: 'brass',
+            echo: 3,
+            notes: `
+                E5 G5 C6:2 G5:2 E5:2      | A5 C6 E6:2 C6:2 A5:2      | F5 A5 D6:2 A5:2 F5:2     | G5:3 A5 B5:2 D6:2        |
+                E6:2 C6 G5 E5:2 G5:2      | C6:2 A5 E5 C5:2 E5:2      | D5 F5 A5:2 B5 D6 G5:2    | C6:4 -:4                 |
+                - A5 A5 C6 F6:2 C6:2      | - G5 G5 C6 E6:2 C6:2      | - F5 A5 D6 B5:2 G5:2     | E5 G5 C6:2 G5:4          |
+                C#6:2 E6 C#6 A5:2 G5:2    | F5:2 A5 D6 F6:2 D6:2      | C6 A5 F5:2 G5 B5 D6:2    | C6:2 G5:2 C6:2 -:2`
+        },
+        { instrument: 'pluck', notes: accompany(carnivalChords, 4, '- 5 8 - 10 - 8 5') },
+        { instrument: 'bass', notes: accompany(carnivalChords, 2, '1:3 1 5:3 5') },
+        { notes: `${repeat('kick hat snare hat hat snare kick snare', 15)} | kick snare snare - snare snare snare snare`, volume: 0.75 }
+    ]
+};
+
+// The January parties go on with the song of Christmas, and the one with doughnuts, with the one of Carnival.
+export const eventSongs = { natal, virada, reis: natal, galette: natal, carnaval, mardigras: carnaval };

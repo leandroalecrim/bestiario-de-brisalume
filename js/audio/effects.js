@@ -44,6 +44,12 @@ export const effects = {
     giveKeepsake: run('E5 B5 G5 D6', 0.07, { wave: 'triangle', volume: 0.28, release: 0.2 }),
     // Paper, then the bow comes undone
     swapGifts: [noise(0, 0.12, 2200, 3800, 0.5), noise(0.14, 0.12, 2600, 4400, 0.5), ...run('G5 E5 C6 G6', 0.07, { wave: 'triangle', volume: 0.28, release: 0.25 }).map(voice => ({ ...voice, at: voice.at + 0.24 }))],
+    // A slide whistle up and another down, as they pass each other
+    tradeCostumes: [
+        { at: 0, wave: 'triangle', frequency: hz('G4'), slideTo: hz('G5'), duration: 0.45, volume: 0.24, release: 0.08 },
+        { at: 0, wave: 'pulse12', frequency: hz('E6'), slideTo: hz('E5'), duration: 0.45, volume: 0.06, release: 0.08 },
+        ...run('C6 G6', 0.08, { volume: 0.12, release: 0.15 }).map(voice => ({ ...voice, at: voice.at + 0.5 }))
+    ],
     callHelper: [thud(0, 0.25), ...run('G4 C5 E5', 0.06, { volume: 0.15 })],
 
     // Bestiary

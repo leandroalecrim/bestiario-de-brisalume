@@ -2842,7 +2842,10 @@ body {
     from { transform: translateY(-24px) rotate(-6deg) scale(0.8); opacity: 0; }
 }
 
-/* Snow at Christmas, confetti at New Year and stardust on the day of the Kings, falling behind the menu. The layer moves one
+/* The duel with the costumes traded: the elements of the cards are the other way around */
+.type-tip-costumes { margin: 0.4rem 0 0; padding-top: 0.4rem; border-top: 2px dashed currentColor; font-weight: 700; }
+
+/* Snow at Christmas, confetti at New Year and at Carnival, and stardust on the day of the Kings, falling behind the menu. The layer moves one
    tile down, so it repeats without a jump. */
 body[data-event]:has(.menu:not([hidden]))::before {
     content: "";
@@ -2862,7 +2865,7 @@ body[data-event="natal"] {
         radial-gradient(circle at 195px 20px, #fff9 2px, #fff0 2.5px), radial-gradient(circle at 20px 215px, #fff9 1.5px, #fff0 2px);
 }
 
-body[data-event="virada"] {
+body:is([data-event="virada"], [data-event="carnaval"], [data-event="mardigras"]) {
     --falling:
         radial-gradient(circle at 30px 40px, var(--amber) 3px, #0000 3.5px), radial-gradient(circle at 150px 90px, var(--coral) 3px, #0000 3.5px),
         radial-gradient(circle at 90px 170px, var(--sky) 3px, #0000 3.5px), radial-gradient(circle at 210px 200px, var(--mint) 3px, #0000 3.5px),

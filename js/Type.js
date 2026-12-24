@@ -101,12 +101,13 @@ export function getTypeHint(types) {
 }
 
 // How a creature does against a hidden card, by what its hint tells: 'strong',
-// 'weak' or null when the hint doesn't say.
-export function getHintMatchup(types, hiddenTypes) {
+// 'weak' or null when the hint doesn't say. isSwapped: each one fights with the element of
+// the other, which turns it around.
+export function getHintMatchup(types, hiddenTypes, isSwapped = false) {
     const values = hiddenTypes.flatMap(getHintByType).map(hidden => calculateTypeMultiplier(types, hidden));
     const canWin = values.some(value => value > 1);
     const canLose = values.some(value => value < 1);
-    return canWin === canLose ? null : canWin ? 'strong' : 'weak';
+    return canWin === canLose ? null : canWin !== isSwapped ? 'strong' : 'weak';
 }
 
 export function formatTypes(types) {

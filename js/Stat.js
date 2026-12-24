@@ -95,13 +95,15 @@ export function applyMultiplier(value, multiplier) {
 // - Armor and Will get the pack's defense bonus.
 // - The bonus of the game's mode is added after the multiplier. It can be
 //   negative, but no value goes below 0.
-export function calculateBattleValue(card, stat, opponentCard, isChooser, defenseBonuses = {}, bonus = 0) {
+// - With isSwapped, each card fights with the element of the other.
+export function calculateBattleValue(card, stat, opponentCard, isChooser, defenseBonuses = {}, bonus = 0, isSwapped = false) {
     const baseValue = getStatValue(card, stat);
     let multiplier = 1;
     let source = null;
 
     if (offensiveStats.includes(stat) || (isChooser && directStats.includes(stat))) {
-        multiplier = calculateTypeMultiplier(card.types, opponentCard.types);
+        const [own, other] = isSwapped ? [opponentCard, card] : [card, opponentCard];
+        multiplier = calculateTypeMultiplier(own.types, other.types);
         source = 'type';
     } else if (defensiveStatCounters[stat]) {
         multiplier = defenseBonuses[stat] ?? 1;
