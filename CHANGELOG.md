@@ -1,6 +1,6 @@
 # Versões
 
-## Próxima versão
+## 1.8.1
 
 - O jogo abre e funciona mesmo quando o navegador não deixa salvar nada, o que pode acontecer quando ele aparece dentro da página de outro site. O progresso vale até fechar a página, e um aviso no menu conta isso. Antes, o jogo não começava.
 - Nos celulares mais estreitos, o sino das notificações volta a responder ao toque. O logo estava por cima dele desde a versão 1.8.0.
