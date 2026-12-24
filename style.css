@@ -2800,7 +2800,7 @@ body[data-event="virada"] {
 .notice-list h3 { font: 400 1.25rem/1.1 var(--pixel-font); }
 .notice-list time { color: #4d554f; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
 .notices .notice-list p { grid-column: 1 / -1; margin: 0; font-size: 0.9rem; line-height: 1.35; }
-.notice-new { padding: 0 0.4rem; border-radius: 5px; background: var(--coral-deep); color: #fff; font-size: 1rem; }
+.notice-new { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 50%; background: var(--coral); }
 .notice-list [data-outcome] { border-left-width: 12px; }
 .notice-list [data-outcome="win"] { border-left-color: #1c7a4c; }
 .notice-list [data-outcome="loss"] { border-left-color: var(--coral-deep); }

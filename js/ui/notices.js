@@ -83,7 +83,12 @@ function createNews({ at, kind, items, isRead }) {
     const item = document.createElement('li');
     const heading = createText('h3', title);
     item.dataset.kind = kind;
-    if (!isRead) heading.append(' ', createText('span', 'Nova', 'notice-new'));
+    if (!isRead) {
+        const mark = createText('span', '', 'notice-new');
+        mark.setAttribute('role', 'img');
+        mark.setAttribute('aria-label', 'Não vista');
+        heading.append(' ', mark);
+    }
     item.append(heading, createText('time', formatMoment(at)));
     if (text) item.append(createText('p', text));
     if (thumbs.length) {
