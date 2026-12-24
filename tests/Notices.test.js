@@ -40,6 +40,19 @@ test('an event is announced once each time it comes, even across the turn of the
     assert.equal(new Notices(storage, KEY).news.length, 2);
 });
 
+test('an event that moves with Easter is announced once a year', () => {
+    const storage = createStorage();
+    const announce = (...date) => new Notices(storage, KEY).addEvent(getEvent('carnaval'), new Date(...date));
+    assert.deepEqual([announce(2027, 0, 30), announce(2027, 1, 9), announce(2028, 1, 19)], [true, false, true]);
+});
+
+test('two events on the same days are announced once each', () => {
+    const storage = createStorage();
+    storage.setItem(KEY, '{"version":1,"news":[],"games":[],"lastEvent":"virada-2026"}');
+    const announce = id => new Notices(storage, KEY).addEvent(getEvent(id), new Date(2027, 0, 5));
+    assert.deepEqual(['virada', 'reis', 'virada', 'reis', 'galette', 'reis'].map(announce), [false, true, false, false, true, false]);
+});
+
 test('the log keeps the last games', () => {
     const storage = createStorage();
     const notices = new Notices(storage, KEY);

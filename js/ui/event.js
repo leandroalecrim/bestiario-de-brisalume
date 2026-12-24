@@ -6,32 +6,40 @@ import { playEffect } from './sound.js';
 import { difficultyNames } from './journey.js';
 import { getOpponentDifficulty } from './menu.js';
 import { cardCatalog } from '../CardData.js';
-import { formatEventDates, formatEventEnd, getActiveEvent, getEventModeName, villageEvents } from '../Events.js';
+import { addRegions, formatEventDates, formatEventEnd, getActiveEvents, getEventModeName, getOtherRegions, getRegionEvents } from '../Events.js';
 import { getMode } from '../Modes.js';
+import { storage } from '../storage.js';
 
 const REFRESH_DELAY = 30 * 1000;
+// The regions that the player follows besides their own country, as "espanha,franca".
+const REGIONS_KEY = 'bestiario-de-brisalume:eventos';
 
 const dialog = getElement('event-dialog');
+const regionsDialog = getElement('regions-dialog');
 let collection = null;
 let onActive = () => {};
 let shownEvent = null;
+let followedRegions = [];
 
 export const getSceneImage = ({ id }) => `img/eventos/${id}.png`;
 
+const getTodayEvents = () => getActiveEvents(new Date(), addRegions(followedRegions));
+
 export function updateEventButton() {
-    const event = getActiveEvent();
+    const events = getTodayEvents();
+    const [event] = events;
     const button = getElement('open-event');
     button.hidden = !event;
     if (!event) {
         delete document.body.dataset.event;
         return;
     }
-    onActive(event);
+    events.forEach(onActive);
     const open = event.visitors.filter(name => collection.has(name)).length;
     document.body.dataset.event = event.id;
     button.style.setProperty('--scene', `url("${new URL(getSceneImage(event), document.baseURI)}")`);
-    getElement('event-button-title').innerText = event.name;
-    getElement('event-summary').innerText = t('Até {date} · {mode} · {open} de {total} visitas', {
+    getElement('event-button-title').innerText = events.length > 1 ? t('{count} eventos na vila', { count: events.length }) : event.name;
+    getElement('event-summary').innerText = events.length > 1 ? events.map(({ name }) => name).join(' · ') : t('Até {date} · {mode} · {open} de {total} visitas', {
         date: formatEventEnd(event), mode: getEventModeName(event), open, total: event.visitors.length
     });
 }
@@ -46,11 +54,29 @@ function createVisitor(name) {
     return visitor;
 }
 
-export function openEventDialog() {
-    const event = getActiveEvent();
-    if (!event) return updateEventButton();
+// With more than one event in the same day, the player chooses which one to see.
+function renderChoices() {
+    const events = getTodayEvents();
+    const choices = getElement('event-choices');
+    choices.hidden = events.length < 2;
+    choices.replaceChildren(...events.map(event => {
+        const choice = document.createElement('button');
+        choice.type = 'button';
+        choice.innerText = event.name;
+        choice.setAttribute('aria-pressed', event === shownEvent);
+        choice.addEventListener('click', () => {
+            playEffect('select');
+            renderEvent(event);
+            choices.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+        });
+        return choice;
+    }));
+}
+
+function renderEvent(event) {
     const isComplete = event.visitors.every(name => collection.has(name));
     shownEvent = event;
+    renderChoices();
     getElement('event-art').src = getSceneImage(event);
     getElement('event-title').innerText = event.name;
     getElement('event-dates').innerText = t('De {dates}', { dates: formatEventDates(event) });
@@ -62,6 +88,11 @@ export function openEventDialog() {
         ? t('As duas visitas já estão no seu Bestiário. Uma delas joga com você.')
         : t('Uma visita joga com você e outra com o oponente. Cada vitória abre a página de uma delas.');
     getElement('event-play').innerText = t('Jogar no {level}', { level: difficultyNames[getOpponentDifficulty()] });
+}
+
+export function openEventDialog(event = getTodayEvents()[0]) {
+    if (!event) return updateEventButton();
+    renderEvent(event);
     playEffect('select');
     dialog.showModal();
     // The dialog opens at the top even where it has to scroll.
@@ -69,17 +100,66 @@ export function openEventDialog() {
     dialog.scrollTop = 0;
 }
 
-// The events of the player's country, in the help.
+// The events that the player gets, in the help.
 function renderHelp() {
-    getElement('help-events').after(...villageEvents.map(event => {
+    document.querySelectorAll('.help-event').forEach(rule => rule.remove());
+    getElement('help-events').after(...addRegions(followedRegions).map(event => {
         const rule = document.createElement('div');
         const title = document.createElement('dt');
         const text = document.createElement('dd');
         title.innerText = t('{event}, de {dates}', { event: event.name, dates: formatEventDates(event) });
         text.innerText = getMode(event.mode).description;
+        rule.className = 'help-event';
         rule.append(title, text);
         return rule;
     }));
+}
+
+function readRegions() {
+    try {
+        return (storage.getItem(REGIONS_KEY) ?? '').split(',');
+    } catch {
+        return [];
+    }
+}
+
+function followRegions(ids) {
+    followedRegions = ids;
+    try {
+        storage.setItem(REGIONS_KEY, ids.join(','));
+    } catch {
+        // The choice still applies to this visit.
+    }
+    renderHelp();
+    updateEventButton();
+    if (dialog.open) renderChoices();
+}
+
+function createRegionOption(region) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    const text = document.createElement('span');
+    const places = document.createElement('span');
+    Object.assign(input, { type: 'checkbox', value: region.id, checked: followedRegions.includes(region.id) });
+    places.innerText = region.places;
+    getRegionEvents(region).forEach(event => {
+        const title = document.createElement('strong');
+        title.innerText = t('{event}, de {dates}', { event: event.name, dates: formatEventDates(event) });
+        text.append(title);
+    });
+    text.append(places);
+    label.append(input, text);
+    input.addEventListener('change', () => {
+        playEffect('select');
+        followRegions([...getElement('regions-options').querySelectorAll('input:checked')].map(({ value }) => value));
+    });
+    return label;
+}
+
+function openRegions() {
+    playEffect('select');
+    getElement('regions-options').replaceChildren(...getOtherRegions().map(createRegionOption));
+    regionsDialog.showModal();
 }
 
 // onPlay(event) starts a game of it. onShown(event) is called whenever the button is
@@ -87,7 +167,10 @@ function renderHelp() {
 export function setupEvent(playerCollection, { onPlay, onShown }) {
     collection = playerCollection;
     onActive = onShown;
-    getElement('open-event').addEventListener('click', openEventDialog);
+    followedRegions = readRegions();
+    getElement('open-event').addEventListener('click', () => openEventDialog());
+    ['event-regions', 'help-regions'].forEach(id => getElement(id).addEventListener('click', openRegions));
+    getElement('regions-close').addEventListener('click', () => regionsDialog.close());
     getElement('event-close').addEventListener('click', () => dialog.close());
     getElement('event-play').addEventListener('click', () => {
         dialog.close();

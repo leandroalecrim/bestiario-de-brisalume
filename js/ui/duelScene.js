@@ -3,13 +3,15 @@
 // lantern. Touching the table shows the result at once.
 import { elements, prefersReducedMotion } from './dom.js';
 import { playEffect } from './sound.js';
-import { countScores, showCardNumbers, showTypeAction } from './log.js';
-import { getLantern } from './table.js';
+import { countScores, hasTradedCostumes, showCardNumbers, showCostumes, showTypeAction } from './log.js';
+import { dressDuelCard, getLantern } from './table.js';
 import { burst, clearSparks, flyElement, flyFlame } from './sparks.js';
 import { getRival, players } from '../GameEngine.js';
 
 const FIRST_LOOK = 300;
 const ELEMENT_FLIGHT = 450;
+const COSTUME_FLIGHT = 600;
+const COSTUME_LOOK = 500;
 const COUNTING = 500;
 const FLAME_FLIGHT = 500;
 
@@ -34,11 +36,26 @@ function replay(element, className) {
 }
 
 function getSteps(result, { onResult, onLanterns, onEnd }) {
-    const { winner, battles, cards, stats, lantern, second } = result;
+    const { winner, battles, elements: types, stats, lantern, second } = result;
     const strong = getStrongPlayer(result);
     const isChanged = players.some(player => battles[player].value !== battles[player].baseValue);
     const lit = [lantern, second?.lantern].filter(Boolean);
     const steps = [];
+
+    if (hasTradedCostumes(result)) {
+        steps.push({
+            after: FIRST_LOOK,
+            show: () => {
+                playEffect('tradeCostumes');
+                showCostumes();
+                players.forEach(player => flyElement(types[player], getCardElement(getRival(player)), getCardElement(player), COSTUME_FLIGHT));
+            }
+        }, {
+            after: COSTUME_FLIGHT,
+            show: () => players.forEach(player => burst(getCardElement(player), types[player])),
+            run: () => players.forEach(player => dressDuelCard(player, types[player]))
+        }, { after: COSTUME_LOOK });
+    }
 
     if (strong) {
         const [from, to] = [strong, getRival(strong)].map(getCardElement);
@@ -46,14 +63,14 @@ function getSteps(result, { onResult, onLanterns, onEnd }) {
             after: FIRST_LOOK,
             show: () => {
                 playEffect('throwElement');
-                flyElement(cards[strong].type, from, to, ELEMENT_FLIGHT);
+                flyElement(types[strong], from, to, ELEMENT_FLIGHT);
             }
         }, {
             after: ELEMENT_FLIGHT,
             show: () => {
-                burst(to, cards[strong].type);
+                burst(to, types[strong]);
                 replay(to, 'hit');
-                showTypeAction(cards[strong].type, cards[getRival(strong)].type);
+                showTypeAction(types[strong], types[getRival(strong)]);
             }
         });
     }

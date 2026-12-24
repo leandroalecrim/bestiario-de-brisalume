@@ -1908,7 +1908,7 @@ body {
 
 .bestiary-thumbs {
     display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(9, minmax(0, 1fr));
     gap: 5px;
 }
 
@@ -2812,6 +2812,24 @@ body {
 .event-visitors img { width: 100%; height: 5rem; margin-bottom: 0.25rem; border: 3px solid var(--ink); border-radius: 8px; object-fit: cover; image-rendering: pixelated; }
 .event-visitors .sealed img { padding: 0.6rem; background: #e3cf9b; object-fit: contain; }
 
+/* The events of today, when there is more than one */
+.event-choices { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+.event-choices[hidden] { display: none; }
+.event-choices button { flex: 1 1 auto; min-height: 44px; padding: 0.3rem 0.6rem; border: 3px solid var(--ink); border-radius: 8px; background: #e3cf9b; color: var(--ink); font: inherit; font-size: 0.9rem; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.event-choices [aria-pressed="true"] { background: var(--amber); }
+.event-regions { min-height: 44px; margin-bottom: 0.4rem; padding: 0 0.6rem; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+:is(.event-choices button, .event-regions, .regions-options input):focus-visible { outline: 3px solid var(--coral-deep); outline-offset: 1px; }
+
+/* The events of other regions that the player can choose */
+.regions-options { display: grid; gap: 0.7rem; margin-bottom: 1rem; }
+.regions-options label { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.7rem; border: 3px solid var(--ink); border-radius: 10px; background: #fff; line-height: 1.35; text-align: left; cursor: pointer; }
+.regions-options label:has(:checked) { background: #ffe9a8; }
+.regions-options input { flex: none; width: 24px; height: 24px; accent-color: #1c7a4c; }
+.regions-options :is(strong, span span) { display: block; }
+.regions-options span span { font-size: 0.9rem; }
+.regions-dialog .primary-action { width: 100%; }
+.help-regions { width: 100%; margin-top: 0.8rem; }
+
 /* The buttons stay in sight when the rest has to scroll */
 .event-dialog .guide-dialog-actions { position: sticky; bottom: -1.1rem; margin: 0 -1.1rem -1.1rem; padding: 0.6rem 1.1rem 1.1rem; background: #fff6dc; }
 
@@ -2824,7 +2842,10 @@ body {
     from { transform: translateY(-24px) rotate(-6deg) scale(0.8); opacity: 0; }
 }
 
-/* Snow at Christmas, confetti at New Year and stardust on the day of the Kings, falling behind the menu. The layer moves one
+/* The duel with the costumes traded: the elements of the cards are the other way around */
+.type-tip-costumes { margin: 0.4rem 0 0; padding-top: 0.4rem; border-top: 2px dashed currentColor; font-weight: 700; }
+
+/* Snow at Christmas, confetti at New Year and at Carnival, and stardust on the day of the Kings, falling behind the menu. The layer moves one
    tile down, so it repeats without a jump. */
 body[data-event]:has(.menu:not([hidden]))::before {
     content: "";
@@ -2844,7 +2865,7 @@ body[data-event="natal"] {
         radial-gradient(circle at 195px 20px, #fff9 2px, #fff0 2.5px), radial-gradient(circle at 20px 215px, #fff9 1.5px, #fff0 2px);
 }
 
-body[data-event="virada"] {
+body:is([data-event="virada"], [data-event="carnaval"], [data-event="mardigras"]) {
     --falling:
         radial-gradient(circle at 30px 40px, var(--amber) 3px, #0000 3.5px), radial-gradient(circle at 150px 90px, var(--coral) 3px, #0000 3.5px),
         radial-gradient(circle at 90px 170px, var(--sky) 3px, #0000 3.5px), radial-gradient(circle at 210px 200px, var(--mint) 3px, #0000 3.5px),

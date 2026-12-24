@@ -5,8 +5,8 @@ import { bestiaryPack, cardCatalog, visitors } from '../js/CardData.js';
 import { Collection, PAGES_PER_WIN } from '../js/Collection.js';
 import { Deck } from '../js/Deck.js';
 import {
-    calendarCountries, formatEventDates, getActiveEvent, getCalendar, getEvent, getEventCards, getEventModeName, getEventOf, getEventPack,
-    getNextVisitor, villageEvents
+    addRegions, calendarCountries, formatEventDates, getActiveEvent, getActiveEvents, getCalendar, getEaster, getEvent, getEventCards, getEventModeName,
+    getEventOf, getEventPack, getNextVisitor, getOtherRegions, regions, villageEvents
 } from '../js/Events.js';
 import { DECK_SIZE, Game, isValidSavedGame, players } from '../js/GameEngine.js';
 import { gameModes, isGameMode } from '../js/Modes.js';
@@ -49,8 +49,9 @@ test('another event only has to be in the list', () => {
 });
 
 test('no day has two events', () => {
-    for (let day = 1; day <= 366; day++) {
-        const date = new Date(2028, 0, day);
+    // From the earliest Carnival, in 2285, to the latest.
+    for (const [year, day] of [2027, 2028, 2038, 2285].flatMap(year => Array.from({ length: 366 }, (_, i) => [year, i + 1]))) {
+        const date = new Date(year, 0, day);
         calendars.forEach(events => assert.ok(events.filter(event => getActiveEvent(date, [event])).length <= 1, date.toString()));
     }
 });
@@ -69,17 +70,20 @@ test('every event has a mode, a song, a scenery and visitors, and every visitor 
     });
     visitors.forEach(({ name }) => {
         assert.ok(getEventOf(name), name);
-        calendars.forEach(events => assert.ok(events.some(event => event.visitors.includes(name)), name));
+        // Carnival isn't everywhere, but who lives without it can still get it.
+        calendars.forEach(events => assert.ok(addRegions(regions.map(({ id }) => id), events).some(event => event.visitors.includes(name)), name));
     });
 });
 
 test('the country comes from the time zone, and from the language only when the browser hides it', () => {
     assert.equal(findCountry('Europe/Madrid', 'fr-FR'), 'ES');
     assert.equal(findCountry('America/Argentina/Ushuaia', 'en-US'), 'AR');
-    assert.equal(findCountry('America/Sao_Paulo', 'es-MX'), null);
+    assert.equal(findCountry('America/Sao_Paulo', 'es-MX'), 'BR');
+    assert.equal(findCountry('America/New_York', 'es-MX'), null);
     assert.equal(findCountry('UTC', 'es-MX'), 'MX');
     assert.equal(findCountry('Etc/UTC', 'fr-Latn-CH'), 'CH');
-    assert.equal(findCountry('UTC', 'pt-BR'), null);
+    assert.equal(findCountry('UTC', 'pt-BR'), 'BR');
+    assert.equal(findCountry('UTC', 'en-US'), null);
     assert.equal(findCountry('UTC', 'es'), null);
     assert.equal(findCountry(undefined, undefined), null);
 });
@@ -88,12 +92,61 @@ test('each country has its own event on the first days of January', () => {
     const find = (country, month, day) => getActiveEvent(new Date(2027, month - 1, day), getCalendar(country))?.id ?? null;
     assert.deepEqual(['BR', 'ES', 'MX', 'AR', 'FR', null].map(country => find(country, 1, 5)), ['virada', 'reis', 'reis', 'reis', 'galette', 'virada']);
     calendarCountries.forEach(country => {
+        const hasKings = getCalendar(country).some(({ id }) => ['reis', 'galette'].includes(id));
         assert.equal(find(country, 12, 25), 'natal');
         assert.equal(find(country, 1, 2), 'virada');
-        assert.notEqual(find(country, 1, 3), 'virada');
+        assert.equal(find(country, 1, 3) !== 'virada', hasKings);
         assert.notEqual(find(country, 1, 6), null);
         assert.equal(find(country, 1, 7), null);
     });
+});
+
+test('Easter falls on the right day', () => {
+    const dates = { 2024: '03-31', 2025: '04-20', 2026: '04-05', 2027: '03-28', 2028: '04-16', 2029: '04-01', 2038: '04-25', 2285: '03-22' };
+    Object.entries(dates).forEach(([year, day]) => assert.equal(getEaster(Number(year)).toISOString().slice(0, 10), `${year}-${day}`));
+});
+
+test('Carnival moves every year, and each country has its own', () => {
+    const find = (country, year, month, day, ...rest) => getActiveEvent(new Date(year, month - 1, day, ...rest), getCalendar(country))?.id ?? null;
+    assert.equal(find('BR', 2027, 1, 29, 23, 59), null);
+    assert.equal(find('BR', 2027, 1, 30), 'carnaval');
+    assert.equal(find('BR', 2027, 2, 9, 23, 59), 'carnaval');
+    assert.equal(find('BR', 2027, 2, 10), null);
+    // One of the days of 2028.
+    assert.equal(find('BR', 2027, 2, 27), null);
+    assert.equal(find('BR', 2028, 2, 9), null);
+    assert.equal(find('BR', 2028, 2, 29), 'carnaval');
+    assert.deepEqual(['PT', 'MX', 'AR', 'ES', 'FR', 'CH', 'DO', null].map(country => find(country, 2027, 2, 9)),
+        ['carnaval', 'carnaval', 'carnaval', 'carnaval', 'mardigras', 'mardigras', 'carnaval', null]);
+    assert.deepEqual([[1, 31], [2, 1], [2, 27], [2, 28]].map(day => find('DO', 2027, ...day)), [null, 'carnaval', 'carnaval', null]);
+});
+
+test('the dates of Carnival are the next ones', () => {
+    const carnival = getEvent('carnaval');
+    assert.equal(formatEventDates(carnival, new Date(2027, 0, 5)), '30 de janeiro a 9 de fevereiro');
+    assert.equal(formatEventDates(carnival, new Date(2027, 1, 9, 23)), '30 de janeiro a 9 de fevereiro');
+    assert.equal(formatEventDates(carnival, new Date(2027, 1, 10)), '19 a 29 de fevereiro');
+    assert.equal(formatEventDates(getCalendar('DO').find(({ id }) => id === 'carnaval')), '1 a 27 de fevereiro');
+});
+
+test('a party that two regions have comes only once', () => {
+    const events = addRegions(['brasil', 'espanha', 'franca']);
+    assert.equal(new Set(events.map(({ id }) => id)).size, events.length);
+    assert.deepEqual(getActiveEvents(new Date(2027, 1, 9), events).map(({ id }) => id), ['carnaval', 'mardigras']);
+});
+
+test('the player can also get the events of other regions, after the ones of their country', () => {
+    const find = (country, ids, month, day) => getActiveEvents(new Date(2027, month - 1, day), addRegions(ids, getCalendar(country))).map(({ id }) => id);
+    assert.deepEqual(find('BR', [], 1, 5), ['virada']);
+    assert.deepEqual(find('BR', ['franca', 'espanha', 'outra', ''], 1, 5), ['virada', 'reis', 'galette']);
+    assert.deepEqual(find('ES', ['espanha', 'franca'], 1, 5), ['reis', 'galette']);
+    assert.deepEqual(find('FR', ['espanha'], 1, 1), ['virada']);
+    assert.deepEqual(find('BR', ['franca', 'espanha'], 12, 25), ['natal']);
+    const offered = country => getOtherRegions(getCalendar(country)).map(({ id }) => id);
+    assert.deepEqual(['BR', 'MX', 'CH'].map(offered), [['espanha', 'franca'], ['franca'], ['brasil', 'espanha']]);
+    assert.deepEqual(getOtherRegions().map(({ id }) => id), ['brasil', 'espanha', 'franca']);
+    // The id is what the choice keeps.
+    assert.deepEqual(regions.map(({ id }) => id), ['brasil', 'espanha', 'franca']);
 });
 
 test('a game of an event of another country can go on after a trip', () => {

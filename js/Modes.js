@@ -25,7 +25,8 @@ export const journeyModes = [
 // the challenge of the day.
 export const eventModes = [
     { id: 'gifts', name: t('Amigo secreto'), rules: ['gifts'], description: t('A cada dois duelos, cada jogador dá uma criatura de presente ao outro. O presente ganha +15 e não pode ser dado de novo.') },
-    { id: 'countdown', name: t('Contagem regressiva'), rules: ['countdown'], description: t('Depois de três duelos vem um com fogos, que acende dois lampiões de uma vez: o que você usou e o par dele. Os pares são Vida e Agilidade, Força e Armadura, Magia e Vontade.') }
+    { id: 'countdown', name: t('Contagem regressiva'), rules: ['countdown'], description: t('Depois de três duelos vem um com fogos, que acende dois lampiões de uma vez: o que você usou e o par dele. Os pares são Vida e Agilidade, Força e Armadura, Magia e Vontade.') },
+    { id: 'costumes', name: t('Troca de fantasias'), rules: ['costumes'], description: t('Depois de dois duelos vem um em que as criaturas trocam de fantasia: cada uma luta com o elemento da outra, e quem era fraco fica forte.') }
 ];
 export const DEFAULT_GAME_MODE = 'classic';
 // The modes the journey opens in the menu, one for each chapter.

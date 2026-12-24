@@ -69,11 +69,11 @@ const newsKinds = {
     }),
     event: ([id]) => {
         const event = getEvent(id);
-        const isActive = getActiveEvent() === event;
+        const isActive = !!getActiveEvent(new Date(), [event]);
         return {
             title: isActive ? t('{event} começou', { event: event.name }) : t('{event} já passou', { event: event.name }),
             text: isActive ? t('Vai até {date}, com um modo especial e duas visitas.', { date: formatEventEnd(event) }) : t('As visitas voltam na próxima vez.'),
-            thumbs: isActive ? [createThumb(getSceneImage(event), t('Ver o evento'), openEventDialog)] : []
+            thumbs: isActive ? [createThumb(getSceneImage(event), t('Ver o evento'), () => openEventDialog(event))] : []
         };
     }
 };

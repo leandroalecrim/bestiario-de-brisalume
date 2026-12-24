@@ -9,6 +9,7 @@ export const lore = {
     'Cão Chamuscado': t('Foi buscar um graveto na fogueira, voltou com a fogueira inteira e continua achando que fez bonito.'),
     'Fênix Atrasada': t('Renasce das cinzas toda manhã, sempre dez minutos depois do despertador.'),
     'Quimera Briguenta': t('As três cabeças só concordam numa coisa: a culpa é sempre das outras duas.'),
+    'Ogro Churrasqueiro': t('Convida a vila inteira para o almoço, e a carne só fica pronta na hora do jantar.'),
 
     'Lobisomem Rouco': t('Uiva para a lua cheia e depois passa a semana sem voz, por isso a avó tricotou o cachecol.'),
     'Yeti Mão-na-Massa': t('Sova a massa com neve fresca e vende o único pão da serra que se come antes que derreta.'),
@@ -17,6 +18,7 @@ export const lore = {
     'Troll Distraído': t('Tem um bosque nas costas e só percebeu quando um passarinho reclamou do balanço.'),
     'Mamute Esquecido': t('Deu um nó na tromba para se lembrar de uma coisa importante, e agora só falta lembrar qual.'),
     'Kraken Carente': t('Nunca afundou um barco por mal, só não sabe a hora de soltar o abraço.'),
+    'Boneco de Neve Sensível': t('Derrete com qualquer elogio, por isso já sai de casa com o balde.'),
 
     'Gosma Enxerida': t('Subiu do poço para ouvir melhor a conversa dos outros e agora cobra um segredo por balde de água.'),
     'Cogumelo Sem Sossego': t('Foi morar no fundo da mata para ficar sozinho e recebe visitas todos os dias pedindo conselho.'),
@@ -26,6 +28,7 @@ export const lore = {
     'Javali Dorminhoco': t('Deitou para um cochilo na primavera e acordou com um jardim que não aceita podar.'),
     'Unicórnio Vaidoso': t('Só aparece para quem tem o coração puro ou um espelho limpo.'),
     'Espantalho Hospitaleiro': t('Foi contratado para espantar os corvos e hoje oferece a eles cama, café e vista para o milharal.'),
+    'Caracol Mochileiro': t('Viaja há dez anos com a casa nas costas e ainda enxerga o lugar de onde saiu.'),
 
     'Golem Boa-Praça': t('Segura a ponte do rio e cumprimenta todo mundo que passa, inclusive os peixes.'),
     'Gárgula Espirrenta': t('Passou mil noites de chuva no alto da torre, e o termômetro já faz parte da fachada.'),
@@ -34,6 +37,7 @@ export const lore = {
     'Basilisco Encabulado': t('Seu olhar transforma qualquer um em pedra, então ele conversa olhando para o chão e pede desculpas às estátuas.'),
     'Mímico Guloso': t('Passa por baú de tesouro com perfeição, até a barriga roncar.'),
     'Esfinge Linguaruda': t('Propõe um enigma a quem passa e, de tanta ansiedade, conta a resposta antes da pergunta.'),
+    'Medusa Cacheada': t('Cada cacho pede um penteado diferente, e o cabeleireiro já virou estátua de tanto esperar.'),
 
     'Grifo Zonzo': t('Pousou no moinho para descansar, girou a tarde inteira e nunca mais voou em linha reta.'),
     'Harpia Desafinada': t('Canta tão alto que o trovão espera ela terminar para não passar vergonha.'),
@@ -42,6 +46,7 @@ export const lore = {
     'Ciclope Arregalado': t('Aposentou a lâmpada do farol no primeiro dia: basta café e não piscar.'),
     'Gênio Desligado': t('Atende três desejos por cliente, mas quase sempre entrega os do cliente anterior.'),
     'Autômato Enguiçado': t('Desmonta e monta a si mesmo todo domingo, e todo domingo sobra um parafuso.'),
+    'Gremlin Eletricista': t('Conserta um lampião e apaga outros dois, por isso nunca fica sem serviço.'),
 
     'Esqueleto Jardineiro': t('Plantou flores onde antes ficavam as preocupações e rega tudo de cabeça baixa.'),
     'Vampiro Bocejador': t('Já contou todas as ovelhas de Brisalume, e elas pediram para ele parar de vir à noite.'),
@@ -51,9 +56,12 @@ export const lore = {
     'Corvo Fofoqueiro': t('Conta tudo o que ouve para uma caveira, porque é a única que nunca espalhou nada.'),
     'Gata Supersticiosa': t('Dá meia-volta toda vez que cruza com um gato preto, por isso nunca passa duas vezes pelo mesmo espelho.'),
     'Bicho-Papão Assustado': t('Dorme de luz acesa porque ouviu dizer que tem uma criança em cima da cama.'),
+    'Morcego do Contra': t('Dorme em pé só para discordar dos outros, que para ele estão todos de cabeça para baixo.'),
 
     'Rena Estagiária': t('No primeiro dia pediram que iluminasse o caminho, e ela trouxe a extensão de casa.'),
     'Duende Embrulhão': t('Embrulha qualquer coisa em dez segundos, inclusive quem estiver por perto.'),
     'Sapo Fogueteiro': t('Engoliu um rojão achando que era vaga-lume, gostou, e agora faz isso todo fim de ano.'),
-    'Cuco Adiantado': t('Comemora a meia-noite às onze e meia para pegar o melhor lugar na festa.')
+    'Cuco Adiantado': t('Comemora a meia-noite às onze e meia para pegar o melhor lugar na festa.'),
+    'Pinguim Folião': t('Este ano ele se fantasiou de pinguim e, até agora, ninguém percebeu.'),
+    'Tatu Batuqueiro': t('Batuca no próprio casco até dormindo, e a vila já aprendeu a dançar às três da manhã.')
 };

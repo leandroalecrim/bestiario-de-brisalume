@@ -95,7 +95,8 @@ function closeAfterLeaving(event) {
 
 // Makes a button open the tip of one or more elements.
 export function addTypeTip(trigger, types) {
-    addTip(trigger, () => createElement('div', 'type-tip-sections', ...types.map(createSection)));
+    addTip(trigger, () => createElement('div', 'type-tip-sections', ...types.map(createSection),
+        ...(trigger.closest('[data-costumes]') ? [createElement('p', 'type-tip-costumes', t('Fantasias trocadas: neste duelo é ao contrário!'))] : [])));
 }
 
 // Makes a button open a tip with what createContent returns.

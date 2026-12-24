@@ -4,7 +4,7 @@
 // Usage: node tools/simulate-balance.js [games-per-matchup] [mode]
 //        node tools/simulate-balance.js [games-per-matchup] journey
 import { bestiaryPack } from '../js/CardData.js';
-import { getEventCards, getEventPack, villageEvents } from '../js/Events.js';
+import { getEventCards, getEventPack, regions, villageEvents } from '../js/Events.js';
 import { stats, calculateDefenseBonuses } from '../js/Stat.js';
 import { opponentDifficulties, getDuelScore, chooseAttack, chooseAnswer, chooseWind, chooseKeepsakeHeir, chooseGift } from '../js/OpponentAI.js';
 import { Game, LANTERN_GOAL, getRival, players } from '../js/GameEngine.js';
@@ -17,7 +17,7 @@ if (mode !== 'journey' && !isGameMode(mode)) throw new Error(`Unknown mode. Use 
 
 const percent = (part, total) => Math.round(100 * part / total);
 // The mode of an event is played with its visitors.
-const event = villageEvents.find(other => other.mode === mode);
+const event = [...villageEvents, ...regions.flatMap(region => region.events)].find(other => other.mode === mode);
 const pack = event ? getEventPack(event) : bestiaryPack;
 const bonuses = calculateDefenseBonuses(pack);
 
@@ -26,7 +26,7 @@ function getView(game, player, difficulty) {
     return {
         hand: game.hands[player], player, goal: LANTERN_GOAL, difficulty, pack: game.pack, defenseBonuses: bonuses, wind: game.wind, place: game.place,
         song: game.song, safe: stats.filter(stat => game.lanterns[stat]?.safe),
-        gifts: game.gifts, fireworks: game.countdown === 0, keepsakes: game.keepsakes, calls: game.calls[player],
+        gifts: game.gifts, fireworks: game.countdown === 0, costumes: game.duelsToCostumes === 0, keepsakes: game.keepsakes, calls: game.calls[player],
         lanterns: Object.fromEntries(stats.map(stat => [stat, game.lanterns[stat]?.owner ?? null])),
         hiddenCards: game.pack.filter(card => card !== game.attack?.helper && !game.played.includes(card) && !game.hands[player].includes(card))
     };
