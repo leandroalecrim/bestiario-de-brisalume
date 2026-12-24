@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { elementCircle, typeChart, typeHintGroups, calculateTypeMultiplier, getTypeHint, getTypeMatchups } from '../js/Type.js';
+import { elementCircle, typeChart, typeHintGroups, calculateTypeMultiplier, getTypeHint, getHintMatchup, getTypeMatchups } from '../js/Type.js';
 
 test('each element beats two others and loses to two others', () => {
     for (const element of elementCircle) {
@@ -35,4 +35,16 @@ test('two elements stack when defending and use the better one when attacking', 
 test('the matchups of an element follow the circle, also around its end', () => {
     assert.deepEqual(getTypeMatchups('Fogo'), { strong: ['Gelo', 'Mata'], weak: ['Raio', 'Sombra'] });
     assert.deepEqual(getTypeMatchups('Raio'), { strong: ['Sombra', 'Fogo'], weak: ['Mata', 'Pedra'] });
+});
+
+test('against a hint, every element is either strong or weak', () => {
+    for (const hidden of elementCircle) {
+        for (const element of elementCircle) {
+            const values = typeHintGroups.find(group => group.includes(hidden)).map(other => typeChart[element][other]);
+            const expected = values.some(value => value > 1) ? 'strong' : 'weak';
+            assert.equal(getHintMatchup([element], [hidden]), expected, `${element} against ${hidden}`);
+        }
+    }
+    assert.equal(getHintMatchup(['Sombra'], ['Gelo']), 'strong');
+    assert.equal(getHintMatchup(['Mata'], ['Gelo']), 'weak');
 });
