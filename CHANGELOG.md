@@ -7,6 +7,8 @@
 - Quando o oponente ataca, as criaturas da sua mão ganham a marca Forte ou Fraco, de acordo com a dica da carta fechada.
 - A Ajuda ficou mais curta: Como jogar tem quatro passos, os elementos mostram contra quem cada um é forte, e os detalhes foram para a parte Dúvidas.
 - Textos mais curtos nos modos, nos oponentes e na Partida guiada, que agora ensina a usar as marcas.
+- Quem abre o jogo pela primeira vez começa contra o oponente Fácil. Quem já jogava continua no nível de antes.
+- Depois de duas vitórias seguidas em um nível, o jogo sugere o próximo. Quem prefere continuar só recebe a sugestão de novo depois de cinco vitórias seguidas. A Jornada e o Desafio do dia não entram na conta.
 
 ## 1.6.0
 

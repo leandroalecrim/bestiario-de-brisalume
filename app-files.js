@@ -171,6 +171,7 @@ self.APP_FILES = [
     "js/Helper.js",
     "js/Journey.js",
     "js/Keepsake.js",
+    "js/LevelTip.js",
     "js/Lore.js",
     "js/Modes.js",
     "js/Notices.js",
