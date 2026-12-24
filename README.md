@@ -1,6 +1,6 @@
 # Bestiário de Brisalume
 
-Jogo de cartas com criaturas de fantasia geradas por IA. Vença duelos com 38 criaturas de 6 elementos e acenda 4 dos 6 lampiões da vila antes do oponente. Na Jornada por Brisalume, enfrente doze rivais pelos lugares da vila, em dois capítulos. Funciona no navegador, sem etapa de build, e pode ser instalado como aplicativo para jogar sem internet.
+Jogo de cartas com criaturas de fantasia geradas por IA. Vença duelos com 44 criaturas de 6 elementos e acenda 4 dos 6 lampiões da vila antes do oponente. Na Jornada por Brisalume, enfrente doze rivais pelos lugares da vila, em dois capítulos. Funciona no navegador, sem etapa de build, e pode ser instalado como aplicativo para jogar sem internet.
 
 **[Jogar no navegador](https://leandroalecrim.github.io/bestiario-de-brisalume/)**
 

@@ -130,7 +130,7 @@ test('the deck seals ask for twelve chosen creatures', () => {
 test('the pages of one element complete its portrait', () => {
     const ofType = type => bestiaryPack.filter(card => card.type === type).map(card => card.name);
     const portrait = achievements.find(({ id }) => id === 'retrato-de-familia');
-    assert.deepEqual(create({ pages: [...ofType('Mata').slice(1), ...ofType('Fogo').slice(3)] }).getProgress(portrait), [6, 7]);
+    assert.deepEqual(create({ pages: [...ofType('Mata').slice(1), ...ofType('Fogo').slice(3)] }).getProgress(portrait), [7, 8]);
     assert.ok(create({ pages: ofType('Mata') }).award().includes(portrait));
 });
 
