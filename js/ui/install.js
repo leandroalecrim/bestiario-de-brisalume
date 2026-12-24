@@ -6,6 +6,7 @@ import { getElement } from './dom.js';
 import { playEffect } from './sound.js';
 import { openGuideDialog } from './tutorial.js';
 import { exportProgress, importProgress } from '../Progress.js';
+import { storage } from '../storage.js';
 
 const button = getElement('install-app');
 const isInstalled = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -44,7 +45,7 @@ function explainInstall(hasProgress) {
 
 async function copyProgress() {
     try {
-        await navigator.clipboard.writeText(exportProgress(localStorage));
+        await navigator.clipboard.writeText(exportProgress(storage));
         openGuideDialog({
             title: t('Progresso copiado!'),
             text: t('Agora toque em Compartilhar e em Adicionar à Tela de Início. Abra o jogo por lá e escolha Trazer meu progresso, sem copiar outra coisa antes.'),
@@ -62,7 +63,7 @@ async function bringProgress() {
     } catch {
         // Refusing to paste is the same as having nothing to paste.
     }
-    if (importProgress(localStorage, text)) {
+    if (importProgress(storage, text)) {
         location.reload();
         return;
     }

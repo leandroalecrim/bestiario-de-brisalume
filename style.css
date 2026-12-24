@@ -2885,6 +2885,8 @@ body[data-event="virada"] {
 .menu-books { display: flex; gap: 0.6rem; }
 .menu-books .open-bestiary { flex: 1 1 auto; justify-content: center; padding-inline: 0.4rem; }
 .open-help { background: #b79cf2; }
+.storage-notice { color: #fff; font-size: 0.9rem; line-height: 1.3; text-align: center; }
+.storage-notice[hidden] { display: none; }
 
 /* Each choice of the match, with what it does */
 .choice-list { display: grid; gap: 0.55rem; border: 0; }
@@ -3001,6 +3003,8 @@ body[data-event="virada"] {
 /* Room for it beside the logo on the smallest phones. */
 @media (max-width: 350px) {
     .header h1 { position: relative; left: -22px; }
+    /* The logo's box, now positioned too, would take the touches of the bell. */
+    .header .notice-bell { z-index: 1; }
 }
 /* The texts of index.html are in Portuguese until js/ui/language.js translates them. */
 html:not([lang="pt-BR"], [data-ready]) body { visibility: hidden; }

@@ -247,6 +247,7 @@ self.APP_FILES = [
     "js/i18n/en.js",
     "js/i18n/language.js",
     "js/script.js",
+    "js/storage.js",
     "js/ui/bestiary.js",
     "js/ui/cutscene.js",
     "js/ui/daily.js",

@@ -1,6 +1,7 @@
 // Translates what index.html already has, and changes the language of the game.
 import { getElement } from './dom.js';
 import { language, languages, t } from '../i18n/language.js';
+import { isStorageBlocked, storage } from '../storage.js';
 
 export const LANGUAGE_KEY = 'bestiario-de-brisalume:idioma';
 const attributes = ['aria-label', 'title'];
@@ -29,10 +30,17 @@ export function translatePage() {
 
 // The texts are read only once, when the page opens, so it has to open again.
 export function changeLanguage(id = otherLanguage) {
+    if (isStorageBlocked) {
+        // Without a place to keep the choice, it goes in the address (see index.html).
+        const address = new URL(location.href);
+        address.searchParams.set('idioma', id);
+        location.replace(address);
+        return;
+    }
     try {
-        localStorage.setItem(LANGUAGE_KEY, id);
+        storage.setItem(LANGUAGE_KEY, id);
     } catch {
-        // Without a place to keep the choice, the page can't open in another language.
+        // Without room for the choice, the page would open in the same language.
         return;
     }
     location.reload();
