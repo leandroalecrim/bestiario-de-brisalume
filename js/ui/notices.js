@@ -87,7 +87,8 @@ function createNews({ at, kind, items, isRead }) {
         const mark = createText('span', '', 'notice-new');
         mark.setAttribute('role', 'img');
         mark.setAttribute('aria-label', 'Não vista');
-        heading.append(' ', mark);
+        // Keeps the mark on the line of the last word.
+        heading.append('\u00a0', mark);
     }
     item.append(heading, createText('time', formatMoment(at)));
     if (text) item.append(createText('p', text));
