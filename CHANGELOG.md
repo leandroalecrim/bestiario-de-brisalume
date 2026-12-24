@@ -4,6 +4,7 @@
 
 - O jogador agora pode receber também os eventos de outros países. A opção fica na tela do evento e na Ajuda, em Jornada, desafio e eventos. Os eventos do país de quem joga continuam aparecendo sempre.
 - Quando dois ou mais eventos caem no mesmo dia, o botão do menu mostra todos, e a tela do evento deixa escolher qual jogar.
+- Seis criaturas novas, uma por elemento, já animadas e nos quatro idiomas: Ogro Churrasqueiro, Boneco de Neve Sensível, Caracol Mochileiro, Medusa Cacheada, Gremlin Eletricista e Morcego do Contra. Agora são 50, e o Bestiário ganhou seis páginas. As páginas já abertas e os selos já ganhos continuam. Na Jornada, os rivais também jogam com a criatura nova do elemento deles.
 
 ## 1.9.0
 

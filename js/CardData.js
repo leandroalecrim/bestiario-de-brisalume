@@ -14,6 +14,7 @@ export const bestiaryPack = [
     creature('Cão Chamuscado', 'Fogo',        69, 83, 78, 51, 30, 45),
     creature('Fênix Atrasada', 'Fogo',        88, 38, 46, 42, 73, 61),
     creature('Quimera Briguenta', 'Fogo',     74, 66, 84, 52, 56, 36),
+    creature('Ogro Churrasqueiro', 'Fogo',    86, 30, 84, 55, 30, 54),
 
     creature('Lobisomem Rouco', 'Gelo',       72, 87, 82, 45, 27, 43),
     creature('Yeti Mão-na-Massa', 'Gelo',     88, 23, 74, 58, 29, 41),
@@ -22,6 +23,7 @@ export const bestiaryPack = [
     creature('Troll Distraído', 'Gelo',       83, 13, 75, 52, 17, 19),
     creature('Mamute Esquecido', 'Gelo',      91, 24, 79, 62, 21, 26),
     creature('Kraken Carente', 'Gelo',        91, 34, 68, 42, 58, 58),
+    creature('Boneco de Neve Sensível', 'Gelo',60, 36, 34, 44, 74, 84),
 
     creature('Gosma Enxerida', 'Mata',        97, 42, 53, 69, 64, 81),
     creature('Cogumelo Sem Sossego', 'Mata',  63, 32, 36, 50, 82, 71),
@@ -31,6 +33,7 @@ export const bestiaryPack = [
     creature('Javali Dorminhoco', 'Mata',     87, 71, 94, 78, 32, 41),
     creature('Unicórnio Vaidoso', 'Mata',     50, 91, 44, 40, 81, 58),
     creature('Espantalho Hospitaleiro', 'Mata',58, 28, 34, 56, 46, 79),
+    creature('Caracol Mochileiro', 'Mata',    82,  8, 50, 85, 54, 72),
 
     creature('Golem Boa-Praça', 'Pedra',      85, 19, 77, 97, 26, 43),
     creature('Gárgula Espirrenta', 'Pedra',   50, 63, 56, 79, 44, 44),
@@ -39,6 +42,7 @@ export const bestiaryPack = [
     creature('Basilisco Encabulado', 'Pedra', 65, 61, 56, 82, 84, 42),
     creature('Mímico Guloso', 'Pedra',        60, 18, 95, 80, 30, 30),
     creature('Esfinge Linguaruda', 'Pedra',   80, 22, 48, 84, 91, 42),
+    creature('Medusa Cacheada', 'Pedra',      52, 40, 40, 48, 87, 46),
 
     creature('Grifo Zonzo', 'Raio',           53, 86, 60, 39, 35, 28),
     creature('Harpia Desafinada', 'Raio',     46, 86, 61, 37, 77, 42),
@@ -47,6 +51,7 @@ export const bestiaryPack = [
     creature('Ciclope Arregalado', 'Raio',    97, 38, 94, 68, 60, 43),
     creature('Gênio Desligado', 'Raio',       72, 48, 32, 41, 88, 30),
     creature('Autômato Enguiçado', 'Raio',    68, 40, 86, 88, 30, 42),
+    creature('Gremlin Eletricista', 'Raio',   42, 80, 50, 32, 70, 44),
 
     creature('Esqueleto Jardineiro', 'Sombra',49, 81, 70, 64, 77, 78),
     creature('Vampiro Bocejador', 'Sombra',   51, 69, 49, 39, 78, 45),
@@ -55,7 +60,8 @@ export const bestiaryPack = [
     creature('Múmia Enrolada', 'Sombra',      78, 20, 58, 74, 47, 52),
     creature('Corvo Fofoqueiro', 'Sombra',    31, 79, 35, 30, 82, 55),
     creature('Gata Supersticiosa', 'Sombra',  40, 97, 36, 34, 64, 72),
-    creature('Bicho-Papão Assustado', 'Sombra',86, 76, 66, 46, 44, 42)
+    creature('Bicho-Papão Assustado', 'Sombra',86, 76, 66, 46, 44, 42),
+    creature('Morcego do Contra', 'Sombra',   48, 80, 52, 40, 60, 88)
 ];
 
 // Creatures that only come to the village for an event (see Events.js). They stay out
