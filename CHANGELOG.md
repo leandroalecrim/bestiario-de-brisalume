@@ -1,6 +1,6 @@
 # Versões
 
-## Próxima versão
+## 1.9.0
 
 - Jornada, capítulo 3: A banda. Os instrumentos da banda sumiram, e cada um foi parar na mão de um rival, que achou um uso bem diferente para ele. São seis rivais novos, no mapa ao entardecer. O capítulo abre para quem termina o segundo, e o progresso de antes continua.
 - Nas partidas desse capítulo, a banda toca um poder a cada dois duelos. Quem vencer com ele fica com o lampião até o fim, e ninguém pode tomar. A notinha mostra o lampião da música, o próximo fica sempre à vista, e um cadeado marca os lampiões que não mudam mais de dono.
