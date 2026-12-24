@@ -11,6 +11,7 @@ import * as SavedGameStore from './SavedGameStore.js';
 // The oldest ones leave the lists.
 export const MAX_NEWS = 30;
 export const MAX_GAMES = 50;
+const MAX_EVENTS = 20;
 
 const outcomes = ['win', 'loss', 'draw'];
 const isCount = value => Number.isInteger(value) && value >= 0;
@@ -32,7 +33,7 @@ const isValidSave = saved => saved?.version === 1 && Array.isArray(saved.news) &
 export class Notices {
     #storage;
     #key;
-    #saved = { news: [], games: [], lastEvent: null };
+    #saved = { news: [], games: [], events: [] };
     #isStored = true;
 
     constructor(storage, key) {
@@ -46,8 +47,12 @@ export class Notices {
     #load() {
         const saved = this.#isStored && SavedGameStore.read(this.#storage, this.#key, isValidSave);
         if (!saved) return;
-        const { news, games, lastEvent = null } = saved;
-        this.#saved = { news: news.filter(isValidNews), games: games.filter(isValidGame), lastEvent };
+        // Until version 1.9.0 only the last event was kept, because they never shared a day.
+        const { news, games, lastEvent, events = [lastEvent] } = saved;
+        this.#saved = {
+            news: news.filter(isValidNews), games: games.filter(isValidGame),
+            events: Array.isArray(events) ? events.filter(edition => typeof edition === 'string') : []
+        };
     }
 
     #change(changes) {
@@ -82,8 +87,8 @@ export class Notices {
         const hasCrossed = from[0] > to[0] && now.getMonth() + 1 <= to[0];
         const edition = `${id}-${now.getFullYear() - (hasCrossed ? 1 : 0)}`;
         this.#load();
-        if (this.#saved.lastEvent === edition) return false;
-        this.#change({ lastEvent: edition });
+        if (this.#saved.events.includes(edition)) return false;
+        this.#change({ events: [edition, ...this.#saved.events].slice(0, MAX_EVENTS) });
         this.add('event', [id], now);
         return true;
     }

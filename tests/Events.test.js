@@ -5,8 +5,8 @@ import { bestiaryPack, cardCatalog, visitors } from '../js/CardData.js';
 import { Collection, PAGES_PER_WIN } from '../js/Collection.js';
 import { Deck } from '../js/Deck.js';
 import {
-    calendarCountries, formatEventDates, getActiveEvent, getCalendar, getEvent, getEventCards, getEventModeName, getEventOf, getEventPack,
-    getNextVisitor, villageEvents
+    addRegions, calendarCountries, formatEventDates, getActiveEvent, getActiveEvents, getCalendar, getEvent, getEventCards, getEventModeName,
+    getEventOf, getEventPack, getNextVisitor, getOtherRegions, regions, villageEvents
 } from '../js/Events.js';
 import { DECK_SIZE, Game, isValidSavedGame, players } from '../js/GameEngine.js';
 import { gameModes, isGameMode } from '../js/Modes.js';
@@ -94,6 +94,19 @@ test('each country has its own event on the first days of January', () => {
         assert.notEqual(find(country, 1, 6), null);
         assert.equal(find(country, 1, 7), null);
     });
+});
+
+test('the player can also get the events of other regions, after the ones of their country', () => {
+    const find = (country, ids, month, day) => getActiveEvents(new Date(2027, month - 1, day), addRegions(ids, getCalendar(country))).map(({ id }) => id);
+    assert.deepEqual(find('BR', [], 1, 5), ['virada']);
+    assert.deepEqual(find('BR', ['franca', 'espanha', 'outra', ''], 1, 5), ['virada', 'reis', 'galette']);
+    assert.deepEqual(find('ES', ['espanha', 'franca'], 1, 5), ['reis', 'galette']);
+    assert.deepEqual(find('FR', ['espanha'], 1, 1), ['virada']);
+    assert.deepEqual(find('BR', ['franca', 'espanha'], 12, 25), ['natal']);
+    const offered = country => getOtherRegions(getCalendar(country)).map(({ id }) => id);
+    assert.deepEqual(['BR', 'MX', 'CH'].map(offered), [['espanha', 'franca'], ['franca'], ['espanha']]);
+    // The id is what the choice keeps.
+    assert.deepEqual(regions.map(({ id }) => id), ['espanha', 'franca']);
 });
 
 test('a game of an event of another country can go on after a trip', () => {

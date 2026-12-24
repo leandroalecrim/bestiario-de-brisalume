@@ -141,6 +141,8 @@ export const es = {
     '{streak} dias seguidos': '{streak} días seguidos',
 
     // js/Events.js
+    'Espanha, México, Argentina, Uruguai, Paraguai, República Dominicana e Porto Rico': 'España, México, Argentina, Uruguay, Paraguay, República Dominicana y Puerto Rico',
+    'França, Bélgica, Luxemburgo e Suíça': 'Francia, Bélgica, Luxemburgo y Suiza',
     'Natal na Vila': 'Navidad en la Aldea',
     'A praça amanheceu com neve, luzes e uma pilha de pacotes sem nome. Alguém vai ter que descobrir de quem é cada um.': 'La plaza amaneció con nieve, luces y una pila de paquetes sin nombre. Alguien va a tener que averiguar de quién es cada uno.',
     'Virada na Vila': 'Año Nuevo en la Aldea',
@@ -555,6 +557,7 @@ export const es = {
     'O baralho está cheio. Tire uma criatura para pôr outra.': 'El mazo está lleno. Quita una criatura para poner otra.',
 
     // js/ui/event.js
+    '{count} eventos na vila': '{count} eventos en la aldea',
     'Até {date} · {mode} · {open} de {total} visitas': 'Hasta el {date} · {mode} · {open} de {total} visitas',
     'De {dates}': 'Del {dates}',
     'As duas visitas já estão no seu Bestiário. Uma delas joga com você.': 'Las dos visitas ya están en tu Bestiario. Una de ellas juega contigo.',
@@ -842,6 +845,9 @@ export const es = {
     'Vença seis rivais em cada capítulo, um em cada lugar da vila. Pode tentar quantas vezes quiser. No fim de cada capítulo, você ganha um modo novo no menu.': 'Vence a seis rivales en cada capítulo, uno en cada lugar de la aldea. Puedes intentarlo todas las veces que quieras. Al final de cada capítulo, ganas un modo nuevo en el menú.',
     'As cartas são as mesmas para todo mundo, e o seu baralho não entra. Vale uma tentativa por dia. Se sair no meio, dá para continuar até a meia-noite.': 'Las cartas son las mismas para todo el mundo, y tu mazo no entra. Hay un intento por día. Si sales a la mitad, puedes continuar hasta la medianoche.',
     'Eventos da vila': 'Eventos de la aldea',
+    'Eventos de outros países': 'Eventos de otros países',
+    'Os eventos do seu país sempre aparecem. Marque os outros que você também quer receber.': 'Los eventos de tu país siempre aparecen. Marca los otros que también quieres recibir.',
+    'Eventos de hoje': 'Eventos de hoy',
     'Em algumas datas, duas criaturas vêm de visita, uma para cada jogador. Cada vitória abre a página de uma delas. Elas só jogam no evento e não contam para completar o Bestiário.': 'En algunas fechas, dos criaturas vienen de visita, una para cada jugador. Cada victoria abre la página de una de ellas. Solo juegan en el evento y no hacen falta para completar el Bestiario.',
     'Baralho, Bestiário e conquistas': 'Mazo, Bestiario y logros',
     'É o livro das criaturas. Cada vitória abre páginas: 2 no Fácil, 3 no Normal e 4 no Difícil.': 'Es el libro de las criaturas. Cada victoria abre páginas: 2 en Fácil, 3 en Normal y 4 en Difícil.',

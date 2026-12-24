@@ -141,6 +141,8 @@ export const fr = {
     '{streak} dias seguidos': '{streak} jours de suite',
 
     // js/Events.js
+    'Espanha, México, Argentina, Uruguai, Paraguai, República Dominicana e Porto Rico': 'Espagne, Mexique, Argentine, Uruguay, Paraguay, République dominicaine et Porto Rico',
+    'França, Bélgica, Luxemburgo e Suíça': 'France, Belgique, Luxembourg et Suisse',
     'Natal na Vila': 'Noël au Village',
     'A praça amanheceu com neve, luzes e uma pilha de pacotes sem nome. Alguém vai ter que descobrir de quem é cada um.': 'Ce matin, la place s\'est réveillée avec de la neige, des lumières et une pile de paquets sans nom. Il va falloir trouver à qui est chacun.',
     'Virada na Vila': 'Nouvel An au Village',
@@ -555,6 +557,7 @@ export const fr = {
     'O baralho está cheio. Tire uma criatura para pôr outra.': 'Le deck est plein. Retire une créature pour en mettre une autre.',
 
     // js/ui/event.js
+    '{count} eventos na vila': '{count} événements au village',
     'Até {date} · {mode} · {open} de {total} visitas': 'Jusqu\'au {date} · {mode} · {open} visiteurs sur {total}',
     'De {dates}': 'Du {dates}',
     'As duas visitas já estão no seu Bestiário. Uma delas joga com você.': 'Les deux visiteurs sont déjà dans ton Bestiaire. L\'un d\'eux joue avec toi.',
@@ -842,6 +845,9 @@ export const fr = {
     'Vença seis rivais em cada capítulo, um em cada lugar da vila. Pode tentar quantas vezes quiser. No fim de cada capítulo, você ganha um modo novo no menu.': 'Bats six rivaux dans chaque chapitre, un dans chaque lieu du village. Tu peux essayer autant de fois que tu veux. À la fin de chaque chapitre, tu gagnes un nouveau mode dans le menu.',
     'As cartas são as mesmas para todo mundo, e o seu baralho não entra. Vale uma tentativa por dia. Se sair no meio, dá para continuar até a meia-noite.': 'Les cartes sont les mêmes pour tout le monde, et ton deck ne compte pas. Tu as un essai par jour. Si tu quittes au milieu, tu peux continuer jusqu\'à minuit.',
     'Eventos da vila': 'Événements du village',
+    'Eventos de outros países': 'Événements d\'autres pays',
+    'Os eventos do seu país sempre aparecem. Marque os outros que você também quer receber.': 'Les événements de ton pays apparaissent toujours. Coche les autres que tu veux aussi recevoir.',
+    'Eventos de hoje': 'Événements du jour',
     'Em algumas datas, duas criaturas vêm de visita, uma para cada jogador. Cada vitória abre a página de uma delas. Elas só jogam no evento e não contam para completar o Bestiário.': 'À certaines dates, deux créatures viennent en visite, une pour chaque joueur. Chaque victoire ouvre la page de l\'une d\'elles. Elles ne jouent que pendant l\'événement et ne sont pas nécessaires pour compléter le Bestiaire.',
     'Baralho, Bestiário e conquistas': 'Deck, Bestiaire et succès',
     'É o livro das criaturas. Cada vitória abre páginas: 2 no Fácil, 3 no Normal e 4 no Difícil.': 'C\'est le livre des créatures. Chaque victoire ouvre des pages\u00a0: 2 en Facile, 3 en Normal et 4 en Difficile.',

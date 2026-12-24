@@ -225,6 +225,7 @@
     </dialog>
 
     <dialog id="event-dialog" class="guide-dialog event-dialog" aria-labelledby="event-title" aria-describedby="event-story">
+        <div id="event-choices" class="event-choices" role="group" aria-label="Eventos de hoje" hidden></div>
         <img id="event-art" class="event-art" src="img/emblema.png" alt="">
         <h2 id="event-title"></h2>
         <p id="event-dates" class="event-dates"></p>
@@ -233,10 +234,18 @@
         <p id="event-rules"></p>
         <ul id="event-visitors" class="event-visitors" aria-label="Visitas"></ul>
         <p id="event-prize"></p>
+        <button id="event-regions" class="event-regions" type="button">Eventos de outros países</button>
         <div class="guide-dialog-actions">
             <button id="event-play" class="primary-action" type="button">Jogar</button>
             <button id="event-close" class="primary-action secondary" type="button">Fechar</button>
         </div>
+    </dialog>
+
+    <dialog id="regions-dialog" class="guide-dialog regions-dialog" aria-labelledby="regions-title" aria-describedby="regions-text">
+        <h2 id="regions-title">Eventos de outros países</h2>
+        <p id="regions-text">Os eventos do seu país sempre aparecem. Marque os outros que você também quer receber.</p>
+        <div id="regions-options" class="regions-options"></div>
+        <button id="regions-close" class="primary-action" type="button">Pronto</button>
     </dialog>
 
     <dialog id="notices" class="guide-dialog notices" aria-labelledby="notices-title">
@@ -473,6 +482,7 @@
                                 <div><dt>Desafio do dia</dt><dd>As cartas são as mesmas para todo mundo, e o seu baralho não entra. Vale uma tentativa por dia. Se sair no meio, dá para continuar até a meia-noite.</dd></div>
                                 <div id="help-events"><dt>Eventos da vila</dt><dd>Em algumas datas, duas criaturas vêm de visita, uma para cada jogador. Cada vitória abre a página de uma delas. Elas só jogam no evento e não contam para completar o Bestiário.</dd></div>
                             </dl>
+                            <button id="help-regions" class="menu-link help-regions" type="button">Eventos de outros países</button>
                         </div>
                     </details>
                     <details name="help">
