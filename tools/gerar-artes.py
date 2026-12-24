@@ -1,4 +1,4 @@
-"""Desenha todas as artes do jogo. As criaturas (128x96) estão em criaturas.py, o
+"""Desenha todas as artes do jogo. As criaturas (128x96) estão em criaturas.py, o movimento delas em movimentos.py, o
 mapa da Jornada em mapa.py, os lugares do Passeio em lugares.py, os cenários dos eventos em eventos.py e os selos das conquistas em selos.py; os ícones, o emblema e as cenas ficam aqui, com 4 cores e pontilhado ordenado.
 Tudo é desenhado por formas geométricas; nenhuma imagem externa é usada.
 Uso: python3 tools/gerar-artes.py (precisa de numpy, scipy e Pillow)."""
@@ -6,7 +6,7 @@ import math, os, re, unicodedata
 from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageDraw
-import eventos, lugares, mapa, pixel, selos
+import eventos, lugares, mapa, movimentos, pixel, selos
 from criaturas import CRIATURAS
 
 W, H, S = 64, 48, 8
@@ -256,12 +256,13 @@ def conquistas():
     for nome, imagem in selos.desenha().items(): imagem.save(f'{raiz}/selos/{nome}.png')
 
 def criatura(nome):
-    arte, corpo = pixel.desenha(CRIATURAS[nome]())
+    cena = CRIATURAS[nome](); arte, corpo = pixel.desenha(cena)
     Image.fromarray(arte).save(f'{raiz}/criaturas/{slug(nome)}.png')
     Image.fromarray(pixel.recorte(arte, corpo)).save(f'{raiz}/criaturas/recortes/{slug(nome)}.png')
+    movimentos.salva(f'{raiz}/criaturas/vivas/{slug(nome)}.png', movimentos.quadros(nome, cena))
 
 if __name__ == '__main__':
-    for pasta in ('criaturas/recortes', 'cenas', 'jornada', 'lugares', 'eventos', 'selos', 'app'): os.makedirs(os.path.join(raiz, pasta), exist_ok=True)
+    for pasta in ('criaturas/recortes', 'criaturas/vivas', 'cenas', 'jornada', 'lugares', 'eventos', 'selos', 'app'): os.makedirs(os.path.join(raiz, pasta), exist_ok=True)
     for pasta, artes in (('elementos', ELEMENTOS), ('', [emblema])):
         out = os.path.join(raiz, pasta)
         for arte in artes: assert len(arte().getcolors()) <= 4, arte.__name__
@@ -271,4 +272,4 @@ if __name__ == '__main__':
     passeio()
     festas()
     conquistas()
-    with Pool() as processos: processos.map(criatura, CRIATURAS)
+    with Pool() as processos: processos.map(criatura, CRIATURAS, chunksize=1)

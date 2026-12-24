@@ -1,6 +1,6 @@
 // The event of the village in the menu: its button, the decoration of the page and the
 // dialog that tells about it. Outside of the events nothing of it shows.
-import { createImage, getElement } from './dom.js';
+import { createImage, getElement, getLivingImage } from './dom.js';
 import { playEffect } from './sound.js';
 import { difficultyNames } from './journey.js';
 import { getOpponentDifficulty } from './menu.js';
@@ -39,7 +39,7 @@ function createVisitor(name) {
     const label = document.createElement('span');
     visitor.classList.toggle('sealed', !isOpen);
     label.innerText = isOpen ? name : 'Página lacrada';
-    visitor.append(createImage(isOpen ? `img/criaturas/${cardCatalog.get(name).slug}.png` : 'img/emblema.png'), label);
+    visitor.append(createImage(isOpen ? getLivingImage(cardCatalog.get(name)) : 'img/emblema.png'), label);
     return visitor;
 }
 

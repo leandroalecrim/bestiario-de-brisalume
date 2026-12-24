@@ -14,7 +14,7 @@
 - Cada poder tem um desenho, igual na carta e no lampião. Tocar em um lampião explica para que ele serve e como acender.
 - Os lampiões que valem no duelo balançam, e quatro lampiõezinhos ao lado de cada nome mostram quanto falta para vencer.
 - A carta fechada mostra os desenhos dos dois elementos possíveis.
-- As criaturas se mexem na mesa e no pacote do menu. Quem pede menos movimento no aparelho continua sem animações.
+- As 48 criaturas ganharam vida: piscam, batem as asas, balançam a cauda, e cada uma tem um gesto só dela. O dragão treme de frio, a bruxa espirra, o golem acena e o vampiro boceja. Elas se mexem nas cartas da mão e da mesa, no menu, no Bestiário, na Jornada e nos eventos. Quem pede menos movimento no aparelho continua sem animações.
 
 ## 1.6.0
 

@@ -1,5 +1,5 @@
 // The menu: its views, mode, opponent level, the resume button and the last game's result.
-import { elements, getElement } from './dom.js';
+import { elements, getElement, getLivingImage } from './dom.js';
 import { playEffect } from './sound.js';
 import { gameModes, getMode, DEFAULT_GAME_MODE, prizeModes } from '../Modes.js';
 import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY, FIRST_OPPONENT_DIFFICULTY } from '../OpponentAI.js';
@@ -33,6 +33,7 @@ function leaveMenuView() {
 }
 
 export function setupMenuViews() {
+    document.querySelectorAll('.pack-art img').forEach(image => { image.src = getLivingImage({ slug: image.dataset.creature }); });
     Object.entries(viewButtons).forEach(([id, opener]) => {
         const back = getElement(id).querySelector('.menu-back');
         getElement(opener).addEventListener('click', () => {

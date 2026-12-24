@@ -1,6 +1,6 @@
 // The book of creatures: its index and the page of each creature. The other parts of the book are in
 // seals.js and statistics.js.
-import { createImage, createPair, getElement } from './dom.js';
+import { createImage, createPair, getElement, getLivingImage } from './dom.js';
 import { playEffect } from './sound.js';
 import { setupSeals, addNewSeals, showSeal, turnSeal } from './seals.js';
 import { setupStatistics, showStatistics } from './statistics.js';
@@ -81,7 +81,7 @@ function showPage(card) {
 
     page.dataset.type = card.type;
     page.classList.toggle('sealed', !isOpen);
-    getElement('bestiary-art').src = isOpen ? getCardImage(card) : 'img/emblema.png';
+    getElement('bestiary-art').src = isOpen ? getLivingImage(card) : 'img/emblema.png';
     getElement('bestiary-name').innerText = isOpen ? card.name : 'Página lacrada';
     getElement('bestiary-type').innerText = formatTypes(card.types);
     renderTypeIcons(getElement('bestiary-type-icons'), card);
