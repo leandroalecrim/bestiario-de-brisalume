@@ -1,5 +1,10 @@
 # Versões
 
+## Próxima versão
+
+- Notificações: um sino no topo do menu e da Jornada mostra quantas novidades você ainda não viu. A aba Novidades junta as páginas novas do Bestiário, as conquistas, os modos liberados pela Jornada, os eventos da vila e o botão da versão nova, que antes ocupavam a tela inicial. Um toque na criatura ou no selo abre a página dele.
+- A aba Partidas anota as vitórias, as derrotas e os empates, com o placar, o modo, o oponente, o rival da Jornada ou o Desafio do dia, e o total de cada resultado. Ela começa a contar nesta versão e mostra as últimas 50 partidas. A partida guiada não entra.
+
 ## 1.5.0
 
 - Tela inicial mais enxuta: o pacote Jogar, no centro e em destaque, mostra o modo e o oponente escolhidos e começa a partida com um toque. Abaixo dele ficam o evento da vila, a Jornada e o Desafio do dia, e depois o Baralho, o Bestiário e a Ajuda.

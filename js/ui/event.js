@@ -2,19 +2,20 @@
 // dialog that tells about it. Outside of the events nothing of it shows.
 import { createImage, getElement } from './dom.js';
 import { playEffect } from './sound.js';
+import { difficultyNames } from './journey.js';
 import { getOpponentDifficulty } from './menu.js';
 import { cardCatalog } from '../CardData.js';
 import { formatEventDates, formatEventEnd, getActiveEvent } from '../Events.js';
 import { getMode } from '../Modes.js';
 
 const REFRESH_DELAY = 30 * 1000;
-const difficultyNames = { easy: 'Fácil', normal: 'Normal', hard: 'Difícil' };
 
 const dialog = getElement('event-dialog');
 let collection = null;
+let onActive = () => {};
 let shownEvent = null;
 
-const getSceneImage = ({ id }) => `img/eventos/${id}.png`;
+export const getSceneImage = ({ id }) => `img/eventos/${id}.png`;
 
 export function updateEventButton() {
     const event = getActiveEvent();
@@ -24,6 +25,7 @@ export function updateEventButton() {
         delete document.body.dataset.event;
         return;
     }
+    onActive(event);
     const open = event.visitors.filter(name => collection.has(name)).length;
     document.body.dataset.event = event.id;
     button.style.setProperty('--scene', `url("${new URL(getSceneImage(event), document.baseURI)}")`);
@@ -41,7 +43,7 @@ function createVisitor(name) {
     return visitor;
 }
 
-function openDialog() {
+export function openEventDialog() {
     const event = getActiveEvent();
     if (!event) return updateEventButton();
     const mode = getMode(event.mode);
@@ -65,10 +67,12 @@ function openDialog() {
     dialog.scrollTop = 0;
 }
 
-// onPlay(event) starts a game of it.
-export function setupEvent(playerCollection, { onPlay }) {
+// onPlay(event) starts a game of it. onShown(event) is called whenever the button is
+// updated during an event.
+export function setupEvent(playerCollection, { onPlay, onShown }) {
     collection = playerCollection;
-    getElement('open-event').addEventListener('click', openDialog);
+    onActive = onShown;
+    getElement('open-event').addEventListener('click', openEventDialog);
     getElement('event-close').addEventListener('click', () => dialog.close());
     getElement('event-play').addEventListener('click', () => {
         dialog.close();

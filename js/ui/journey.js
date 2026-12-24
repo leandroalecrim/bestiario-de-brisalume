@@ -11,7 +11,7 @@ import { getAllies, getChapter, getStopCard, getStopPlace, isLastStop, journeyCh
 const spots = {
     ponte: [26.5, 75], mata: [21.5, 51], moinho: [43, 40], sotao: [43.5, 70], padaria: [66, 81], chamine: [84.5, 23]
 };
-const difficultyNames = { easy: 'Fácil', normal: 'Normal', hard: 'Difícil' };
+export const difficultyNames = { easy: 'Fácil', normal: 'Normal', hard: 'Difícil' };
 const outcomeNames = { win: 'Vitória', loss: 'Derrota', draw: 'Empate' };
 // What stands at the stops of each chapter, and how it is described before and after a win.
 const markers = {
@@ -192,7 +192,6 @@ export function setupJourney(playerJourney, playerDeck, { onPlay, onLeave }) {
     getElement('journey-play').addEventListener('click', event => {
         if (event.target.dataset.action === 'follow') {
             playEffect('select');
-            ['bestiary-news', 'seal-news'].forEach(id => { getElement(id).hidden = true; });
             showStop(journey.next);
         } else {
             onPlay(shownStop);

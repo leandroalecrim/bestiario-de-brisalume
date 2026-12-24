@@ -164,9 +164,9 @@ const outcomeLabels = { win: 'Vitória', loss: 'Derrota', draw: 'Empate' };
 const markSymbols = { you: '🟩', opponent: '🔴', none: '➖' };
 
 // "Vitória por 4 a 2 em 8 duelos"
-export function describeResult({ outcome, lanterns, marks }) {
+export function describeResult({ outcome, lanterns, marks, duels = marks.length }) {
     const { you, opponent } = lanterns;
-    return `${outcomeLabels[outcome]} por ${Math.max(you, opponent)} a ${Math.min(you, opponent)} em ${marks.length} duelos`;
+    return `${outcomeLabels[outcome]} por ${Math.max(you, opponent)} a ${Math.min(you, opponent)} em ${duels} duelos`;
 }
 
 // What the player sends to friends. It gives nothing away about the cards.

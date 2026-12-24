@@ -1,18 +1,16 @@
-// The achievements in the Bestiary: the index of the seals, the page of each one,
-// and the notice of the ones a game earned.
+// The achievements in the Bestiary: the index of the seals and the page of each one.
 import { createImage, getElement } from './dom.js';
 import { playEffect } from './sound.js';
 import { achievementChapters, achievements } from '../Achievements.js';
 
 const page = getElement('seal-page');
-const news = getElement('seal-news');
 const indexButtons = new Map();
 // Seals earned on this visit that the player hasn't looked at yet.
 const unread = new Set();
 let earned = null;
 let shownSeal = null;
 
-const getSealImage = ({ id }) => `img/selos/${id}.png`;
+export const getSealImage = ({ id }) => `img/selos/${id}.png`;
 
 function createIndex() {
     getElement('seal-index').replaceChildren(...achievementChapters.map(({ id, name }) => {
@@ -94,24 +92,10 @@ export function turnSeal(direction) {
     turnToSeal(achievements[(achievements.indexOf(shownSeal) + direction + count) % count]);
 }
 
-// Shows the seals the last game earned, before an element of the menu or of the
-// journey; none hides the notice. onOpen: called with the seal the player taps.
-export function showEarnedSeals(seals, place, onOpen) {
+// Marks the seals that were just earned until the player looks at them.
+export function addNewSeals(seals) {
     seals.forEach(({ id }) => unread.add(id));
     updateSealCount();
-    place.before(news);
-    news.hidden = !seals.length;
-    if (seals.length) playEffect('newSeal');
-    getElement('seal-news-title').innerText = seals.length === 1 ? 'Conquista nova' : `${seals.length} conquistas novas`;
-    getElement('seal-news-list').replaceChildren(...seals.map(achievement => {
-        const button = document.createElement('button');
-        const name = document.createElement('span');
-        button.type = 'button';
-        name.innerText = achievement.name;
-        button.append(createImage(getSealImage(achievement)), name);
-        button.addEventListener('click', () => onOpen(achievement));
-        return button;
-    }));
 }
 
 export function setupSeals(playerAchievements) {
