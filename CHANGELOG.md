@@ -1,5 +1,10 @@
 # Versões
 
+## Próxima versão
+
+- O jogador agora pode receber também os eventos de outros países. A opção fica na tela do evento e na Ajuda, em Jornada, desafio e eventos. Os eventos do país de quem joga continuam aparecendo sempre.
+- Quando dois ou mais eventos caem no mesmo dia, o botão do menu mostra todos, e a tela do evento deixa escolher qual jogar.
+
 ## 1.9.0
 
 - Jornada, capítulo 3: A banda. Os instrumentos da banda sumiram, e cada um foi parar na mão de um rival, que achou um uso bem diferente para ele. São seis rivais novos, no mapa ao entardecer. O capítulo abre para quem termina o segundo, e o progresso de antes continua.

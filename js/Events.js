@@ -40,17 +40,32 @@ const kingsCake = {
 };
 
 const everywhere = [christmas, newYear];
-const withThreeKings = [christmas, grapes, threeKings];
-const withKingsCake = [christmas, shortNewYear, kingsCake];
-const calendars = {
-    ES: withThreeKings, MX: withThreeKings, AR: withThreeKings, UY: withThreeKings,
-    PY: withThreeKings, DO: withThreeKings, PR: withThreeKings,
-    FR: withKingsCake, BE: withKingsCake, LU: withKingsCake, CH: withKingsCake
-};
-export const calendarCountries = Object.keys(calendars);
+// The countries with events of their own. id: what the player's choice keeps.
+export const regions = [
+    {
+        id: 'espanha', countries: ['ES', 'MX', 'AR', 'UY', 'PY', 'DO', 'PR'], events: [christmas, grapes, threeKings],
+        places: t('Espanha, México, Argentina, Uruguai, Paraguai, República Dominicana e Porto Rico')
+    },
+    {
+        id: 'franca', countries: ['FR', 'BE', 'LU', 'CH'], events: [christmas, shortNewYear, kingsCake],
+        places: t('França, Bélgica, Luxemburgo e Suíça')
+    }
+];
+export const calendarCountries = regions.flatMap(region => region.countries);
 
-export const getCalendar = country => calendars[country] ?? everywhere;
+export const getCalendar = country => regions.find(region => region.countries.includes(country))?.events ?? everywhere;
 export const villageEvents = getCalendar(country);
+
+// What a region has that a calendar doesn't. The same party on other dates doesn't count.
+export const getRegionEvents = (region, calendar = villageEvents) => region.events.filter(({ id }) => !calendar.some(event => event.id === id));
+
+// The regions that have something new for the player.
+export const getOtherRegions = (calendar = villageEvents) => regions.filter(region => getRegionEvents(region, calendar).length);
+
+// The events of a calendar and, after them, the ones of the regions that the player also follows.
+export const addRegions = (ids, calendar = villageEvents) => [
+    ...calendar, ...regions.filter(({ id }) => ids.includes(id)).flatMap(region => getRegionEvents(region, calendar))
+];
 
 const monthNames = [
     t('janeiro'), t('fevereiro'), t('março'), t('abril'), t('maio'), t('junho'),
@@ -59,18 +74,21 @@ const monthNames = [
 const toNumber = ([month, day]) => month * 100 + day;
 
 // Also finds the ones of other countries: a game or a notice stays after a trip.
-export const getEvent = id => [...villageEvents, ...withThreeKings, ...withKingsCake].find(event => event.id === id);
+export const getEvent = id => [...villageEvents, ...regions.flatMap(region => region.events)].find(event => event.id === id);
 
 export const getEventModeName = event => event.modeName ?? getMode(event.mode).name;
 
-// The event of a date on the player's own calendar, or null.
-export function getActiveEvent(date = new Date(), events = villageEvents) {
+// The events of a date on the player's own calendar. Only the ones of other regions share a day.
+export function getActiveEvents(date = new Date(), events = villageEvents) {
     const today = toNumber([date.getMonth() + 1, date.getDate()]);
-    return events.find(({ from, to }) => {
+    return events.filter(({ from, to }) => {
         const [first, last] = [toNumber(from), toNumber(to)];
         return first <= last ? today >= first && today <= last : today >= first || today <= last;
-    }) ?? null;
+    });
 }
+
+// The first of them, or null.
+export const getActiveEvent = (date, events) => getActiveEvents(date, events)[0] ?? null;
 
 const formatDay = ([month, day]) => t('{day} de {month}', { day, month: monthNames[month - 1] });
 

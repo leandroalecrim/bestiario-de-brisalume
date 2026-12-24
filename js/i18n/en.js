@@ -143,6 +143,8 @@ export const en = {
     '{streak} dias seguidos': '{streak} days in a row',
 
     // js/Events.js
+    'Espanha, México, Argentina, Uruguai, Paraguai, República Dominicana e Porto Rico': 'Spain, Mexico, Argentina, Uruguay, Paraguay, Dominican Republic and Puerto Rico',
+    'França, Bélgica, Luxemburgo e Suíça': 'France, Belgium, Luxembourg and Switzerland',
     'Natal na Vila': 'Village Christmas',
     'A praça amanheceu com neve, luzes e uma pilha de pacotes sem nome. Alguém vai ter que descobrir de quem é cada um.': 'The square woke up to snow, lights and a pile of presents with no names on them. Somebody has to find out whose is whose.',
     'Virada na Vila': 'Village New Year',
@@ -558,6 +560,7 @@ export const en = {
     'O baralho está cheio. Tire uma criatura para pôr outra.': 'Your deck is full. Remove a creature to add another.',
 
     // js/ui/event.js
+    '{count} eventos na vila': '{count} events in the village',
     'Até {date} · {mode} · {open} de {total} visitas': 'Until {date} · {mode} · {open} of {total} visitors',
     'De {dates}': '{dates}',
     'As duas visitas já estão no seu Bestiário. Uma delas joga com você.': 'Both visitors are already in your Bestiary. One of them plays with you.',
@@ -845,6 +848,9 @@ export const en = {
     'Vença seis rivais em cada capítulo, um em cada lugar da vila. Pode tentar quantas vezes quiser. No fim de cada capítulo, você ganha um modo novo no menu.': 'Beat six rivals in each chapter, one in each place of the village. Try as many times as you like. At the end of each chapter, you get a new mode in the menu.',
     'As cartas são as mesmas para todo mundo, e o seu baralho não entra. Vale uma tentativa por dia. Se sair no meio, dá para continuar até a meia-noite.': 'The cards are the same for everyone, and your own deck stays out. You get one try per day. If you leave halfway, you can continue until midnight.',
     'Eventos da vila': 'Village events',
+    'Eventos de outros países': 'Events from other countries',
+    'Os eventos do seu país sempre aparecem. Marque os outros que você também quer receber.': 'The events of your country always show up. Check the others you\'d like to get too.',
+    'Eventos de hoje': 'Today\'s events',
     'Em algumas datas, duas criaturas vêm de visita, uma para cada jogador. Cada vitória abre a página de uma delas. Elas só jogam no evento e não contam para completar o Bestiário.': 'On some dates, two creatures come to visit, one for each player. Each win opens the page of one of them. They only play in the event and aren\'t needed to complete the Bestiary.',
     'Baralho, Bestiário e conquistas': 'Deck, Bestiary and achievements',
     'É o livro das criaturas. Cada vitória abre páginas: 2 no Fácil, 3 no Normal e 4 no Difícil.': 'It\'s the book of creatures. Each win opens pages: 2 on Easy, 3 on Normal and 4 on Hard.',
