@@ -43,8 +43,8 @@ function createSection(type) {
     const { strong, weak } = getTypeMatchups(type);
     return createElement('div', 'type-tip-section',
         createElement('p', 'type-tip-title', createTypeName(type)),
-        createMatchup('strong', `▲ ${t('Forte')}:`, strong.map(other => [`${typeActions[type][other].verb} `, createTypeName(other), ' '])),
-        createMatchup('weak', `▼ ${t('Fraco')}:`, weak.map(other => [createTypeName(other), ` ${typeActions[other][type].verb} `])));
+        createMatchup('strong', `▲ ${t('Forte:')}`, strong.map(other => [`${typeActions[type][other].verb} `, createTypeName(other), ' '])),
+        createMatchup('weak', `▼ ${t('Fraco:')}`, weak.map(other => [createTypeName(other), ` ${typeActions[other][type].verb} `])));
 }
 
 // Over the element, so it doesn't cover the stats of the card. Without room

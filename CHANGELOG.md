@@ -1,5 +1,11 @@
 # Versões
 
+## Próxima versão
+
+- O jogo agora também existe em espanhol e em francês: todas as telas, as criaturas, a Jornada, a Partida guiada, o Desafio do dia, os eventos e as cenas. Os nomes e as piadas foram adaptados: o Yeti Mão-na-Massa virou Yeti Manos en la Masa e Yéti dans le Pétrin.
+- O botão de idioma, ao lado do som, mostra o idioma atual e abre a lista com os quatro. O convite da Partida guiada abre a mesma lista.
+- Na primeira visita, os aparelhos em espanhol e em francês já abrem o jogo no idioma deles. Quem já jogava continua no idioma de antes.
+
 ## 1.8.1
 
 - O jogo abre e funciona mesmo quando o navegador não deixa salvar nada, o que pode acontecer quando ele aparece dentro da página de outro site. O progresso vale até fechar a página, e um aviso no menu conta isso. Antes, o jogo não começava.
