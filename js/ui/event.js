@@ -6,7 +6,7 @@ import { playEffect } from './sound.js';
 import { difficultyNames } from './journey.js';
 import { getOpponentDifficulty } from './menu.js';
 import { cardCatalog } from '../CardData.js';
-import { formatEventDates, formatEventEnd, getActiveEvent } from '../Events.js';
+import { formatEventDates, formatEventEnd, getActiveEvent, getEventModeName, villageEvents } from '../Events.js';
 import { getMode } from '../Modes.js';
 
 const REFRESH_DELAY = 30 * 1000;
@@ -32,7 +32,7 @@ export function updateEventButton() {
     button.style.setProperty('--scene', `url("${new URL(getSceneImage(event), document.baseURI)}")`);
     getElement('event-button-title').innerText = event.name;
     getElement('event-summary').innerText = t('Até {date} · {mode} · {open} de {total} visitas', {
-        date: formatEventEnd(event), mode: getMode(event.mode).name, open, total: event.visitors.length
+        date: formatEventEnd(event), mode: getEventModeName(event), open, total: event.visitors.length
     });
 }
 
@@ -49,15 +49,14 @@ function createVisitor(name) {
 export function openEventDialog() {
     const event = getActiveEvent();
     if (!event) return updateEventButton();
-    const mode = getMode(event.mode);
     const isComplete = event.visitors.every(name => collection.has(name));
     shownEvent = event;
     getElement('event-art').src = getSceneImage(event);
     getElement('event-title').innerText = event.name;
     getElement('event-dates').innerText = t('De {dates}', { dates: formatEventDates(event) });
     getElement('event-story').innerText = event.story;
-    getElement('event-mode').innerText = mode.name;
-    getElement('event-rules').innerText = mode.description;
+    getElement('event-mode').innerText = getEventModeName(event);
+    getElement('event-rules').innerText = getMode(event.mode).description;
     getElement('event-visitors').replaceChildren(...event.visitors.map(createVisitor));
     getElement('event-prize').innerText = isComplete
         ? t('As duas visitas já estão no seu Bestiário. Uma delas joga com você.')
@@ -68,6 +67,19 @@ export function openEventDialog() {
     // The dialog opens at the top even where it has to scroll.
     getElement('event-play').focus({ preventScroll: true });
     dialog.scrollTop = 0;
+}
+
+// The events of the player's country, in the help.
+function renderHelp() {
+    getElement('help-events').after(...villageEvents.map(event => {
+        const rule = document.createElement('div');
+        const title = document.createElement('dt');
+        const text = document.createElement('dd');
+        title.innerText = t('{event}, de {dates}', { event: event.name, dates: formatEventDates(event) });
+        text.innerText = getMode(event.mode).description;
+        rule.append(title, text);
+        return rule;
+    }));
 }
 
 // onPlay(event) starts a game of it. onShown(event) is called whenever the button is
@@ -81,6 +93,7 @@ export function setupEvent(playerCollection, { onPlay, onShown }) {
         dialog.close();
         onPlay(shownEvent);
     });
+    renderHelp();
     updateEventButton();
     // The page can stay open until the event starts or ends.
     setInterval(updateEventButton, REFRESH_DELAY);

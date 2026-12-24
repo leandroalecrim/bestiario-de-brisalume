@@ -2796,7 +2796,7 @@ body {
     from { transform: translateY(-24px) rotate(-6deg) scale(0.8); opacity: 0; }
 }
 
-/* Snow at Christmas and confetti at New Year, falling behind the menu. The layer moves one
+/* Snow at Christmas, confetti at New Year and stardust on the day of the Kings, falling behind the menu. The layer moves one
    tile down, so it repeats without a jump. */
 body[data-event]:has(.menu:not([hidden]))::before {
     content: "";
@@ -2821,6 +2821,13 @@ body[data-event="virada"] {
         radial-gradient(circle at 30px 40px, var(--amber) 3px, #0000 3.5px), radial-gradient(circle at 150px 90px, var(--coral) 3px, #0000 3.5px),
         radial-gradient(circle at 90px 170px, var(--sky) 3px, #0000 3.5px), radial-gradient(circle at 210px 200px, var(--mint) 3px, #0000 3.5px),
         radial-gradient(circle at 195px 20px, #e070a8 3px, #0000 3.5px), radial-gradient(circle at 20px 215px, #fff4d0 2.5px, #0000 3px);
+}
+
+body:is([data-event="reis"], [data-event="galette"]) {
+    --falling:
+        radial-gradient(circle at 30px 40px, var(--amber) 2.5px, #0000 3px), radial-gradient(circle at 150px 90px, #fff4d0 2px, #0000 2.5px),
+        radial-gradient(circle at 90px 170px, #fff4d0 2.5px, #0000 3px), radial-gradient(circle at 210px 200px, var(--amber) 2px, #0000 2.5px),
+        radial-gradient(circle at 195px 20px, var(--amber) 1.5px, #0000 2px), radial-gradient(circle at 20px 215px, #fff4d0 1.5px, #0000 2px);
 }
 
 @keyframes event-falling { to { transform: translateY(240px); } }

@@ -139,6 +139,12 @@ export const es = {
     'A praça amanheceu com neve, luzes e uma pilha de pacotes sem nome. Alguém vai ter que descobrir de quem é cada um.': 'La plaza amaneció con nieve, luces y una pila de paquetes sin nombre. Alguien va a tener que averiguar de quién es cada uno.',
     'Virada na Vila': 'Año Nuevo en la Aldea',
     'A vila inteira olha para o relógio da torre. Ele já deu meia-noite três vezes hoje, então ninguém larga os fogos.': 'Toda la aldea mira el reloj de la torre. Hoy ya dio la medianoche tres veces, así que nadie suelta los fuegos artificiales.',
+    'São doze uvas, uma para cada badalada. O relógio da torre já deu meia-noite três vezes hoje, e a vila inteira está de boca cheia.': 'Son doce uvas, una por campanada. El reloj de la torre ya dio la medianoche tres veces hoy, y toda la aldea tiene la boca llena.',
+    'Dia de Reis na Vila': 'Día de Reyes en la Aldea',
+    'Troca de presentes': 'Intercambio de regalos',
+    'Os três camelos ainda nem chegaram, e a Rena Estagiária já se apresentou como o quarto. Todo mundo deixou os sapatos na praça, e agora ninguém acha o par do seu.': 'Los tres camellos ni siquiera han llegado, y el Reno Aprendiz ya se presentó como el cuarto. Todos dejaron los zapatos en la plaza, y ahora nadie encuentra el par del suyo.',
+    'Bolo de Reis na Vila': 'Pastel de Reyes en la Aldea',
+    'O Yeti Mão-na-Massa escondeu uma fava em uma fatia do bolo e esqueceu em qual. Quem achar vira rei por um dia, então ninguém come: todo mundo só troca de fatia.': 'El Yeti Manos en la Masa escondió un haba en un trozo del pastel y olvidó en cuál. Quien la encuentre será rey por un día, así que nadie come: todos se cambian los trozos.',
     'janeiro': 'enero',
     'fevereiro': 'febrero',
     'março': 'marzo',
@@ -498,6 +504,7 @@ export const es = {
     'De {dates}': 'Del {dates}',
     'As duas visitas já estão no seu Bestiário. Uma delas joga com você.': 'Las dos visitas ya están en tu Bestiario. Una de ellas juega contigo.',
     'Uma visita joga com você e outra com o oponente. Cada vitória abre a página de uma delas.': 'Una visita juega contigo y otra con el rival. Cada victoria abre la página de una de ellas.',
+    '{event}, de {dates}': '{event}, del {dates}',
     'Jogar no {level}': 'Jugar en {level}',
 
     // js/ui/install.js
@@ -774,9 +781,6 @@ export const es = {
     'As cartas são as mesmas para todo mundo, e o seu baralho não entra. Vale uma tentativa por dia. Se sair no meio, dá para continuar até a meia-noite.': 'Las cartas son las mismas para todo el mundo, y tu mazo no entra. Hay un intento por día. Si sales a la mitad, puedes continuar hasta la medianoche.',
     'Eventos da vila': 'Eventos de la aldea',
     'Em algumas datas, duas criaturas vêm de visita, uma para cada jogador. Cada vitória abre a página de uma delas. Elas só jogam no evento e não contam para completar o Bestiário.': 'En algunas fechas, dos criaturas vienen de visita, una para cada jugador. Cada victoria abre la página de una de ellas. Solo juegan en el evento y no hacen falta para completar el Bestiario.',
-    'Natal na Vila, de 18 a 28 de dezembro': 'Navidad en la Aldea, del 18 al 28 de diciembre',
-    'Virada na Vila, de 29 de dezembro a 6 de janeiro': 'Año Nuevo en la Aldea, del 29 de diciembre al 6 de enero',
-    'Depois de três duelos vem um com fogos, que acende dois lampiões: o que você usou e o par dele. Os pares são Vida e Agilidade, Força e Armadura, Magia e Vontade.': 'Después de tres duelos viene uno con fuegos artificiales, que enciende dos faroles: el que usaste y su pareja. Las parejas son Vida y Agilidad, Fuerza y Armadura, Magia y Voluntad.',
     'Baralho, Bestiário e conquistas': 'Mazo, Bestiario y logros',
     'É o livro das criaturas. Cada vitória abre páginas: 2 no Fácil, 3 no Normal e 4 no Difícil.': 'Es el libro de las criaturas. Cada victoria abre páginas: 2 en Fácil, 3 en Normal y 4 en Difícil.',
     'Escolha até 12 criaturas que você já tem no Bestiário para jogar com elas. Se faltar alguma, o sorteio completa. Na Jornada, as criaturas do elemento do rival ficam com ele.': 'Elige hasta 12 criaturas que ya tengas en el Bestiario para jugar con ellas. Si faltan, el resto sale al azar. En el Viaje, las criaturas del elemento del rival se quedan con él.',
@@ -802,4 +806,12 @@ export const es = {
     'Roda dos elementos': 'Rueda de los elementos',
     'Capítulos da Jornada': 'Capítulos del Viaje',
     'Caminho da partida': 'Camino de la partida'
+};
+
+// The words of some countries (see country.js), instead of the ones above.
+export const esByCountry = {
+    ES: { 'Amigo secreto': 'Amigo invisible', 'Contagem regressiva': 'Cuenta atrás' },
+    AR: { 'Amigo secreto': 'Amigo invisible' },
+    UY: { 'Amigo secreto': 'Amigo invisible' },
+    DO: { 'Amigo secreto': 'Angelito' }
 };
