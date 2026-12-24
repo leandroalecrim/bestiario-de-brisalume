@@ -130,7 +130,7 @@ test('the deck seals ask for twelve chosen creatures', () => {
 test('the pages of one element complete its portrait', () => {
     const ofType = type => bestiaryPack.filter(card => card.type === type).map(card => card.name);
     const portrait = achievements.find(({ id }) => id === 'retrato-de-familia');
-    assert.deepEqual(create({ pages: [...ofType('Mata').slice(1), ...ofType('Fogo').slice(3)] }).getProgress(portrait), [6, 7]);
+    assert.deepEqual(create({ pages: [...ofType('Mata').slice(1), ...ofType('Fogo').slice(3)] }).getProgress(portrait), [7, 8]);
     assert.ok(create({ pages: ofType('Mata') }).award().includes(portrait));
 });
 
@@ -160,8 +160,8 @@ test('the history of a real game matches its lanterns and survives a save', () =
             if (game.pendingKeepsake) game.giveKeepsake(game.hands[game.pendingKeepsake.player].find(card => !game.keepsakes[card.name]));
             game = Game.fromSavedGame(JSON.parse(JSON.stringify(game.toSavedGame())));
             game.declareAttack(game.hands[game.attacker][0], 'Health');
-            const { winner, lantern, stolen, second, boosts } = game.answerAttack(game.hands[getRival(game.attacker)][0]);
-            assert.deepEqual(game.history.at(-1), { winner, lantern, stolen, second, boosts });
+            const { winner, lantern, stolen, second, boosts, creatures } = game.answerAttack(game.hands[getRival(game.attacker)][0]);
+            assert.deepEqual(game.history.at(-1), { winner, lantern, stolen, second, boosts, creatures });
         }
         assert.equal(game.history.length, game.duels);
         ['you', 'opponent'].forEach(player => {

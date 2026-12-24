@@ -6,6 +6,7 @@ export const lore = {
     'Diabrete Apimentado': 'Jura que a receita leva só uma pitada de pimenta, mas nunca disse o tamanho da mão.',
     'Cão Chamuscado': 'Foi buscar um graveto na fogueira, voltou com a fogueira inteira e continua achando que fez bonito.',
     'Fênix Atrasada': 'Renasce das cinzas toda manhã, sempre dez minutos depois do despertador.',
+    'Quimera Briguenta': 'As três cabeças só concordam numa coisa: a culpa é sempre das outras duas.',
 
     'Lobisomem Rouco': 'Uiva para a lua cheia e depois passa a semana sem voz, por isso a avó tricotou o cachecol.',
     'Yeti Mão-na-Massa': 'Sova a massa com neve fresca e vende o único pão da serra que se come antes que derreta.',
@@ -13,6 +14,7 @@ export const lore = {
     'Cavaleiro Indeciso': 'Parou para pensar no meio de um duelo, há cem anos, e ainda não decidiu o próximo golpe.',
     'Troll Distraído': 'Tem um bosque nas costas e só percebeu quando um passarinho reclamou do balanço.',
     'Mamute Esquecido': 'Deu um nó na tromba para se lembrar de uma coisa importante, e agora só falta lembrar qual.',
+    'Kraken Carente': 'Nunca afundou um barco por mal, só não sabe a hora de soltar o abraço.',
 
     'Gosma Enxerida': 'Subiu do poço para ouvir melhor a conversa dos outros e agora cobra um segredo por balde de água.',
     'Cogumelo Sem Sossego': 'Foi morar no fundo da mata para ficar sozinho e recebe visitas todos os dias pedindo conselho.',
@@ -21,6 +23,7 @@ export const lore = {
     'Centauro Apressado': 'Entrega qualquer carta antes do pôr do sol, contanto que o endereço não tenha escada.',
     'Javali Dorminhoco': 'Deitou para um cochilo na primavera e acordou com um jardim que não aceita podar.',
     'Unicórnio Vaidoso': 'Só aparece para quem tem o coração puro ou um espelho limpo.',
+    'Espantalho Hospitaleiro': 'Foi contratado para espantar os corvos e hoje oferece a eles cama, café e vista para o milharal.',
 
     'Golem Boa-Praça': 'Segura a ponte do rio e cumprimenta todo mundo que passa, inclusive os peixes.',
     'Gárgula Espirrenta': 'Passou mil noites de chuva no alto da torre, e o termômetro já faz parte da fachada.',
@@ -28,6 +31,7 @@ export const lore = {
     'Minotauro Perdido': 'Desenhou um mapa para sair do labirinto da família, e agora procura onde deixou o mapa.',
     'Basilisco Encabulado': 'Seu olhar transforma qualquer um em pedra, então ele conversa olhando para o chão e pede desculpas às estátuas.',
     'Mímico Guloso': 'Passa por baú de tesouro com perfeição, até a barriga roncar.',
+    'Esfinge Linguaruda': 'Propõe um enigma a quem passa e, de tanta ansiedade, conta a resposta antes da pergunta.',
 
     'Grifo Zonzo': 'Pousou no moinho para descansar, girou a tarde inteira e nunca mais voou em linha reta.',
     'Harpia Desafinada': 'Canta tão alto que o trovão espera ela terminar para não passar vergonha.',
@@ -35,6 +39,7 @@ export const lore = {
     'Serpente Encrespada': 'Os pescadores a confundem com ondas até o momento em que a onda faz cara feia.',
     'Ciclope Arregalado': 'Aposentou a lâmpada do farol no primeiro dia: basta café e não piscar.',
     'Gênio Desligado': 'Atende três desejos por cliente, mas quase sempre entrega os do cliente anterior.',
+    'Autômato Enguiçado': 'Desmonta e monta a si mesmo todo domingo, e todo domingo sobra um parafuso.',
 
     'Esqueleto Jardineiro': 'Plantou flores onde antes ficavam as preocupações e rega tudo de cabeça baixa.',
     'Vampiro Bocejador': 'Já contou todas as ovelhas de Brisalume, e elas pediram para ele parar de vir à noite.',
@@ -43,6 +48,7 @@ export const lore = {
     'Múmia Enrolada': 'Procura a ponta da própria faixa desde a semana passada e promete que amanhã resolve.',
     'Corvo Fofoqueiro': 'Conta tudo o que ouve para uma caveira, porque é a única que nunca espalhou nada.',
     'Gata Supersticiosa': 'Dá meia-volta toda vez que cruza com um gato preto, por isso nunca passa duas vezes pelo mesmo espelho.',
+    'Bicho-Papão Assustado': 'Dorme de luz acesa porque ouviu dizer que tem uma criança em cima da cama.',
 
     'Rena Estagiária': 'No primeiro dia pediram que iluminasse o caminho, e ela trouxe a extensão de casa.',
     'Duende Embrulhão': 'Embrulha qualquer coisa em dez segundos, inclusive quem estiver por perto.',

@@ -15,6 +15,8 @@ import { GIFT_BONUS, getGiftOptions } from './Gifts.js';
 import { eventModes } from './Modes.js';
 import { Journey, getChosenCards, getChapter, getStop, getStopCard, isLastStop } from './Journey.js';
 import { TutorialGame } from './Tutorial.js';
+import { Notices } from './Notices.js';
+import { Statistics } from './Statistics.js';
 import * as SavedGameStore from './SavedGameStore.js';
 import { elements, getElement, hideElements, showElement } from './ui/dom.js';
 import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult } from './ui/log.js';
@@ -26,9 +28,10 @@ import {
     getGameMode, setGameMode, setupModePicker, getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker,
     setResumeVisible, showGameResult, openPrizeModes, setupMenuViews, showMenuView
 } from './ui/menu.js';
-import { setupBestiary, showBookNews } from './ui/bestiary.js';
+import { addToBook, setupBestiary } from './ui/bestiary.js';
 import { setupDaily, showDailyResult, updateDailyButton } from './ui/daily.js';
 import { setupEvent, updateEventButton } from './ui/event.js';
+import { announceNews, setupNotices, showNewVersion, updateBell } from './ui/notices.js';
 import { setupDeck } from './ui/deck.js';
 import { setupJourney, showJourney, updateJourneyButton, updateJourneyRules } from './ui/journey.js';
 import { getOpponentName, setOpponentName } from './ui/opponent.js';
@@ -56,6 +59,8 @@ const COLLECTION_KEY = 'bestiario-de-brisalume:colecao:v1';
 const DECK_KEY = 'bestiario-de-brisalume:baralho:v1';
 const JOURNEY_KEY = 'bestiario-de-brisalume:jornada:v1';
 const ACHIEVEMENTS_KEY = 'bestiario-de-brisalume:conquistas:v1';
+const NOTICES_KEY = 'bestiario-de-brisalume:avisos:v1';
+const STATISTICS_KEY = 'bestiario-de-brisalume:estatisticas:v1';
 const TUTORIAL_KEY = 'bestiario-de-brisalume:tutorial:v1';
 // The challenge of the day has a saved game of its own, beside the one of the menu.
 const DAILY_GAME_KEY = 'bestiario-de-brisalume:desafio-partida:v1';
@@ -67,6 +72,8 @@ const collection = new Collection(localStorage, COLLECTION_KEY);
 const deck = new Deck(localStorage, DECK_KEY, collection);
 const journey = new Journey(localStorage, JOURNEY_KEY);
 const achievements = new Achievements(localStorage, ACHIEVEMENTS_KEY, collection, journey);
+const notices = new Notices(localStorage, NOTICES_KEY);
+const statistics = new Statistics(localStorage, STATISTICS_KEY);
 const dailyRecord = new DailyRecord(localStorage, DAILY_RECORD_KEY);
 
 let game = null;
@@ -82,16 +89,17 @@ let answering = false;
 let turn = null;
 let helper = null;
 let choosingHelper = false;
-// What the last game earned: { pages, seals }.
+// What the last game earned: { pages, seals, modes }.
 let bookNews = {};
 // In the tutorial, what the guide still has to say before the duel.
 let guideSteps = [];
 let gameTimeoutGeneration = 0;
 const pendingGameTimeouts = new Set();
 
+// The notices alone aren't progress: an event is announced even to who never played.
 function hasSavedData() {
     try {
-        return Object.keys(localStorage).some(key => key.startsWith('bestiario-de-brisalume:'));
+        return Object.keys(localStorage).some(key => key.startsWith('bestiario-de-brisalume:') && key !== NOTICES_KEY);
     } catch {
         return false;
     }
@@ -548,24 +556,43 @@ function settleDuel(answerCard, answerHelper) {
     });
 }
 
+// Goes to the notices now, so leaving before the end doesn't lose it, but is announced
+// only when the game closes.
+function keepNews({ pages = [], seals = [], modes = [] }) {
+    bookNews = { pages, seals, modes };
+    notices.add('pages', pages);
+    notices.add('seals', seals.map(({ id }) => id));
+    notices.add('modes', modes);
+}
+
 function finishDuel() {
     if (game.isOver && isTutorial()) {
         // Only the first win gives pages, so repeating isn't a way to collect them.
         const isFirstWin = game.outcome === 'win' && !isTutorialDone();
-        bookNews = { pages: isFirstWin ? collection.openPagesFor(game) : [] };
+        keepNews({ pages: isFirstWin ? collection.openPagesFor(game) : [] });
         if (isFirstWin) saveTutorial(true);
         preloadCutscene(getCast());
     } else if (game.isOver && isDaily()) {
         SavedGameStore.remove(localStorage, DAILY_GAME_KEY);
         // Finished in another tab before, it gives nothing here.
-        bookNews = dailyRecord.finish(game) ? { pages: collection.openPagesFor(game), seals: achievements.award({ game }) } : {};
+        if (dailyRecord.finish(game)) {
+            notices.addGame(game);
+            statistics.addGame(game);
+            keepNews({ pages: collection.openPagesFor(game), seals: achievements.award({ game }) });
+        }
         preloadCutscene(getCast());
     } else if (game.isOver) {
         clearSavedGame();
         // Saved now, so leaving before the cutscene doesn't lose the prize.
         const pages = collection.openPagesFor(game, stop?.rival, event && getNextVisitor(event, collection));
+        const oldPrizes = journey.prizes;
         if (stop && game.outcome === 'win') journey.win(stop.id);
-        bookNews = { pages, seals: achievements.award({ game, stop, ownCards }) };
+        notices.addGame(game, { stop: stop?.id, event: event?.id });
+        statistics.addGame(game);
+        keepNews({
+            pages, seals: achievements.award({ game, stop, ownCards }),
+            modes: journey.prizes.filter(id => !oldPrizes.includes(id))
+        });
         preloadCutscene(getCast());
     } else {
         saveGame();
@@ -598,14 +625,14 @@ async function handleGameOver() {
     if (stop) {
         showElement('journey');
         showJourney(stop, game.outcome);
-        showBookNews(bookNews, getElement('journey-actions'));
     } else {
         openMenu();
         showGameResult(game.outcome);
-        showBookNews(bookNews, elements.resumeButton);
         if (isTutorial()) endTutorial(bookNews.pages);
         if (isDaily()) showDailyResult(dailyRecord.getResult(game.day));
     }
+    addToBook(bookNews);
+    announceNews(bookNews);
     bookNews = {};
 }
 
@@ -614,7 +641,6 @@ function openMenu() {
     showElement('menu');
     showMenuView();
     showGameResult();
-    showBookNews({}, elements.resumeButton);
     updateJourneyButton();
     updateDailyButton();
     updateEventButton();
@@ -623,7 +649,6 @@ function openMenu() {
 function openJourney() {
     hideElements('.menu');
     showElement('journey');
-    showBookNews({}, getElement('journey-actions'));
     showJourney();
 }
 
@@ -636,14 +661,21 @@ SavedGameStore.remove(localStorage, OLD_SAVED_GAME_KEY);
 setupMenuViews();
 setupModePicker(journey.prizes);
 setupDifficultyPicker();
-setupBestiary(collection, achievements);
+setupBestiary(collection, achievements, statistics);
 // What was done before the achievements existed counts too.
-showBookNews({ seals: achievements.award() }, elements.resumeButton);
+keepNews({ seals: achievements.award() });
+addToBook(bookNews);
+setupNotices(notices, statistics);
+announceNews(bookNews);
+bookNews = {};
 setupDeck(deck, updateJourneyRules);
 setupJourney(journey, deck, { onPlay: startGame, onLeave: openMenu });
 getElement('open-journey').addEventListener('click', openJourney);
 setupDaily(dailyRecord, { hasGame: day => !!readDailyGame(day), onPlay: playDaily });
-setupEvent(collection, { onPlay: villageEvent => startGame(null, villageEvent) });
+setupEvent(collection, {
+    onPlay: villageEvent => startGame(null, villageEvent),
+    onShown: villageEvent => { if (notices.addEvent(villageEvent)) updateBell(); }
+});
 setupGuide({ onStart: startTutorial, onLeave: leaveTutorial });
 updateResumeOption();
 setupSound();
@@ -653,5 +685,5 @@ setupTypeTip();
 setupLayout();
 setupHand();
 setupInstall(hasSavedData);
-setupUpdates();
+setupUpdates(showNewVersion);
 if (isFirstVisit && !welcomeToApp(inviteToTutorial)) inviteToTutorial();

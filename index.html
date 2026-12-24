@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <link rel="stylesheet" href="style.css?v=1.5.0">
-    <script type="module" src="js/script.js?v=1.5.0"></script>
+    <link rel="stylesheet" href="style.css?v=1.6.0">
+    <script type="module" src="js/script.js?v=1.6.0"></script>
     <title>Bestiário de Brisalume</title>
     <meta name="description" content="Jogo de cartas com criaturas de fantasia: vença duelos e acenda os lampiões da vila.">
     <link rel="icon" href="img/emblema.png">
@@ -26,6 +26,7 @@
             <path class="lantern-glass" d="M4 6h8v10H4z" />
             <path class="lantern-flame" d="M7 8h2v3h1v3H6v-3h1z" />
         </g>
+        <path id="icon-bell" d="M5 0h1v1H5zM4 1h3v1H4zM3 2h5v2H3zM2 4h7v3H2zM1 7h9v1H1zM0 8h11v1H0zM4 10h3v1H4z" />
         <g id="icon-sign">
             <path class="sign-post" d="M7 1h2v19H7zM5 18h6v2H5z" />
             <path class="sign-edge" d="M1 3h12v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H1z" />
@@ -59,6 +60,7 @@
             <button id="seals-tab" type="button" role="tab" aria-controls="seal-book" aria-selected="false" tabindex="-1">
                 Conquistas <span id="seal-count" class="bestiary-count"></span>
             </button>
+            <button id="stats-tab" type="button" role="tab" aria-controls="stats-book" aria-selected="false" tabindex="-1">Estatísticas</button>
         </div>
         <div id="bestiary-book" class="bestiary-book" role="tabpanel" aria-labelledby="creatures-tab">
             <section class="bestiary-contents">
@@ -90,6 +92,23 @@
                 <p id="seal-state" class="seal-state"></p>
                 <p id="seal-phrase" class="bestiary-lore"></p>
                 <p id="seal-goal" class="seal-goal"></p>
+            </article>
+        </div>
+        <div id="stats-book" class="bestiary-book stats-book" role="tabpanel" aria-labelledby="stats-tab" hidden>
+            <section class="bestiary-contents">
+                <h2>Estatísticas</h2>
+                <p id="stats-progress" class="bestiary-progress"></p>
+                <dl id="stats-totals" class="bestiary-pairs"></dl>
+                <h3 id="stats-modes-title">Onde você mais vence</h3>
+                <ol id="stats-modes" class="stats-list" aria-labelledby="stats-modes-title"></ol>
+            </section>
+            <article id="stats-page" class="bestiary-page">
+                <p class="stats-label">Sua criatura mais usada</p>
+                <img id="stats-art" class="bestiary-art" src="img/emblema.png" alt="">
+                <h3 id="stats-name"></h3>
+                <p id="stats-use" class="stats-use"></p>
+                <button id="stats-open" class="stats-open" type="button">Ver a página dela</button>
+                <ol id="stats-creatures" class="stats-list" start="2" aria-label="As próximas mais usadas"></ol>
             </article>
         </div>
         <nav class="bestiary-controls" aria-label="Páginas do Bestiário">
@@ -172,8 +191,35 @@
         </div>
     </dialog>
 
+    <dialog id="notices" class="guide-dialog notices" aria-labelledby="notices-title">
+        <div class="notices-heading">
+            <h2 id="notices-title">Notificações</h2>
+            <button id="notices-close" class="primary-action secondary" type="button">Fechar</button>
+        </div>
+        <div class="notice-tabs" role="tablist" aria-label="Partes das notificações">
+            <button id="news-tab" type="button" role="tab" aria-controls="news-panel" aria-selected="true">Novidades</button>
+            <button id="games-tab" type="button" role="tab" aria-controls="games-panel" aria-selected="false" tabindex="-1">Partidas</button>
+        </div>
+        <div id="news-panel" class="notice-panel" role="tabpanel" aria-labelledby="news-tab" tabindex="0">
+            <button id="update-game" class="primary-action update-game" type="button" hidden>Atualizar para a versão nova</button>
+            <ul id="news-list" class="notice-list"></ul>
+            <p id="news-empty">Nada de novo por aqui. Páginas do Bestiário, conquistas e eventos da vila aparecem nesta lista.</p>
+        </div>
+        <div id="games-panel" class="notice-panel" role="tabpanel" aria-labelledby="games-tab" tabindex="0" hidden>
+            <dl id="games-totals" class="bestiary-pairs games-totals"></dl>
+            <button id="open-stats" class="primary-action open-stats" type="button">Ver estatísticas</button>
+            <ul id="games-list" class="notice-list"></ul>
+            <p id="games-empty">Nenhuma partida ainda. O resultado de cada uma que você terminar fica anotado aqui.</p>
+        </div>
+    </dialog>
+
     <div class="app-shell">
         <header id="header" class="header">
+            <button id="open-notices" class="notice-bell" type="button" aria-haspopup="dialog">
+                <svg viewBox="0 0 11 11" aria-hidden="true"><use href="#icon-bell" /></svg>
+                <span id="notice-count" class="notice-count" aria-hidden="true" hidden></span>
+            </button>
+            <p id="notice-status" class="notice-status" role="status"></p>
             <h1 class="logo"><span class="logo-kicker">Bestiário de</span> <span class="logo-title">Brisalume</span></h1>
             <button class="sound-toggle" type="button">
                 <svg viewBox="0 0 14 10" aria-hidden="true">
@@ -239,18 +285,6 @@
         <main id="menu" class="menu">
             <div id="menu-home" class="menu-view menu-home">
                 <span id="result-message" class="menu-message"></span>
-
-                <section id="bestiary-news" class="bestiary-news" aria-labelledby="bestiary-news-title" hidden>
-                    <h2 id="bestiary-news-title"></h2>
-                    <div id="bestiary-news-pages" class="bestiary-news-pages"></div>
-                </section>
-
-                <section id="seal-news" class="bestiary-news seal-news" aria-labelledby="seal-news-title" hidden>
-                    <h2 id="seal-news-title"></h2>
-                    <div id="seal-news-list" class="bestiary-news-pages"></div>
-                </section>
-
-                <button id="update-game" class="primary-action update-game" type="button" hidden>Atualizar para a versão nova</button>
 
                 <button id="resume-game" class="primary-action resume-game" type="button" hidden>
                     Continuar partida salva
@@ -375,6 +409,8 @@
                             <p>Em Baralho, escolha até 12 criaturas entre as que já abriu no Bestiário para começar as partidas com elas. Se escolher menos, o sorteio completa, e o oponente joga com criaturas sorteadas entre as outras. Na Jornada, as criaturas do elemento do rival ficam sempre com ele, e no desafio final os rivais vencidos entram nos lugares vagos.</p>
                             <p>Cada vitória abre páginas do Bestiário, começando pelas criaturas que acenderam os seus lampiões: 2 no Fácil, 3 no Normal e 4 no Difícil.</p>
                             <p>As conquistas são metas para as partidas, a Jornada, a coleção e o baralho. Cada uma dá um selo, na aba Conquistas do Bestiário. O que você já tinha feito na Jornada e na coleção também conta.</p>
+                            <p>A aba Estatísticas do Bestiário mostra as suas criaturas mais usadas, os modos em que você mais vence e a maior sequência de vitórias. A partida guiada não entra na conta.</p>
+                            <p>O sino no topo do menu guarda as notificações: as páginas e os selos novos, os eventos da vila e o resultado das últimas 50 partidas.</p>
                         </div>
                     </details>
                     <button id="install-app" class="menu-link" type="button" hidden>Instalar</button>

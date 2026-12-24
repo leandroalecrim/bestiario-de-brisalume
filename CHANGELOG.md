@@ -1,5 +1,12 @@
 # Versões
 
+## 1.6.0
+
+- Notificações: um sino no topo do menu e da Jornada mostra quantas novidades você ainda não viu. A aba Novidades junta as páginas novas do Bestiário, as conquistas, os modos liberados pela Jornada, os eventos da vila e o botão da versão nova, que antes ocupavam a tela inicial. Um toque na criatura ou no selo abre a página dele.
+- A aba Partidas anota as vitórias, as derrotas e os empates, com o placar, o modo, o oponente, o rival da Jornada ou o Desafio do dia, e o total de cada resultado. Ela começa a contar nesta versão e mostra as últimas 50 partidas. A partida guiada não entra.
+- Estatísticas: uma aba nova do Bestiário mostra as vitórias, as derrotas e os empates, o aproveitamento, a sequência atual e a maior sequência de vitórias, os modos em que você mais vence e as criaturas que mais lutaram por você. Um toque na criatura abre a página dela. Conta as partidas do menu, da Jornada, do Desafio do dia e dos eventos, a partir desta versão.
+- Seis criaturas novas, uma por elemento: Quimera Briguenta, Kraken Carente, Espantalho Hospitaleiro, Esfinge Linguaruda, Autômato Enguiçado e Bicho-Papão Assustado. Agora são 44, e o Bestiário ganhou seis páginas. As páginas já abertas e os selos já ganhos continuam. Na Jornada, os rivais também jogam com a criatura nova do elemento deles.
+
 ## 1.5.0
 
 - Tela inicial mais enxuta: o pacote Jogar, no centro e em destaque, mostra o modo e o oponente escolhidos e começa a partida com um toque. Abaixo dele ficam o evento da vila, a Jornada e o Desafio do dia, e depois o Baralho, o Bestiário e a Ajuda.
