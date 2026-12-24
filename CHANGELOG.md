@@ -1,6 +1,6 @@
 # Versões
 
-## Próxima versão
+## 1.7.0
 
 - Informações mais simples, para quem está começando e para as crianças. As regras e os números das cartas continuam iguais.
 - O resultado do duelo conta o que aconteceu, sem multiplicação: "Raio enfraquece contra Pedra: 77 caiu para 38".

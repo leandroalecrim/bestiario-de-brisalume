@@ -2,7 +2,7 @@
 // has a cache of its own: the new one is downloaded entirely before it replaces
 // the old one, so a page never mixes files of two versions.
 // Change VERSION in every release, or who already played won't get it.
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
 importScripts(`app-files.js?v=${VERSION}`);
 
 // Other projects may share this address, so only caches with the prefix are ours.
