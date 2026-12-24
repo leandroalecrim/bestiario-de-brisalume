@@ -4,13 +4,14 @@ import { playEffect } from './sound.js';
 import { getOpponentName } from './opponent.js';
 import { arrangeHand, bringForwardAny } from './hand.js';
 import { addTypeTip } from './typeTip.js';
-import { getHintByType, getTypeHint, formatTypes } from '../Type.js';
+import { getHintByType, getHintMatchup, getTypeHint, formatTypes } from '../Type.js';
 import { stats, statLabels, getStatValue, getOpponentStat } from '../Stat.js';
 import { getWindOptions } from '../Wind.js';
 import { PLACE_BONUS, getHinderedElement, getPlace } from '../Places.js';
 import { LANTERN_GOAL } from '../GameEngine.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
+const matchupLabels = { strong: 'Forte', weak: 'Fraco' };
 const lanternOwners = { you: 'Seu', opponent: 'Rival' };
 const getElementImage = type => `img/elementos/${type.toLowerCase()}.png`;
 const getCardImage = card => `img/criaturas/${card.slug}.png`;
@@ -263,15 +264,23 @@ function createStatButton(card, stat, { owner, bonus, onChoose }) {
     return button;
 }
 
+// Whether the element of a card is strong or weak against the face-down one, by its hint.
+function createMatchupMark(matchup) {
+    const mark = createElement('span', 'matchup-mark', matchupLabels[matchup]);
+    mark.dataset.kind = matchup;
+    return mark;
+}
+
 // Shown on a card at the side of the fan (hand.js): brings it to the front. When
 // you answer, it says the value that counts, so you can compare the cards.
-function createTurnButton(card, answerStat) {
+function createTurnButton(card, answerStat, matchup) {
     const button = createElement('button', 'hand-turn');
     const tag = createElement('span', 'hand-turn-tag');
     button.type = 'button';
-    button.setAttribute('aria-label', `Ver ${card.name}${answerStat ? `, ${statLabels[answerStat]} ${getStatValue(card, answerStat)}` : ''}`);
+    button.setAttribute('aria-label', `Ver ${card.name}${answerStat ? `, ${statLabels[answerStat]} ${getStatValue(card, answerStat)}` : ''}${matchup ? `, ${matchupLabels[matchup]}` : ''}`);
     renderTypeIcons(tag, card);
     if (answerStat) tag.append(createElement('strong', '', getStatValue(card, answerStat)));
+    if (matchup) tag.append(createMatchupMark(matchup));
     button.append(tag);
     return button;
 }
@@ -308,6 +317,8 @@ export function renderHand(game, { onChoose = null, helper = null, picks = [], p
         element.dataset.type = card.type;
         element.dataset.card = card.name;
         element.append(label, createImage(getCardImage(card)), options);
+        const matchup = answerStat && !onPick && card !== helper ? getHintMatchup(card.types, game.attack.card.types) : null;
+        if (matchup) element.append(createMatchupMark(matchup));
         if (card === helper) {
             element.classList.add('helping');
             element.append(createElement('span', 'hand-note', 'Ajudante'));
@@ -320,7 +331,7 @@ export function renderHand(game, { onChoose = null, helper = null, picks = [], p
             pick.addEventListener('click', () => onPick(card));
             element.append(pick);
         }
-        element.append(createTurnButton(card, answerStat));
+        element.append(createTurnButton(card, answerStat, matchup));
         return element;
     }));
     arrangeHand();

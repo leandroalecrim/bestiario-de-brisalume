@@ -7,9 +7,9 @@ import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY } from '../OpponentAI
 const DIFFICULTY_KEY = 'bestiario-de-brisalume:dificuldade';
 const MODE_KEY = 'bestiario-de-brisalume:modo';
 const difficulties = {
-    easy: { name: 'Fácil', description: 'Sempre joga o maior número da mão.' },
-    normal: { name: 'Normal', description: 'Metade das vezes, planeja quais lampiões acender.' },
-    hard: { name: 'Difícil', description: 'Planeja os lampiões e usa a dica de elemento da sua carta.' }
+    easy: { name: 'Fácil', description: 'Bom para começar: sempre joga o maior número.' },
+    normal: { name: 'Normal', description: 'Às vezes planeja a jogada.' },
+    hard: { name: 'Difícil', description: 'Planeja sempre e usa a dica da sua carta.' }
 };
 // The views of the menu, besides the first one, and the button of it that opens each.
 const viewButtons = { 'menu-setup': 'open-setup', 'menu-help': 'open-help' };

@@ -35,46 +35,46 @@ const cardNames = {
 export const lessons = [
     {
         steps: [
-            { text: 'Cada atributo é um lampião da vila. Quem acender 4 dos 6 primeiro vence a partida.', focus: 'lanterns' },
-            { text: 'Esta é a sua mão. Cada criatura tem um elemento e seis atributos, e luta uma vez só.', focus: 'hand' }
+            { text: 'Estes são os 6 lampiões da vila. Quem acender 4 primeiro vence!', focus: 'lanterns' },
+            { text: 'Estas são as suas criaturas. Cada uma tem seis poderes, um para cada lampião, e luta uma vez só.', focus: 'hand' }
         ],
         prompt: {
-            text: 'Você ataca primeiro. A sua Força enfrenta a Armadura do oponente. Toque na Força do Javali!',
+            text: 'Você começa! A sua Força enfrenta a Armadura do oponente. Toque na Força do Javali!',
             focus: { card: 'Javali Dorminhoco', stat: 'Strength' }
         },
         rival: { card: 'Corvo Fofoqueiro' },
         correct: (card, stat) => card === 'Javali Dorminhoco' && stat === 'Strength' ? null
             : 'Já espiei esse também! Mas comece pela Força do Javali Dorminhoco, que está em destaque.',
         comment: ({ you, opponent }) =>
-            `Força ${you.value} contra Armadura ${opponent.value}: o maior valor vence. O lampião de Força é seu, e quem vence ataca de novo.`
+            `Força ${you.value} contra Armadura ${opponent.value}: o maior número vence! O lampião de Força é seu, e você ataca de novo.`
     },
     {
         prompt: {
-            text: 'Espiei a sua mão: o Cogumelo tem Magia 82! Ela enfrenta a Vontade do oponente. Toque nela, ninguém segura isso.',
+            text: 'O Cogumelo tem Magia 82! Ela enfrenta a Vontade do oponente. Toque nela, ninguém segura isso.',
             focus: { card: 'Cogumelo Sem Sossego', stat: 'Magic' }
         },
         rival: { card: 'Armadura Desabitada' },
         correct: (card, stat) => card === 'Cogumelo Sem Sossego' && stat === 'Magic' ? null
             : 'Confie em mim! Toque na Magia do Cogumelo Sem Sossego, que está em destaque.',
         comment: ({ you, opponent }) =>
-            `Ops! Mata é fraca contra Fogo, e a sua Magia ${you.baseValue} virou ${you.value}. A Vontade ${opponent.value} venceu: quem responde também acende lampião.`
+            `Ops! Mata é fraca contra Fogo, e a sua Magia ${you.baseValue} virou ${you.value}. A Vontade ${opponent.value} venceu e acendeu o lampião dele.`
     },
     {
         prompt: {
-            text: 'Ele atacou com Força, e a dica diz Fogo ou Gelo. Os dois são fortes contra Mata e fracos contra Sombra. Quem responde?',
+            text: 'Ele atacou com uma carta fechada, de Fogo ou Gelo. Procure quem tem a marca Forte e a maior Armadura!',
             focus: 'hint'
         },
         rival: { card: 'Mamute Esquecido', stat: 'Strength' },
         correct: card => ({
-            'Árvore Resmungona': 'A Armadura 91 é tentadora, mas a Árvore é de Mata, e Fogo e Gelo batem mais forte nela. Procure alguém de Sombra.',
-            'Harpia Desafinada': 'A Armadura 37 da Harpia é pouco para segurar esse ataque. Procure alguém de Sombra.'
+            'Árvore Resmungona': 'A Armadura 91 é alta, mas a marca da Árvore é Fraco: Fogo e Gelo batem mais forte em Mata. Procure a marca Forte.',
+            'Harpia Desafinada': 'A Harpia tem a marca Forte, mas a Armadura 37 é pouca. Outra criatura Forte tem mais!'
         })[card] ?? null,
         comment: ({ opponent }) =>
             `Boa! A Força ${opponent.baseValue} do Mamute virou ${opponent.value} contra Sombra. Você acendeu Armadura e volta a atacar.`
     },
     {
         prompt: {
-            text: 'O lampião de Vontade é dele, mas dá para tomar: vença um duelo com Vontade. O Esqueleto tem 78!',
+            text: 'O lampião de Vontade é dele, mas dá para tomar! Ataque com a Vontade do Esqueleto, que é 78.',
             focus: { card: 'Esqueleto Jardineiro', stat: 'Will' }
         },
         rival: { card: 'Golem Boa-Praça' },
@@ -84,15 +84,15 @@ export const lessons = [
     },
     {
         prompt: {
-            text: 'Agora é com você! Escolha um lampião apagado: Vida enfrenta Vida, Agilidade enfrenta Agilidade, e Magia enfrenta Vontade.',
+            text: 'Agora é com você! Procure um número alto em um lampião apagado.',
             focus: 'hand'
         }
     }
 ];
 
 const freePrompts = {
-    you: { text: 'Você ataca. Procure um número alto em um lampião que ainda não é seu.', focus: 'hand' },
-    opponent: { text: 'Leia a dica da carta fechada e escolha quem responde. Toque em um elemento para ver contra quem ele é forte ou fraco.', focus: 'hint' }
+    you: { text: 'Você ataca! Procure um número alto em um lampião que ainda não é seu.', focus: 'hand' },
+    opponent: { text: 'Escolha quem responde. O melhor é um número alto com a marca Forte.', focus: 'hint' }
 };
 
 function getFreeComment({ winner, lantern }, isOver) {

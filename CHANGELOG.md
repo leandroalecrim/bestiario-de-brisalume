@@ -1,5 +1,13 @@
 # Versões
 
+## Próxima versão
+
+- Informações mais simples, para quem está começando e para as crianças. As regras e os números das cartas continuam iguais.
+- O resultado do duelo conta o que aconteceu, sem multiplicação: "Raio enfraquece contra Pedra: 77 caiu para 38".
+- Quando o oponente ataca, as criaturas da sua mão ganham a marca Forte ou Fraco, de acordo com a dica da carta fechada.
+- A Ajuda ficou mais curta: Como jogar tem quatro passos, os elementos mostram contra quem cada um é forte, e os detalhes foram para a parte Dúvidas.
+- Textos mais curtos nos modos, nos oponentes e na Partida guiada, que agora ensina a usar as marcas.
+
 ## 1.6.0
 
 - Notificações: um sino no topo do menu e da Jornada mostra quantas novidades você ainda não viu. A aba Novidades junta as páginas novas do Bestiário, as conquistas, os modos liberados pela Jornada, os eventos da vila e o botão da versão nova, que antes ocupavam a tela inicial. Um toque na criatura ou no selo abre a página dele.

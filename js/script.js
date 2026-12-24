@@ -351,7 +351,7 @@ function settleOpponentChoices() {
         giveKeepsake(game.pickOpponentHeir());
         notes.push(`O ${getOpponentName()} guardou uma lembrança de ${statLabels[stat]}.`);
     }
-    if (!notes.length && game.wind) notes.push(`Vento em ${game.wind}: esse elemento soma ${WIND_BONUS}.`);
+    if (!notes.length && game.wind) notes.push(`Vento em ${game.wind}: esse elemento ganha +${WIND_BONUS}.`);
     if (game.duelsInPlace === DUELS_PER_PLACE && game.place) notes.push(`Agora: ${getPlace(game.place).name}.`);
     return notes;
 }
@@ -359,7 +359,7 @@ function settleOpponentChoices() {
 // The loser of the last duel chooses where the wind goes before the next one.
 function awaitWindChoice() {
     updateTurnMessage('wind');
-    addLog(`Você perdeu, então escolhe para onde vai o vento. O elemento dele soma ${WIND_BONUS}.`);
+    addLog(`Você perdeu, então escolha o vento. O elemento dele ganha +${WIND_BONUS}.`);
     renderHand(game);
     showWindOptions(game.wind, element => {
         turnWind(element);
@@ -437,7 +437,7 @@ function openTurn(onChoose, ...notes) {
 function renderTurn() {
     updateTurnMessage(choosingHelper ? 'helper' : turn.state);
     if (choosingHelper) {
-        setNotes('A ajudante soma metade do valor dela e sai do jogo junto.');
+        setNotes('A ajudante dá metade do número dela e sai do jogo junto.');
         renderHand(game, { picks: game.hands.you, pickLabel: 'Chamar', onPick: chooseHelper });
         showHelperButton('Voltar', () => chooseHelper(null));
         return;
@@ -467,7 +467,7 @@ function startAttack(...notes) {
     if (game.attacker === 'you') {
         if (game.attack) return awaitOpponentAnswer();
         updateTurnMessage('attack');
-        openTurn(attack, 'Toque em um atributo de uma das suas criaturas.', ...notes);
+        openTurn(attack, 'Toque em um número alto para acender o lampião dele.', ...notes);
     } else {
         if (game.attack) return showOpponentAttack();
         updateTurnMessage('opponent');

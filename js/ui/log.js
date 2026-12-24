@@ -1,8 +1,8 @@
 // The middle of the table: the score between the two cards and the notes.
 import { elements } from './dom.js';
 import { getOpponentName } from './opponent.js';
-import { formatTypes, formatMultiplier } from '../Type.js';
-import { statLabels } from '../Stat.js';
+import { formatTypes } from '../Type.js';
+import { statLabels, applyMultiplier } from '../Stat.js';
 import { players, getRival } from '../GameEngine.js';
 
 const getOwner = player => player === 'you' ? 'Você' : `O ${getOpponentName()}`;
@@ -81,18 +81,19 @@ export function showDuelResult(result, { mode, wind: newWind }) {
     players.forEach(player => showScore(player, result.stats[player], result.battles[player].value));
     addLog(getLanternMessage(result, newWind));
 
-    // explain every multiplier and bonus that changed a value
+    // Explains everything that changed a value, without the multipliers: the number
+    // on the card and what it became.
     const bonuses = [];
     const [bonusTitle, bonusName] = bonusNames[mode] ?? mixedBonusNames;
     players.forEach(player => {
         const { source, multiplier, baseValue, bonus } = result.battles[player];
         const value = `${statLabels[result.stats[player]]} ${baseValue}`;
         const sum = bonus ? ` ${bonus > 0 ? '+' : '−'}\u00a0${Math.abs(bonus)}` : '';
-        const change = `${value}\u00a0×\u00a0${formatMultiplier(multiplier)}${sum && `${sum} ${bonusName}`}`;
+        const change = `${baseValue} ${multiplier > 1 ? 'subiu' : 'caiu'} para\u00a0${applyMultiplier(baseValue, multiplier)}${sum && `,${sum} ${bonusName}`}`;
         if (source === 'type') {
-            addLog(`${formatTypes(result.cards[player].types)} contra ${formatTypes(result.cards[getRival(player)].types)}: ${change}`);
+            addLog(`${formatTypes(result.cards[player].types)} ${multiplier > 1 ? 'é forte' : 'enfraquece'} contra ${formatTypes(result.cards[getRival(player)].types)}: ${change}`);
         } else if (source === 'defense') {
-            addLog(`Equilíbrio do pacote: ${change}`);
+            addLog(`Ajuste da defesa: ${change}`);
         } else if (sum) {
             bonuses.push(value + sum);
         }

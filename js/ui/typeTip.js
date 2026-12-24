@@ -1,7 +1,7 @@
 // The tip of an element: what it beats and what beats it. It opens with the
 // mouse over the element, with the keyboard focus on it or with a tap.
 import { elements, getElement } from './dom.js';
-import { getTypeMatchups, formatMultiplier, STRONG_MULTIPLIER, WEAK_MULTIPLIER } from '../Type.js';
+import { getTypeMatchups } from '../Type.js';
 
 const SCREEN_MARGIN = 8;
 const TRIGGER_GAP = 8;
@@ -21,17 +21,16 @@ function createElement(tag, className, ...children) {
     return element;
 }
 
-function createTypeName(type) {
+export function createTypeName(type) {
     const icon = document.createElement('img');
     icon.src = `img/elementos/${type.toLowerCase()}.png`;
     icon.alt = '';
     return createElement('span', 'type-tip-name', icon, type);
 }
 
-function createMatchup(kind, label, types, multiplier) {
+function createMatchup(kind, label, types) {
     const row = createElement('p', 'type-tip-matchup',
         createElement('span', 'type-tip-label', `${label} contra `),
-        createElement('strong', 'type-tip-multiplier', `×${formatMultiplier(multiplier)} `),
         createElement('span', 'type-tip-names', createTypeName(types[0]), ...types.slice(1).flatMap(type => [' e ', createTypeName(type)])));
     row.dataset.kind = kind;
     return row;
@@ -41,8 +40,8 @@ function createSection(type) {
     const { strong, weak } = getTypeMatchups(type);
     return createElement('div', 'type-tip-section',
         createElement('p', 'type-tip-title', createTypeName(type)),
-        createMatchup('strong', 'Forte', strong, STRONG_MULTIPLIER),
-        createMatchup('weak', 'Fraco', weak, WEAK_MULTIPLIER));
+        createMatchup('strong', 'Forte', strong),
+        createMatchup('weak', 'Fraco', weak));
 }
 
 // Over the element, so it doesn't cover the stats of the card. Without room
@@ -80,8 +79,7 @@ function openTip(trigger, types, byHover = false) {
     openTrigger = trigger;
     openedByHover = byHover;
     trigger.setAttribute('aria-describedby', tip.id);
-    tip.replaceChildren(createElement('div', 'type-tip-sections', ...types.map(createSection)),
-        createElement('p', 'type-tip-note', 'Multiplica Força e Magia sempre, e Vida ou Agilidade só para quem ataca.'));
+    tip.replaceChildren(createElement('div', 'type-tip-sections', ...types.map(createSection)));
     tip.hidden = false;
     placeTip();
 }

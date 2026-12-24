@@ -62,10 +62,17 @@ export function getTypeHint(types) {
     return groups.map(group => group.join(' ou ')).join(' + ');
 }
 
+// How a creature does against a hidden card, by what its hint tells: 'strong',
+// 'weak' or null when the hint doesn't say.
+export function getHintMatchup(types, hiddenTypes) {
+    const values = hiddenTypes.flatMap(getHintByType).map(hidden => calculateTypeMultiplier(types, hidden));
+    const canWin = values.some(value => value > 1);
+    const canLose = values.some(value => value < 1);
+    return canWin === canLose ? null : canWin ? 'strong' : 'weak';
+}
+
 export function formatTypes(types) {
     return [].concat(types).join(' / ');
 }
 
-export function formatMultiplier(multiplier) {
-    return multiplier.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
-}
+
