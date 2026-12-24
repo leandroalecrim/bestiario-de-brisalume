@@ -1,30 +1,30 @@
 """As criaturas de Brisalume, descritas por formas (ver pixel.py).
 A carta de computador mostra só a faixa de y=36 a y=204: o rosto fica nela."""
-from pixel import P, L, F, E, R, par, olho, dente, espelho, fora
+from pixel import P, L, F, E, R, par, olho, dente, espelho, fora, marca
 
 BAIXO = 300   # as formas do chão passam da borda da tela
 
 # ---- Cenário ----
 def chao(cor, y=206, onda=6): return P([(-60,BAIXO), (-60,y+4), (40,y-onda), (150,y+3), (250,y-onda), (380,y+4), (380,BAIXO)], cor, .5, 9, fundo=1)
-def lua(x, y, r, cor='#f0cf80'): return [F(E(x,y,r), cor, 4), F(E(x-r*.35,y-r*.3,r*.16,r*.14), cor, 3), F(E(x+r*.4,y+r*.35,r*.2,r*.16), cor, 3), F(E(x+r*.1,y+r*.62,r*.12,r*.1), cor, 3)]
+def lua(x, y, r, cor='#f0cf80'): return marca([F(E(x,y,r), cor, 4), F(E(x-r*.35,y-r*.3,r*.16,r*.14), cor, 3), F(E(x+r*.4,y+r*.35,r*.2,r*.16), cor, 3), F(E(x+r*.1,y+r*.62,r*.12,r*.1), cor, 3)], 'lua')
 def tronco(x, w, cor='#2c4e48', tom=.42): return P(R(x-w/2,-60,x+w/2,BAIXO), cor, tom, w*.45, reto=1, fundo=1)
 def copa(x, y, r, cor='#2e6644'): return P(E(x,y,r*1.2,r*.8), cor, .34, 14, fundo=1)
 def pinheiro(x, y, h, cor='#3c6c8c'):
     w = h*.32; return [P([(x-w*a,y-h*b), (x,y-h*c), (x+w*a,y-h*b), (x,y-h*b+4)], cor, .5, 8, reto=1, fundo=1) for a, b, c in ((1,.05,.5), (.8,.3,.75), (.55,.55,1))]
-def nuvem(x, y, k=1, cor='#8078a8', **o): return [P(E(x+a*k,y+b*k,r*k,r*k*.8), cor, .62, r*k, **o) for a, b, r in ((-26,4,16), (26,5,15), (0,-3,22))]
+def nuvem(x, y, k=1, cor='#8078a8', **o): return marca([P(E(x+a*k,y+b*k,r*k,r*k*.8), cor, .62, r*k, **o) for a, b, r in ((-26,4,16), (26,5,15), (0,-3,22))], 'nuvem')
 def parede(cor, y0=-60, y1=BAIXO, alt=28, larg=54):
     p = [P(R(-60,y0,380,y1), cor, .4, 2, reto=1, fundo=1, sem=1)]; linha = 0
     for y in range(int(y0), int(y1), alt):
         p.append(L([(-60,y), (380,y)], 2, cor, 0, reto=1)); linha += 1
         p += [L([(x,y), (x,y+alt)], 2, cor, 0, reto=1) for x in range(-60+(linha % 2)*larg//2, 380, larg)]
     return p
-def raio(x, y, k=1): return F([(x,y), (x-14*k,y+26*k), (x-3*k,y+26*k), (x-12*k,y+56*k), (x+14*k,y+18*k), (x+3*k,y+18*k), (x+11*k,y)], 'ouro', 4, reto=1, brilho=1)
+def raio(x, y, k=1): return marca([F([(x,y), (x-14*k,y+26*k), (x-3*k,y+26*k), (x-12*k,y+56*k), (x+14*k,y+18*k), (x+3*k,y+18*k), (x+11*k,y)], 'ouro', 4, reto=1, brilho=1)], 'raio')[0]
 def chama(x, y, k=1, cor='brasa', **o):
-    return [F([(x-1*k,y-26*k), (x+11*k,y-8*k), (x+12*k,y+6*k), (x,y+14*k), (x-12*k,y+6*k), (x-10*k,y-8*k), (x-4*k,y-12*k)], cor, 2, brilho=1, **o), F([(x,y-12*k), (x+6*k,y+2*k), (x,y+11*k), (x-6*k,y+2*k)], cor, 4, **o)]
-def janela(x, y, w=22, h=24): return [F(R(x,y,x+w,y+h), 'brasa', 4, reto=1), L([(x+w/2,y), (x+w/2,y+h)], 2.6, reto=1), L([(x,y+h/2), (x+w,y+h/2)], 2.6, reto=1)]
+    return marca([F([(x-1*k,y-26*k), (x+11*k,y-8*k), (x+12*k,y+6*k), (x,y+14*k), (x-12*k,y+6*k), (x-10*k,y-8*k), (x-4*k,y-12*k)], cor, 2, brilho=1, **o), F([(x,y-12*k), (x+6*k,y+2*k), (x,y+11*k), (x-6*k,y+2*k)], cor, 4, **o)], 'chama')
+def janela(x, y, w=22, h=24): return marca([F(R(x,y,x+w,y+h), 'brasa', 4, reto=1), L([(x+w/2,y), (x+w/2,y+h)], 2.6, reto=1), L([(x,y+h/2), (x+w,y+h/2)], 2.6, reto=1)], 'janela')
 def casa(x, y, w, cor='#4c2a5c'): return P([(x-w/2,BAIXO), (x-w/2,y+34), (x,y), (x+w/2,y+34), (x+w/2,BAIXO)], cor, .4, 8, reto=1, fundo=1)
-def chuva(): return [L([(x,y), (x-7,y+20)], 2.4, '#8ca4c8', 3) for x, y in ((20,20),(62,60),(24,110),(284,30),(300,90),(250,14),(104,16),(200,8),(60,160),(290,160))]
-def nota(x, y, k=1, cor='ouro'): return [F(E(x,y,6*k,5*k,-20), cor, 4), L([(x+5*k,y-1*k), (x+5*k,y-22*k), (x+13*k,y-16*k)], 3, cor, 4)]
+def chuva(): return marca([L([(x,y), (x-7,y+20)], 2.4, '#8ca4c8', 3) for x, y in ((20,20),(62,60),(24,110),(284,30),(300,90),(250,14),(104,16),(200,8),(60,160),(290,160))], 'chuva')
+def nota(x, y, k=1, cor='ouro'): return marca([F(E(x,y,6*k,5*k,-20), cor, 4), L([(x+5*k,y-1*k), (x+5*k,y-22*k), (x+13*k,y-16*k)], 3, cor, 4)], 'nota')
 def flor(x, y, r, cor, miolo='ouro'):
     import math
     return [P(E(x+r*math.cos(a*1.257-1.57),y+r*math.sin(a*1.257-1.57),r*.68), cor, .72, r*.6) for a in range(5)]+[F(E(x,y,r*.5), miolo, 4)]
@@ -759,7 +759,7 @@ def bicho_papao():
 
 # ---- Visitantes dos eventos da vila (ver js/Events.js) ----
 LUZES = ('#e84c3c', '#f0c040', '#58b8c0', '#e070a8', '#6cc85c')
-def lampada(x, y, k, r=5.5): return [F(E(x,y,r,r*1.25), LUZES[k % 5], 4, brilho=1), F(E(x-r*.3,y-r*.4,r*.35), LUZES[k % 5], 5)]
+def lampada(x, y, k, r=5.5): return marca([F(E(x,y,r,r*1.25), LUZES[k % 5], 4, brilho=1), F(E(x-r*.3,y-r*.4,r*.35), LUZES[k % 5], 5)], 'luz')
 
 def rena():
     c = '#a8683c'; g = 'chifre'

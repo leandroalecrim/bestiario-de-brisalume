@@ -35,6 +35,10 @@ export function createImage(src, className = '') {
     return image;
 }
 
+// The moving picture of a creature, for where it appears big. The small ones and
+// who asks for less motion on the device get the still picture.
+export const getLivingImage = ({ slug }) => `img/criaturas/${prefersReducedMotion() ? '' : 'vivas/'}${slug}.png`;
+
 const SVG = 'http://www.w3.org/2000/svg';
 
 // One of the drawings in the first svg of index.html.

@@ -1,5 +1,5 @@
 // The table: the lanterns, the two cards of the duel and your hand.
-import { createIcon, createStatIcon, createUse, elements, getElement, prefersReducedMotion } from './dom.js';
+import { createIcon, createStatIcon, createUse, elements, getElement, getLivingImage, prefersReducedMotion } from './dom.js';
 import { playEffect } from './sound.js';
 import { getOpponentName } from './opponent.js';
 import { arrangeHand, bringForwardAny } from './hand.js';
@@ -14,7 +14,6 @@ const LANTERN_BOX = '0 0 16 20';
 const matchupLabels = { strong: 'Forte', weak: 'Fraco' };
 const lanternOwners = { you: 'Seu', opponent: 'Rival' };
 const getElementImage = type => `img/elementos/${type.toLowerCase()}.png`;
-const getCardImage = card => `img/criaturas/${card.slug}.png`;
 const getCardElement = player => player === 'you' ? elements.yourCard : elements.opponentCard;
 
 function createElement(tag, className = '', text = '') {
@@ -241,7 +240,7 @@ export function showWindOptions(wind, onChoose) {
 // The helper of a duel is a small picture over the card it helps.
 function createHelperMark(helper) {
     const mark = createElement('span', 'duel-helper');
-    const image = createImage(getCardImage(helper));
+    const image = createImage(getLivingImage(helper));
     image.alt = `Ajudante: ${helper.name}`;
     mark.append(image);
     return mark;
@@ -254,7 +253,7 @@ function fillDuelCard(element, card, helper) {
     type.append(icons, formatTypes(card.types));
     element.dataset.type = card.type;
     element.dataset.face = 'up';
-    element.replaceChildren(createElement('strong', 'duel-name', card.name), createImage(getCardImage(card)), type);
+    element.replaceChildren(createElement('strong', 'duel-name', card.name), createImage(getLivingImage(card)), type);
     if (helper) element.append(createHelperMark(helper));
 }
 
@@ -387,7 +386,7 @@ export function renderHand(game, { onChoose = null, helper = null, picks = [], p
         element.dataset.type = card.type;
         element.dataset.card = card.name;
         element.classList.toggle('dealt', !shownCards.includes(card));
-        element.append(label, createImage(getCardImage(card)), options);
+        element.append(label, createImage(getLivingImage(card)), options);
         const matchup = answerStat && !onPick && card !== helper ? getHintMatchup(card.types, game.attack.card.types) : null;
         if (matchup) element.append(createMatchupMark(matchup));
         if (card === helper) {

@@ -1,6 +1,6 @@
 // The journey: the map of the village in each chapter, with the six stops and what
 // changes in the ones already won, and the rival of the chosen stop.
-import { createImage, getElement } from './dom.js';
+import { createImage, getElement, getLivingImage } from './dom.js';
 import { playEffect } from './sound.js';
 import { renderTypeIcons } from './table.js';
 import { getMode } from '../Modes.js';
@@ -130,7 +130,7 @@ function showStop(stop, outcome = null) {
     rival.dataset.type = card.type;
     if (outcome) rival.dataset.outcome = outcome;
     else delete rival.dataset.outcome;
-    getElement('journey-art').src = `img/criaturas/${card.slug}.png`;
+    getElement('journey-art').src = getLivingImage(card);
     getElement('journey-place').innerText = outcome ? `${outcomeNames[outcome]}: ${getStopPlace(stop)}` : getStopPlace(stop);
     getElement('journey-name').innerText = card.name;
     const icons = document.createElement('span');

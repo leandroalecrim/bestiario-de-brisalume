@@ -36,9 +36,20 @@ test('every element has at least five creatures', () => {
     }
 });
 
+test('every living picture is animated, repeats forever and has the size of the still one', () => {
+    for (const { slug } of everyone) {
+        const [still, living] = ['', 'vivas'].map(folder => fs.readFileSync(path.join(repoRoot, 'img', 'criaturas', folder, `${slug}.png`)));
+        const control = living.indexOf('acTL') + 4;
+        assert.ok(control > 4 && control < living.indexOf('IDAT'), `${slug} isn't animated`);
+        assert.ok(living.readUInt32BE(control) > 1, `${slug} has one frame`);
+        assert.equal(living.readUInt32BE(control + 4), 0, `${slug} stops`);
+        assert.deepEqual(living.subarray(16, 24), still.subarray(16, 24), slug);
+    }
+});
+
 test('every creature and element has an image', () => {
     const images = [
-        ...everyone.flatMap(card => ['.', 'recortes'].map(folder => path.join('img', 'criaturas', folder, `${card.slug}.png`))),
+        ...everyone.flatMap(card => ['.', 'recortes', 'vivas'].map(folder => path.join('img', 'criaturas', folder, `${card.slug}.png`))),
         ...elementCircle.map(element => path.join('img', 'elementos', `${element.toLowerCase()}.png`)),
         path.join('img', 'emblema.png')
     ];
