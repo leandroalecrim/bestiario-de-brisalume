@@ -1601,56 +1601,9 @@ body {
 }
 
 .open-bestiary:focus-visible,
-.bestiary-news button:focus-visible,
 .bestiary-thumbs button:focus-visible {
     outline: 3px solid #fff;
     outline-offset: 2px;
-}
-
-.bestiary-news {
-    padding: 0.6rem;
-    border: 3px solid var(--ink);
-    border-radius: 10px;
-    background: #f7eed4;
-    color: var(--ink);
-    box-shadow: 0 4px 0 var(--ink);
-}
-
-.bestiary-news[hidden] { display: none; }
-
-.bestiary-news h2 {
-    margin-bottom: 0.4rem;
-    font-family: var(--pixel-font);
-    font-size: 1.25rem;
-    line-height: 1.1;
-    text-align: center;
-}
-
-.bestiary-news-pages {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 0.5rem;
-}
-
-.bestiary-news button {
-    flex: 0 1 8rem;
-    min-width: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font-family: var(--pixel-font);
-    font-size: 0.95rem;
-    line-height: 1.1;
-    cursor: pointer;
-}
-
-.bestiary-news img {
-    width: min(100%, 96px);
-    margin: 0 auto 0.3rem;
-    border: 3px solid var(--ink);
-    border-radius: 6px;
-    image-rendering: pixelated;
 }
 
 .bestiary {
@@ -1979,9 +1932,6 @@ body {
     text-wrap: balance;
 }
 
-.seal-news .bestiary-news-pages { flex-wrap: wrap; }
-.seal-news button { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; }
-.seal-news img { width: 48px; margin: 0; border: 0; border-radius: 0; }
 
 /* Upright phones: one long page, with the creature over the index */
 @media (max-width: 600px) and (orientation: portrait) {
@@ -1996,7 +1946,6 @@ body {
     .bestiary-pairs dd { font-size: 0.95rem; white-space: nowrap; }
     .bestiary-controls { gap: 0.4rem; }
     .bestiary-controls .primary-action { padding-inline: 0.7rem; letter-spacing: 0.04em; }
-    .bestiary-news button { font-size: clamp(0.72rem, 3.6vw, 0.95rem); }
     .bestiary-contents, .bestiary-page { overflow: visible; background: #f7eed4; }
     .bestiary-contents { border-radius: 0 0 6px 6px; }
     .bestiary-page {
@@ -2030,10 +1979,6 @@ body {
     #bestiary-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
     #bestiary-stats dt { font-size: 0.62rem; }
 
-    .bestiary-news:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 0.35rem; }
-    .bestiary-news h2 { margin: 0; }
-    .bestiary-news button { flex-basis: 6rem; font-size: 0.8rem; }
-    .bestiary-news img { width: 56px; margin-bottom: 0.15rem; }
 }
 
 /* ---- Journey: the map of the village and the rival of each stop ---- */
@@ -2106,7 +2051,6 @@ body {
     .book-tabs button { flex: 1; padding-inline: 0.4rem; }
     .seal-art { width: 144px; height: 144px; }
     .seal-page { min-height: 21rem; }
-    .seal-news img { width: 40px; }
 }
 
 @media (max-height: 560px) and (orientation: landscape) {
@@ -2117,8 +2061,6 @@ body {
     .seal-art { width: 96px; height: 96px; }
     .seal-state { font-size: 1rem; }
     .seal-goal { padding: 0.3rem 0.5rem; font-size: 0.85rem; }
-    .seal-news img { width: 40px; }
-    .seal-news button { flex-basis: auto; }
 }
 
 /* Upright phones: the creature and the places stay on top while the index scrolls */
@@ -2751,8 +2693,8 @@ body[data-event="virada"] {
     #mode-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* ---- Sound buttons: in the menu, on the table, in the book and in the cutscenes ---- */
-.sound-toggle {
+/* ---- Sound buttons (in the menu, on the table, in the book and in the cutscenes) and the bell ---- */
+:is(.sound-toggle, .notice-bell) {
     display: inline-grid;
     flex: none;
     place-items: center;
@@ -2767,7 +2709,7 @@ body[data-event="virada"] {
     cursor: pointer;
 }
 
-.sound-toggle svg {
+:is(.sound-toggle, .notice-bell) svg {
     width: 28px;
     fill: currentColor;
     shape-rendering: crispEdges;
@@ -2777,7 +2719,7 @@ body[data-event="virada"] {
 .sound-toggle[data-muted="true"] .sound-on,
 .sound-toggle[data-muted="false"] .sound-off { display: none; }
 
-.sound-toggle:focus-visible {
+:is(.sound-toggle, .notice-bell):focus-visible {
     outline: 3px solid #fff;
     outline-offset: 2px;
 }
@@ -2788,6 +2730,110 @@ body[data-event="virada"] {
     position: absolute;
     top: 0;
     right: 0;
+}
+
+/* ---- Notices: the bell of the header and the dialog it opens ---- */
+.header .notice-bell { position: absolute; top: 0; left: 0; }
+.notice-bell.ringing svg { transform-origin: 50% 0; animation: ring 0.5s steps(4) 4; }
+.notice-bell.ringing { background: var(--amber); color: var(--ink); }
+
+@keyframes ring {
+    25% { transform: rotate(16deg); }
+    75% { transform: rotate(-16deg); }
+}
+
+.notice-count {
+    position: absolute;
+    top: -9px;
+    right: -9px;
+    min-width: 24px;
+    padding-inline: 4px;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    background: var(--coral-deep);
+    color: #fff;
+    font: 800 12px/18px system-ui, sans-serif;
+}
+
+.notice-count[hidden] { display: none; }
+
+/* Only for screen readers: the bell shows the same to the others */
+.notice-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.notices { width: min(100% - 1.5rem, 34rem); height: min(42rem, 100dvh - 1rem); text-align: left; }
+.notices[open] { display: flex; flex-direction: column; gap: 0.8rem; }
+.notices-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
+.notices-heading .primary-action { min-height: 44px; }
+.notices .primary-action:focus-visible { outline-color: var(--coral-deep); }
+
+.notice-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+
+.notice-tabs button {
+    min-height: 44px;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: #e3d4a8;
+    color: var(--ink);
+    font: 400 1.2rem var(--pixel-font);
+    cursor: pointer;
+}
+
+.notice-tabs [aria-selected="true"] { background: var(--amber); box-shadow: inset 0 -4px 0 #e0a325; }
+.notice-tabs button:focus-visible { outline: 3px solid var(--coral-deep); outline-offset: 2px; }
+
+.notice-panel { flex: 1; min-height: 0; padding: 3px; overflow-y: auto; overscroll-behavior: contain; }
+.notice-panel:focus-visible { outline: 3px solid var(--coral-deep); }
+.notice-panel .update-game { width: 100%; margin-bottom: 0.9rem; }
+.notice-list { display: grid; gap: 0.6rem; list-style: none; }
+
+.notice-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.15rem 0.6rem;
+    padding: 0.5rem 0.7rem 0.6rem;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: #fffbef;
+}
+
+.notice-list h3 { font: 400 1.25rem/1.1 var(--pixel-font); }
+.notice-list time { color: #4d554f; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.notices .notice-list p { grid-column: 1 / -1; margin: 0; font-size: 0.9rem; line-height: 1.35; }
+.notice-new { padding: 0 0.4rem; border-radius: 5px; background: var(--coral-deep); color: #fff; font-size: 1rem; }
+.notice-list [data-outcome] { border-left-width: 12px; }
+.notice-list [data-outcome="win"] { border-left-color: #1c7a4c; }
+.notice-list [data-outcome="loss"] { border-left-color: var(--coral-deep); }
+.notice-list [data-outcome="draw"] { border-left-color: #8a7a55; }
+
+.notice-thumbs { display: flex; flex-wrap: wrap; grid-column: 1 / -1; gap: 0.4rem; margin-top: 0.3rem; }
+
+.notice-thumbs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 2px 0.7rem 2px 2px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: #f1e3b8;
+    color: var(--ink);
+    font: 400 1.05rem/1.05 var(--pixel-font);
+    text-align: left;
+    cursor: pointer;
+}
+
+.notice-thumbs button:hover { background: var(--amber); }
+.notice-thumbs button:focus-visible { outline: 3px solid var(--coral-deep); outline-offset: 1px; }
+.notice-thumbs img { width: 56px; height: 42px; border-radius: 5px; object-fit: cover; image-rendering: pixelated; }
+.notice-list [data-kind="seals"] img { width: 42px; }
+
+.games-totals { width: 100%; margin: 0 0 0.7rem; text-align: center; }
+
+@media (max-height: 560px) and (orientation: landscape) {
+    .notices { padding: 0.6rem 0.9rem; }
+    .notices[open] { gap: 0.5rem; }
+    .notice-tabs button { min-height: 36px; }
 }
 
 .cutscene-controls {
@@ -2803,4 +2849,5 @@ body[data-event="virada"] {
     .cutscene-title, .score-side > *, .lantern.changed svg, .duel-card.card-flipping, .wind-vane::before { animation: none; }
     .bestiary-page.turning > * { animation: none; }
     .hand-card { transition: none; }
+    .notice-bell.ringing svg { animation: none; }
 }

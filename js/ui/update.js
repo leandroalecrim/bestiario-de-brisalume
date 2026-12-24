@@ -1,17 +1,19 @@
 // Keeps the game on the device through sw.js, and changes to a new version
 // without interrupting anyone: by itself when the game opens, or by a button in
-// the menu when the version arrives with the game already open.
+// the notices when the version arrives with the game already open.
 import { getElement } from './dom.js';
 
 const CHECK_INTERVAL = 60 * 60 * 1000;
 
 const button = getElement('update-game');
 let newWorker = null;
+let onOffer = () => {};
 let isTouched = false;
 
 function offerUpdate(worker) {
     newWorker = worker;
     button.hidden = false;
+    onOffer();
 }
 
 // Reloads as soon as the new version is in charge, unless canReload says no.
@@ -44,7 +46,9 @@ function checkOnReturn(registration) {
     });
 }
 
-export async function setupUpdates() {
+// onNewVersion: called when the button shows.
+export async function setupUpdates(onNewVersion) {
+    onOffer = onNewVersion;
     if (!('serviceWorker' in navigator)) return;
     ['pointerdown', 'keydown'].forEach(type => document.addEventListener(type, () => { isTouched = true; }, { capture: true, once: true }));
     button.addEventListener('click', () => {
