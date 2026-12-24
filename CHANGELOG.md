@@ -1,6 +1,6 @@
 # Versões
 
-## Próxima versão
+## 1.10.0
 
 - Carnaval na Vila: um evento novo, com cenário, música e confete próprios. No modo Troca de fantasias, depois de dois duelos vem um em que as criaturas trocam de fantasia: cada uma luta com o elemento da outra, e quem era fraco fica forte. As marcas Forte e Fraco já levam a troca em conta.
 - Duas visitas novas, animadas e nos quatro idiomas: Pinguim Folião, de Gelo, e Tatu Batuqueiro, de Pedra.
