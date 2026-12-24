@@ -1,6 +1,6 @@
 # Versões
 
-## Próxima versão
+## 1.6.0
 
 - Notificações: um sino no topo do menu e da Jornada mostra quantas novidades você ainda não viu. A aba Novidades junta as páginas novas do Bestiário, as conquistas, os modos liberados pela Jornada, os eventos da vila e o botão da versão nova, que antes ocupavam a tela inicial. Um toque na criatura ou no selo abre a página dele.
 - A aba Partidas anota as vitórias, as derrotas e os empates, com o placar, o modo, o oponente, o rival da Jornada ou o Desafio do dia, e o total de cada resultado. Ela começa a contar nesta versão e mostra as últimas 50 partidas. A partida guiada não entra.
