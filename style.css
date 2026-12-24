@@ -2565,6 +2565,11 @@ body {
     line-height: 1.05;
 }
 
+/* "Espantapájaros" é uma palavra só e não cabe nos cartões estreitos. */
+@media (max-width: 420px), (max-height: 480px) {
+    :lang(es) .journey-names h3 { font-size: 1.2rem; }
+}
+
 .journey-tags { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.3rem; font-size: 0.9rem; font-weight: 650; }
 .journey-tags img { width: 26px; border-radius: 4px; image-rendering: pixelated; }
 .journey-speech, .journey-rules { grid-column: 1 / -1; line-height: 1.4; }
