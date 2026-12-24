@@ -2958,7 +2958,7 @@ body[data-event="virada"] {
 }
 
 /* ---- Sound buttons (in the menu, on the table, in the book and in the cutscenes) and the bell ---- */
-:is(.sound-toggle, .notice-bell) {
+:is(.sound-toggle, .notice-bell, .language-button) {
     display: inline-grid;
     flex: none;
     place-items: center;
@@ -2983,7 +2983,7 @@ body[data-event="virada"] {
 .sound-toggle[data-muted="true"] .sound-on,
 .sound-toggle[data-muted="false"] .sound-off { display: none; }
 
-:is(.sound-toggle, .notice-bell):focus-visible {
+:is(.sound-toggle, .notice-bell, .language-button):focus-visible {
     outline: 3px solid #fff;
     outline-offset: 2px;
 }
@@ -2995,6 +2995,15 @@ body[data-event="virada"] {
     top: 0;
     right: 0;
 }
+
+/* The language: only beside the logo, because changing it opens the page again. */
+.header .language-button { position: absolute; top: 0; right: 52px; font-family: inherit; font-size: 1.05rem; font-weight: 700; }
+/* Room for it beside the logo on the smallest phones. */
+@media (max-width: 350px) {
+    .header h1 { position: relative; left: -22px; }
+}
+/* The texts of index.html are in Portuguese until js/ui/language.js translates them. */
+html:not([lang="pt-BR"], [data-ready]) body { visibility: hidden; }
 
 /* ---- Notices: the bell of the header and the dialog it opens ---- */
 .header .notice-bell { position: absolute; top: 0; left: 0; }

@@ -1,5 +1,11 @@
 # Versões
 
+## 1.8.0
+
+- O jogo agora também existe em inglês: todas as telas, as criaturas, a Jornada, a Partida guiada, o Desafio do dia, os eventos e as cenas. Os nomes e as piadas foram adaptados, não traduzidos ao pé da letra: o Yeti Mão-na-Massa virou Kneady Yeti.
+- Na primeira visita, o jogo abre no idioma do aparelho, ou em inglês quando ainda não fala o dele. Quem já jogava continua em português.
+- Um botão ao lado do som, no menu, troca o idioma. O convite da Partida guiada também oferece a troca. O progresso é o mesmo nos dois idiomas.
+
 ## 1.7.0
 
 - Informações mais simples, para quem está começando e para as crianças. As regras e os números das cartas continuam iguais.

@@ -1,6 +1,6 @@
 # Bestiário de Brisalume
 
-Jogo de cartas com criaturas de fantasia geradas por IA. Vença duelos com 44 criaturas de 6 elementos e acenda 4 dos 6 lampiões da vila antes do oponente. Na Jornada por Brisalume, enfrente doze rivais pelos lugares da vila, em dois capítulos. Funciona no navegador, sem etapa de build, e pode ser instalado como aplicativo para jogar sem internet.
+Jogo de cartas com criaturas de fantasia geradas por IA. Vença duelos com 44 criaturas de 6 elementos e acenda 4 dos 6 lampiões da vila antes do oponente. Na Jornada por Brisalume, enfrente doze rivais pelos lugares da vila, em dois capítulos. Está em português e em inglês. Funciona no navegador, sem etapa de build, e pode ser instalado como aplicativo para jogar sem internet.
 
 **[Jogar no navegador](https://leandroalecrim.github.io/bestiario-de-brisalume/)**
 
@@ -30,6 +30,10 @@ Os sons ficam em `js/audio/` e são tocados pelo próprio navegador, sem arquivo
 O jogo instalado usa `manifest.webmanifest` e `sw.js`, que guarda todos os arquivos no aparelho. Ao criar, renomear ou remover um arquivo, rode `npm run files` para refazer a lista em `app-files.js`. Em `localhost`, os arquivos do disco vêm sempre antes dos guardados. O aviso de versão nova fica em `js/ui/update.js`, a instalação em `js/ui/install.js` e a cópia do progresso em `js/Progress.js`.
 
 O fluxo de branches está em [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Idiomas
+
+O código tem os textos em português, dentro de `t('...')`, e `js/i18n/en.js` tem a versão em inglês de cada um. `js/i18n/language.js` explica como criar outro idioma, e `js/ui/language.js` traduz o que está no `index.html` e troca de idioma. Ao criar ou mudar um texto, atualize o dicionário: `npm test` mostra o que falta ou sobra. Os nomes em português das criaturas e dos elementos também identificam as imagens e o progresso salvo, por isso não mudam com o idioma; para mostrar o nome de uma criatura, use `card.label`.
 
 ## Créditos
 

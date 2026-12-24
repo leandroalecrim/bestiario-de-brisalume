@@ -1,5 +1,6 @@
 // Plays a cutscene over the page: loads its art, runs it on the canvas and
 // closes when the player skips or continues. The shots choose the sound.
+import { t } from '../i18n/language.js';
 import { getElement, prefersReducedMotion } from './dom.js';
 import { Stage, WIDTH, HEIGHT, createSprite, doubleSprite } from '../cutscene/Stage.js';
 import { scenes, findShot, findEffects, getStillTime, drawScene } from '../cutscene/scenes.js';
@@ -94,7 +95,7 @@ export function playCutscene(cast) {
                 playSong(shot.song);
                 caption.innerText = shot.caption(cast);
                 title.hidden = !isLast;
-                button.innerText = isLast ? 'Continuar' : 'Pular';
+                button.innerText = isLast ? t('Continuar') : t('Pular');
             }
             findEffects(shot, Math.max(soundTime, shotTime - LATE_EFFECT), shotTime).forEach(playEffect);
             soundTime = shotTime;
@@ -135,7 +136,7 @@ export function playCutscene(cast) {
         title.innerText = scene.title;
         title.hidden = true;
         caption.innerText = '';
-        button.innerText = 'Pular';
+        button.innerText = t('Pular');
         resize();
 
         window.addEventListener('resize', resize);

@@ -1,7 +1,9 @@
 // Runs the game on the page: menu actions, the flow of each duel and the
 // saved game. The rules are in GameEngine.js and the drawing in js/ui/.
+import { languages, t } from './i18n/language.js';
 import { Game, isValidSavedGame } from './GameEngine.js';
 import { getOpponentStat, statLabels } from './Stat.js';
+import { getTypeName } from './Type.js';
 import { WIND_BONUS } from './Wind.js';
 import { DUELS_PER_PLACE, getPlace } from './Places.js';
 import { KEEPSAKE_BONUS, getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
@@ -44,6 +46,7 @@ import { clearGuideFocus, openGuideDialog, setGuideVisible, setupGuide, showGuid
 import { setupInstall, welcomeToApp } from './ui/install.js';
 import { setupUpdates } from './ui/update.js';
 import { setupHand } from './ui/hand.js';
+import { LANGUAGE_KEY, changeLanguage, otherLanguage, setupLanguage, translatePage } from './ui/language.js';
 import { setupLayout } from './ui/layout.js';
 import { setupSound, playEffect, playSong } from './ui/sound.js';
 import { getJourneyCast, pickCast } from './cutscene/cast.js';
@@ -70,6 +73,7 @@ const DAILY_GAME_KEY = 'bestiario-de-brisalume:desafio-partida:v1';
 const DAILY_RECORD_KEY = 'bestiario-de-brisalume:desafio:v1';
 
 // Checked before anything is saved: who already played isn't invited to the tutorial.
+translatePage();
 const isFirstVisit = !hasSavedData();
 const collection = new Collection(localStorage, COLLECTION_KEY);
 const deck = new Deck(localStorage, DECK_KEY, collection);
@@ -100,11 +104,11 @@ let guideSteps = [];
 let gameTimeoutGeneration = 0;
 const pendingGameTimeouts = new Set();
 
-// The notices and the level alone aren't progress: an event is announced and the first
+// The notices, the language and the level alone aren't progress: an event is announced and the first
 // level is stored even to who never played.
 function hasSavedData() {
     try {
-        return Object.keys(localStorage).some(key => key.startsWith('bestiario-de-brisalume:') && ![NOTICES_KEY, DIFFICULTY_KEY].includes(key));
+        return Object.keys(localStorage).some(key => key.startsWith('bestiario-de-brisalume:') && ![NOTICES_KEY, DIFFICULTY_KEY, LANGUAGE_KEY].includes(key));
     } catch {
         return false;
     }
@@ -272,7 +276,7 @@ function showGuideStep() {
     updateTurnMessage('lesson');
     renderHand(game);
     showGuide(step.text, step.focus);
-    showContinueButton('Entendi');
+    showContinueButton(t('Entendi'));
 }
 
 // Returns whether the guide stopped a choice that would spoil the lesson.
@@ -286,32 +290,37 @@ function isStoppedByGuide(card, stat) {
 
 function inviteToTutorial() {
     openGuideDialog({
-        title: 'Primeira vez em Brisalume?',
-        text: 'Eu sou a Gosma Enxerida e adoro espiar as cartas dos outros. Quer aprender jogando? A partida guiada é curta, e dá para repetir quando quiser.',
+        title: t('Primeira vez em Brisalume?'),
+        text: t('Eu sou a Gosma Enxerida e adoro espiar as cartas dos outros. Quer aprender jogando? A partida guiada é curta, e dá para repetir quando quiser.'),
         actions: [
-            { label: 'Jogar a partida guiada', onClick: startTutorial },
-            { label: 'Já sei jogar', onClick: () => saveTutorial(false) }
+            { label: t('Jogar a partida guiada'), onClick: startTutorial },
+            { label: t('Já sei jogar'), onClick: () => saveTutorial(false) },
+            // Nothing was saved yet, so the invitation comes again in the other language.
+            { label: languages[otherLanguage].play, onClick: () => changeLanguage() }
         ],
         dismiss: () => saveTutorial(false)
     });
 }
 
 function endTutorial(pages) {
-    const repeat = { label: 'Repetir a partida guiada', onClick: startTutorial };
-    const toMenu = { label: 'Ir para o menu', onClick: () => {} };
+    const repeat = { label: t('Repetir a partida guiada'), onClick: startTutorial };
+    const toMenu = { label: t('Ir para o menu'), onClick: () => {} };
     if (game.outcome !== 'win') {
         openGuideDialog({
-            title: 'Foi por pouco!',
-            text: 'Você já conhece as regras, só faltou um lampião. Quer tentar de novo?',
+            title: t('Foi por pouco!'),
+            text: t('Você já conhece as regras, só faltou um lampião. Quer tentar de novo?'),
             actions: [repeat, toMenu]
         });
         return;
     }
-    const prize = pages.length ? ' A vitória abriu as primeiras páginas do seu Bestiário.' : '';
     openGuideDialog({
-        title: 'Você aprendeu a jogar!',
-        text: `Agora a vila é toda sua.${prize} Na Jornada, os rivais esperam por você. No menu, há outros modos, o baralho e as conquistas.`,
-        actions: [{ label: 'Ir para a Jornada', onClick: openJourney }, repeat, toMenu]
+        title: t('Você aprendeu a jogar!'),
+        text: [
+            t('Agora a vila é toda sua.'),
+            ...(pages.length ? [t('A vitória abriu as primeiras páginas do seu Bestiário.')] : []),
+            t('Na Jornada, os rivais esperam por você. No menu, há outros modos, o baralho e as conquistas.')
+        ].join(' '),
+        actions: [{ label: t('Ir para a Jornada'), onClick: openJourney }, repeat, toMenu]
     });
 }
 
@@ -322,11 +331,11 @@ function suggestLevel() {
     const { next, streak } = suggestion;
     const [name, nextName] = [game.difficulty, next].map(getDifficultyName);
     openGuideDialog({
-        title: 'Você está mandando bem!',
-        text: `Já são ${streak} vitórias seguidas no ${name}. Quer tentar o ${nextName}? Lá, cada vitória abre ${PAGES_PER_WIN[next]} páginas do Bestiário.`,
+        title: t('Você está mandando bem!'),
+        text: t('Já são {streak} vitórias seguidas no {name}. Quer tentar o {nextName}? Lá, cada vitória abre {pages} páginas do Bestiário.', { streak, name, nextName, pages: PAGES_PER_WIN[next] }),
         actions: [
-            { label: `Mudar para o ${nextName}`, onClick: () => chooseOpponentDifficulty(next) },
-            { label: `Continuar no ${name}`, onClick: () => {} }
+            { label: t('Mudar para o {nextName}', { nextName }), onClick: () => chooseOpponentDifficulty(next) },
+            { label: t('Continuar no {name}', { name }), onClick: () => {} }
         ]
     });
 }
@@ -371,17 +380,17 @@ function settleOpponentChoices() {
     if (game.pendingKeepsake) {
         const { stat } = game.pendingKeepsake;
         giveKeepsake(game.pickOpponentHeir());
-        notes.push(`O ${getOpponentName()} guardou uma lembrança de ${statLabels[stat]}.`);
+        notes.push(t('O {opponent} guardou uma lembrança de {stat}.', { opponent: getOpponentName(), stat: statLabels[stat] }));
     }
-    if (!notes.length && game.wind) notes.push(`Vento em ${game.wind}: esse elemento ganha +${WIND_BONUS}.`);
-    if (game.duelsInPlace === DUELS_PER_PLACE && game.place) notes.push(`Agora: ${getPlace(game.place).name}.`);
+    if (!notes.length && game.wind) notes.push(t('Vento em {type}: esse elemento ganha +{bonus}.', { type: getTypeName(game.wind), bonus: WIND_BONUS }));
+    if (game.duelsInPlace === DUELS_PER_PLACE && game.place) notes.push(t('Agora: {place}.', { place: getPlace(game.place).name }));
     return notes;
 }
 
 // The loser of the last duel chooses where the wind goes before the next one.
 function awaitWindChoice() {
     updateTurnMessage('wind');
-    addLog(`Você perdeu, então escolha o vento. O elemento dele ganha +${WIND_BONUS}.`);
+    addLog(t('Você perdeu, então escolha o vento. O elemento dele ganha +{bonus}.', { bonus: WIND_BONUS }));
     renderHand(game);
     showWindOptions(game.wind, element => {
         turnWind(element);
@@ -395,10 +404,10 @@ function awaitWindChoice() {
 function awaitHeirChoice() {
     const { card, stat } = game.pendingKeepsake;
     updateTurnMessage('keepsake');
-    addLog(`Lembrança de ${card.name}: +${KEEPSAKE_BONUS} em ${statLabels[stat]}. Quem fica com ela?`);
+    addLog(t('Lembrança de {creature}: +{bonus} em {stat}. Quem fica com ela?', { creature: card.label, bonus: KEEPSAKE_BONUS, stat: statLabels[stat] }));
     renderHand(game, {
         picks: getKeepsakeHeirs(game.hands.you, game.keepsakes),
-        pickLabel: 'Escolher',
+        pickLabel: t('Escolher'),
         onPick: heir => {
             giveKeepsake(heir);
             resetLog();
@@ -410,17 +419,17 @@ function awaitHeirChoice() {
 // Both players give a creature at the same time, so you choose without seeing yours.
 function awaitGiftChoice() {
     updateTurnMessage('gift');
-    addLog(`Troca de presentes! Quem você dá ao ${getOpponentName()}? Lá, essa criatura ganha +${GIFT_BONUS}.`);
+    addLog(t('Troca de presentes! Quem você dá ao {opponent}? Lá, essa criatura ganha +{bonus}.', { opponent: getOpponentName(), bonus: GIFT_BONUS }));
     renderHand(game, {
         picks: getGiftOptions(game.hands.you, game.gifts),
-        pickLabel: 'Dar',
+        pickLabel: t('Dar'),
         onPick: given => {
             const received = game.pickOpponentGift();
             game.swapGifts({ you: given, opponent: received });
             playEffect('swapGifts');
             saveGame();
             resetLog();
-            startAttack(`Você ganhou ${received.name}, com +${GIFT_BONUS}.`);
+            startAttack(t('Você ganhou {creature}, com +{bonus}.', { creature: received.label, bonus: GIFT_BONUS }));
             showArrival(received);
         }
     });
@@ -436,8 +445,8 @@ function giveKeepsake(card) {
 function turnOpponentWind() {
     const previous = game.wind;
     turnWind(game.pickOpponentWind());
-    return game.wind === previous ? `O ${getOpponentName()} deixou o vento em ${game.wind}.`
-        : `O ${getOpponentName()} girou o vento para ${game.wind}.`;
+    const names = { opponent: getOpponentName(), type: getTypeName(game.wind) };
+    return game.wind === previous ? t('O {opponent} deixou o vento em {type}.', names) : t('O {opponent} girou o vento para {type}.', names);
 }
 
 function turnWind(element) {
@@ -459,15 +468,15 @@ function openTurn(onChoose, ...notes) {
 function renderTurn() {
     updateTurnMessage(choosingHelper ? 'helper' : turn.state);
     if (choosingHelper) {
-        setNotes('A ajudante dá metade do número dela e sai do jogo junto.');
-        renderHand(game, { picks: game.hands.you, pickLabel: 'Chamar', onPick: chooseHelper });
-        showHelperButton('Voltar', () => chooseHelper(null));
+        setNotes(t('A ajudante dá metade do número dela e sai do jogo junto.'));
+        renderHand(game, { picks: game.hands.you, pickLabel: t('Chamar'), onPick: chooseHelper });
+        showHelperButton(t('Voltar'), () => chooseHelper(null));
         return;
     }
     setNotes(...turn.notes);
     renderHand(game, { onChoose: turn.onChoose, helper });
-    if (helper) showHelperButton('Dispensar ajudante', () => chooseHelper(null));
-    else if (game.canCallHelper('you')) showHelperButton(`Chamar ajudante (${game.calls.you})`, openHelperChoice);
+    if (helper) showHelperButton(t('Dispensar ajudante'), () => chooseHelper(null));
+    else if (game.canCallHelper('you')) showHelperButton(t('Chamar ajudante ({calls})', { calls: game.calls.you }), openHelperChoice);
     else showHelperButton(null);
 }
 
@@ -489,7 +498,7 @@ function startAttack(...notes) {
     if (game.attacker === 'you') {
         if (game.attack) return awaitOpponentAnswer();
         updateTurnMessage('attack');
-        openTurn(attack, 'Toque em um número alto para acender o lampião dele.', ...notes);
+        openTurn(attack, t('Toque em um número alto para acender o lampião dele.'), ...notes);
     } else {
         if (game.attack) return showOpponentAttack();
         updateTurnMessage('opponent');
@@ -539,15 +548,20 @@ function showOpponentAttack() {
     const { card, stat, helper: rivalHelper } = game.attack;
     const answerStat = getOpponentStat(stat);
     const bonus = game.getShownBonus(card, stat, rivalHelper);
-    const keepsake = getKeepsakeBonus(card, stat, game.keepsakes) ? 'uma lembrança' : null;
-    const source = [rivalHelper?.name, keepsake].filter(Boolean).join(' e ');
+    const keepsake = getKeepsakeBonus(card, stat, game.keepsakes) ? t('uma lembrança') : null;
+    const source = [rivalHelper?.label, keepsake].filter(Boolean).join(` ${t('e')} `);
     resetLog();
     showHiddenCard('opponent', card, rivalHelper);
     const usedStats = { you: answerStat, opponent: stat };
     showAnnouncedStats(usedStats);
     showLanternsInPlay(usedStats);
     updateTurnMessage('answer');
-    openTurn(answer, `O ${getOpponentName()} atacou com ${statLabels[stat]}${bonus ? ` (+${bonus} de ${source})` : ''}. Escolha quem responde com ${statLabels[answerStat]}.`);
+    openTurn(answer, [
+        t('O {opponent} atacou com {stat}{extra}.', {
+            opponent: getOpponentName(), stat: statLabels[stat], extra: bonus ? ` ${t('(+{bonus} de {source})', { bonus, source })}` : ''
+        }),
+        t('Escolha quem responde com {stat}.', { stat: statLabels[answerStat] })
+    ].join(' '));
 }
 
 function answer(card) {
@@ -586,7 +600,7 @@ function settleDuel(answerCard, answerHelper) {
             },
             onEnd: () => {
                 if (isTutorial()) showGuide(game.getComment(lastDuel));
-                showContinueButton(game.isOver ? 'Ver o final' : 'Continuar');
+                showContinueButton(game.isOver ? t('Ver o final') : t('Continuar'));
             }
         });
     });
@@ -696,6 +710,7 @@ elements.resumeButton.addEventListener('click', resumeSavedGame);
 
 SavedGameStore.remove(localStorage, OLD_SAVED_GAME_KEY);
 setupMenuViews();
+setupLanguage();
 setupModePicker(journey.prizes);
 setupDifficultyPicker(isFirstVisit);
 setupBestiary(collection, achievements, statistics);

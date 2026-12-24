@@ -1,5 +1,6 @@
 // The event of the village in the menu: its button, the decoration of the page and the
 // dialog that tells about it. Outside of the events nothing of it shows.
+import { t } from '../i18n/language.js';
 import { createImage, getElement, getLivingImage } from './dom.js';
 import { playEffect } from './sound.js';
 import { difficultyNames } from './journey.js';
@@ -30,7 +31,9 @@ export function updateEventButton() {
     document.body.dataset.event = event.id;
     button.style.setProperty('--scene', `url("${new URL(getSceneImage(event), document.baseURI)}")`);
     getElement('event-button-title').innerText = event.name;
-    getElement('event-summary').innerText = `Até ${formatEventEnd(event)} · ${getMode(event.mode).name} · ${open} de ${event.visitors.length} visitas`;
+    getElement('event-summary').innerText = t('Até {date} · {mode} · {open} de {total} visitas', {
+        date: formatEventEnd(event), mode: getMode(event.mode).name, open, total: event.visitors.length
+    });
 }
 
 function createVisitor(name) {
@@ -38,7 +41,7 @@ function createVisitor(name) {
     const visitor = document.createElement('li');
     const label = document.createElement('span');
     visitor.classList.toggle('sealed', !isOpen);
-    label.innerText = isOpen ? name : 'Página lacrada';
+    label.innerText = isOpen ? cardCatalog.get(name).label : t('Página lacrada');
     visitor.append(createImage(isOpen ? getLivingImage(cardCatalog.get(name)) : 'img/emblema.png'), label);
     return visitor;
 }
@@ -51,15 +54,15 @@ export function openEventDialog() {
     shownEvent = event;
     getElement('event-art').src = getSceneImage(event);
     getElement('event-title').innerText = event.name;
-    getElement('event-dates').innerText = `De ${formatEventDates(event)}`;
+    getElement('event-dates').innerText = t('De {dates}', { dates: formatEventDates(event) });
     getElement('event-story').innerText = event.story;
     getElement('event-mode').innerText = mode.name;
     getElement('event-rules').innerText = mode.description;
     getElement('event-visitors').replaceChildren(...event.visitors.map(createVisitor));
     getElement('event-prize').innerText = isComplete
-        ? 'As duas visitas já estão no seu Bestiário. Uma delas joga com você.'
-        : 'Uma visita joga com você e outra com o oponente. Cada vitória abre a página de uma delas.';
-    getElement('event-play').innerText = `Jogar no ${difficultyNames[getOpponentDifficulty()]}`;
+        ? t('As duas visitas já estão no seu Bestiário. Uma delas joga com você.')
+        : t('Uma visita joga com você e outra com o oponente. Cada vitória abre a página de uma delas.');
+    getElement('event-play').innerText = t('Jogar no {level}', { level: difficultyNames[getOpponentDifficulty()] });
     playEffect('select');
     dialog.showModal();
     // The dialog opens at the top even where it has to scroll.

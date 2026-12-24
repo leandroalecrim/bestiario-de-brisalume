@@ -1,12 +1,13 @@
 // The challenge of the day in the menu: its button, and the dialog with the
 // result, the record and the text to share.
+import { t } from '../i18n/language.js';
 import { createPair, getElement } from './dom.js';
 import { playEffect } from './sound.js';
 import { describeResult, getDailyMode, getDay, getShareText, getTimeToNextDay } from '../Daily.js';
 import { getMode } from '../Modes.js';
 
 const REFRESH_DELAY = 30 * 1000;
-const markLabels = { you: 'você acendeu', opponent: 'o oponente acendeu', none: 'ninguém acendeu' };
+const markLabels = { you: t('você acendeu'), opponent: t('o oponente acendeu'), none: t('ninguém acendeu') };
 
 const dialog = getElement('daily-dialog');
 const shareText = getElement('daily-share-text');
@@ -22,15 +23,17 @@ function formatWait(milliseconds) {
         .filter(([amount]) => amount).map(([amount, unit]) => `${amount} ${unit}`).join(' ');
 }
 
+const describeChallenge = (day, state) => t('Nº {day} · {mode} · {state}', { day, mode: getMode(getDailyMode(day)).name, state });
+
 export function updateDailyButton() {
     const day = getDay();
     const result = record.getResult(day);
-    const state = result ? describeResult(result) : hasSavedGame(day) ? 'Continue de onde parou' : 'Uma tentativa por dia';
-    getElement('daily-summary').innerText = `Nº ${result?.day ?? day} · ${getMode(getDailyMode(result?.day ?? day)).name} · ${state}`;
+    const state = result ? describeResult(result) : hasSavedGame(day) ? t('Continue de onde parou') : t('Uma tentativa por dia');
+    getElement('daily-summary').innerText = describeChallenge(result?.day ?? day, state);
 }
 
 function updateWait() {
-    getElement('daily-wait').innerText = `O próximo desafio chega em ${formatWait(getTimeToNextDay())}.`;
+    getElement('daily-wait').innerText = t('O próximo desafio chega em {wait}.', { wait: formatWait(getTimeToNextDay()) });
 }
 
 function createMark(owner) {
@@ -42,13 +45,13 @@ function createMark(owner) {
 
 export function showDailyResult(result) {
     shownResult = result;
-    getElement('daily-result').innerText = `Nº ${result.day} · ${getMode(getDailyMode(result.day)).name} · ${describeResult(result)}`;
+    getElement('daily-result').innerText = describeChallenge(result.day, describeResult(result));
     getElement('daily-marks').replaceChildren(...result.marks.map(createMark));
     getElement('daily-record').replaceChildren(
-        createPair('Jogados', record.played),
-        createPair('Vitórias', record.wins),
-        createPair('Dias seguidos', record.getStreak(result.day)),
-        createPair('Recorde', record.best)
+        createPair(t('Jogados'), record.played),
+        createPair(t('Vitórias'), record.wins),
+        createPair(t('Dias seguidos'), record.getStreak(result.day)),
+        createPair(t('Recorde'), record.best)
     );
     shareText.hidden = true;
     shareStatus.innerText = '';
@@ -71,12 +74,12 @@ async function share() {
     }
     try {
         await navigator.clipboard.writeText(text);
-        shareStatus.innerText = 'Resultado copiado. É só colar na conversa.';
+        shareStatus.innerText = t('Resultado copiado. É só colar na conversa.');
     } catch {
         shareText.value = text;
         shareText.hidden = false;
         shareText.select();
-        shareStatus.innerText = 'Copie o texto acima para compartilhar.';
+        shareStatus.innerText = t('Copie o texto acima para compartilhar.');
     }
 }
 

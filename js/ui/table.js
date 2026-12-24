@@ -1,18 +1,19 @@
 // The table: the lanterns, the two cards of the duel and your hand.
+import { t } from '../i18n/language.js';
 import { createIcon, createStatIcon, createUse, elements, getElement, getLivingImage, prefersReducedMotion } from './dom.js';
 import { playEffect } from './sound.js';
 import { getOpponentName } from './opponent.js';
 import { arrangeHand, bringForwardAny } from './hand.js';
 import { addTip, addTypeTip, createElement as createNode } from './typeTip.js';
-import { getHintByType, getHintMatchup, getTypeHint, formatTypes } from '../Type.js';
+import { getHintByType, getHintMatchup, getTypeHint, getTypeName, formatTypes } from '../Type.js';
 import { stats, statLabels, statMeanings, getStatValue, getOpponentStat } from '../Stat.js';
 import { getWindOptions } from '../Wind.js';
 import { PLACE_BONUS, getHinderedElement, getPlace } from '../Places.js';
 import { LANTERN_GOAL, players } from '../GameEngine.js';
 
 const LANTERN_BOX = '0 0 16 20';
-const matchupLabels = { strong: 'Forte', weak: 'Fraco' };
-const lanternOwners = { you: 'Seu', opponent: 'Rival' };
+const matchupLabels = { strong: t('Forte'), weak: t('Fraco') };
+const lanternOwners = { you: t('Seu'), opponent: t('Rival') };
 const getElementImage = type => `img/elementos/${type.toLowerCase()}.png`;
 const getCardElement = player => player === 'you' ? elements.yourCard : elements.opponentCard;
 
@@ -38,7 +39,7 @@ export function renderTypeIcons(container, card) {
 function createTypeButton(className, types, label) {
     const button = createElement('button', `type-button ${className}`);
     button.type = 'button';
-    button.setAttribute('aria-label', `${label}: vantagens e desvantagens`);
+    button.setAttribute('aria-label', t('{label}: vantagens e desvantagens', { label }));
     addTypeTip(button, types);
     return button;
 }
@@ -55,18 +56,18 @@ export function showContinueButton(label) {
 
 export function updateTurnMessage(state) {
     const messages = {
-        lesson: 'Partida guiada',
-        attack: 'Sua vez de atacar',
-        answer: 'Sua vez de responder',
-        wind: 'Escolha o vento',
-        keepsake: 'Deixe a lembrança',
-        gift: 'Escolha o presente',
-        helper: 'Escolha a ajudante',
-        opponent: `O ${getOpponentName()} está escolhendo...`,
-        resolving: 'Revelando a carta...',
-        won: 'Duelo vencido',
-        lost: 'Duelo perdido',
-        tied: 'Duelo empatado'
+        lesson: t('Partida guiada'),
+        attack: t('Sua vez de atacar'),
+        answer: t('Sua vez de responder'),
+        wind: t('Escolha o vento'),
+        keepsake: t('Deixe a lembrança'),
+        gift: t('Escolha o presente'),
+        helper: t('Escolha a ajudante'),
+        opponent: t('O {opponent} está escolhendo...', { opponent: getOpponentName() }),
+        resolving: t('Revelando a carta...'),
+        won: t('Duelo vencido'),
+        lost: t('Duelo perdido'),
+        tied: t('Duelo empatado')
     };
 
     elements.turnMessage.dataset.state = state;
@@ -75,9 +76,9 @@ export function updateTurnMessage(state) {
 
 // Lanterns
 const lanternHints = {
-    you: () => `Este é seu! Defenda: o ${getOpponentName()} pode tomar.`,
-    opponent: stat => `Este é do ${getOpponentName()}. Vença com ${statLabels[stat]} para tomar!`,
-    none: stat => `Está apagado. Vença com ${statLabels[stat]} para acender!`
+    you: () => t('Este é seu! Defenda: o {opponent} pode tomar.', { opponent: getOpponentName() }),
+    opponent: stat => t('Este é do {opponent}. Vença com {stat} para tomar!', { opponent: getOpponentName(), stat: statLabels[stat] }),
+    none: stat => t('Está apagado. Vença com {stat} para acender!', { stat: statLabels[stat] })
 };
 
 const createStatName = stat => createNode('span', 'tip-stat', createStatIcon(stat), statLabels[stat]);
@@ -86,7 +87,7 @@ function createLanternTip(stat, owner) {
     return createNode('div', 'lantern-tip',
         createNode('p', 'type-tip-title', createStatName(stat)),
         createNode('p', '', statMeanings[stat]),
-        createNode('p', 'lantern-tip-facing', createStatName(stat), ' contra ', createStatName(getOpponentStat(stat))),
+        createNode('p', 'lantern-tip-facing', createStatName(stat), ` ${t('contra')} `, createStatName(getOpponentStat(stat))),
         createNode('p', 'lantern-tip-hint', lanternHints[owner](stat)));
 }
 
@@ -110,7 +111,7 @@ export const getLantern = stat => elements.lanterns.children[stats.indexOf(stat)
 // The small lanterns beside the name of a player: one for each it needs to win.
 function showGoal(element, player, lit) {
     element.setAttribute('role', 'img');
-    element.setAttribute('aria-label', `${lit} de ${LANTERN_GOAL} lampiões`);
+    element.setAttribute('aria-label', t('{lit} de {goal} lampiões', { lit, goal: LANTERN_GOAL }));
     element.replaceChildren(...Array.from({ length: LANTERN_GOAL }, (_, i) => {
         const icon = createIcon('lantern', 'goal-lantern', LANTERN_BOX);
         if (i < lit) icon.dataset.owner = player;
@@ -151,7 +152,7 @@ export function updateLanterns(game, changedStats = []) {
         lantern.classList.toggle('changed', changedStats.includes(stat));
         lantern.classList.remove('already');
         delete lantern.dataset.play;
-        lantern.querySelector('.lantern-owner').innerText = lanternOwners[owner] ?? 'Apagado';
+        lantern.querySelector('.lantern-owner').innerText = lanternOwners[owner] ?? t('Apagado');
     });
     // The fireworks can light one more than needed.
     const countShown = player => Math.min(game.countLanterns(player), LANTERN_GOAL);
@@ -166,8 +167,9 @@ export function updateWind(game) {
     elements.wind.hidden = !wind;
     if (!wind || elements.wind.dataset.type === wind) return;
     elements.wind.dataset.type = wind;
-    elements.wind.setAttribute('aria-label', `Vento em ${wind}`);
-    elements.wind.querySelector('.wind-name').innerText = `Vento em ${wind}`;
+    const label = t('Vento em {type}', { type: getTypeName(wind) });
+    elements.wind.setAttribute('aria-label', label);
+    elements.wind.querySelector('.wind-name').innerText = label;
     // A new icon starts the turning animation again.
     vane.replaceWith(createElement('span', 'wind-vane'));
     elements.wind.querySelector('.wind-vane').append(createImage(getElementImage(wind)));
@@ -184,13 +186,13 @@ function showScene(image, name, effects, next, isHot = false) {
     getElement('next-place').innerText = next;
 }
 
-const formatWait = duels => duels === 1 ? 'Em 1 duelo' : `Em ${duels} duelos`;
+const formatWait = duels => duels === 1 ? t('Em 1 duelo') : t('Em {duels} duelos', { duels });
 
 function showEvent(event, { countdown, duelsToSwap }) {
     const image = `img/eventos/${event.id}.png`;
-    if (countdown === 0) showScene(image, 'Fogos!', [], 'Quem vencer acende 2 lampiões', true);
-    else if (countdown) showScene(image, `${countdown}...`, [], `${formatWait(countdown)}: fogos`);
-    else if (duelsToSwap) showScene(image, event.name, [], `${formatWait(duelsToSwap)}: troca de presentes`);
+    if (countdown === 0) showScene(image, t('Fogos!'), [], t('Quem vencer acende 2 lampiões'), true);
+    else if (countdown) showScene(image, `${countdown}...`, [], t('{wait}: fogos', { wait: formatWait(countdown) }));
+    else if (duelsToSwap) showScene(image, event.name, [], t('{wait}: troca de presentes', { wait: formatWait(duelsToSwap) }));
     else showScene(image, event.name, [], '');
 }
 
@@ -208,7 +210,7 @@ export function updateScene(game, event) {
     const createEffect = (type, sign, label) => {
         const effect = createElement('span', 'place-effect');
         const icon = createImage(getElementImage(type));
-        icon.alt = type;
+        icon.alt = getTypeName(type);
         effect.dataset.sign = label;
         effect.append(icon, `${sign}${PLACE_BONUS}`);
         return effect;
@@ -224,12 +226,12 @@ export function hideWindOptions() {
 
 // One button for each place the wind can go, in the order of the circle.
 export function showWindOptions(wind, onChoose) {
-    const labels = ['Volta para', 'Fica em', 'Avança para'];
+    const labels = [t('Volta para'), t('Fica em'), t('Avança para')];
     elements.windOptions.hidden = false;
     elements.windOptions.replaceChildren(...getWindOptions(wind).map((type, i) => {
         const button = createElement('button', 'primary-action');
         button.type = 'button';
-        button.append(createElement('small', '', labels[i]), createImage(getElementImage(type)), ` ${type}`);
+        button.append(createElement('small', '', labels[i]), createImage(getElementImage(type)), ` ${getTypeName(type)}`);
         button.addEventListener('click', () => onChoose(type));
         return button;
     }));
@@ -241,7 +243,7 @@ export function showWindOptions(wind, onChoose) {
 function createHelperMark(helper) {
     const mark = createElement('span', 'duel-helper');
     const image = createImage(getLivingImage(helper));
-    image.alt = `Ajudante: ${helper.name}`;
+    image.alt = t('Ajudante: {creature}', { creature: helper.label });
     mark.append(image);
     return mark;
 }
@@ -253,7 +255,7 @@ function fillDuelCard(element, card, helper) {
     type.append(icons, formatTypes(card.types));
     element.dataset.type = card.type;
     element.dataset.face = 'up';
-    element.replaceChildren(createElement('strong', 'duel-name', card.name), createImage(getLivingImage(card)), type);
+    element.replaceChildren(createElement('strong', 'duel-name', card.label), createImage(getLivingImage(card)), type);
     if (helper) element.append(createHelperMark(helper));
 }
 
@@ -324,7 +326,9 @@ function createStatButton(card, stat, { owner, bonus, onChoose }) {
     button.type = 'button';
     button.dataset.stat = stat;
     button.disabled = !onChoose;
-    button.setAttribute('aria-label', `${card.name}, ${statLabels[stat]} ${getStatValue(card, stat)}${bonus ? ` mais ${bonus}` : ''}${owner ? `, lampião ${owner === 'you' ? 'seu' : `do ${getOpponentName()}`}` : ''}`);
+    const parts = [card.label, `${statLabels[stat]} ${getStatValue(card, stat)}${bonus ? ` ${t('mais {amount}', { amount: bonus })}` : ''}`];
+    if (owner) parts.push(owner === 'you' ? t('lampião seu') : t('lampião do {opponent}', { opponent: getOpponentName() }));
+    button.setAttribute('aria-label', parts.join(', '));
     button.append(createStatIcon(stat), createElement('span', 'stat-name', statLabels[stat]), mark, value);
     if (onChoose) button.addEventListener('click', () => onChoose(card, stat));
     return button;
@@ -343,7 +347,7 @@ function createTurnButton(card, answerStat, matchup) {
     const button = createElement('button', 'hand-turn');
     const tag = createElement('span', 'hand-turn-tag');
     button.type = 'button';
-    button.setAttribute('aria-label', `Ver ${card.name}${answerStat ? `, ${statLabels[answerStat]} ${getStatValue(card, answerStat)}` : ''}${matchup ? `, ${matchupLabels[matchup]}` : ''}`);
+    button.setAttribute('aria-label', `${t('Ver {creature}', { creature: card.label })}${answerStat ? `, ${statLabels[answerStat]} ${getStatValue(card, answerStat)}` : ''}${matchup ? `, ${matchupLabels[matchup]}` : ''}`);
     renderTypeIcons(tag, card);
     if (answerStat) tag.append(createElement('strong', '', getStatValue(card, answerStat)));
     if (matchup) tag.append(createMatchupMark(matchup));
@@ -370,14 +374,15 @@ export function renderHand(game, { onChoose = null, helper = null, picks = [], p
         icons.append(type);
         const elementBonus = game.getElementBonus(card);
         if (elementBonus) {
-            const [sign, word] = elementBonus > 0 ? ['+', 'mais'] : ['−', 'menos'];
             const amount = Math.abs(elementBonus);
-            const badge = createElement('span', 'element-bonus', `${sign}${amount}`);
+            const change = elementBonus > 0 ? t('mais {amount}', { amount }) : t('menos {amount}', { amount });
+            const source = game.wind ? t('do vento') : game.place ? t('do lugar') : t('do presente');
+            const badge = createElement('span', 'element-bonus', `${elementBonus > 0 ? '+' : '−'}${amount}`);
             badge.dataset.sign = elementBonus > 0 ? 'more' : 'less';
-            badge.setAttribute('aria-label', `${word} ${amount} ${game.wind ? 'do vento' : game.place ? 'do lugar' : 'do presente'}`);
+            badge.setAttribute('aria-label', `${change} ${source}`);
             icons.prepend(badge);
         }
-        label.append(createElement('span', '', card.name), icons);
+        label.append(createElement('span', '', card.label), icons);
         options.append(...stats.map(stat => createStatButton(card, stat, {
             owner: game.lanterns[stat]?.owner,
             bonus: card === helper ? 0 : game.getShownBonus(card, stat, answerStat && stat !== answerStat ? null : helper),
@@ -391,12 +396,12 @@ export function renderHand(game, { onChoose = null, helper = null, picks = [], p
         if (matchup) element.append(createMatchupMark(matchup));
         if (card === helper) {
             element.classList.add('helping');
-            element.append(createElement('span', 'hand-note', 'Ajudante'));
+            element.append(createElement('span', 'hand-note', t('Ajudante')));
         }
         if (picks.includes(card)) {
             const pick = createElement('button', 'hand-pick');
             pick.type = 'button';
-            pick.setAttribute('aria-label', `${pickLabel} ${card.name}`);
+            pick.setAttribute('aria-label', `${pickLabel} ${card.label}`);
             pick.append(createElement('span', 'hand-note', pickLabel));
             pick.addEventListener('click', () => onPick(card));
             element.append(pick);
@@ -412,7 +417,7 @@ export function renderHand(game, { onChoose = null, helper = null, picks = [], p
     if (document.activeElement === document.body) elements.hand.focus({ preventScroll: true });
     const [left, rivalLeft] = [game.countCards('you'), game.countCards('opponent')];
     // Helpers can leave one player with fewer cards.
-    elements.cardsLeft.innerText = left !== rivalLeft ? `Cartas: você ${left}, ${getOpponentName()} ${rivalLeft}` : left === 1 ? 'Última carta de cada um' : `${left} cartas para cada um`;
+    elements.cardsLeft.innerText = left !== rivalLeft ? t('Cartas: você {left}, {opponent} {rivalLeft}', { left, opponent: getOpponentName(), rivalLeft }) : left === 1 ? t('Última carta de cada um') : t('{left} cartas para cada um', { left });
 }
 
 // The button that calls a helper: label is null when nobody can be called.

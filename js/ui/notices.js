@@ -1,5 +1,6 @@
 // The bell of the menu and of the journey: what is new, in one tab, and the log of the
 // finished games, in the other.
+import { language, t } from '../i18n/language.js';
 import { createImage, createPair, getElement } from './dom.js';
 import { getCardImage, openBook, openSeals, openStatistics } from './bestiary.js';
 import { getSceneImage, openEventDialog } from './event.js';
@@ -10,7 +11,7 @@ import { achievements } from '../Achievements.js';
 import { cardCatalog } from '../CardData.js';
 import { describeResult } from '../Daily.js';
 import { formatEventEnd, getActiveEvent, getEvent } from '../Events.js';
-import { getStop, getStopPlace } from '../Journey.js';
+import { getStop, getStopCard, getStopPlace } from '../Journey.js';
 import { getMode } from '../Modes.js';
 
 const dialog = getElement('notices');
@@ -21,11 +22,9 @@ let statistics = null;
 // A new version waits in the notices until the player changes to it.
 let isVersionUnread = false;
 
-const count = (amount, one, many) => amount === 1 ? one : `${amount} ${many}`;
-
-const describePages = pages => count(pages.length, 'Uma página nova no Bestiário', 'páginas novas no Bestiário');
-const describeSeals = seals => count(seals.length, 'Conquista nova', 'conquistas novas');
-const describeModes = modes => modes.map(id => `Modo ${getMode(id).name} liberado`).join('. ');
+const describePages = ({ length }) => length === 1 ? t('Uma página nova no Bestiário') : t('{amount} páginas novas no Bestiário', { amount: length });
+const describeSeals = ({ length }) => length === 1 ? t('Conquista nova') : t('{amount} conquistas novas', { amount: length });
+const describeModes = modes => modes.map(id => t('Modo {mode} liberado', { mode: getMode(id).name })).join('. ');
 
 // "Hoje, 09:12", "Ontem, 21:40" or "3 de dez., 18:05"
 function formatMoment(at) {
@@ -33,9 +32,9 @@ function formatMoment(at) {
     const today = new Date();
     const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
     const isSameDay = other => date.toDateString() === other.toDateString();
-    const day = isSameDay(today) ? 'Hoje' : isSameDay(yesterday) ? 'Ontem'
-        : date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', ...(date.getFullYear() !== today.getFullYear() && { year: 'numeric' }) });
-    return `${day}, ${date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+    const day = isSameDay(today) ? t('Hoje') : isSameDay(yesterday) ? t('Ontem')
+        : date.toLocaleDateString(language, { day: 'numeric', month: 'short', ...(date.getFullYear() !== today.getFullYear() && { year: 'numeric' }) });
+    return `${day}, ${date.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' })}`;
 }
 
 function createText(tag, text, className = '') {
@@ -57,7 +56,7 @@ function createThumb(image, label, onClick) {
 const newsKinds = {
     pages: names => ({
         title: describePages(names),
-        thumbs: names.map(name => cardCatalog.get(name)).map(card => createThumb(getCardImage(card), card.name, () => openBook(card)))
+        thumbs: names.map(name => cardCatalog.get(name)).map(card => createThumb(getCardImage(card), card.label, () => openBook(card)))
     }),
     seals: ids => ({
         title: describeSeals(ids),
@@ -66,15 +65,15 @@ const newsKinds = {
     }),
     modes: ids => ({
         title: describeModes(ids),
-        text: 'Agora dá para escolher em Mudar modo e oponente, no menu.'
+        text: t('Agora dá para escolher em Mudar modo e oponente, no menu.')
     }),
     event: ([id]) => {
         const event = getEvent(id);
         const isActive = getActiveEvent() === event;
         return {
-            title: `${event.name} ${isActive ? 'começou' : 'já passou'}`,
-            text: isActive ? `Vai até ${formatEventEnd(event)}, com um modo especial e duas visitas.` : 'As visitas voltam na próxima vez.',
-            thumbs: isActive ? [createThumb(getSceneImage(event), 'Ver o evento', openEventDialog)] : []
+            title: isActive ? t('{event} começou', { event: event.name }) : t('{event} já passou', { event: event.name }),
+            text: isActive ? t('Vai até {date}, com um modo especial e duas visitas.', { date: formatEventEnd(event) }) : t('As visitas voltam na próxima vez.'),
+            thumbs: isActive ? [createThumb(getSceneImage(event), t('Ver o evento'), openEventDialog)] : []
         };
     }
 };
@@ -87,7 +86,7 @@ function createNews({ at, kind, items, isRead }) {
     if (!isRead) {
         const mark = createText('span', '', 'notice-new');
         mark.setAttribute('role', 'img');
-        mark.setAttribute('aria-label', 'Não vista');
+        mark.setAttribute('aria-label', t('Não vista'));
         // Keeps the mark on the line of the last word.
         heading.append('\u00a0', mark);
     }
@@ -103,8 +102,8 @@ function createNews({ at, kind, items, isRead }) {
 
 function describePlace({ mode, difficulty, stop, event, day }) {
     const rival = getStop(stop);
-    const place = rival ? `Jornada: ${rival.rival}, ${getStopPlace(rival)}`
-        : day ? `Desafio do dia nº ${day}`
+    const place = rival ? t('Jornada: {rival}, {place}', { rival: getStopCard(rival).label, place: getStopPlace(rival) })
+        : day ? t('Desafio do dia nº {day}', { day })
         : getEvent(event)?.name;
     return [place, getMode(mode).name, difficultyNames[difficulty]].filter(Boolean).join(' · ');
 }
@@ -126,7 +125,7 @@ function fillPanels() {
     getElement('games-totals').hidden = !games.length;
     getElement('open-stats').hidden = !games.length;
     getElement('games-totals').replaceChildren(
-        createPair('Vitórias', totals.win), createPair('Derrotas', totals.loss), createPair('Empates', totals.draw)
+        createPair(t('Vitórias'), totals.win), createPair(t('Derrotas'), totals.loss), createPair(t('Empates'), totals.draw)
     );
 }
 
@@ -146,8 +145,8 @@ export function updateBell() {
     const badge = getElement('notice-count');
     badge.hidden = !unread;
     badge.innerText = unread > 9 ? '9+' : unread;
-    bell.setAttribute('aria-label', unread ? `Notificações, ${count(unread, '1 nova', 'novas')}` : 'Notificações');
-    bell.title = 'Notificações';
+    bell.setAttribute('aria-label', unread === 1 ? t('Notificações, 1 nova') : unread ? t('Notificações, {unread} novas', { unread }) : t('Notificações'));
+    bell.title = t('Notificações');
 }
 
 // The new version is offered by a button of its own (update.js).

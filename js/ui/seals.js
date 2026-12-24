@@ -1,4 +1,5 @@
 // The achievements in the Bestiary: the index of the seals and the page of each one.
+import { t } from '../i18n/language.js';
 import { createImage, getElement } from './dom.js';
 import { playEffect } from './sound.js';
 import { achievementChapters, achievements } from '../Achievements.js';
@@ -41,13 +42,13 @@ function updateIndex() {
         const isNew = unread.has(id);
         button.className = isEarned ? '' : 'missing';
         button.classList.toggle('new', isNew);
-        button.setAttribute('aria-label', `${name}, ${!isEarned ? 'falta conquistar' : isNew ? 'selo novo' : 'conquistado'}`);
+        button.setAttribute('aria-label', `${name}, ${!isEarned ? t('falta conquistar') : isNew ? t('selo novo') : t('conquistado')}`);
         if (achievement === shownSeal) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
     });
     getElement('seal-progress').innerText = earned.isComplete
-        ? 'Todos os selos são seus!'
-        : `${earned.size} de ${achievements.length} selos conquistados`;
+        ? t('Todos os selos são seus!')
+        : t('{earned} de {total} selos conquistados', { earned: earned.size, total: achievements.length });
     updateSealCount();
 }
 
@@ -67,7 +68,7 @@ export function showSeal(achievement = achievements.find(({ id }) => unread.has(
     page.classList.toggle('missing', !isEarned);
     getElement('seal-art').src = getSealImage(achievement);
     getElement('seal-name').innerText = name;
-    getElement('seal-state').innerText = isEarned ? 'Conquistado' : progress ? `${progress[0]} de ${progress[1]}` : 'Falta conquistar';
+    getElement('seal-state').innerText = isEarned ? t('Conquistado') : progress ? t('{done} de {total}', { done: progress[0], total: progress[1] }) : t('Falta conquistar');
     getElement('seal-phrase').innerText = phrase;
     getElement('seal-phrase').hidden = !isEarned;
     getElement('seal-goal').innerText = goal;
