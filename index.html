@@ -10,6 +10,8 @@
             const KEY = 'bestiario-de-brisalume:idioma';
             const languages = ['pt-BR', 'en'];
             const find = code => languages.find(language => language.slice(0, 2) === code.slice(0, 2).toLowerCase());
+            // Where nothing can be saved, the language button puts the choice in the address.
+            const inAddress = languages.find(language => language === new URLSearchParams(location.search).get('idioma'));
             const detect = () => navigator.languages.map(find).find(Boolean) ?? 'en';
             let language;
             try {
@@ -17,14 +19,14 @@
                 language = languages.find(language => language === localStorage.getItem(KEY)) ?? (hasPlayed ? 'pt-BR' : detect());
                 localStorage.setItem(KEY, language);
             } catch {
-                language ??= detect();
+                language ??= inAddress ?? detect();
             }
             document.documentElement.lang = language;
         })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <link rel="stylesheet" href="style.css?v=1.8.0">
-    <script type="module" src="js/script.js?v=1.8.0"></script>
+    <link rel="stylesheet" href="style.css?v=1.8.1">
+    <script type="module" src="js/script.js?v=1.8.1"></script>
     <title>Bestiário de Brisalume</title>
     <meta name="description" content="Jogo de cartas com criaturas de fantasia: vença duelos e acenda os lampiões da vila.">
     <link rel="icon" href="img/emblema.png">
@@ -362,6 +364,8 @@
                     </button>
                     <button id="open-help" class="open-bestiary open-help" type="button">Ajuda</button>
                 </div>
+
+                <p id="storage-notice" class="storage-notice" hidden>Aqui não dá para salvar: o progresso some quando você fechar a página ou trocar o idioma.</p>
             </div>
 
             <section id="menu-setup" class="menu-view" aria-labelledby="setup-title" hidden>

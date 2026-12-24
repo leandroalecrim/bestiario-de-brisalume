@@ -1,11 +1,11 @@
 // The page's sound: the sound buttons, the M key and when the audio may play.
 import { t } from '../i18n/language.js';
 import { SoundPlayer } from '../audio/SoundPlayer.js';
+import { storage } from '../storage.js';
 
 const player = new SoundPlayer({
     createContext: () => new (window.AudioContext ?? window.webkitAudioContext)(),
-    // A function, because reading localStorage throws where it is blocked.
-    storage: () => localStorage,
+    storage: () => storage,
     key: 'bestiario-de-brisalume:som'
 });
 const buttons = document.querySelectorAll('.sound-toggle');

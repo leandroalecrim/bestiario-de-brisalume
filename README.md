@@ -27,7 +27,7 @@ As cartas ficam em `js/CardData.js`, os elementos em `js/Type.js` e as regras em
 
 Os sons ficam em `js/audio/` e são tocados pelo próprio navegador, sem arquivos de áudio. As músicas são escritas como texto em `songs.js`, para os lugares do Passeio, em `placeSongs.js` e, para os eventos, em `eventSongs.js`. Os efeitos ficam em `effects.js` e os timbres em `instruments.js`.
 
-O jogo instalado usa `manifest.webmanifest` e `sw.js`, que guarda todos os arquivos no aparelho. Ao criar, renomear ou remover um arquivo, rode `npm run files` para refazer a lista em `app-files.js`. Em `localhost`, os arquivos do disco vêm sempre antes dos guardados. O aviso de versão nova fica em `js/ui/update.js`, a instalação em `js/ui/install.js` e a cópia do progresso em `js/Progress.js`.
+O jogo instalado usa `manifest.webmanifest` e `sw.js`, que guarda todos os arquivos no aparelho. Ao criar, renomear ou remover um arquivo, rode `npm run files` para refazer a lista em `app-files.js`. Em `localhost`, os arquivos do disco vêm sempre antes dos guardados. O aviso de versão nova fica em `js/ui/update.js`, a instalação em `js/ui/install.js` e a cópia do progresso em `js/Progress.js`. O progresso fica no `localStorage`; onde o navegador o bloqueia, `js/storage.js` guarda tudo na memória até a página fechar.
 
 O fluxo de branches está em [CONTRIBUTING.md](CONTRIBUTING.md).
 
