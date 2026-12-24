@@ -33,7 +33,7 @@ O fluxo de branches está em [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Idiomas
 
-O código tem os textos em português, dentro de `t('...')`, e `js/i18n/en.js` tem a versão em inglês de cada um. `js/i18n/language.js` explica como criar outro idioma, e `js/ui/language.js` traduz o que está no `index.html` e troca de idioma. Ao criar ou mudar um texto, atualize o dicionário: `npm test` mostra o que falta ou sobra. Os nomes em português das criaturas e dos elementos também identificam as imagens e o progresso salvo, por isso não mudam com o idioma; para mostrar o nome de uma criatura, use `card.label`.
+O código tem os textos em português, dentro de `t('...')`, e cada idioma tem um dicionário em `js/i18n/`: `en.js` (inglês), `es.js` (espanhol) e `fr.js` (francês). `js/i18n/language.js` explica como criar outro idioma, e `js/ui/language.js` traduz o que está no `index.html` e troca de idioma. Ao criar ou mudar um texto, atualize os três dicionários: `npm test` mostra o que falta ou sobra. Os nomes em português das criaturas e dos elementos também identificam as imagens e o progresso salvo, por isso não mudam com o idioma; para mostrar o nome de uma criatura, use `card.label`.
 
 ## Créditos
 

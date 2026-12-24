@@ -1,6 +1,6 @@
 // Runs the game on the page: menu actions, the flow of each duel and the
 // saved game. The rules are in GameEngine.js and the drawing in js/ui/.
-import { languages, t } from './i18n/language.js';
+import { t } from './i18n/language.js';
 import { Game, isValidSavedGame } from './GameEngine.js';
 import { getOpponentStat, statLabels } from './Stat.js';
 import { getTypeName } from './Type.js';
@@ -48,7 +48,7 @@ import { clearGuideFocus, openGuideDialog, setGuideVisible, setupGuide, showGuid
 import { setupInstall, welcomeToApp } from './ui/install.js';
 import { setupUpdates } from './ui/update.js';
 import { setupHand } from './ui/hand.js';
-import { LANGUAGE_KEY, changeLanguage, otherLanguage, setupLanguage, translatePage } from './ui/language.js';
+import { LANGUAGE_KEY, openLanguageDialog, otherLanguageNames, setupLanguage, translatePage } from './ui/language.js';
 import { setupLayout } from './ui/layout.js';
 import { setupSound, playEffect, playSong } from './ui/sound.js';
 import { getJourneyCast, pickCast } from './cutscene/cast.js';
@@ -293,8 +293,8 @@ function inviteToTutorial() {
         actions: [
             { label: t('Jogar a partida guiada'), onClick: startTutorial },
             { label: t('Já sei jogar'), onClick: () => saveTutorial(false) },
-            // Nothing was saved yet, so the invitation comes again in the other language.
-            { label: languages[otherLanguage].play, onClick: () => changeLanguage() }
+            // Nothing was saved yet, so the invitation comes again, in the language chosen.
+            { label: otherLanguageNames, onClick: () => openLanguageDialog(inviteToTutorial) }
         ],
         dismiss: () => saveTutorial(false)
     });

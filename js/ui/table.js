@@ -217,7 +217,7 @@ export function updateScene(game, event) {
     };
     const next = getPlace(game.nextPlace);
     const effects = [createEffect(place.element, '+', 'more'), createEffect(getHinderedElement(place), '−', 'less')];
-    showScene(`img/lugares/${place.id}.png`, place.name, effects, next ? `${formatWait(game.duelsInPlace)}: ${next.name}` : '');
+    showScene(`img/lugares/${place.id}.png`, place.name, effects, next ? t('{title}: {text}', { title: formatWait(game.duelsInPlace), text: next.name }) : '');
 }
 
 export function hideWindOptions() {

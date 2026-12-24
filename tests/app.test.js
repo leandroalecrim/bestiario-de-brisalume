@@ -20,7 +20,7 @@ test('the version is the same everywhere, or players would stay in the old one',
     assert.deepEqual(inPage, [version, version]);
 });
 
-['manifest.webmanifest', 'manifest.en.webmanifest'].forEach(file => test(`the addresses of ${file} work in the subfolder of the site, and its icons exist`, () => {
+['manifest.webmanifest', 'manifest.en.webmanifest', 'manifest.es.webmanifest', 'manifest.fr.webmanifest'].forEach(file => test(`the addresses of ${file} work in the subfolder of the site, and its icons exist`, () => {
     const manifest = JSON.parse(read(file));
     const files = listAppFiles();
     assert.ok(files.includes(file));

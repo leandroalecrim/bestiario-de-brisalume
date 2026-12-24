@@ -2673,6 +2673,9 @@ body {
 
 .guide-dialog::backdrop { background: #0a0618cc; }
 .guide-dialog .guide-art { width: 10rem; margin: 0 auto 0.7rem; }
+@media (max-width: 350px) {
+    .guide-dialog .guide-art { width: 8rem; }
+}
 .guide-dialog h2 { font-family: var(--pixel-font); font-size: 1.7rem; font-weight: 400; line-height: 1.05; }
 .guide-dialog p { margin-block: 0.5rem 1rem; line-height: 1.45; }
 .guide-dialog-actions { display: grid; gap: 0.7rem; }
@@ -3006,6 +3009,8 @@ body[data-event="virada"] {
     /* The logo's box, now positioned too, would take the touches of the bell. */
     .header .notice-bell { z-index: 1; }
 }
+.language-dialog { width: min(100% - 1.5rem, 20rem); }
+.language-dialog h2 { margin-bottom: 0.9rem; }
 /* The texts of index.html are in Portuguese until js/ui/language.js translates them. */
 html:not([lang="pt-BR"], [data-ready]) body { visibility: hidden; }
 
@@ -3041,6 +3046,11 @@ html:not([lang="pt-BR"], [data-ready]) body { visibility: hidden; }
 .notices[open] { display: flex; flex-direction: column; gap: 0.8rem; }
 .notices-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
 .notices-heading .primary-action { min-height: 44px; }
+@media (max-width: 350px) {
+    .notices-heading { gap: 0.4rem; }
+    .notices-heading h2 { font-size: 1.45rem; }
+    .notices-heading .primary-action { padding-inline: 0.8rem; }
+}
 .notices .primary-action:focus-visible { outline-color: var(--coral-deep); }
 
 .notice-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
