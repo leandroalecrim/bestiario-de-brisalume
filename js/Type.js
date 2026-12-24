@@ -1,5 +1,7 @@
 // The six elements form a circle. Each one beats the next two, loses to the
 // previous two and is even with itself and with the one across the circle.
+import { t } from './i18n/language.js';
+
 export const elementCircle = ['Fogo', 'Gelo', 'Mata', 'Pedra', 'Raio', 'Sombra'];
 export const STRONG_MULTIPLIER = 1.5;
 export const WEAK_MULTIPLIER = 0.5;
@@ -48,33 +50,37 @@ export function calculateTypeMultiplier(offensiveTypes, defensiveTypes) {
 // the reason, for the help.
 export const typeActions = {
     Fogo: {
-        Gelo: { verb: 'derrete', reason: 'O calor transforma o gelo em água.' },
-        Mata: { verb: 'queima', reason: 'As folhas pegam fogo bem rápido.' }
+        Gelo: { verb: t('derrete'), reason: t('O calor transforma o gelo em água.') },
+        Mata: { verb: t('queima'), reason: t('As folhas pegam fogo bem rápido.') }
     },
     Gelo: {
-        Mata: { verb: 'congela', reason: 'As plantas não aguentam tanto frio.' },
-        Pedra: { verb: 'racha', reason: 'A água congela nas frestas e abre a pedra.' }
+        Mata: { verb: t('congela'), reason: t('As plantas não aguentam tanto frio.') },
+        Pedra: { verb: t('racha'), reason: t('A água congela nas frestas e abre a pedra.') }
     },
     Mata: {
-        Pedra: { verb: 'cobre', reason: 'As raízes e o musgo tomam conta da pedra.' },
-        Raio: { verb: 'segura', reason: 'A árvore alta leva o raio para o chão.' }
+        Pedra: { verb: t('cobre'), reason: t('As raízes e o musgo tomam conta da pedra.') },
+        Raio: { verb: t('segura'), reason: t('A árvore alta leva o raio para o chão.') }
     },
     Pedra: {
-        Raio: { verb: 'bloqueia', reason: 'O raio bate na pedra e não passa.' },
-        Sombra: { verb: 'prende', reason: 'A sombra fica presa dentro da caverna.' }
+        Raio: { verb: t('bloqueia'), reason: t('O raio bate na pedra e não passa.') },
+        Sombra: { verb: t('prende'), reason: t('A sombra fica presa dentro da caverna.') }
     },
     Raio: {
-        Sombra: { verb: 'ilumina', reason: 'O clarão acaba com a escuridão.' },
-        Fogo: { verb: 'apaga', reason: 'O raio traz a chuva, e a chuva apaga o fogo.' }
+        Sombra: { verb: t('ilumina'), reason: t('O clarão acaba com a escuridão.') },
+        Fogo: { verb: t('apaga'), reason: t('O raio traz a chuva, e a chuva apaga o fogo.') }
     },
     Sombra: {
-        Fogo: { verb: 'engole', reason: 'A noite escura some com a chama.' },
-        Gelo: { verb: 'esconde', reason: 'No escuro, ninguém acha o gelo.' }
+        Fogo: { verb: t('engole'), reason: t('A noite escura some com a chama.') },
+        Gelo: { verb: t('esconde'), reason: t('No escuro, ninguém acha o gelo.') }
     }
 };
 
+// The name to show. The elements themselves keep their names in Portuguese in the code
+// and in the saved games.
+export const getTypeName = type => t(type);
+
 // "Fogo derrete Gelo", for an element that beats the other.
-export const describeAction = (winner, loser) => `${winner} ${typeActions[winner][loser].verb} ${loser}`;
+export const describeAction = (winner, loser) => `${getTypeName(winner)} ${typeActions[winner][loser].verb} ${getTypeName(loser)}`;
 
 // Neighbours in the circle. No element beats one of a pair and loses to the
 // other, so the hint always helps to choose.
@@ -91,7 +97,7 @@ export function getHintByType(type) {
 // Hint for a hidden card, e.g. "Fogo ou Gelo".
 export function getTypeHint(types) {
     const groups = [...new Set([].concat(types).map(type => getHintByType(type)))];
-    return groups.map(group => group.join(' ou ')).join(' + ');
+    return groups.map(group => group.map(getTypeName).join(` ${t('ou')} `)).join(' + ');
 }
 
 // How a creature does against a hidden card, by what its hint tells: 'strong',
@@ -104,7 +110,7 @@ export function getHintMatchup(types, hiddenTypes) {
 }
 
 export function formatTypes(types) {
-    return [].concat(types).join(' / ');
+    return [].concat(types).map(getTypeName).join(' / ');
 }
 
 

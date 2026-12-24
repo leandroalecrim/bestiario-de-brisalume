@@ -1,8 +1,9 @@
 // The tips of the table: what an element beats and what beats it, and what a
 // lantern is for. They open with the mouse over the element or the lantern, with
 // the keyboard focus on it or with a tap.
+import { t } from '../i18n/language.js';
 import { elements, getElement } from './dom.js';
-import { getTypeMatchups, typeActions } from '../Type.js';
+import { getTypeMatchups, getTypeName, typeActions } from '../Type.js';
 
 const SCREEN_MARGIN = 8;
 const TRIGGER_GAP = 8;
@@ -26,7 +27,7 @@ export function createTypeName(type) {
     const icon = document.createElement('img');
     icon.src = `img/elementos/${type.toLowerCase()}.png`;
     icon.alt = '';
-    return createElement('span', 'type-tip-name', icon, type);
+    return createElement('span', 'type-tip-name', icon, getTypeName(type));
 }
 
 // actions: a line for each of the other elements.
@@ -42,8 +43,8 @@ function createSection(type) {
     const { strong, weak } = getTypeMatchups(type);
     return createElement('div', 'type-tip-section',
         createElement('p', 'type-tip-title', createTypeName(type)),
-        createMatchup('strong', '▲ Forte:', strong.map(other => [`${typeActions[type][other].verb} `, createTypeName(other), ' '])),
-        createMatchup('weak', '▼ Fraco:', weak.map(other => [createTypeName(other), ` ${typeActions[other][type].verb} `])));
+        createMatchup('strong', `▲ ${t('Forte')}:`, strong.map(other => [`${typeActions[type][other].verb} `, createTypeName(other), ' '])),
+        createMatchup('weak', `▼ ${t('Fraco')}:`, weak.map(other => [createTypeName(other), ` ${typeActions[other][type].verb} `])));
 }
 
 // Over the element, so it doesn't cover the stats of the card. Without room

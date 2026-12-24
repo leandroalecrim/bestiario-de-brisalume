@@ -1,5 +1,6 @@
 // The numbers of the finished games: results by mode, winning streaks and the
 // creatures the player uses. No DOM: the page (js/ui/statistics.js) and the tests use it.
+import { language } from './i18n/language.js';
 import { cardCatalog } from './CardData.js';
 import { gameModes, journeyModes, eventModes, isGameMode } from './Modes.js';
 import * as SavedGameStore from './SavedGameStore.js';
@@ -73,7 +74,7 @@ export class Statistics {
     // used to the least. With the same duels, the one that won more comes first.
     get creatures() {
         return Object.entries(this.#saved.creatures).map(([name, use]) => ({ card: cardCatalog.get(name), ...use }))
-            .sort((a, b) => b.duels - a.duels || b.wins - a.wins || a.card.name.localeCompare(b.card.name, 'pt-BR'));
+            .sort((a, b) => b.duels - a.duels || b.wins - a.wins || a.card.label.localeCompare(b.card.label, language));
     }
 
     // Counts a game that just ended. A helper fought in the duel too.

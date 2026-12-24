@@ -1,6 +1,7 @@
 // The button that installs the game as an app. Chrome and Edge have a question
 // of their own. On the iPhone and the iPad only the player can install, so the
 // button explains how, and helps to take the progress to the installed game.
+import { t } from '../i18n/language.js';
 import { getElement } from './dom.js';
 import { playEffect } from './sound.js';
 import { openGuideDialog } from './tutorial.js';
@@ -12,7 +13,7 @@ const isInstalled = window.matchMedia('(display-mode: standalone)').matches || n
 const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 let installPrompt = null;
 
-const close = { label: 'Fechar', onClick: () => {} };
+const close = { label: t('Fechar'), onClick: () => {} };
 
 function showButton(label, onClick) {
     button.innerText = label;
@@ -32,12 +33,12 @@ async function install() {
 }
 
 function explainInstall(hasProgress) {
-    const steps = 'Toque em Compartilhar (em alguns aparelhos, fica dentro dos três pontinhos) e em Adicionar à Tela de Início.';
-    const progress = ' O aplicativo começa vazio: copie o seu progresso agora e cole quando ele abrir.';
+    const steps = t('Toque em Compartilhar (em alguns aparelhos, fica dentro dos três pontinhos) e em Adicionar à Tela de Início.');
+    const progress = t('O aplicativo começa vazio: copie o seu progresso agora e cole quando ele abrir.');
     openGuideDialog({
-        title: 'Brisalume na tela de início',
-        text: steps + (hasProgress ? progress : ''),
-        actions: hasProgress ? [{ label: 'Copiar meu progresso', onClick: copyProgress }, close] : [close]
+        title: t('Brisalume na tela de início'),
+        text: hasProgress ? `${steps} ${progress}` : steps,
+        actions: hasProgress ? [{ label: t('Copiar meu progresso'), onClick: copyProgress }, close] : [close]
     });
 }
 
@@ -45,12 +46,12 @@ async function copyProgress() {
     try {
         await navigator.clipboard.writeText(exportProgress(localStorage));
         openGuideDialog({
-            title: 'Progresso copiado!',
-            text: 'Agora toque em Compartilhar e em Adicionar à Tela de Início. Abra o jogo por lá e escolha Trazer meu progresso, sem copiar outra coisa antes.',
+            title: t('Progresso copiado!'),
+            text: t('Agora toque em Compartilhar e em Adicionar à Tela de Início. Abra o jogo por lá e escolha Trazer meu progresso, sem copiar outra coisa antes.'),
             actions: [close]
         });
     } catch {
-        openGuideDialog({ title: 'Não deu para copiar', text: 'O navegador não deixou copiar o progresso. Tente de novo.', actions: [{ label: 'Tentar de novo', onClick: copyProgress }, close] });
+        openGuideDialog({ title: t('Não deu para copiar'), text: t('O navegador não deixou copiar o progresso. Tente de novo.'), actions: [{ label: t('Tentar de novo'), onClick: copyProgress }, close] });
     }
 }
 
@@ -66,17 +67,17 @@ async function bringProgress() {
         return;
     }
     openGuideDialog({
-        title: 'Não achei o seu progresso',
-        text: 'Abra o jogo no Safari, abra a Ajuda, toque em Instalar e em Copiar meu progresso. Depois volte aqui e tente de novo. Se o aparelho perguntar, permita colar.',
-        actions: [{ label: 'Tentar de novo', onClick: bringProgress }, close]
+        title: t('Não achei o seu progresso'),
+        text: t('Abra o jogo no Safari, abra a Ajuda, toque em Instalar e em Copiar meu progresso. Depois volte aqui e tente de novo. Se o aparelho perguntar, permita colar.'),
+        actions: [{ label: t('Tentar de novo'), onClick: bringProgress }, close]
     });
 }
 
 function offerProgress() {
     openGuideDialog({
-        title: 'Trazer o seu progresso?',
-        text: 'Ele vem do jogo no Safari, depois de copiado por lá, e substitui tudo o que está salvo aqui.',
-        actions: [{ label: 'Trazer meu progresso', onClick: bringProgress }, close]
+        title: t('Trazer o seu progresso?'),
+        text: t('Ele vem do jogo no Safari, depois de copiado por lá, e substitui tudo o que está salvo aqui.'),
+        actions: [{ label: t('Trazer meu progresso'), onClick: bringProgress }, close]
     });
 }
 
@@ -85,9 +86,9 @@ function offerProgress() {
 export function welcomeToApp(onSkip) {
     if (!isInstalled || !isApple) return false;
     openGuideDialog({
-        title: 'Já jogava no Safari?',
-        text: 'Traga as suas criaturas, conquistas e partidas para cá. Antes, no Safari, abra a Ajuda, toque em Instalar e em Copiar meu progresso.',
-        actions: [{ label: 'Trazer meu progresso', onClick: bringProgress }, { label: 'Começar do zero', onClick: onSkip }],
+        title: t('Já jogava no Safari?'),
+        text: t('Traga as suas criaturas, conquistas e partidas para cá. Antes, no Safari, abra a Ajuda, toque em Instalar e em Copiar meu progresso.'),
+        actions: [{ label: t('Trazer meu progresso'), onClick: bringProgress }, { label: t('Começar do zero'), onClick: onSkip }],
         dismiss: onSkip
     });
     return true;
@@ -98,17 +99,17 @@ export function setupInstall(hasProgress) {
     if (isInstalled) {
         // Asks the browser not to erase the saved data when the device is full.
         navigator.storage?.persist?.().catch(() => {});
-        if (isApple) showButton('Trazer progresso', offerProgress);
+        if (isApple) showButton(t('Trazer progresso'), offerProgress);
         return;
     }
     if (isApple) {
-        showButton('Instalar', () => explainInstall(hasProgress()));
+        showButton(t('Instalar'), () => explainInstall(hasProgress()));
         return;
     }
     window.addEventListener('beforeinstallprompt', event => {
         event.preventDefault();
         installPrompt = event;
-        showButton('Instalar', install);
+        showButton(t('Instalar'), install);
     });
     window.addEventListener('appinstalled', () => { button.hidden = true; });
 }

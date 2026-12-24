@@ -20,9 +20,10 @@ test('the version is the same everywhere, or players would stay in the old one',
     assert.deepEqual(inPage, [version, version]);
 });
 
-test('the addresses of the manifest work in the subfolder of the site, and its icons exist', () => {
-    const manifest = JSON.parse(read('manifest.webmanifest'));
+['manifest.webmanifest', 'manifest.en.webmanifest'].forEach(file => test(`the addresses of ${file} work in the subfolder of the site, and its icons exist`, () => {
+    const manifest = JSON.parse(read(file));
     const files = listAppFiles();
+    assert.ok(files.includes(file));
     assert.equal(manifest.start_url, './');
     assert.equal(manifest.scope, './');
     manifest.icons.forEach(({ src, sizes }) => {
@@ -30,7 +31,7 @@ test('the addresses of the manifest work in the subfolder of the site, and its i
         const image = readFileSync(new URL(`../${src}`, import.meta.url));
         assert.equal(`${image.readUInt32BE(16)}x${image.readUInt32BE(20)}`, sizes);
     });
-});
+}));
 
 test('every power has its drawing in the page and a meaning', () => {
     const page = read('index.html');

@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+
+const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+
+// The game modules read the language when they load, so this file runs all of them in English.
+globalThis.document = { documentElement: { lang: 'en' } };
+const { language, languages, t } = await import('../js/i18n/language.js');
+const { bestiaryPack, visitors, cardCatalog } = await import('../js/CardData.js');
+const { elementCircle, describeAction, getTypeHint } = await import('../js/Type.js');
+const { formatEventDates, formatEventEnd, villageEvents } = await import('../js/Events.js');
+const { describeResult, getShareText } = await import('../js/Daily.js');
+const { DailyGame } = await import('../js/Daily.js');
+const { lore } = await import('../js/Lore.js');
+
+// Texts that are the same in every language.
+const NEUTRAL = ['VS', 'Brisalume'];
+const LITERAL = /(?<![\w.])t\('((?:\\.|[^'\\])*)'/g;
+
+function getCodeTexts() {
+    const files = readdirSync(new URL('../js/', import.meta.url), { recursive: true })
+        .map(file => file.replaceAll('\\', '/')).filter(file => file.endsWith('.js') && !file.startsWith('i18n/'));
+    return files.flatMap(file => [...read(`js/${file}`).matchAll(LITERAL)].map(([, text]) => text.replaceAll('\\u00a0', '\u00a0')));
+}
+
+function getPageTexts() {
+    const page = read('index.html').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+    return [
+        ...[...page.matchAll(/>([^<]+)</g)].map(([, text]) => text.trim()),
+        ...[...page.matchAll(/(?:aria-label|title|name="description" content)="([^"]+)"/g)].map(([, text]) => text)
+    ].filter(text => text && !NEUTRAL.includes(text));
+}
+
+const texts = new Set([
+    ...getCodeTexts(), ...getPageTexts(), ...elementCircle, ...[...bestiaryPack, ...visitors].map(card => card.name)
+]);
+const getValues = text => [...new Set(text.match(/\{\w+\}/g))].sort();
+
+for (const [id, { texts: dictionary }] of Object.entries(languages).filter(([, { texts }]) => texts)) {
+    test(`${id} has every text of the game, and nothing else`, () => {
+        assert.deepEqual([...texts].filter(text => !dictionary[text]), [], 'missing');
+        assert.deepEqual(Object.keys(dictionary).filter(text => !texts.has(text)), [], 'left over');
+    });
+
+    test(`the texts in ${id} keep the values of the Portuguese ones`, () => {
+        Object.entries(dictionary).forEach(([text, translation]) => assert.deepEqual(getValues(translation), getValues(text), text));
+    });
+
+    test(`every creature has its own name in ${id}`, () => {
+        const names = [...cardCatalog.keys()].map(name => dictionary[name]);
+        assert.equal(new Set(names).size, names.length);
+    });
+}
+
+test('the page knows every language', () => {
+    const [, list] = read('index.html').match(/const languages = \[(.+)\];/);
+    assert.deepEqual(list.split(', ').map(code => code.slice(1, -1)), Object.keys(languages));
+});
+
+test('the texts come in the language of the page', () => {
+    assert.equal(language, 'en');
+    assert.equal(t('{amount} duelos', { amount: 3 }), '3 duels');
+    assert.equal(cardCatalog.get('Dragão Friorento').label, 'Chilly Dragon');
+    assert.equal(describeAction('Fogo', 'Gelo'), 'Fire melts Ice');
+    assert.equal(getTypeHint('Raio'), 'Storm or Shadow');
+    assert.equal(formatEventEnd(villageEvents[0]), 'December 28');
+    assert.equal(formatEventDates(villageEvents[0]), 'December 18 to 28');
+    assert.equal(formatEventDates(villageEvents[1]), 'December 29 to January 6');
+    const result = { day: 3, outcome: 'win', lanterns: { you: 4, opponent: 2 }, marks: ['you', null] };
+    assert.equal(describeResult(result), 'Victory 4–2 in 2 duels');
+    assert.match(getShareText(result), /^Bestiary of Brisalume · Challenge #3\nKeepsake · /);
+});
+
+test('the names that saved games, images and the challenge of the day use stay the same', () => {
+    const card = cardCatalog.get('Dragão Friorento');
+    assert.equal(card.slug, 'dragao-friorento');
+    assert.equal(card.type, 'Fogo');
+    assert.ok(lore[card.name].startsWith('Lives in'));
+    const game = new DailyGame({ day: 1 });
+    game.deal();
+    const saved = game.toSavedGame();
+    assert.ok(saved.hands.you.every(name => cardCatalog.has(name)));
+    assert.ok(DailyGame.isValidSave(saved, 1));
+});

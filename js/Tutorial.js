@@ -1,6 +1,7 @@
 // The guided game: a real game with chosen cards, where the first duels teach
 // one rule each and the rest is played freely against the easy opponent. No DOM:
 // the page (js/ui/tutorial.js) shows what the guide says.
+import { t } from './i18n/language.js';
 import { cardCatalog } from './CardData.js';
 import { Game, HAND_SIZE } from './GameEngine.js';
 import { statLabels } from './Stat.js';
@@ -35,71 +36,71 @@ const cardNames = {
 export const lessons = [
     {
         steps: [
-            { text: 'Estes são os 6 lampiões da vila, cada um com o desenho de um poder. Quem acender 4 primeiro vence!', focus: 'lanterns' },
-            { text: 'Estas são as suas criaturas. Cada uma tem seis poderes, um para cada lampião, e luta uma vez só.', focus: 'hand' }
+            { text: t('Estes são os 6 lampiões da vila, cada um com o desenho de um poder. Quem acender 4 primeiro vence!'), focus: 'lanterns' },
+            { text: t('Estas são as suas criaturas. Cada uma tem seis poderes, um para cada lampião, e luta uma vez só.'), focus: 'hand' }
         ],
         prompt: {
-            text: 'Você começa! A sua Força enfrenta a Armadura do oponente. Toque na Força do Javali!',
+            text: t('Você começa! A sua Força enfrenta a Armadura do oponente. Toque na Força do Javali!'),
             focus: { card: 'Javali Dorminhoco', stat: 'Strength' }
         },
         rival: { card: 'Corvo Fofoqueiro' },
         correct: (card, stat) => card === 'Javali Dorminhoco' && stat === 'Strength' ? null
-            : 'Já espiei esse também! Mas comece pela Força do Javali Dorminhoco, que está em destaque.',
+            : t('Já espiei esse também! Mas comece pela Força do Javali Dorminhoco, que está em destaque.'),
         comment: ({ you, opponent }) =>
-            `Força ${you.value} contra Armadura ${opponent.value}: o maior número vence! O lampião de Força é seu, e você ataca de novo.`
+            t('Força {yours} contra Armadura {theirs}: o maior número vence! O lampião de Força é seu, e você ataca de novo.', { yours: you.value, theirs: opponent.value })
     },
     {
         prompt: {
-            text: 'O Cogumelo tem Magia 82! Ela enfrenta a Vontade do oponente. Toque nela, ninguém segura isso.',
+            text: t('O Cogumelo tem Magia 82! Ela enfrenta a Vontade do oponente. Toque nela, ninguém segura isso.'),
             focus: { card: 'Cogumelo Sem Sossego', stat: 'Magic' }
         },
         rival: { card: 'Armadura Desabitada' },
         correct: (card, stat) => card === 'Cogumelo Sem Sossego' && stat === 'Magic' ? null
-            : 'Confie em mim! Toque na Magia do Cogumelo Sem Sossego, que está em destaque.',
+            : t('Confie em mim! Toque na Magia do Cogumelo Sem Sossego, que está em destaque.'),
         comment: ({ you, opponent }) =>
-            `Ops! Fogo queima Mata, e a sua Magia ${you.baseValue} virou ${you.value}. A Vontade ${opponent.value} venceu e acendeu o lampião dele.`
+            t('Ops! Fogo queima Mata, e a sua Magia {before} virou {after}. A Vontade {theirs} venceu e acendeu o lampião dele.', { before: you.baseValue, after: you.value, theirs: opponent.value })
     },
     {
         prompt: {
-            text: 'Ele atacou com uma carta fechada, de Fogo ou Gelo. Procure quem tem a marca Forte e a maior Armadura!',
+            text: t('Ele atacou com uma carta fechada, de Fogo ou Gelo. Procure quem tem a marca Forte e a maior Armadura!'),
             focus: 'hint'
         },
         rival: { card: 'Mamute Esquecido', stat: 'Strength' },
         correct: card => ({
-            'Árvore Resmungona': 'A Armadura 91 é alta, mas a marca da Árvore é Fraco: Fogo queima Mata, e Gelo congela. Procure a marca Forte.',
-            'Harpia Desafinada': 'A Harpia tem a marca Forte, mas a Armadura 37 é pouca. Outra criatura Forte tem mais!'
+            'Árvore Resmungona': t('A Armadura 91 é alta, mas a marca da Árvore é Fraco: Fogo queima Mata, e Gelo congela. Procure a marca Forte.'),
+            'Harpia Desafinada': t('A Harpia tem a marca Forte, mas a Armadura 37 é pouca. Outra criatura Forte tem mais!')
         })[card] ?? null,
         comment: ({ opponent }) =>
-            `Boa! A Força ${opponent.baseValue} do Mamute virou ${opponent.value} contra Sombra. Você acendeu Armadura e volta a atacar.`
+            t('Boa! A Força {before} do Mamute virou {after} contra Sombra. Você acendeu Armadura e volta a atacar.', { before: opponent.baseValue, after: opponent.value })
     },
     {
         prompt: {
-            text: 'O lampião de Vontade é dele, mas dá para tomar! Ataque com a Vontade do Esqueleto, que é 78.',
+            text: t('O lampião de Vontade é dele, mas dá para tomar! Ataque com a Vontade do Esqueleto, que é 78.'),
             focus: { card: 'Esqueleto Jardineiro', stat: 'Will' }
         },
         rival: { card: 'Golem Boa-Praça' },
         correct: (card, stat) => stat === 'Will' ? null
-            : `Com ${statLabels[stat]} você não toma o lampião dele. Ataque com Vontade.`,
-        comment: () => 'Você tomou o lampião de Vontade! Já são 3 seus, e falta só um para vencer.'
+            : t('Com {stat} você não toma o lampião dele. Ataque com Vontade.', { stat: statLabels[stat] }),
+        comment: () => t('Você tomou o lampião de Vontade! Já são 3 seus, e falta só um para vencer.')
     },
     {
         prompt: {
-            text: 'Agora é com você! Procure um número alto em um lampião apagado.',
+            text: t('Agora é com você! Procure um número alto em um lampião apagado.'),
             focus: 'hand'
         }
     }
 ];
 
 const freePrompts = {
-    you: { text: 'Você ataca! Procure um número alto em um lampião que ainda não é seu.', focus: 'hand' },
-    opponent: { text: 'Escolha quem responde. O melhor é um número alto com a marca Forte.', focus: 'hint' }
+    you: { text: t('Você ataca! Procure um número alto em um lampião que ainda não é seu.'), focus: 'hand' },
+    opponent: { text: t('Escolha quem responde. O melhor é um número alto com a marca Forte.'), focus: 'hint' }
 };
 
 function getFreeComment({ winner, lantern }, isOver) {
-    if (isOver) return winner === 'you' ? 'O quarto lampião! A vila está iluminada, e eu vi tudo de pertinho.' : 'A partida acabou. Dá para tentar de novo quando quiser!';
-    if (winner === 'you') return lantern ? 'Muito bem, mais um lampião! Você continua atacando.' : 'Você venceu, mas esse lampião já era seu. Tente um que ainda não é.';
-    if (winner === 'opponent') return 'Essa foi dele. Quem vence ataca, então agora você responde.';
-    return 'Empate! Nenhum lampião se acende, e o ataque muda de lado.';
+    if (isOver) return winner === 'you' ? t('O quarto lampião! A vila está iluminada, e eu vi tudo de pertinho.') : t('A partida acabou. Dá para tentar de novo quando quiser!');
+    if (winner === 'you') return lantern ? t('Muito bem, mais um lampião! Você continua atacando.') : t('Você venceu, mas esse lampião já era seu. Tente um que ainda não é.');
+    if (winner === 'opponent') return t('Essa foi dele. Quem vence ataca, então agora você responde.');
+    return t('Empate! Nenhum lampião se acende, e o ataque muda de lado.');
 }
 
 export class TutorialGame extends Game {
