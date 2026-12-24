@@ -1,5 +1,6 @@
 // The notices of the menu: what the games earned, the news of the village and the log
-// of finished games. No DOM: the page (js/ui/notices.js) and the tests use it.
+// of finished games. No DOM: the page (js/ui/notices.js) and the tests use it. The totals
+// of all the games are in Statistics.js.
 import { achievements } from './Achievements.js';
 import { cardCatalog } from './CardData.js';
 import { getEvent } from './Events.js';
@@ -7,7 +8,7 @@ import { LANTERN_GOAL, players } from './GameEngine.js';
 import { isGameMode } from './Modes.js';
 import * as SavedGameStore from './SavedGameStore.js';
 
-// The oldest ones leave the lists. The totals keep counting every game.
+// The oldest ones leave the lists.
 export const MAX_NEWS = 30;
 export const MAX_GAMES = 50;
 
@@ -26,13 +27,12 @@ const isValidNews = news => Number.isFinite(news?.at) && typeof news.isRead === 
     Array.isArray(news.items) && news.items.length > 0 && news.items.every(newsItems[news.kind]);
 const isValidGame = game => Number.isFinite(game?.at) && outcomes.includes(game.outcome) && isGameMode(game.mode) &&
     isCount(game.duels) && players.every(player => isCount(game.lanterns?.[player]));
-const isValidSave = saved => saved?.version === 1 && Array.isArray(saved.news) && Array.isArray(saved.games) &&
-    outcomes.every(outcome => isCount(saved.totals?.[outcome]));
+const isValidSave = saved => saved?.version === 1 && Array.isArray(saved.news) && Array.isArray(saved.games);
 
 export class Notices {
     #storage;
     #key;
-    #saved = { news: [], games: [], totals: { win: 0, loss: 0, draw: 0 }, lastEvent: null };
+    #saved = { news: [], games: [], lastEvent: null };
     #isStored = true;
 
     constructor(storage, key) {
@@ -46,8 +46,8 @@ export class Notices {
     #load() {
         const saved = this.#isStored && SavedGameStore.read(this.#storage, this.#key, isValidSave);
         if (!saved) return;
-        const { news, games, totals, lastEvent = null } = saved;
-        this.#saved = { news: news.filter(isValidNews), games: games.filter(isValidGame), totals, lastEvent };
+        const { news, games, lastEvent = null } = saved;
+        this.#saved = { news: news.filter(isValidNews), games: games.filter(isValidGame), lastEvent };
     }
 
     #change(changes) {
@@ -64,11 +64,6 @@ export class Notices {
     // Newest first: { at, outcome, lanterns, duels, mode, difficulty, stop, event, day }.
     get games() {
         return this.#saved.games;
-    }
-
-    // How many games ended in each outcome.
-    get totals() {
-        return this.#saved.totals;
     }
 
     get unreadCount() {
@@ -102,10 +97,7 @@ export class Notices {
             lanterns: Object.fromEntries(players.map(player => [player, Math.min(game.countLanterns(player), LANTERN_GOAL)])),
             stop, event, day: game.day ?? null
         };
-        this.#change({
-            games: [entry, ...this.games].slice(0, MAX_GAMES),
-            totals: { ...this.totals, [game.outcome]: this.totals[game.outcome] + 1 }
-        });
+        this.#change({ games: [entry, ...this.games].slice(0, MAX_GAMES) });
     }
 
     markAllRead() {

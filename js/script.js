@@ -16,6 +16,7 @@ import { eventModes } from './Modes.js';
 import { Journey, getChosenCards, getChapter, getStop, getStopCard, isLastStop } from './Journey.js';
 import { TutorialGame } from './Tutorial.js';
 import { Notices } from './Notices.js';
+import { Statistics } from './Statistics.js';
 import * as SavedGameStore from './SavedGameStore.js';
 import { elements, getElement, hideElements, showElement } from './ui/dom.js';
 import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult } from './ui/log.js';
@@ -59,6 +60,7 @@ const DECK_KEY = 'bestiario-de-brisalume:baralho:v1';
 const JOURNEY_KEY = 'bestiario-de-brisalume:jornada:v1';
 const ACHIEVEMENTS_KEY = 'bestiario-de-brisalume:conquistas:v1';
 const NOTICES_KEY = 'bestiario-de-brisalume:avisos:v1';
+const STATISTICS_KEY = 'bestiario-de-brisalume:estatisticas:v1';
 const TUTORIAL_KEY = 'bestiario-de-brisalume:tutorial:v1';
 // The challenge of the day has a saved game of its own, beside the one of the menu.
 const DAILY_GAME_KEY = 'bestiario-de-brisalume:desafio-partida:v1';
@@ -71,6 +73,7 @@ const deck = new Deck(localStorage, DECK_KEY, collection);
 const journey = new Journey(localStorage, JOURNEY_KEY);
 const achievements = new Achievements(localStorage, ACHIEVEMENTS_KEY, collection, journey);
 const notices = new Notices(localStorage, NOTICES_KEY);
+const statistics = new Statistics(localStorage, STATISTICS_KEY);
 const dailyRecord = new DailyRecord(localStorage, DAILY_RECORD_KEY);
 
 let game = null;
@@ -574,6 +577,7 @@ function finishDuel() {
         // Finished in another tab before, it gives nothing here.
         if (dailyRecord.finish(game)) {
             notices.addGame(game);
+            statistics.addGame(game);
             keepNews({ pages: collection.openPagesFor(game), seals: achievements.award({ game }) });
         }
         preloadCutscene(getCast());
@@ -584,6 +588,7 @@ function finishDuel() {
         const oldPrizes = journey.prizes;
         if (stop && game.outcome === 'win') journey.win(stop.id);
         notices.addGame(game, { stop: stop?.id, event: event?.id });
+        statistics.addGame(game);
         keepNews({
             pages, seals: achievements.award({ game, stop, ownCards }),
             modes: journey.prizes.filter(id => !oldPrizes.includes(id))
@@ -656,11 +661,11 @@ SavedGameStore.remove(localStorage, OLD_SAVED_GAME_KEY);
 setupMenuViews();
 setupModePicker(journey.prizes);
 setupDifficultyPicker();
-setupBestiary(collection, achievements);
+setupBestiary(collection, achievements, statistics);
 // What was done before the achievements existed counts too.
 keepNews({ seals: achievements.award() });
 addToBook(bookNews);
-setupNotices(notices);
+setupNotices(notices, statistics);
 announceNews(bookNews);
 bookNews = {};
 setupDeck(deck, updateJourneyRules);

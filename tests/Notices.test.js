@@ -40,14 +40,13 @@ test('an event is announced once each time it comes, even across the turn of the
     assert.equal(new Notices(storage, KEY).news.length, 2);
 });
 
-test('the log keeps the last games, and the totals count all of them', () => {
+test('the log keeps the last games', () => {
     const storage = createStorage();
     const notices = new Notices(storage, KEY);
     for (let i = 0; i < MAX_GAMES + 5; i++) notices.addGame(createGame('win'), {}, new Date(i));
     notices.addGame(createGame('loss', { you: 1, opponent: 5 }), { stop: 'ponte' }, new Date(9000));
     const saved = new Notices(storage, KEY);
     assert.equal(saved.games.length, MAX_GAMES);
-    assert.deepEqual(saved.totals, { win: MAX_GAMES + 5, loss: 1, draw: 0 });
     assert.equal(saved.games[0].stop, 'ponte');
     // The fireworks can light a fifth lantern, but the score stops at the goal.
     assert.equal(describeResult(saved.games[0]), 'Derrota por 4 a 1 em 8 duelos');
@@ -65,13 +64,13 @@ test('two open tabs add to the same lists', () => {
     const [one, other] = [new Notices(storage, KEY), new Notices(storage, KEY)];
     one.addGame(createGame('win'));
     other.addGame(createGame('draw', { you: 0, opponent: 0 }));
-    assert.deepEqual(other.totals, { win: 1, loss: 0, draw: 1 });
+    assert.deepEqual(other.games.map(({ outcome }) => outcome), ['draw', 'win']);
 });
 
 test('damaged or unknown entries are left out', () => {
     const news = { at: 1, kind: 'pages', items: [first], isRead: false };
     const save = JSON.stringify({
-        version: 1, totals: { win: 0, loss: 0, draw: 0 }, games: [null, { at: 1, outcome: 'win' }],
+        version: 1, games: [null, { at: 1, outcome: 'win' }],
         news: [news, null, { ...news, items: ['Ninguém'] }, { ...news, kind: 'toString' }, { ...news, items: [] }]
     });
     const notices = new Notices(createStorage(save), KEY);
@@ -84,5 +83,5 @@ test('without storage, the notices last for the visit', () => {
     const notices = new Notices({ getItem: () => null, setItem: blocked }, KEY);
     notices.add('pages', [first]);
     notices.addGame(createGame('win'));
-    assert.deepEqual([notices.unreadCount, notices.totals.win], [1, 1]);
+    assert.deepEqual([notices.unreadCount, notices.games.length], [1, 1]);
 });
