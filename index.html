@@ -3,9 +3,28 @@
 
 <head>
     <meta charset="UTF-8">
+    <script>
+        // The language: the one chosen before or, in the first visit, the one of the device.
+        // Who already played before there was a choice stays in Portuguese.
+        (() => {
+            const KEY = 'bestiario-de-brisalume:idioma';
+            const languages = ['pt-BR', 'en'];
+            const find = code => languages.find(language => language.slice(0, 2) === code.slice(0, 2).toLowerCase());
+            const detect = () => navigator.languages.map(find).find(Boolean) ?? 'en';
+            let language;
+            try {
+                const hasPlayed = Object.keys(localStorage).some(key => key.startsWith('bestiario-de-brisalume:'));
+                language = languages.find(language => language === localStorage.getItem(KEY)) ?? (hasPlayed ? 'pt-BR' : detect());
+                localStorage.setItem(KEY, language);
+            } catch {
+                language ??= detect();
+            }
+            document.documentElement.lang = language;
+        })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <link rel="stylesheet" href="style.css?v=1.7.0">
-    <script type="module" src="js/script.js?v=1.7.0"></script>
+    <link rel="stylesheet" href="style.css?v=1.8.0">
+    <script type="module" src="js/script.js?v=1.8.0"></script>
     <title>Bestiário de Brisalume</title>
     <meta name="description" content="Jogo de cartas com criaturas de fantasia: vença duelos e acenda os lampiões da vila.">
     <link rel="icon" href="img/emblema.png">
@@ -234,6 +253,7 @@
             </button>
             <p id="notice-status" class="notice-status" role="status"></p>
             <h1 class="logo"><span class="logo-kicker">Bestiário de</span> <span class="logo-title">Brisalume</span></h1>
+            <button id="change-language" class="language-button" type="button"></button>
             <button class="sound-toggle" type="button">
                 <svg viewBox="0 0 14 10" aria-hidden="true">
                     <use href="#icon-speaker" /><use class="sound-on" href="#icon-waves" /><use class="sound-off" href="#icon-cross" />

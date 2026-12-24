@@ -1,3 +1,4 @@
+import { t } from './i18n/language.js';
 import { calculateTypeMultiplier } from './Type.js';
 
 const statProperties = {
@@ -12,22 +13,22 @@ export const stats = Object.keys(statProperties);
 
 // Names shown on the page.
 export const statLabels = {
-    Health: 'Vida',
-    Agility: 'Agilidade',
-    Strength: 'Força',
-    Armor: 'Armadura',
-    Magic: 'Magia',
-    Will: 'Vontade'
+    Health: t('Vida'),
+    Agility: t('Agilidade'),
+    Strength: t('Força'),
+    Armor: t('Armadura'),
+    Magic: t('Magia'),
+    Will: t('Vontade')
 };
 
 // What each one tells about a creature, in the tip of its lantern.
 export const statMeanings = {
-    Health: 'Quem aguenta mais.',
-    Agility: 'Quem é mais rápido.',
-    Strength: 'Quem bate mais forte.',
-    Armor: 'Quem se protege melhor dos golpes.',
-    Magic: 'Quem faz o feitiço mais forte.',
-    Will: 'Quem não se deixa levar por feitiços.'
+    Health: t('Quem aguenta mais.'),
+    Agility: t('Quem é mais rápido.'),
+    Strength: t('Quem bate mais forte.'),
+    Armor: t('Quem se protege melhor dos golpes.'),
+    Magic: t('Quem faz o feitiço mais forte.'),
+    Will: t('Quem não se deixa levar por feitiços.')
 };
 
 export function getStatValue(card, stat) {

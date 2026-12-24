@@ -3,6 +3,7 @@
 // companions. The last shot of a scene goes on until the player leaves.
 // Each shot also names its song and the sound effects that follow the drawing:
 // at is the time in the shot, and every repeats the effect from then on.
+import { t } from '../i18n/language.js';
 import { WIDTH, HEIGHT } from './Stage.js';
 import {
     clamp, progress, easeOut, spring,
@@ -78,7 +79,7 @@ function drawPartySky(stage, time) {
 }
 
 const victory = {
-    title: 'Vitória!',
+    title: t('Vitória!'),
     palettes: art => [
         NIGHT, FESTIVE, art.hero.palette,
         ...[0, 1, 2].map(i => art.companions[i]?.palette ?? FESTIVE),
@@ -87,7 +88,7 @@ const victory = {
     shots: [
         {
             length: () => 4.4,
-            caption: () => 'A brisa voltou a soprar em Brisalume...',
+            caption: () => t('A brisa voltou a soprar em Brisalume...'),
             song: 'victoryDawn',
             effects: [{ at: 0.4, name: 'wind' }, { at: 2.3, name: 'lights' }],
             draw(stage, time, art) {
@@ -100,8 +101,8 @@ const victory = {
         {
             length: cast => getParadeLength(cast.companions.length + 1),
             caption: ({ hero, companions }) => companions.length
-                ? `${hero.name} e companhia voltaram para a festa.`
-                : `${hero.name} voltou para a festa.`,
+                ? t('{hero} e companhia voltaram para a festa.', { hero: hero.label })
+                : t('{hero} voltou para a festa.', { hero: hero.label }),
             song: 'victoryParade',
             draw(stage, time, art) {
                 drawParade(stage, time, art, [art.hero, ...art.companions].map((sprite, i) => ({ sprite, paint: HERO + i })));
@@ -110,7 +111,7 @@ const victory = {
         {
             length: () => Infinity,
             still: 2.2,
-            caption: ({ hero }) => `Você venceu a partida com ${hero.name}!`,
+            caption: ({ hero }) => t('Você venceu a partida com {hero}!', { hero: hero.label }),
             song: 'victoryParty',
             effects: [{ at: 0, every: 3.6, name: 'firework' }],
             draw(stage, time, art) {
@@ -133,12 +134,12 @@ const LIGHTNING = [0.9, 2.1];
 const lightning = time => Math.max(0, ...LIGHTNING.map(start => time < start ? 0 : 1 - (time - start) / 0.45));
 
 const defeat = {
-    title: 'Derrota',
+    title: t('Derrota'),
     palettes: () => [STORM, LAMPLIGHT],
     shots: [
         {
             length: () => 4.4,
-            caption: () => 'O cata-vento parou, e a chuva chegou a Brisalume.',
+            caption: () => t('O cata-vento parou, e a chuva chegou a Brisalume.'),
             song: 'defeatStill',
             draw(stage, time, art) {
                 const slowing = Math.min(time, 2.6);
@@ -150,7 +151,7 @@ const defeat = {
         },
         {
             length: () => 3.9,
-            caption: ({ rival }) => `${rival.name} acendeu o último lampião do rival.`,
+            caption: ({ rival }) => t('{rival} acendeu o último lampião do rival.', { rival: rival.label }),
             song: 'defeatStorm',
             effects: LIGHTNING.map(at => ({ at, name: 'thunder' })),
             draw(stage, time, art) {
@@ -169,7 +170,7 @@ const defeat = {
         {
             length: () => Infinity,
             still: 6,
-            caption: () => 'Você perdeu a partida, mas a brisa sempre volta.',
+            caption: () => t('Você perdeu a partida, mas a brisa sempre volta.'),
             song: 'defeatLamp',
             draw(stage, time, art) {
                 const lamp = { x: 109, y: 71 };
@@ -202,7 +203,7 @@ const PARTY_PLACES = [{ x: 4, top: 74 }, { x: 92, top: 74 }, { x: 48, top: 80 },
 const EMBERS = 6;
 
 const festival = {
-    title: 'Festa!',
+    title: t('Festa!'),
     palettes: art => [
         NIGHT, FESTIVE, art.hero.palette, FESTIVE, FESTIVE, FESTIVE, ...partyPalettes,
         ...art.companions.map(({ palette }) => palette)
@@ -210,7 +211,7 @@ const festival = {
     shots: [
         {
             length: () => 4.4,
-            caption: ({ rival }) => `${rival.name} devolveu o fogo dos seis lampiões.`,
+            caption: ({ rival }) => t('{rival} devolveu o fogo dos seis lampiões.', { rival: rival.label }),
             song: 'victoryDawn',
             effects: [{ at: 2.3, name: 'lights' }],
             draw(stage, time, art) {
@@ -228,7 +229,7 @@ const festival = {
         },
         {
             length: cast => getParadeLength(cast.companions.length + 1),
-            caption: () => 'Os rivais vieram para a festa, e nenhum chegou de mãos vazias.',
+            caption: () => t('Os rivais vieram para a festa, e nenhum chegou de mãos vazias.'),
             song: 'victoryParade',
             draw(stage, time, art) {
                 drawParade(stage, time, art, [
@@ -239,7 +240,7 @@ const festival = {
         {
             length: () => Infinity,
             still: 2.6,
-            caption: ({ rival }) => `${rival.name} ganhou o lugar mais quentinho da vila.`,
+            caption: ({ rival }) => t('{rival} ganhou o lugar mais quentinho da vila.', { rival: rival.label }),
             song: 'victoryParty',
             effects: [{ at: 0, every: 3.6, name: 'firework' }],
             draw(stage, time, art) {
@@ -282,7 +283,7 @@ function drawSmallSign(stage, x, y, paint) {
 const HOME_PLACES = [{ x: -14, top: 82 }, { x: 18, top: 50 }, { x: 24, top: 86 }, { x: -18, top: 48 }, { x: 66, top: 80 }];
 
 const homecoming = {
-    title: 'Em casa!',
+    title: t('Em casa!'),
     palettes: art => [
         MORNING, FESTIVE, art.hero.palette, WOOD, FESTIVE, FESTIVE, ...partyPalettes,
         ...art.companions.map(({ palette }) => palette)
@@ -290,7 +291,7 @@ const homecoming = {
     shots: [
         {
             length: () => 4.4,
-            caption: () => 'As seis placas voltaram para o lugar certo.',
+            caption: () => t('As seis placas voltaram para o lugar certo.'),
             song: 'victoryDawn',
             effects: SIGN_PLACES.map((_, i) => ({ at: signLanding(i), name: 'choose' })),
             draw(stage, time, art) {
@@ -306,7 +307,7 @@ const homecoming = {
         },
         {
             length: cast => getParadeLength(cast.companions.length + 1),
-            caption: ({ rival }) => `Os rivais foram na frente, mostrando o caminho a ${rival.name}.`,
+            caption: ({ rival }) => t('Os rivais foram na frente, mostrando o caminho a {rival}.', { rival: rival.label }),
             song: 'victoryParade',
             draw(stage, time, art) {
                 drawParade(stage, time, art, [
@@ -317,7 +318,7 @@ const homecoming = {
         {
             length: () => Infinity,
             still: 2.6,
-            caption: ({ rival }) => `${rival.name} chegou em casa, e agora ela tem placa na porta.`,
+            caption: ({ rival }) => t('{rival} chegou em casa, e agora ela tem placa na porta.', { rival: rival.label }),
             song: 'victoryParty',
             effects: [{ at: 1.3, name: 'choose' }],
             draw(stage, time, art) {

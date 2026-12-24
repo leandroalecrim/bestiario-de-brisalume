@@ -1,4 +1,5 @@
 // The page's sound: the sound buttons, the M key and when the audio may play.
+import { t } from '../i18n/language.js';
 import { SoundPlayer } from '../audio/SoundPlayer.js';
 
 const player = new SoundPlayer({
@@ -14,7 +15,7 @@ export const playSong = name => player.playSong(name);
 
 function updateButtons() {
     buttons.forEach(button => {
-        const label = player.muted ? 'Ligar o som' : 'Silenciar o som';
+        const label = player.muted ? t('Ligar o som') : t('Silenciar o som');
         button.dataset.muted = player.muted;
         button.setAttribute('aria-label', label);
         button.title = `${label} (M)`;

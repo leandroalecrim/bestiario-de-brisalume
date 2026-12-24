@@ -1,4 +1,5 @@
 // The menu: its views, mode, opponent level, the resume button and the last game's result.
+import { t } from '../i18n/language.js';
 import { elements, getElement, getLivingImage } from './dom.js';
 import { playEffect } from './sound.js';
 import { gameModes, getMode, DEFAULT_GAME_MODE, prizeModes } from '../Modes.js';
@@ -7,9 +8,9 @@ import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY, FIRST_OPPONENT_DIFFI
 export const DIFFICULTY_KEY = 'bestiario-de-brisalume:dificuldade';
 const MODE_KEY = 'bestiario-de-brisalume:modo';
 const difficulties = {
-    easy: { name: 'Fácil', description: 'Bom para começar: sempre joga o maior número.' },
-    normal: { name: 'Normal', description: 'Às vezes planeja a jogada.' },
-    hard: { name: 'Difícil', description: 'Planeja sempre e usa a dica da sua carta.' }
+    easy: { name: t('Fácil'), description: t('Bom para começar: sempre joga o maior número.') },
+    normal: { name: t('Normal'), description: t('Às vezes planeja a jogada.') },
+    hard: { name: t('Difícil'), description: t('Planeja sempre e usa a dica da sua carta.') }
 };
 // The views of the menu, besides the first one, and the button of it that opens each.
 const viewButtons = { 'menu-setup': 'open-setup', 'menu-help': 'open-help' };
@@ -49,7 +50,7 @@ export function setupMenuViews() {
 }
 
 function updateMatchSummary() {
-    getElement('match-summary').innerText = `Modo ${getMode(gameMode).name} · Oponente ${difficulties[opponentDifficulty].name}`;
+    getElement('match-summary').innerText = t('Modo {mode} · Oponente {level}', { mode: getMode(gameMode).name, level: difficulties[opponentDifficulty].name });
 }
 
 export function getOpponentDifficulty() {
@@ -162,8 +163,8 @@ export function showGameResult(outcome = null) {
     }
     resultMessage.dataset.outcome = outcome;
     resultMessage.innerText = {
-        win: 'Você venceu a partida!',
-        loss: 'O oponente venceu a partida',
-        draw: 'A partida terminou empatada'
+        win: t('Você venceu a partida!'),
+        loss: t('O oponente venceu a partida'),
+        draw: t('A partida terminou empatada')
     }[outcome];
 }

@@ -1,5 +1,6 @@
 // The challenge of the day: one game with the same cards for everyone, which can
 // be played once. No DOM: the page (js/ui/daily.js) and the tests use it.
+import { t } from './i18n/language.js';
 import { Game, isValidSavedGame, players } from './GameEngine.js';
 import { gameModes, getMode, prizeModes } from './Modes.js';
 import * as SavedGameStore from './SavedGameStore.js';
@@ -159,23 +160,25 @@ export class DailyRecord {
     }
 }
 
-const outcomeLabels = { win: 'Vitória', loss: 'Derrota', draw: 'Empate' };
+const outcomeLabels = { win: t('Vitória'), loss: t('Derrota'), draw: t('Empate') };
 // Different shapes too, for who can't tell the colors apart.
 const markSymbols = { you: '🟩', opponent: '🔴', none: '➖' };
 
 // "Vitória por 4 a 2 em 8 duelos"
 export function describeResult({ outcome, lanterns, marks, duels = marks.length }) {
     const { you, opponent } = lanterns;
-    return `${outcomeLabels[outcome]} por ${Math.max(you, opponent)} a ${Math.min(you, opponent)} em ${duels} duelos`;
+    return t('{outcome} por {most} a {fewest} em {duels} duelos', {
+        outcome: outcomeLabels[outcome], most: Math.max(you, opponent), fewest: Math.min(you, opponent), duels
+    });
 }
 
 // What the player sends to friends. It gives nothing away about the cards.
 export function getShareText(result, streak = 0) {
     return [
-        `Bestiário de Brisalume · Desafio nº ${result.day}`,
+        t('Bestiário de Brisalume · Desafio nº {day}', { day: result.day }),
         `${getMode(getDailyMode(result.day)).name} · ${describeResult(result)}`,
         result.marks.map(mark => markSymbols[mark ?? 'none']).join(''),
-        ...(streak > 1 ? [`${streak} dias seguidos`] : []),
+        ...(streak > 1 ? [t('{streak} dias seguidos', { streak })] : []),
         GAME_URL
     ].join('\n');
 }

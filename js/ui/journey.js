@@ -1,9 +1,11 @@
 // The journey: the map of the village in each chapter, with the six stops and what
 // changes in the ones already won, and the rival of the chosen stop.
+import { t } from '../i18n/language.js';
 import { createImage, getElement, getLivingImage } from './dom.js';
 import { playEffect } from './sound.js';
 import { renderTypeIcons } from './table.js';
 import { getMode } from '../Modes.js';
+import { getTypeName } from '../Type.js';
 import { PLACE_BONUS, getHinderedElement, getPlace } from '../Places.js';
 import { getAllies, getChapter, getStopCard, getStopPlace, isLastStop, journeyChapters, journeyStops } from '../Journey.js';
 
@@ -11,12 +13,12 @@ import { getAllies, getChapter, getStopCard, getStopPlace, isLastStop, journeyCh
 const spots = {
     ponte: [26.5, 75], mata: [21.5, 51], moinho: [43, 40], sotao: [43.5, 70], padaria: [66, 81], chamine: [84.5, 23]
 };
-export const difficultyNames = { easy: 'Fácil', normal: 'Normal', hard: 'Difícil' };
-const outcomeNames = { win: 'Vitória', loss: 'Derrota', draw: 'Empate' };
+export const difficultyNames = { easy: t('Fácil'), normal: t('Normal'), hard: t('Difícil') };
+const outcomeNames = { win: t('Vitória'), loss: t('Derrota'), draw: t('Empate') };
 // What stands at the stops of each chapter, and how it is described before and after a win.
 const markers = {
-    lampioes: { icon: '#icon-lantern', won: 'lampião aceso' },
-    placas: { icon: '#icon-sign', won: 'placa no lugar' }
+    lampioes: { icon: '#icon-lantern', won: t('lampião aceso') },
+    placas: { icon: '#icon-sign', won: t('placa no lugar') }
 };
 const SVG = 'http://www.w3.org/2000/svg';
 const stopButtons = new Map();
@@ -80,7 +82,7 @@ function updateMap() {
         button.hidden = !isShown;
         button.dataset.state = isWon ? 'won' : isOpen ? 'next' : 'locked';
         button.disabled = !isOpen;
-        button.setAttribute('aria-label', `${getStopPlace(stop)}, ${isWon ? markers[chapter.id].won : isOpen ? 'próximo rival' : 'ainda fechado'}`);
+        button.setAttribute('aria-label', `${getStopPlace(stop)}, ${isWon ? markers[chapter.id].won : isOpen ? t('próximo rival') : t('ainda fechado')}`);
         if (stop === shownStop) button.setAttribute('aria-current', 'true');
         else button.removeAttribute('aria-current');
     });
@@ -89,11 +91,14 @@ function updateMap() {
 function describeRules(stop, card) {
     const mode = getMode(stop.mode);
     const taken = deck.cardsToDeal.filter(other => other.type === card.type).length;
-    const yours = taken ? `, inclusive ${taken === 1 ? 'a' : `as ${taken}`} do seu baralho` : '';
+    const type = getTypeName(card.type);
+    const rival = !taken ? t('O rival joga com todas as criaturas de {type}.', { type })
+        : taken === 1 ? t('O rival joga com todas as criaturas de {type}, inclusive a do seu baralho.', { type })
+        : t('O rival joga com todas as criaturas de {type}, inclusive as {taken} do seu baralho.', { type, taken });
     const allies = !getAllies(stop).length ? ''
-        : deck.isOn ? ' Os rivais que você venceu neste capítulo entram nos lugares vagos do seu baralho.'
-        : ' Os cinco rivais que você venceu neste capítulo entram no seu baralho.';
-    return `${mode.description} O rival joga com todas as criaturas de ${card.type}${yours}.${allies}`;
+        : deck.isOn ? t('Os rivais que você venceu neste capítulo entram nos lugares vagos do seu baralho.')
+        : t('Os cinco rivais que você venceu neste capítulo entram no seu baralho.');
+    return [mode.description, rival, allies].filter(Boolean).join(' ');
 }
 
 // The places the game goes through, with what each one does to the elements.
@@ -101,7 +106,7 @@ function createRoute(stop) {
     const createEffect = (type, sign) => {
         const effect = document.createElement('span');
         const icon = createImage(`img/elementos/${type.toLowerCase()}.png`);
-        icon.alt = type;
+        icon.alt = getTypeName(type);
         effect.dataset.sign = sign === '+' ? 'more' : 'less';
         effect.append(icon, `${sign}${PLACE_BONUS}`);
         return effect;
@@ -132,20 +137,20 @@ function showStop(stop, outcome = null) {
     else delete rival.dataset.outcome;
     getElement('journey-art').src = getLivingImage(card);
     getElement('journey-place').innerText = outcome ? `${outcomeNames[outcome]}: ${getStopPlace(stop)}` : getStopPlace(stop);
-    getElement('journey-name').innerText = card.name;
+    getElement('journey-name').innerText = card.label;
     const icons = document.createElement('span');
     icons.className = 'type-icons';
     renderTypeIcons(icons, card);
     getElement('journey-tags').replaceChildren(icons, `${getMode(stop.mode).name} · ${difficultyNames[stop.difficulty]}`);
     getElement('journey-speech').innerText = `“${stop[outcome === 'win' ? 'win' : outcome ? 'loss' : journey.has(stop.id) ? 'retry' : 'prologue']}”`;
-    getElement('journey-rules').innerText = hasEnded ? `${chapter.won} O modo ${getMode(chapter.prize).name} agora está no menu.`
+    getElement('journey-rules').innerText = hasEnded ? `${chapter.won} ${t('O modo {mode} agora está no menu.', { mode: getMode(chapter.prize).name })}`
         : outcome === 'win' ? chapter.stopWon
         : describeRules(stop, card);
 
     route.hidden = !stop.route || !!outcome;
     route.replaceChildren(...(route.hidden ? [] : createRoute(stop)));
 
-    play.innerText = following ? (hasEnded ? `Começar o capítulo ${journeyChapters.indexOf(getChapter(following)) + 1}` : 'Seguir a jornada') : outcome ? (outcome === 'win' ? 'Jogar de novo' : 'Tentar de novo') : 'Desafiar';
+    play.innerText = following ? (hasEnded ? t('Começar o capítulo {number}', { number: journeyChapters.indexOf(getChapter(following)) + 1 }) : t('Seguir a jornada')) : outcome ? (outcome === 'win' ? t('Jogar de novo') : t('Tentar de novo')) : t('Desafiar');
     play.dataset.action = following ? 'follow' : 'play';
     updateMap();
 }
@@ -169,9 +174,10 @@ export function updateJourneyButton() {
     const won = next && journey.countWon(chapter);
     getElement('open-journey').dataset.started = size > 0;
     getElement('open-journey').dataset.chapter = (chapter ?? journeyChapters.at(-1)).id;
-    getElement('journey-summary').innerText = !next ? 'Os lampiões estão acesos, e as placas, no lugar.'
-        : won ? `${won} de ${chapter.stops.length} ${chapter.items} · próximo: ${getStopPlace(next)}`
-        : `${size ? `Capítulo ${journeyChapters.indexOf(chapter) + 1}: ` : ''}${chapter.intro}`;
+    getElement('journey-summary').innerText = !next ? t('Os lampiões estão acesos, e as placas, no lugar.')
+        : won ? t('{won} de {total} {items} · próximo: {place}', { won, total: chapter.stops.length, items: chapter.items, place: getStopPlace(next) })
+        : size ? t('Capítulo {number}: {intro}', { number: journeyChapters.indexOf(chapter) + 1, intro: chapter.intro })
+        : chapter.intro;
 }
 
 // onPlay(stop) starts a game there, and onLeave goes back to the menu.

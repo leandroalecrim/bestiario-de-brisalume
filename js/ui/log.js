@@ -1,14 +1,15 @@
 // The middle of the table: the score between the two cards and the notes.
+import { t } from '../i18n/language.js';
 import { elements } from './dom.js';
 import { getOpponentName } from './opponent.js';
-import { describeAction } from '../Type.js';
+import { describeAction, getTypeName } from '../Type.js';
 import { statLabels, applyMultiplier } from '../Stat.js';
 import { players, getRival } from '../GameEngine.js';
 
 // Each count of the scores has a number, so a new one or the result stops it.
 let counting = 0;
 
-const getOwner = player => player === 'you' ? 'Você' : `O ${getOpponentName()}`;
+const getOwner = player => player === 'you' ? t('Você') : t('O {opponent}', { opponent: getOpponentName() });
 
 export function addLog(message) {
     const logElement = document.createElement('span');
@@ -36,7 +37,7 @@ function showScore(player, stat, value) {
     const score = document.createElement('strong');
     const label = document.createElement('span');
     score.textContent = value ?? '?';
-    score.setAttribute('aria-label', `${getOwner(player)}: ${value ?? 'ainda escondido'}`);
+    score.setAttribute('aria-label', `${getOwner(player)}: ${value ?? t('ainda escondido')}`);
     label.textContent = statLabels[stat];
     (player === 'you' ? elements.yourScore : elements.opponentScore).replaceChildren(score, label);
 }
@@ -82,35 +83,42 @@ export function showTypeAction(winner, loser) {
 // "Fogos! Você acendeu os lampiões de Força e Armadura." or, when one was the other
 // player's, "Fogos! Você acendeu o lampião de Força e tomou o de Armadura."
 function getFireworksMessage(winner, lit) {
-    if (!lit.length) return `Fogos! Mas os dois lampiões já eram ${winner === 'you' ? 'seus' : `do ${getOpponentName()}`}.`;
-    const getVerb = ({ stolen }) => stolen ? 'tomou' : 'acendeu';
-    if (lit.length === 2 && lit[0].stolen === lit[1].stolen) {
-        return `Fogos! ${getOwner(winner)} ${getVerb(lit[0])} os lampiões de ${lit.map(({ lantern }) => statLabels[lantern]).join(' e ')}.`;
-    }
-    const verbs = lit.map(({ lantern, stolen }, i) => `${getVerb({ stolen })} o ${i ? '' : 'lampião '}de ${statLabels[lantern]}`);
-    return `Fogos! ${getOwner(winner)} ${verbs.join(' e ')}.`;
+    if (!lit.length) return winner === 'you' ? t('Fogos! Mas os dois lampiões já eram seus.')
+        : t('Fogos! Mas os dois lampiões já eram do {opponent}.', { opponent: getOpponentName() });
+    const owner = getOwner(winner);
+    const [first, second] = lit.map(({ lantern }) => statLabels[lantern]);
+    if (!second) return lit[0].stolen ? t('Fogos! {owner} tomou o lampião de {first}.', { owner, first })
+        : t('Fogos! {owner} acendeu o lampião de {first}.', { owner, first });
+    return {
+        'false,false': t('Fogos! {owner} acendeu os lampiões de {first} e {second}.', { owner, first, second }),
+        'true,true': t('Fogos! {owner} tomou os lampiões de {first} e {second}.', { owner, first, second }),
+        'false,true': t('Fogos! {owner} acendeu o lampião de {first} e tomou o de {second}.', { owner, first, second }),
+        'true,false': t('Fogos! {owner} tomou o lampião de {first} e acendeu o de {second}.', { owner, first, second })
+    }[lit.map(({ stolen }) => stolen)];
 }
 
 // newWind: where the wind went by itself on a tie, in the mode that has wind.
 function getLanternMessage({ winner, stats, lantern, stolen, second, fireworks }, newWind) {
-    if (!winner && newWind) return `Empate: nenhum lampião se acende, e o vento anda para ${newWind}.`;
-    if (!winner) return 'Empate: nenhum lampião se acende, e o ataque muda de lado.';
+    if (!winner && newWind) return t('Empate: nenhum lampião se acende, e o vento anda para {type}.', { type: getTypeName(newWind) });
+    if (!winner) return t('Empate: nenhum lampião se acende, e o ataque muda de lado.');
     if (fireworks) return getFireworksMessage(winner, [{ lantern, stolen }, second].filter(lit => lit?.lantern));
     const name = statLabels[stats[winner]];
-    if (!lantern) return `O lampião de ${name} já era ${winner === 'you' ? 'seu' : `do ${getOpponentName()}`}.`;
-    return `${getOwner(winner)} ${stolen ? 'tomou' : 'acendeu'} o lampião de ${name}.`;
+    if (!lantern) return winner === 'you' ? t('O lampião de {name} já era seu.', { name })
+        : t('O lampião de {name} já era do {opponent}.', { name, opponent: getOpponentName() });
+    const owner = getOwner(winner);
+    return stolen ? t('{owner} tomou o lampião de {name}.', { owner, name }) : t('{owner} acendeu o lampião de {name}.', { owner, name });
 }
 
 // How the notes call what each mode adds.
 const bonusNames = {
-    wind: ['Vento', 'do vento'],
-    keepsake: ['Lembrança', 'da lembrança'],
-    helpers: ['Ajuda', 'da ajudante'],
-    stroll: ['Lugar', 'do lugar'],
-    gifts: ['Presente', 'do presente']
+    wind: [t('Vento'), t('do vento')],
+    keepsake: [t('Lembrança'), t('da lembrança')],
+    helpers: [t('Ajuda'), t('da ajudante')],
+    stroll: [t('Lugar'), t('do lugar')],
+    gifts: [t('Presente'), t('do presente')]
 };
 // In a mode that adds more than one thing.
-const mixedBonusNames = ['Bônus', 'de bônus'];
+const mixedBonusNames = [t('Bônus'), t('de bônus')];
 
 // After showCardNumbers.
 export function showDuelResult(result, { mode, wind: newWind }) {
@@ -128,15 +136,16 @@ export function showDuelResult(result, { mode, wind: newWind }) {
         const { source, multiplier, baseValue, bonus } = result.battles[player];
         const value = `${statLabels[result.stats[player]]} ${baseValue}`;
         const sum = bonus ? ` ${bonus > 0 ? '+' : '−'}\u00a0${Math.abs(bonus)}` : '';
-        const change = `${baseValue} ${multiplier > 1 ? 'subiu' : 'caiu'} para\u00a0${applyMultiplier(baseValue, multiplier)}${sum && `,${sum} ${bonusName}`}`;
+        const numbers = { before: baseValue, after: applyMultiplier(baseValue, multiplier) };
+        const change = `${multiplier > 1 ? t('{before} subiu para\u00a0{after}', numbers) : t('{before} caiu para\u00a0{after}', numbers)}${sum && `,${sum} ${bonusName}`}`;
         if (source === 'type') {
             const [own, other] = [player, getRival(player)].map(side => result.cards[side].type);
             addLog(`${multiplier > 1 ? describeAction(own, other) : describeAction(other, own)}: ${change}`);
         } else if (source === 'defense') {
-            addLog(`Ajuste da defesa: ${change}`);
+            addLog(t('Ajuste da defesa: {change}', { change }));
         } else if (sum) {
             bonuses.push(value + sum);
         }
     });
-    if (bonuses.length) addLog(`${bonusTitle}: ${bonuses.join(' e ')}`);
+    if (bonuses.length) addLog(`${bonusTitle}: ${bonuses.join(` ${t('e')} `)}`);
 }

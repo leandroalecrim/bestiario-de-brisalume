@@ -5,23 +5,27 @@
 // To add one, put it in the list below, its visitors in CardData.js and Lore.js, its
 // mode in Modes.js (or use one that exists), its song in audio/eventSongs.js and its
 // scenery in tools/eventos.py. Song and scenery have the id of the event as their name.
+import { t } from './i18n/language.js';
 import { bestiaryPack, cardCatalog } from './CardData.js';
 
 // from and to: [month, day], both included. An event can cross the turn of the year.
 export const villageEvents = [
     {
-        id: 'natal', name: 'Natal na Vila', mode: 'gifts', from: [12, 18], to: [12, 28],
+        id: 'natal', name: t('Natal na Vila'), mode: 'gifts', from: [12, 18], to: [12, 28],
         visitors: ['Rena Estagiária', 'Duende Embrulhão'],
-        story: 'A praça amanheceu com neve, luzes e uma pilha de pacotes sem nome. Alguém vai ter que descobrir de quem é cada um.'
+        story: t('A praça amanheceu com neve, luzes e uma pilha de pacotes sem nome. Alguém vai ter que descobrir de quem é cada um.')
     },
     {
-        id: 'virada', name: 'Virada na Vila', mode: 'countdown', from: [12, 29], to: [1, 6],
+        id: 'virada', name: t('Virada na Vila'), mode: 'countdown', from: [12, 29], to: [1, 6],
         visitors: ['Sapo Fogueteiro', 'Cuco Adiantado'],
-        story: 'A vila inteira olha para o relógio da torre. Ele já deu meia-noite três vezes hoje, então ninguém larga os fogos.'
+        story: t('A vila inteira olha para o relógio da torre. Ele já deu meia-noite três vezes hoje, então ninguém larga os fogos.')
     }
 ];
 
-const monthNames = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const monthNames = [
+    t('janeiro'), t('fevereiro'), t('março'), t('abril'), t('maio'), t('junho'),
+    t('julho'), t('agosto'), t('setembro'), t('outubro'), t('novembro'), t('dezembro')
+];
 const toNumber = ([month, day]) => month * 100 + day;
 
 export const getEvent = id => villageEvents.find(event => event.id === id);
@@ -35,13 +39,15 @@ export function getActiveEvent(date = new Date(), events = villageEvents) {
     }) ?? null;
 }
 
-const formatDay = ([month, day]) => `${day} de ${monthNames[month - 1]}`;
+const formatDay = ([month, day]) => t('{day} de {month}', { day, month: monthNames[month - 1] });
 
 // "28 de dezembro"
 export const formatEventEnd = ({ to }) => formatDay(to);
 
 // "18 a 28 de dezembro" or "29 de dezembro a 6 de janeiro"
-export const formatEventDates = ({ from, to }) => `${from[0] === to[0] ? from[1] : formatDay(from)} a ${formatDay(to)}`;
+export const formatEventDates = ({ from, to }) => from[0] === to[0]
+    ? t('{first} a {last} de {month}', { first: from[1], last: to[1], month: monthNames[to[0] - 1] })
+    : t('{from} a {to}', { from: formatDay(from), to: formatDay(to) });
 
 export const getEventOf = visitor => villageEvents.find(event => event.visitors.includes(visitor));
 

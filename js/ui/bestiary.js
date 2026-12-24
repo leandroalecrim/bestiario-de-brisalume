@@ -1,5 +1,6 @@
 // The book of creatures: its index and the page of each creature. The other parts of the book are in
 // seals.js and statistics.js.
+import { t } from '../i18n/language.js';
 import { createImage, createPair, getElement, getLivingImage } from './dom.js';
 import { playEffect } from './sound.js';
 import { setupSeals, addNewSeals, showSeal, turnSeal } from './seals.js';
@@ -10,7 +11,7 @@ import { formatEventDates, getEventOf } from '../Events.js';
 import { PAGES_PER_WIN } from '../Collection.js';
 import { lore } from '../Lore.js';
 import { stats, statLabels, getStatValue } from '../Stat.js';
-import { elementCircle, formatTypes } from '../Type.js';
+import { elementCircle, formatTypes, getTypeName } from '../Type.js';
 
 const dialog = getElement('bestiary');
 const page = getElement('bestiary-page');
@@ -47,10 +48,10 @@ function createChapter(cards, ...heading) {
 
 function createIndex() {
     getElement('bestiary-index').replaceChildren(...elementCircle.map(type => {
-        const chapter = createChapter(bestiaryPack.filter(card => card.type === type), createImage(`img/elementos/${type.toLowerCase()}.png`), type);
+        const chapter = createChapter(bestiaryPack.filter(card => card.type === type), createImage(`img/elementos/${type.toLowerCase()}.png`), getTypeName(type));
         chapter.dataset.type = type;
         return chapter;
-    }), createChapter(visitors, 'Visitas'));
+    }), createChapter(visitors, t('Visitas')));
 }
 
 function updateIndex() {
@@ -60,7 +61,8 @@ function updateIndex() {
         const isNew = unread.has(card.name);
         button.className = isOpen ? '' : 'sealed';
         button.classList.toggle('new', isNew);
-        button.setAttribute('aria-label', isOpen ? `${card.name}${isNew ? ', página nova' : ''}` : `Página lacrada de ${getEventOf(card.name)?.name ?? card.type}`);
+        button.setAttribute('aria-label', !isOpen ? t('Página lacrada de {group}', { group: getEventOf(card.name)?.name ?? getTypeName(card.type) })
+            : isNew ? t('{creature}, página nova', { creature: card.label }) : card.label);
         if (card === shownCard) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
         if (!button.firstChild || button.dataset.open !== String(isOpen)) {
@@ -69,8 +71,8 @@ function updateIndex() {
         }
     });
     getElement('bestiary-progress').innerText = collection.isComplete
-        ? 'Livro completo! Todas as páginas estão abertas.'
-        : `${collection.size} de ${bestiaryPack.length} páginas abertas`;
+        ? t('Livro completo! Todas as páginas estão abertas.')
+        : t('{open} de {total} páginas abertas', { open: collection.size, total: bestiaryPack.length });
 }
 
 function showPage(card) {
@@ -82,13 +84,13 @@ function showPage(card) {
     page.dataset.type = card.type;
     page.classList.toggle('sealed', !isOpen);
     getElement('bestiary-art').src = isOpen ? getLivingImage(card) : 'img/emblema.png';
-    getElement('bestiary-name').innerText = isOpen ? card.name : 'Página lacrada';
+    getElement('bestiary-name').innerText = isOpen ? card.label : t('Página lacrada');
     getElement('bestiary-type').innerText = formatTypes(card.types);
     renderTypeIcons(getElement('bestiary-type-icons'), card);
     getElement('bestiary-lore').innerText = isOpen
         ? lore[card.name]
-        : event ? `Esta visita só vem no evento ${event.name}, de ${formatEventDates(event)}. Vença uma partida dele para abrir a página.`
-        : 'O cata-vento guarda esta página. Vença uma partida para abrir as próximas.';
+        : event ? t('Esta visita só vem no evento {event}, de {dates}. Vença uma partida dele para abrir a página.', { event: event.name, dates: formatEventDates(event) })
+        : t('O cata-vento guarda esta página. Vença uma partida para abrir as próximas.');
     getElement('bestiary-stats').hidden = !isOpen;
     getElement('bestiary-prizes').hidden = isOpen || !!event;
     if (isOpen) {
@@ -217,9 +219,9 @@ export function setupBestiary(playerCollection, playerAchievements, playerStatis
     createIndex();
     updateMenuButton();
     getElement('bestiary-prizes').replaceChildren(
-        createPair('Fácil', `${PAGES_PER_WIN.easy} páginas`),
-        createPair('Normal', `${PAGES_PER_WIN.normal} páginas`),
-        createPair('Difícil', `${PAGES_PER_WIN.hard} páginas`)
+        createPair(t('Fácil'), t('{amount} páginas', { amount: PAGES_PER_WIN.easy })),
+        createPair(t('Normal'), t('{amount} páginas', { amount: PAGES_PER_WIN.normal })),
+        createPair(t('Difícil'), t('{amount} páginas', { amount: PAGES_PER_WIN.hard }))
     );
     getElement('open-bestiary').addEventListener('click', () => openBook());
     getElement('bestiary-close').addEventListener('click', () => dialog.close());

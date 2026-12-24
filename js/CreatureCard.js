@@ -1,3 +1,7 @@
+import { t } from './i18n/language.js';
+
+// name: in Portuguese in every language, because the saved games, the image and the
+// challenge of the day depend on it. The page shows the label.
 export class CreatureCard {
     constructor(name, type, { health, agility, strength, armor, magic, will }) {
         this.name = name;
@@ -10,6 +14,10 @@ export class CreatureCard {
         this.armor = armor;
         this.magic = magic;
         this.will = will;
+    }
+
+    get label() {
+        return t(this.name);
     }
 
     // File name of the card's art: "Gosma Enxerida" → "gosma-enxerida".
