@@ -7,7 +7,7 @@ import { DUELS_PER_PLACE, getPlace } from './Places.js';
 import { KEEPSAKE_BONUS, getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
 import { Achievements } from './Achievements.js';
 import { cardCatalog } from './CardData.js';
-import { Collection } from './Collection.js';
+import { Collection, PAGES_PER_WIN } from './Collection.js';
 import { DailyGame, DailyRecord, getDay } from './Daily.js';
 import { Deck } from './Deck.js';
 import { getEvent, getEventCards, getEventPack, getNextVisitor } from './Events.js';
@@ -15,6 +15,7 @@ import { GIFT_BONUS, getGiftOptions } from './Gifts.js';
 import { eventModes } from './Modes.js';
 import { Journey, getChosenCards, getChapter, getStop, getStopCard, isLastStop } from './Journey.js';
 import { TutorialGame } from './Tutorial.js';
+import { LevelTip } from './LevelTip.js';
 import { Notices } from './Notices.js';
 import { Statistics } from './Statistics.js';
 import * as SavedGameStore from './SavedGameStore.js';
@@ -26,6 +27,7 @@ import {
 } from './ui/table.js';
 import {
     getGameMode, setGameMode, setupModePicker, getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker,
+    DIFFICULTY_KEY, chooseOpponentDifficulty, getDifficultyName,
     setResumeVisible, showGameResult, openPrizeModes, setupMenuViews, showMenuView
 } from './ui/menu.js';
 import { addToBook, setupBestiary } from './ui/bestiary.js';
@@ -61,6 +63,7 @@ const JOURNEY_KEY = 'bestiario-de-brisalume:jornada:v1';
 const ACHIEVEMENTS_KEY = 'bestiario-de-brisalume:conquistas:v1';
 const NOTICES_KEY = 'bestiario-de-brisalume:avisos:v1';
 const STATISTICS_KEY = 'bestiario-de-brisalume:estatisticas:v1';
+const LEVEL_TIP_KEY = 'bestiario-de-brisalume:sugestao-nivel:v1';
 const TUTORIAL_KEY = 'bestiario-de-brisalume:tutorial:v1';
 // The challenge of the day has a saved game of its own, beside the one of the menu.
 const DAILY_GAME_KEY = 'bestiario-de-brisalume:desafio-partida:v1';
@@ -74,6 +77,7 @@ const journey = new Journey(localStorage, JOURNEY_KEY);
 const achievements = new Achievements(localStorage, ACHIEVEMENTS_KEY, collection, journey);
 const notices = new Notices(localStorage, NOTICES_KEY);
 const statistics = new Statistics(localStorage, STATISTICS_KEY);
+const levelTip = new LevelTip(localStorage, LEVEL_TIP_KEY);
 const dailyRecord = new DailyRecord(localStorage, DAILY_RECORD_KEY);
 
 let game = null;
@@ -96,10 +100,11 @@ let guideSteps = [];
 let gameTimeoutGeneration = 0;
 const pendingGameTimeouts = new Set();
 
-// The notices alone aren't progress: an event is announced even to who never played.
+// The notices and the level alone aren't progress: an event is announced and the first
+// level is stored even to who never played.
 function hasSavedData() {
     try {
-        return Object.keys(localStorage).some(key => key.startsWith('bestiario-de-brisalume:') && key !== NOTICES_KEY);
+        return Object.keys(localStorage).some(key => key.startsWith('bestiario-de-brisalume:') && ![NOTICES_KEY, DIFFICULTY_KEY].includes(key));
     } catch {
         return false;
     }
@@ -306,6 +311,22 @@ function endTutorial(pages) {
         title: 'Você aprendeu a jogar!',
         text: `Agora a vila é toda sua.${prize} Na Jornada, os rivais esperam por você. No menu, há outros modos, o baralho e as conquistas.`,
         actions: [{ label: 'Ir para a Jornada', onClick: openJourney }, repeat, toMenu]
+    });
+}
+
+// Who is winning in a level is invited to the next one.
+function suggestLevel() {
+    const suggestion = levelTip.suggest(notices.games, game.difficulty);
+    if (!suggestion) return;
+    const { next, streak } = suggestion;
+    const [name, nextName] = [game.difficulty, next].map(getDifficultyName);
+    openGuideDialog({
+        title: 'Você está mandando bem!',
+        text: `Já são ${streak} vitórias seguidas no ${name}. Quer tentar o ${nextName}? Lá, cada vitória abre ${PAGES_PER_WIN[next]} páginas do Bestiário.`,
+        actions: [
+            { label: `Mudar para o ${nextName}`, onClick: () => chooseOpponentDifficulty(next) },
+            { label: `Continuar no ${name}`, onClick: () => {} }
+        ]
     });
 }
 
@@ -629,7 +650,8 @@ async function handleGameOver() {
         openMenu();
         showGameResult(game.outcome);
         if (isTutorial()) endTutorial(bookNews.pages);
-        if (isDaily()) showDailyResult(dailyRecord.getResult(game.day));
+        else if (isDaily()) showDailyResult(dailyRecord.getResult(game.day));
+        else if (game.outcome === 'win') suggestLevel();
     }
     addToBook(bookNews);
     announceNews(bookNews);
@@ -660,7 +682,7 @@ elements.resumeButton.addEventListener('click', resumeSavedGame);
 SavedGameStore.remove(localStorage, OLD_SAVED_GAME_KEY);
 setupMenuViews();
 setupModePicker(journey.prizes);
-setupDifficultyPicker();
+setupDifficultyPicker(isFirstVisit);
 setupBestiary(collection, achievements, statistics);
 // What was done before the achievements existed counts too.
 keepNews({ seals: achievements.award() });

@@ -2,9 +2,9 @@
 import { elements, getElement } from './dom.js';
 import { playEffect } from './sound.js';
 import { gameModes, getMode, DEFAULT_GAME_MODE, prizeModes } from '../Modes.js';
-import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY } from '../OpponentAI.js';
+import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY, FIRST_OPPONENT_DIFFICULTY } from '../OpponentAI.js';
 
-const DIFFICULTY_KEY = 'bestiario-de-brisalume:dificuldade';
+export const DIFFICULTY_KEY = 'bestiario-de-brisalume:dificuldade';
 const MODE_KEY = 'bestiario-de-brisalume:modo';
 const difficulties = {
     easy: { name: 'Fácil', description: 'Bom para começar: sempre joga o maior número.' },
@@ -61,6 +61,14 @@ export function setOpponentDifficulty(difficulty) {
     checkChoice('difficulty', difficulty);
     updateMatchSummary();
 }
+
+// A choice of the player, kept for the next visits.
+export function chooseOpponentDifficulty(difficulty) {
+    setOpponentDifficulty(difficulty);
+    storeChoice(DIFFICULTY_KEY, difficulty);
+}
+
+export const getDifficultyName = difficulty => difficulties[difficulty].name;
 
 export function getGameMode() {
     return gameMode;
@@ -130,12 +138,13 @@ export function setupModePicker(wonPrizes) {
     setGameMode(readChoice(MODE_KEY));
 }
 
-export function setupDifficultyPicker() {
-    getElement('difficulty-picker').append(...opponentDifficulties.map(id => createChoice('difficulty', id, difficulties[id], value => {
-        setOpponentDifficulty(value);
-        storeChoice(DIFFICULTY_KEY, value);
-    })));
-    setOpponentDifficulty(readChoice(DIFFICULTY_KEY));
+// The first level is stored, so who already played without choosing one stays in the
+// level of before and who is new keeps the easy one in the next visits.
+export function setupDifficultyPicker(isNewPlayer) {
+    getElement('difficulty-picker').append(...opponentDifficulties.map(id => createChoice('difficulty', id, difficulties[id], chooseOpponentDifficulty)));
+    const stored = readChoice(DIFFICULTY_KEY);
+    if (stored) setOpponentDifficulty(stored);
+    else chooseOpponentDifficulty(isNewPlayer ? FIRST_OPPONENT_DIFFICULTY : DEFAULT_OPPONENT_DIFFICULTY);
 }
 
 export function setResumeVisible(visible) {
