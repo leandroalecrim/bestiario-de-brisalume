@@ -14,10 +14,10 @@ function setUp(you, opponent) {
 }
 
 test('the loser leaves a keepsake that can change a later duel', () => {
-    const game = setUp(['Anão Colecionador', 'Minotauro Perdido'], ['Gárgula Espirrenta', 'Golem Boa-Praça']);
-    // Strength 74 against Armor 79.
+    const game = setUp(['Anão Colecionador', 'Minotauro Perdido'], ['Fóssil Festeiro', 'Golem Boa-Praça']);
+    // Strength 85 against Armor 90.
     game.declareAttack(card('Anão Colecionador'), 'Strength');
-    assert.equal(game.answerAttack(card('Gárgula Espirrenta')).winner, 'opponent');
+    assert.equal(game.answerAttack(card('Fóssil Festeiro')).winner, 'opponent');
     assert.deepEqual(game.pendingKeepsake, { player: 'you', stat: 'Strength', card: card('Anão Colecionador') });
 
     game.giveKeepsake(card('Golem Boa-Praça'));
@@ -45,10 +45,10 @@ test('a keepsake counts only for its stat, and each creature carries one', () =>
 });
 
 test('no keepsake is left when the whole hand has one', () => {
-    const game = setUp(['Anão Colecionador', 'Minotauro Perdido'], ['Gárgula Espirrenta', 'Golem Boa-Praça']);
+    const game = setUp(['Anão Colecionador', 'Minotauro Perdido'], ['Fóssil Festeiro', 'Golem Boa-Praça']);
     game.keepsakes = { 'Minotauro Perdido': 'Will' };
     game.declareAttack(card('Anão Colecionador'), 'Strength');
-    game.answerAttack(card('Gárgula Espirrenta'));
+    game.answerAttack(card('Fóssil Festeiro'));
     assert.equal(game.pendingKeepsake, null);
 });
 
@@ -71,7 +71,7 @@ test('every level counts the keepsake as part of the number', () => {
         hand, player: 'opponent', goal: 4, difficulty: 'easy', defenseBonuses: {}, lanterns: {}, pack: bestiaryPack,
         hiddenCards: bestiaryPack.filter(other => !hand.includes(other)), keepsakes: { 'Anão Colecionador': 'Strength' }
     };
-    // 74 + 30 is more than the 85 of the other creature's Health.
+    // 85 + 30 is more than the 89 of the other creature's Health.
     const { card: chosen, stat } = chooseAttack(view);
     assert.deepEqual([chosen.name, stat], ['Anão Colecionador', 'Strength']);
 });
