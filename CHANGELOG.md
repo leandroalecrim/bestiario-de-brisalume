@@ -1,6 +1,6 @@
 # Versões
 
-## Próxima versão
+## 1.13.0
 
 - Quarenta criaturas novas, 102 no total e 17 de cada elemento: do Vulcão com Soluço ao Rinoceronte Bailarino, do Cacto Carinhoso à Marionete Teimosa. Todas têm desenho animado, frase no Bestiário e bilhete na Pista da semana, nos quatro idiomas.
 - O Bestiário e o Baralho mostram um elemento de cada vez, em abas com o número de páginas abertas, e as miniaturas ficaram maiores. Uma bolinha verde na aba avisa que há página nova ali.
