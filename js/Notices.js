@@ -4,7 +4,7 @@
 import { achievements } from './Achievements.js';
 import { cardCatalog } from './CardData.js';
 import { getEvent, getEventDays } from './Events.js';
-import { LANTERN_GOAL, players } from './GameEngine.js';
+import { players } from './GameEngine.js';
 import { isGameMode } from './Modes.js';
 import * as SavedGameStore from './SavedGameStore.js';
 
@@ -100,7 +100,7 @@ export class Notices {
         const entry = {
             at: now.getTime(), outcome: game.outcome, duels: game.duels, mode: game.mode, difficulty: game.difficulty,
             // The fireworks can light one more than needed.
-            lanterns: Object.fromEntries(players.map(player => [player, Math.min(game.countLanterns(player), LANTERN_GOAL)])),
+            lanterns: Object.fromEntries(players.map(player => [player, Math.min(game.countLanterns(player), game.goal)])),
             stop, event, day: game.day ?? null
         };
         this.#change({ games: [entry, ...this.games].slice(0, MAX_GAMES) });

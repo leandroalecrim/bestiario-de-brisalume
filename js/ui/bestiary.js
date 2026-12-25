@@ -7,11 +7,12 @@ import { setupSeals, addNewSeals, showSeal, turnSeal } from './seals.js';
 import { setupStatistics, showStatistics } from './statistics.js';
 import { createElementTabs, getElementGroups } from './elementTabs.js';
 import { renderTypeIcons } from './table.js';
+import { getKnownStats } from './village.js';
 import { bestiaryPack, visitors } from '../CardData.js';
 import { formatEventDates, getEventOf } from '../Events.js';
 import { PAGES_PER_WIN } from '../Collection.js';
 import { lore } from '../Lore.js';
-import { stats, statLabels, getStatValue } from '../Stat.js';
+import { statLabels, getStatValue } from '../Stat.js';
 import { formatTypes, getTypeName } from '../Type.js';
 
 const dialog = getElement('bestiary');
@@ -87,7 +88,7 @@ function showPage(card) {
     getElement('bestiary-stats').hidden = !isOpen;
     getElement('bestiary-prizes').hidden = isOpen || !!event;
     if (isOpen) {
-        getElement('bestiary-stats').replaceChildren(...stats.map(stat => createPair(statLabels[stat], getStatValue(card, stat))));
+        getElement('bestiary-stats').replaceChildren(...getKnownStats().map(stat => createPair(statLabels[stat], getStatValue(card, stat))));
     }
 
     // Restarts the page-turn animation.

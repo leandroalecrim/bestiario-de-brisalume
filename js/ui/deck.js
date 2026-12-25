@@ -5,9 +5,10 @@ import { createImage, createPair, getElement, getLivingImage } from './dom.js';
 import { playEffect } from './sound.js';
 import { createElementTabs, getElementGroups } from './elementTabs.js';
 import { renderTypeIcons } from './table.js';
+import { getKnownStats } from './village.js';
 import { bestiaryPack } from '../CardData.js';
 import { DECK_SIZE } from '../GameEngine.js';
-import { stats, statLabels, getStatValue } from '../Stat.js';
+import { statLabels, getStatValue } from '../Stat.js';
 import { formatTypes, getTypeName } from '../Type.js';
 
 const SEAL = 'img/emblema.png';
@@ -60,7 +61,7 @@ function showCreature(card) {
         return;
     }
     renderTypeIcons(getElement('deck-type-icons'), card);
-    getElement('deck-stats').replaceChildren(...stats.map(stat => createPair(statLabels[stat], getStatValue(card, stat))));
+    getElement('deck-stats').replaceChildren(...getKnownStats().map(stat => createPair(statLabels[stat], getStatValue(card, stat))));
 }
 
 function describeDeck() {
