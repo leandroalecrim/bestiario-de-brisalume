@@ -12,6 +12,7 @@
 - A relação entre os elementos mudou, para cada vantagem ter um motivo fácil de entender. Agora Pedra abafa Fogo e Sombra murcha Mata. Pedra não vence mais Sombra, Sombra não vence mais Fogo nem Gelo, e Gelo não vence mais Mata: nesses pares, nada muda. São dez vantagens e cinco pares neutros. A roda dos elementos, na Ajuda, também mostra contra quem nada muda.
 - A dica da carta fechada mostra outras duplas: Fogo ou Sombra, Gelo ou Mata, Pedra ou Raio. A Partida guiada ganhou lições novas com elas.
 - Atributos de 33 criaturas ajustados para as novas vantagens. As de Pedra e algumas de Gelo e Sombra ficaram mais fortes, e algumas de Fogo, Mata e Raio, um pouco mais fracas.
+- No celular, as mensagens do duelo não passam mais do espaço delas, em nenhum dos quatro idiomas. As mais longas ficam com a letra um pouco menor, e as do empate e do guarda-chuva do Vovô Toró ficaram mais curtas.
 
 ## 1.11.0
 
