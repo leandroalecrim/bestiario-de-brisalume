@@ -19,6 +19,29 @@ export function addLog(message) {
     elements.gameLog.append(logElement);
 }
 
+// On the phones the notes have a fixed space, so the table doesn't move: the long ones get
+// smaller letters until they fit.
+const SHRINK_STEP = 0.04;
+const SMALLEST_NOTES = 0.7;
+
+function fitNotes() {
+    const notes = [...elements.gameLog.children];
+    notes.forEach(note => note.style.removeProperty('font-size'));
+    if (!notes.length) return;
+    const sizes = notes.map(note => parseFloat(getComputedStyle(note).fontSize));
+    const isTooTall = () => {
+        const { top, bottom } = elements.gameLog.getBoundingClientRect();
+        return notes[0].getBoundingClientRect().top < top - 1 || notes.at(-1).getBoundingClientRect().bottom > bottom + 1;
+    };
+    for (let scale = 1 - SHRINK_STEP; scale >= SMALLEST_NOTES && isTooTall(); scale -= SHRINK_STEP) {
+        notes.forEach((note, i) => note.style.fontSize = `${sizes[i] * scale}px`);
+    }
+}
+
+// Runs before the page is drawn, whoever changed the notes.
+new MutationObserver(fitNotes).observe(elements.gameLog, { childList: true });
+window.addEventListener('resize', fitNotes);
+
 // Replaces the notes and keeps the score.
 export function setNotes(...messages) {
     elements.gameLog.replaceChildren();
@@ -146,9 +169,9 @@ function getFireworksMessage(winner, lit) {
 
 // game.wind: where the wind went by itself on a tie, in the mode that has wind.
 function getLanternMessage({ winner, stats, lantern, stolen, second, fireworks, covered }, { wind: newWind, lanterns }) {
-    if (!winner && newWind) return t('Empate: nenhum lampião se acende, e o vento anda para {type}.', { type: getTypeName(newWind) });
-    if (!winner) return t('Empate: nenhum lampião se acende, e o ataque muda de lado.');
-    if (covered) return t('O guarda-chuva do Vovô Toró protegeu os lampiões: nenhum muda.');
+    if (!winner && newWind) return t('Empate! O vento anda para {type}.', { type: getTypeName(newWind) });
+    if (!winner) return t('Empate! O ataque muda de lado.');
+    if (covered) return t('O guarda-chuva do Vovô Toró protegeu os lampiões!');
     if (fireworks) return getFireworksMessage(winner, [{ lantern, stolen }, second].filter(lit => lit?.lantern));
     const name = statLabels[stats[winner]];
     if (!lantern && lanterns[stats[winner]].owner !== winner) return t('O lampião de {name} não muda mais de dono.', { name });
