@@ -13,6 +13,7 @@ import { HELPER_CALLS, canCallHelper, getHelperBonus } from './Helper.js';
 import { DUELS_PER_SWAP, getGiftBonus, getGiftOptions } from './Gifts.js';
 import { getCountdown, getPairedStat } from './Countdown.js';
 import { getDuelsToCostumes } from './Costumes.js';
+import { SNACK_BONUS, getNeighbor } from './Neighbors.js';
 import { elementCircle } from './Type.js';
 
 // Lanterns that win the game, out of one for each stat.
@@ -43,10 +44,11 @@ function isValidMusic({ mode, songs = null, lanterns }) {
         : songs === null && !stats.some(isSafe);
 }
 
-function areValidKeepsakes({ mode, keepsakes = {}, pendingKeepsake = null, hands, played }) {
+function areValidKeepsakes({ mode, keepsakes = {}, pendingKeepsake = null, hands, decks, played, neighbor, neighborDuel = null }) {
     const entries = Object.entries(keepsakes ?? {});
     if (!hasRule(mode, 'keepsake')) return !entries.length && pendingKeepsake === null;
-    const held = players.flatMap(player => hands[player]);
+    // The mail can take a creature with its keepsake back to your deck.
+    const held = [...players.flatMap(player => hands[player]), ...(neighbor === 'mail' && neighborDuel !== null ? decks.you : [])];
     return entries.every(([name, stat]) => held.includes(name) && stats.includes(stat)) &&
         (pendingKeepsake === null || (players.includes(pendingKeepsake.player) && stats.includes(pendingKeepsake.stat) &&
             played.includes(pendingKeepsake.card) && hands[pendingKeepsake.player].some(name => !keepsakes[name])));
@@ -65,11 +67,17 @@ function areValidGifts({ mode, gifts = [], giftTime = false, attack, hands }) {
         (!giftTime || (!attack && players.every(player => hands[player].some(name => !gifts.includes(name)))));
 }
 
+// neighborDuel: how many duels came before the one with the help, or null before it.
+function isValidNeighbor({ neighbor = null, neighborDuel = null, duels }) {
+    if (neighbor === null) return neighborDuel === null;
+    return !!getNeighbor(neighbor) && (neighborDuel === null || (isCount(neighborDuel) && neighborDuel <= duels));
+}
+
 // Helpers each player already called.
 const countHelpers = ({ mode, calls }, player) => hasRule(mode, 'helpers') ? HELPER_CALLS - calls[player] : 0;
 
 // What can add to a creature's value in a duel.
-const boosts = ['wind', 'place', 'gift', 'keepsake', 'helper'];
+const boosts = ['wind', 'place', 'gift', 'keepsake', 'helper', 'snack'];
 
 // Games saved before the history existed don't have it and can still be played.
 function isValidHistory({ history = null, duels }) {
@@ -91,7 +99,7 @@ export function isValidSavedGame(saved) {
     const names = lists.flat();
     if (!names.every(name => cardCatalog.has(name)) || new Set(names).size !== names.length) return false;
     if (!isValidWind(saved) || !isValidPlaces(saved) || !isValidMusic(saved) || !areValidKeepsakes(saved) || !areValidHelpers(saved) ||
-        !areValidGifts(saved) || !isValidHistory(saved)) return false;
+        !areValidGifts(saved) || !isValidNeighbor(saved) || !isValidHistory(saved)) return false;
     const [yourHelpers, opponentHelpers] = players.map(player => countHelpers(saved, player));
     if (saved.played.length !== saved.duels * 2 + yourHelpers + opponentHelpers) return false;
 
@@ -112,8 +120,9 @@ export function isValidSavedGame(saved) {
 
 export class Game {
     // pack: the cards to deal from. mode: one of the ids in Modes.js. route: in a mode
-    // with places, the ids of the first ones, or null to draw them all.
-    constructor({ pack = bestiaryPack, mode = DEFAULT_GAME_MODE, route = null, difficulty = DEFAULT_OPPONENT_DIFFICULTY, random = Math.random } = {}) {
+    // with places, the ids of the first ones, or null to draw them all. neighbor: the id
+    // of who helps you once (Neighbors.js), or null.
+    constructor({ pack = bestiaryPack, mode = DEFAULT_GAME_MODE, route = null, neighbor = null, difficulty = DEFAULT_OPPONENT_DIFFICULTY, random = Math.random } = {}) {
         this.pack = pack;
         this.mode = mode;
         this.difficulty = difficulty;
@@ -153,6 +162,9 @@ export class Game {
         // In the helpers mode, how many each player can still call.
         const calls = hasRule(mode, 'helpers') ? HELPER_CALLS : 0;
         this.calls = { you: calls, opponent: calls };
+        this.neighbor = neighbor;
+        // How many duels came before the one the neighbour helped in, or null before that.
+        this.neighborDuel = null;
         this.defenseBonuses = calculateDefenseBonuses(this.pack);
     }
 
@@ -161,7 +173,7 @@ export class Game {
         if (!isValidSavedGame(saved)) return null;
         const getCard = name => cardCatalog.get(name);
         const getCards = names => names.map(getCard);
-        const game = new this({ ...options, mode: saved.mode, difficulty: saved.difficulty });
+        const game = new this({ ...options, mode: saved.mode, difficulty: saved.difficulty, neighbor: saved.neighbor ?? null });
         players.forEach(player => {
             game.decks[player] = getCards(saved.decks[player]);
             game.hands[player] = getCards(saved.hands[player]);
@@ -183,6 +195,7 @@ export class Game {
         game.gifts = [...(saved.gifts ?? [])];
         game.giftTime = saved.giftTime ?? false;
         game.calls = { ...(saved.calls ?? noCalls) };
+        game.neighborDuel = saved.neighborDuel ?? null;
         game.attack = saved.attack && {
             card: getCard(saved.attack.card), stat: saved.attack.stat, helper: getCard(saved.attack.helper) ?? null
         };
@@ -203,6 +216,8 @@ export class Game {
             gifts: [...this.gifts],
             giftTime: this.giftTime,
             calls: { ...this.calls },
+            neighbor: this.neighbor,
+            neighborDuel: this.neighborDuel,
             difficulty: this.difficulty,
             decks: { you: getNames(this.decks.you), opponent: getNames(this.decks.opponent) },
             hands: { you: getNames(this.hands.you), opponent: getNames(this.hands.opponent) },
@@ -346,13 +361,43 @@ export class Game {
     // The part of it that both players see on an attack: keepsake and helper. The
     // rest stays out, or it would tell the element of the face-down card or which one it is.
     getShownBonus(card, stat, helper = null) {
-        return getKeepsakeBonus(card, stat, this.keepsakes) + getHelperBonus(helper, stat);
+        return getKeepsakeBonus(card, stat, this.keepsakes) + getHelperBonus(helper, stat) + this.#getSnackBonus(card);
+    }
+
+    // Only you have a neighbour, so only the creatures of your hand get the snack.
+    #getSnackBonus(card) {
+        return this.isNeighborHelping('snack') && this.hands.you.includes(card) ? SNACK_BONUS : 0;
+    }
+
+    // Whether this neighbour helps in the duel being played.
+    isNeighborHelping(id) {
+        return this.neighbor === id && this.neighborDuel === this.duels;
+    }
+
+    // Whether you can ask for help now, in your turn. The mail needs cards to bring, and the
+    // spyglass a card to look at.
+    get canAskNeighbor() {
+        if (!this.neighbor || this.neighborDuel !== null || this.isOver) return false;
+        if (this.neighbor === 'mail') return this.decks.you.length > 0;
+        return this.neighbor !== 'spyglass' || (!!this.attack && this.attacker === 'opponent');
+    }
+
+    // The neighbour helps in this duel. What the snack and the umbrella do comes with the
+    // answer, the page shows what the spyglass sees, and the mail changes your hand now.
+    askNeighbor() {
+        if (!this.canAskNeighbor) return;
+        this.neighborDuel = this.duels;
+        if (this.neighbor !== 'mail') return;
+        // The hand goes under the deck, so it only comes back when there is nothing else.
+        const cards = [...this.hands.you, ...this.decks.you];
+        this.hands.you = cards.splice(-this.hands.you.length);
+        this.decks.you = cards;
     }
 
     #getBoosts(card, stat, helper) {
         const bonuses = {
             wind: getWindBonus(card, this.wind), place: getPlaceBonus(card, this.place), gift: getGiftBonus(card, this.gifts),
-            keepsake: getKeepsakeBonus(card, stat, this.keepsakes), helper: getHelperBonus(helper, stat)
+            keepsake: getKeepsakeBonus(card, stat, this.keepsakes), helper: getHelperBonus(helper, stat), snack: this.#getSnackBonus(card)
         };
         return boosts.filter(boost => bonuses[boost] > 0);
     }
@@ -473,7 +518,7 @@ export class Game {
     // tie it moves by itself. With keepsakes, the loser chooses who gets one. With
     // fireworks, the winner also lights the paired lantern. With the costumes traded, each
     // creature fights with the element of the other. With music, the lantern of the
-    // song doesn't change hands anymore. Returns what happened, for the page to show.
+    // song doesn't change hands anymore. Under the umbrella, the opponent lights none. Returns what happened, for the page to show.
     answerAttack(answer, helper = null) {
         const { attacker } = this;
         const defender = getRival(attacker);
@@ -490,12 +535,16 @@ export class Game {
         const winnerBoosts = winner ? this.#getBoosts(cards[winner], usedStats[winner], helpers[winner]) : [];
 
         const fireworks = this.countdown === 0;
+        const snacked = this.isNeighborHelping('snack');
         const { song } = this;
+        // Under the umbrella, the opponent wins the duel but not the lanterns.
+        const covered = winner === 'opponent' && this.isNeighborHelping('umbrella');
+        const lighter = covered ? null : winner;
 
         this.duels += 1;
-        const first = winner && this.#light(usedStats[winner], winner, cards[winner]);
-        const secured = !!winner && usedStats[winner] === song && this.#keepSafe(song, winner);
-        const second = winner && fireworks ? this.#light(getPairedStat(usedStats[winner]), winner, cards[winner]) : null;
+        const first = lighter && this.#light(usedStats[winner], winner, cards[winner]);
+        const secured = !!lighter && usedStats[winner] === song && this.#keepSafe(song, winner);
+        const second = lighter && fireworks ? this.#light(getPairedStat(usedStats[winner]), winner, cards[winner]) : null;
 
         players.forEach(player => {
             [cards[player], helpers[player]].filter(Boolean).forEach(card => {
@@ -543,6 +592,10 @@ export class Game {
             // The element the wind blew for in this duel, or null.
             wind,
             fireworks,
+            // Whether the umbrella kept the lanterns as they were.
+            covered,
+            // Whether your creature had a snack.
+            snacked,
             costumes,
             // The element each creature fought with, which isn't its own with the costumes traded.
             elements: { you: cards[costumes ? 'opponent' : 'you'].type, opponent: cards[costumes ? 'you' : 'opponent'].type }

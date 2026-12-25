@@ -23,7 +23,8 @@ export const elements = {
     wind: getElement('wind'),
     place: getElement('place'),
     windOptions: getElement('wind-options'),
-    helperButton: getElement('call-helper')
+    helperButton: getElement('call-helper'),
+    neighborButton: getElement('ask-neighbor')
 };
 
 // A decorative image: the text beside it says the same.
