@@ -2,6 +2,9 @@
 
 ## Próxima versão
 
+- Quem é novo começa com quatro poderes: Força, Armadura, Magia e Vontade. São quatro lampiões, e vence quem acender 3. Depois de quatro partidas terminadas, a Gosma Enxerida apresenta Vida e Agilidade, e o jogo passa a ter os seis lampiões de sempre. Quem usa Mostrar tudo no menu recebe os dois poderes na partida seguinte. Para quem já jogava, nada muda, e uma partida salva continua com os poderes que tinha.
+- A Partida guiada também usa quatro poderes e ficou mais curta: são quatro duelos, e o último já dá a vitória. A Ajuda, o Bestiário e o Baralho mostram só os poderes que o jogador já tem.
+- O Desafio do dia, igual para todo mundo, usa os seis poderes. Por isso, para quem é novo, ele agora aparece junto com Vida e Agilidade, depois da quarta partida.
 - O jogo se ajusta a todos os monitores. Em notebooks e janelas baixas, o Bestiário, as Conquistas, o evento, a Pista da semana e a escolha do Ajudante da vila cabem inteiros na tela, sem barra de rolagem. Só a lista do sino continua rolando, porque ela cresce com o tempo.
 - Em monitores grandes, como os de 1440p e 4K, tudo cresce junto: menu, mesa, janelas, dicas e cenas. Antes, o jogo ficava pequeno no meio da tela.
 - Em janelas largas e muito baixas, a mesa põe o duelo ao lado da mão, como no celular deitado, e os números ficam maiores. Os textos da Ajuda usam duas colunas em telas largas.

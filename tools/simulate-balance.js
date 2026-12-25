@@ -3,14 +3,16 @@
 // the opponent levels compare and how long games last.
 // Usage: node tools/simulate-balance.js [games-per-matchup] [mode]
 //        node tools/simulate-balance.js [games-per-matchup] journey
+// BASIC=1 plays with the four powers of who is new.
 import { bestiaryPack } from '../js/CardData.js';
 import { getEventCards, getEventPack, regions, villageEvents } from '../js/Events.js';
 import { stats, calculateDefenseBonuses } from '../js/Stat.js';
 import { opponentDifficulties, getDuelScore, chooseAttack, chooseAnswer, chooseWind, chooseKeepsakeHeir, chooseGift } from '../js/OpponentAI.js';
-import { Game, LANTERN_GOAL, getRival, players } from '../js/GameEngine.js';
+import { Game, getRival, players } from '../js/GameEngine.js';
 import { elementCircle } from '../js/Type.js';
 import { getChosenCards, getStopPlace, journeyStops } from '../js/Journey.js';
 import { DEFAULT_GAME_MODE, eventModes, gameModes, isGameMode } from '../js/Modes.js';
+const basic = !!process.env.BASIC;
 const GAMES = Number(process.argv[2]) || 1000;
 const mode = process.argv[3] ?? DEFAULT_GAME_MODE;
 if (mode !== 'journey' && !isGameMode(mode)) throw new Error(`Unknown mode. Use journey or one of: ${[...gameModes, ...eventModes].map(({ id }) => id).join(', ')}`);
@@ -24,10 +26,10 @@ const bonuses = calculateDefenseBonuses(pack);
 // What a player knows, as Game shows it to the opponent.
 function getView(game, player, difficulty) {
     return {
-        hand: game.hands[player], player, goal: LANTERN_GOAL, difficulty, pack: game.pack, defenseBonuses: bonuses, wind: game.wind, place: game.place,
-        song: game.song, safe: stats.filter(stat => game.lanterns[stat]?.safe),
+        hand: game.hands[player], player, goal: game.goal, powers: game.powers, difficulty, pack: game.pack, defenseBonuses: bonuses, wind: game.wind, place: game.place,
+        song: game.song, safe: game.powers.filter(stat => game.lanterns[stat]?.safe),
         gifts: game.gifts, fireworks: game.countdown === 0, costumes: game.duelsToCostumes === 0, keepsakes: game.keepsakes, calls: game.calls[player], sparks: game.sparks[player],
-        lanterns: Object.fromEntries(stats.map(stat => [stat, game.lanterns[stat]?.owner ?? null])),
+        lanterns: Object.fromEntries(game.powers.map(stat => [stat, game.lanterns[stat]?.owner ?? null])),
         hiddenCards: game.pack.filter(card => card !== game.attack?.helper && !game.played.includes(card) && !game.hands[player].includes(card))
     };
 }
@@ -35,7 +37,7 @@ function getView(game, player, difficulty) {
 // Plays a whole game with a level for each player, through the page's engine.
 // chosen: cards that are sure to be in a player's deck.
 function playGame(levels, onDuel = () => {}, { gameMode = mode, chosen, route } = {}) {
-    const game = new Game({ pack, mode: gameMode, route });
+    const game = new Game({ pack, mode: gameMode, route, basic });
     game.deal(chosen ?? (event && getEventCards(event, new Set(event.visitors))));
     while (!game.isOver) {
         const { windTurner } = game;

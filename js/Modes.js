@@ -3,7 +3,7 @@
 import { t } from './i18n/language.js';
 
 export const gameModes = [
-    { id: 'classic', name: t('Clássico'), rules: [], description: t('Só os duelos e os seis lampiões.') },
+    { id: 'classic', name: t('Clássico'), rules: [], description: t('Só os duelos e os lampiões.') },
     { id: 'wind', name: t('Vento na vila'), rules: ['wind'], description: t('Um elemento ganha +20. Quem perde o duelo pode girar o vento.') },
     { id: 'keepsake', name: t('Lembrança'), rules: ['keepsake'], description: t('Quem perde o duelo deixa +30 para uma criatura da sua mão.') },
     { id: 'helpers', name: t('Mutirão'), rules: ['helpers'], description: t('Duas vezes por partida, chame mais uma criatura para o duelo.') },
@@ -26,13 +26,19 @@ export const journeyModes = [
 // the challenge of the day.
 export const eventModes = [
     { id: 'gifts', name: t('Amigo secreto'), rules: ['gifts'], description: t('A cada dois duelos, cada jogador dá uma criatura de presente ao outro. O presente ganha +15 e não pode ser dado de novo.') },
-    { id: 'countdown', name: t('Contagem regressiva'), rules: ['countdown'], description: t('Depois de três duelos vem um com fogos, que acende dois lampiões de uma vez: o que você usou e o par dele. Os pares são Vida e Agilidade, Força e Armadura, Magia e Vontade.') },
+    { id: 'countdown', name: t('Contagem regressiva'), rules: ['countdown'], description: t('Depois de três duelos vem um com fogos, que acende dois lampiões de uma vez: o que você usou e o par dele. Os pares são Vida e Agilidade, Força e Armadura, Magia e Vontade.'),
+        basicDescription: t('Depois de três duelos vem um com fogos, que acende dois lampiões de uma vez: o que você usou e o par dele. Os pares são Força e Armadura, Magia e Vontade.') },
     { id: 'costumes', name: t('Troca de fantasias'), rules: ['costumes'], description: t('Depois de dois duelos vem um em que as criaturas trocam de fantasia: cada uma luta com o elemento da outra, e quem era fraco fica forte.') }
 ];
 export const DEFAULT_GAME_MODE = 'classic';
 // The modes the journey opens in the menu, one for each chapter.
 export const prizeModes = ['festival', 'parade', 'serenade'];
 
+// basicDescription: how a mode that names the powers is told to who only has four.
 export const getMode = id => [...gameModes, ...journeyModes, ...eventModes].find(mode => mode.id === id);
+export function getModeDescription(id, isBasic = false) {
+    const { description, basicDescription = description } = getMode(id);
+    return isBasic ? basicDescription : description;
+}
 export const isGameMode = id => !!getMode(id);
 export const hasRule = (id, rule) => !!getMode(id)?.rules.includes(rule);

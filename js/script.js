@@ -32,7 +32,8 @@ import { elements, getElement, hideElements, showElement } from './ui/dom.js';
 import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult, showSpiedNumber } from './ui/log.js';
 import {
     hideContinueButton, showContinueButton, updateTurnMessage, setRivalColor, updateLanterns, updateWind, updateScene, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard, showSpiedCard, showLanternsInPlay, setupLanternPointer,
-    clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, isSimpleTable, showHelperButton, updateSparks, showSparkPicker, hideSparkPicker, showArrival, emptyHandPlace
+    clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, isSimpleTable, showHelperButton, updateSparks, showSparkPicker, hideSparkPicker, showArrival, emptyHandPlace,
+    createNewLanterns, markNewPowers
 } from './ui/table.js';
 import {
     getGameMode, setGameMode, setupModePicker, getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker,
@@ -117,6 +118,8 @@ let sparks = 0;
 let bookNews = {};
 // The parts of the menu that the last games opened, until the menu shows them.
 let openedParts = [];
+// Whether this is the first game with Health and Agility.
+let hasNewPowers = false;
 // In the tutorial, what the guide still has to say before the duel.
 let guideSteps = [];
 let gameTimeoutGeneration = 0;
@@ -208,8 +211,27 @@ function openTable() {
 // Before each game you choose who helps you. The tutorial and the challenge of the day,
 // which is the same for everyone, have no neighbours, and they only come after your first game.
 function prepareGame(journeyStop = null, villageEvent = null) {
+    if (village.hasNewPowers) return presentPowers(() => prepareGame(journeyStop, villageEvent));
     if (!village.isOpen('neighbors')) return startGame(journeyStop, villageEvent, null);
     chooseNeighbor(neighbor => startGame(journeyStop, villageEvent, neighbor));
+}
+
+// Who is new plays the first games with four powers. The guide presents the other two right
+// before the first game that has them. onReady: starts that game.
+function presentPowers(onReady) {
+    const start = () => {
+        village.meetPowers();
+        hasNewPowers = true;
+        onReady();
+    };
+    playEffect('newSeal');
+    openGuideDialog({
+        title: t('A vila acendeu mais dois lampiões!'),
+        text: t('Vida é de quem aguenta mais, e Agilidade, de quem é mais rápido. Vida enfrenta Vida, e Agilidade enfrenta Agilidade. Agora vence quem acender 4 dos 6!'),
+        picture: createNewLanterns(),
+        actions: [{ label: t('Vamos lá!'), onClick: start }],
+        dismiss: start
+    });
 }
 
 // journeyStop: where the game is played, in the journey. villageEvent: the event it is
@@ -221,7 +243,7 @@ function startGame(journeyStop, villageEvent, neighbor) {
     cancelPendingGameTimeouts();
     playEffect('openPack');
     const difficulty = getOpponentDifficulty();
-    game = new Game({ neighbor, ...(stop ?? (event ? { pack: getEventPack(event), mode: event.mode, difficulty } : { mode: getGameMode(), difficulty })) });
+    game = new Game({ neighbor, basic: !village.isOpen('powers'), ...(stop ?? (event ? { pack: getEventPack(event), mode: event.mode, difficulty } : { mode: getGameMode(), difficulty })) });
     openTable();
     const chosen = stop ? getChosenCards(stop, deck.cardsToDeal)
         : event ? getEventCards(event, collection, deck.cardsToDeal)
@@ -239,6 +261,7 @@ const readDailyGame = day => SavedGameStore.read(storage, DAILY_GAME_KEY, saved 
 // Starts the challenge or continues the one left in the middle today. Your own
 // deck stays out, since the cards are the same for everyone.
 function playDaily() {
+    if (village.hasNewPowers) return presentPowers(playDaily);
     const day = getDay();
     const savedGame = readDailyGame(day);
     cancelPendingGameTimeouts();
@@ -338,18 +361,11 @@ function inviteToTutorial() {
 function endTutorial(pages) {
     const repeat = { label: t('Repetir a partida guiada'), onClick: startTutorial };
     const toMenu = { label: t('Ir para o menu'), onClick: () => {} };
-    if (game.outcome !== 'win') {
-        openGuideDialog({
-            title: t('Foi por pouco!'),
-            text: t('Você já conhece as regras, só faltou um lampião. Quer tentar de novo?'),
-            actions: [repeat, toMenu]
-        });
-        return;
-    }
     openGuideDialog({
         title: t('Você aprendeu a jogar!'),
         text: [
             t('Agora a vila é toda sua.'),
+            ...(village.isOpen('powers') ? [t('Nas outras partidas há mais dois poderes, Vida e Agilidade, e vence quem acender 4 lampiões.')] : []),
             ...(pages.length ? [t('A vitória abriu as primeiras páginas do seu Bestiário.')] : []),
             village.isComplete ? t('Na Jornada, os rivais esperam por você. No menu, há outros modos, o baralho e as conquistas.')
                 : t('Na Jornada, os rivais esperam por você. A cada partida, a vila mostra uma coisa nova!')
@@ -385,6 +401,7 @@ function mountDuel() {
     resetLog();
     clearDuelCards();
     updateLanterns(game);
+    markNewPowers(hasNewPowers && !game.basic && !game.duels);
     updateSparks(game);
     updateWind(game);
     updateScene(game, event);
@@ -593,6 +610,7 @@ function startAttack(...notes) {
     if (game.attacker === 'you') {
         if (game.attack) return awaitOpponentAnswer();
         updateTurnMessage('attack');
+        if (!game.duels && hasNewPowers && !game.basic) notes.push(t('Vida e Agilidade são novas: experimente!'));
         if (!game.duels && game.sparks.you) notes.push(t('Cada faísca que você gastar dá +{bonus}.', { bonus: SPARK_BONUS }));
         openTurn(attack, pointsAtBest() ? t('Toque em um número dourado para acender o lampião dele.') : t('Toque em um número alto para acender o lampião dele.'), ...notes);
     } else {
@@ -717,6 +735,7 @@ function keepNews({ pages = [], seals = [], modes = [] }) {
 // Saves the duel and, after the last one, what the game earned.
 function recordDuel() {
     if (game.isOver) openedParts.push(...village.addGame());
+    hasNewPowers = false;
     if (game.isOver && isTutorial()) {
         // Only the first win gives pages, so repeating isn't a way to collect them.
         const isFirstWin = game.outcome === 'win' && !isTutorialDone();
