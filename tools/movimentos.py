@@ -150,7 +150,7 @@ GESTOS = {
     'Gosma Enxerida': [estica((70,60,250,246), (160,216), .035, -.05, O(2), menos='pedra'), gira((108,20,212,108), (160,100), 4, O(2,.3)), olhar(espia, 4)],
     'Cogumelo Sem Sossego': [gira((18,0,300,170), (160,150), 3, O(1), cor=('#c03c78','osso','#a06070')), gira((206,60,246,122), (226,66), 11, O(2), menos='osso'), olhar(espia, 2.5)],
     'Goblin Endividado': [*asas((14,80,112,164), (110,144), 7, O(2), menos='ouro'), gira((194,10,254,82), (200,78), 8, O(2)), move((34,130,76,172), dy=lambda t: -46*4*max(0,(t-.35)*(.8-t))/.2025, k=1), estica((34,130,76,172), (54,152), -.75, 0, lambda t: abs(math.sin(math.pi*4*(t-.35)/.45)) if .35 < t < .8 else 0), cabeca(78,16,242,193)],
-    'Árvore Resmungona': [ondula((8,-30,312,112), 3.5, 260, cor=('#58a048','#e04838'), preso=(160,130), comp=90), *asas((20,120,120,192), (116,156), 3.5, O(1), cor=('#9c6c48','#4888d0','ouro','tinta')), move((104,108,216,138), dy=O(2), cor='#4c7c3c'), estica((122,182,198,208), (160,204), .06, .5, O(4), cor=('tinta','#9c6c48'))],
+    'Árvore Resmungona': [ondula((20,56,300,220), 5, 200, cor='#8cbc4c', preso=(160,40), comp=130), move((200,30,330,190), dy=O(1), k=3, cor=('#d8483c','madeira','ouro'), tudo=1), gira((94,-4,156,30), (126,26), 9, soma(Q(.1,.25), Q(.3,.45)), cor=('#4888d0','ouro','tinta')), move((110,150,206,178), dy=O(4), cor='#4c7c48'), olhar(espia, 3)],
     'Centauro Apressado': [gira((44,164,122,238), (106,170), 15, O(3)), gira((202,164,284,240), (212,170), 15, O(3,.5)), gira((10,118,94,166), (90,148), 13, O(3), comp=70), move((80,16,316,188), dy=O(3,.2)), move((0,92,92,174), dx=lambda t: -((t*3) % 1)*9, k=2.5, cor='#f0f0d8')],
     'Javali Dorminhoco': [estica(None, (160,232), .012, .045, O(1), menos=('olho','#8cd0dc')), estica((190,140,226,176), (198,166), .45, .45, O(1), cor=('#8cd0dc','olho')), move((254,14,300,62), dy=lambda t: -5*t, cor='olho'), some((254,14,300,62), lambda t: t > .85, cor='olho')],
     'Unicórnio Vaidoso': [ondula((184,30,310,310), 5, 100, preso=(200,50), comp=130, cor=('#e070a8','#9c60c8')), gira((72,-4,222,170), (208,120), 5, O(1)), *(estica((x-14,y-14,x+14,y+14), (x,y), .7, .7, O(2,f), cor='ouro') for x, y, f in ((84,66,0),(20,72,.3),(94,40,.6)))],
@@ -182,7 +182,7 @@ GESTOS = {
     'Múmia Enrolada': [ondula((204,40,304,134), 4, 80, eixo='y', preso=(214,72), comp=60, cor=('tinta','faixa')), gira((246,172,314,240), (280,206), 45, volta(2), cor=('faixa','tinta')), move((130,104,192,124), dx=espia, cor=('tinta','olho'), exceto=None, k=2.5), gira((96,40,226,186), (160,186), 4, O(1))],
     'Corvo Fofoqueiro': [gira((184,86,264,114), (194,96), 9, lambda t: abs(math.sin(5*math.pi*t))*(t < .65)), gira((56,12,126,100), (112,60), 8, O(2), cor='#4c5894'), gira((92,20,290,140), (146,130), 4, O(1)), move((230,154,268,172), dx=espia, cor='fogofatuo')],
     'Gata Supersticiosa': [gira((196,126,278,242), (212,226), 13, O(2), comp=90), *asas((94,20,150,94), (124,84), -7, soma(Q(.15,.3), Q(.6,.75))), olhar(espia, 9), cabeca(80,60,240,174), move((56,140,86,202), dx=O(1), cor='#50a854')],
-    'Bicho-Papão Assustado': [move((60,24,260,320), dx=tremor(.1,.9), menos=('#4c84a8','madeira','ouro','#e8a0b8')), move((134,163,188,176), dy=tremor(.1,.9), cor='olho'), olhar(espia, 6), move((216,90,242,120), dy=lambda t: t*2 % 1*5)],
+    'Bicho-Papão Assustado': [move((60,16,260,320), dx=tremor(.1,.9), menos=('#4c84a8','madeira','ouro','#e8a0b8')), move((140,158,180,170), dy=tremor(.1,.9), cor='olho'), olhar(espia, 6), move((216,82,242,112), dy=lambda t: t*2 % 1*5)],
     'Morcego do Contra': [gira((8,20,68,134), (38,26), 5, O(1), tudo=1), gira((250,20,320,134), (284,26), 5, O(1,.4), tudo=1), *asas((40,120,116,210), (110,172), 6, O(1), cor=('#54406c','osso')), gira((82,14,144,92), (122,78), 7, Q(.1,.3)), gira((176,14,238,92), (198,78), -7, Q(.5,.7)), move((174,205,208,232), dy=lambda t: -2.4*(math.sin(8*math.pi*t) > 0)*(t < .75), cor='#e898a0'), olhar(espia, 4), cabeca(82,14,238,172)],
     # Visitantes
     'Rena Estagiária': [*asas((52,80,120,122), (114,104), 9, soma(Q(.1,.3), Q(.6,.8))), estica((143,125,177,150), (160,138), .1, .1, O(4)), cabeca(-10,-4,320,186)],
@@ -198,7 +198,6 @@ OLHOS = {
     'Kraken Carente': [(124,120,27,29,None), (188,120,27,29,None)],
     'Ciclope Arregalado': [(156,106,43,39,None)], 'Fantasma Remendado': [(138,100,12,17,None), (184,100,12,17,None)],
     'Golem Boa-Praça': [(132,98,11,10,None), (188,98,11,10,None)], 'Múmia Enrolada': [(136,113,14,13,'faixa'), (186,113,17,16,'faixa')],
-    'Árvore Resmungona': [(136,141,7,7,'#9c6c48'), (184,141,7,7,'#9c6c48')],
 }
 
 def anima(partes, gestos, t):
