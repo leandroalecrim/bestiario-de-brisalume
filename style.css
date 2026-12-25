@@ -3543,19 +3543,21 @@ html:not([lang="pt-BR"], [data-ready]) body { visibility: hidden; }
 @keyframes continue-call { 50% { translate: 0 -3px; } }
 
 /* ---- Who is choosing: the ground is blue in your turn and has the colour of the rival in
-   its turn (setRivalColor in js/ui/table.js). Registered, so the colours can fade. ---- */
-@property --mat { syntax: "<color>"; inherits: true; initial-value: #143a7a; }
-@property --mat-light { syntax: "<color>"; inherits: true; initial-value: #2464b4; }
-@property --mat-edge { syntax: "<color>"; inherits: true; initial-value: #4a90e0; }
+   its turn (setRivalColor in js/ui/table.js). Registered, so the colours can fade, and not
+   inherited, so only the page and the table are worked out again in each frame. The fade is
+   a little longer than the opponent takes to choose (OPPONENT_THINKING_DELAY). ---- */
+@property --mat { syntax: "<color>"; inherits: false; initial-value: #143a7a; }
+@property --mat-light { syntax: "<color>"; inherits: false; initial-value: #2464b4; }
+@property --mat-edge { syntax: "<color>"; inherits: false; initial-value: #4a90e0; }
 
-body { --mat: #143a7a; --mat-light: #2464b4; --mat-edge: #4a90e0; transition: --mat 0.5s, --mat-light 0.5s, --mat-edge 0.5s; }
-body[data-chooser="opponent"] { --mat: #6a1f3c; --mat-light: #a03350; --mat-edge: #d8607a; }
-body[data-chooser="opponent"][data-rival="Fogo"] { --mat: #7a2412; --mat-light: #b0431f; --mat-edge: #e87a45; }
-body[data-chooser="opponent"][data-rival="Gelo"] { --mat: #0f5560; --mat-light: #187380; --mat-edge: #6fd6e0; }
-body[data-chooser="opponent"][data-rival="Mata"] { --mat: #1f4d22; --mat-light: #37773a; --mat-edge: #74b85a; }
-body[data-chooser="opponent"][data-rival="Pedra"] { --mat: #4d4030; --mat-light: #786448; --mat-edge: #b89c6c; }
-body[data-chooser="opponent"][data-rival="Raio"] { --mat: #664608; --mat-light: #8f660f; --mat-edge: #e8b43a; }
-body[data-chooser="opponent"][data-rival="Sombra"] { --mat: #3f2468; --mat-light: #653f9c; --mat-edge: #a57ee0; }
+body, .table { --mat: #143a7a; --mat-light: #2464b4; --mat-edge: #4a90e0; transition: 1.2s ease-in-out; transition-property: --mat, --mat-light, --mat-edge; }
+body[data-chooser="opponent"], body[data-chooser="opponent"] .table { --mat: #6a1f3c; --mat-light: #a03350; --mat-edge: #d8607a; }
+body[data-chooser="opponent"][data-rival="Fogo"], body[data-chooser="opponent"][data-rival="Fogo"] .table { --mat: #7a2412; --mat-light: #b0431f; --mat-edge: #e87a45; }
+body[data-chooser="opponent"][data-rival="Gelo"], body[data-chooser="opponent"][data-rival="Gelo"] .table { --mat: #0f5560; --mat-light: #187380; --mat-edge: #6fd6e0; }
+body[data-chooser="opponent"][data-rival="Mata"], body[data-chooser="opponent"][data-rival="Mata"] .table { --mat: #1f4d22; --mat-light: #37773a; --mat-edge: #74b85a; }
+body[data-chooser="opponent"][data-rival="Pedra"], body[data-chooser="opponent"][data-rival="Pedra"] .table { --mat: #4d4030; --mat-light: #786448; --mat-edge: #b89c6c; }
+body[data-chooser="opponent"][data-rival="Raio"], body[data-chooser="opponent"][data-rival="Raio"] .table { --mat: #664608; --mat-light: #8f660f; --mat-edge: #e8b43a; }
+body[data-chooser="opponent"][data-rival="Sombra"], body[data-chooser="opponent"][data-rival="Sombra"] .table { --mat: #3f2468; --mat-light: #653f9c; --mat-edge: #a57ee0; }
 
 /* Behind the table, the same colour, darker */
 body:has(.table:not([hidden])) {
