@@ -1,5 +1,9 @@
 # Versões
 
+## Próxima versão
+
+- O aviso de versão nova agora aparece também quando a troca já aconteceu sem a página saber: com o jogo aberto em duas janelas, ou quando o navegador abre uma cópia antiga da página. Antes, o jogo ficava na versão antiga, sem avisar, até ser aberto de novo.
+
 ## 1.11.0
 
 - Modo Faíscas: cada jogador começa com 5 faíscas e pode gastar quantas quiser em qualquer duelo. Cada uma dá +10 e não volta mais. Se a partida acabar com lampiões iguais, vence quem guardou mais. O oponente também gasta as dele, e o Difícil sabe a hora de guardar. O modo entra no menu, na Ajuda e na rotação do Desafio do dia.
