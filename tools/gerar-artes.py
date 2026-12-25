@@ -1,12 +1,12 @@
 """Desenha todas as artes do jogo. As criaturas (128x96) estão em criaturas.py, o movimento delas em movimentos.py, o
-mapa da Jornada em mapa.py, os lugares do Passeio em lugares.py, os cenários dos eventos em eventos.py e os selos das conquistas em selos.py; os ícones, o emblema e as cenas ficam aqui, com 4 cores e pontilhado ordenado.
+mapa da Jornada em mapa.py, os lugares do Passeio em lugares.py, os cenários dos eventos em eventos.py e os selos das conquistas e da pista da semana em selos.py; os moradores que ajudam em moradores.py; os ícones, o emblema e as cenas ficam aqui, com 4 cores e pontilhado ordenado.
 Tudo é desenhado por formas geométricas; nenhuma imagem externa é usada.
 Uso: python3 tools/gerar-artes.py (precisa de numpy, scipy e Pillow)."""
 import math, os, re, unicodedata
 from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageDraw
-import eventos, lugares, mapa, movimentos, pixel, selos
+import eventos, lugares, mapa, moradores, movimentos, pixel, selos
 from criaturas import CRIATURAS
 
 W, H, S = 64, 48, 8
@@ -252,8 +252,14 @@ def passeio():
 def festas():
     for nome, imagem in eventos.desenha().items(): imagem.save(f'{raiz}/eventos/{nome}.png')
 
+def ajudantes():
+    for nome, imagem in moradores.desenha().items(): imagem.save(f'{raiz}/moradores/{nome}.png')
+
 def conquistas():
     for nome, imagem in selos.desenha().items(): imagem.save(f'{raiz}/selos/{nome}.png')
+
+def pista():
+    selos.pista().save(f'{raiz}/pista/selo.png')
 
 def criatura(nome):
     cena = CRIATURAS[nome](); arte, corpo = pixel.desenha(cena)
@@ -262,7 +268,7 @@ def criatura(nome):
     movimentos.salva(f'{raiz}/criaturas/vivas/{slug(nome)}.png', movimentos.quadros(nome, cena))
 
 if __name__ == '__main__':
-    for pasta in ('criaturas/recortes', 'criaturas/vivas', 'cenas', 'jornada', 'lugares', 'eventos', 'selos', 'app'): os.makedirs(os.path.join(raiz, pasta), exist_ok=True)
+    for pasta in ('criaturas/recortes', 'criaturas/vivas', 'cenas', 'jornada', 'lugares', 'eventos', 'moradores', 'selos', 'pista', 'app'): os.makedirs(os.path.join(raiz, pasta), exist_ok=True)
     for pasta, artes in (('elementos', ELEMENTOS), ('', [emblema])):
         out = os.path.join(raiz, pasta)
         for arte in artes: assert len(arte().getcolors()) <= 4, arte.__name__
@@ -271,5 +277,7 @@ if __name__ == '__main__':
     jornada()
     passeio()
     festas()
+    ajudantes()
     conquistas()
+    pista()
     with Pool() as processos: processos.map(criatura, CRIATURAS, chunksize=1)

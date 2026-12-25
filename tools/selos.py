@@ -9,7 +9,7 @@ from pixel import P, L, F, E, R
 from criaturas import chama
 
 LADO = 48
-CERAS = {'duelos': '#c43c34', 'modos': '#23868a', 'jornada': '#7450a8', 'colecao': '#3f8a46', 'baralho': '#3868b4'}
+CERAS = {'duelos': '#c43c34', 'modos': '#23868a', 'jornada': '#7450a8', 'colecao': '#3f8a46', 'baralho': '#3868b4', 'pista': '#d88a28'}
 CX, CY = 60, 52
 
 def lacre(cor):
@@ -125,6 +125,10 @@ def panela():
             P([(36,48),(84,48),(83,74),(76,82),(44,82),(37,74)], 'metal', .66, 14), P([(34,48),(40,38),(60,33),(80,38),(86,48)], 'metal', .8, 9), P(E(60,32,5,4), '#d84840', .8, 4),
             F(E(51,63,2.6,4), 'tinta', 0), F(E(69,63,2.6,4), 'tinta', 0), L([(54,72),(60,75),(66,72)], 2.6, 'tinta', 0)]
 
+def lupa():
+    return [P([(72,60),(79,53),(97,72),(89,80)], 'madeira', .72, 6, reto=1), P(E(56,43,24), 'metal', .7, 6), F(E(56,43,17.5), '#a8dce8', 3),
+            L([(48,38),(50,33),(56,31),(62,33),(64,38),(61,43),(56,46),(56,49)], 5, 'tinta', 0), F(E(56,55,3), 'tinta', 0)]
+
 SELOS = {
     'primeiro-fosforo': ('duelos', fosforo), 'nem-um-sopro': ('duelos', lampiao), 'so-a-minha-janela': ('duelos', janela_sozinha),
     'mao-leve': ('duelos', saco), 'virada-de-panqueca': ('duelos', panqueca), 'osso-duro': ('duelos', osso),
@@ -137,9 +141,16 @@ SELOS = {
 
 def desenha():
     """Devolve {id: imagem}, com o fundo transparente."""
+    return carimba(SELOS)
+
+def pista():
+    """O selo da pista da semana, que vai na página da criatura e não é uma conquista."""
+    return carimba({'selo': ('pista', lupa)})['selo']
+
+def carimba(selos):
     antes = pixel.LARG, pixel.ALT; pixel.LARG = pixel.ALT = LADO; saida = {}
     try:
-        for nome, (capitulo, simbolo) in SELOS.items():
+        for nome, (capitulo, simbolo) in selos.items():
             arte, corpo = pixel.desenha(dict(ceu='noite', partes=lacre(CERAS[capitulo])+simbolo()))
             saida[nome] = Image.fromarray(np.dstack([arte, np.where(corpo, 255, 0).astype('uint8')]))
     finally: pixel.LARG, pixel.ALT = antes

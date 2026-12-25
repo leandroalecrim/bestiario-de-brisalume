@@ -10,6 +10,8 @@ export const lore = {
     'Fênix Atrasada': t('Renasce das cinzas toda manhã, sempre dez minutos depois do despertador.'),
     'Quimera Briguenta': t('As três cabeças só concordam numa coisa: a culpa é sempre das outras duas.'),
     'Ogro Churrasqueiro': t('Convida a vila inteira para o almoço, e a carne só fica pronta na hora do jantar.'),
+    'Lhama Inflamável': t('Promete contar até dez antes de cuspir fogo e nunca passou do três.'),
+    'Lagosta de Molho': t('Entrou no caldeirão achando que era uma banheira quente e só tem elogios para o serviço.'),
 
     'Lobisomem Rouco': t('Uiva para a lua cheia e depois passa a semana sem voz, por isso a avó tricotou o cachecol.'),
     'Yeti Mão-na-Massa': t('Sova a massa com neve fresca e vende o único pão da serra que se come antes que derreta.'),
@@ -19,6 +21,8 @@ export const lore = {
     'Mamute Esquecido': t('Deu um nó na tromba para se lembrar de uma coisa importante, e agora só falta lembrar qual.'),
     'Kraken Carente': t('Nunca afundou um barco por mal, só não sabe a hora de soltar o abraço.'),
     'Boneco de Neve Sensível': t('Derrete com qualquer elogio, por isso já sai de casa com o balde.'),
+    'Morsa Dentista': t('Cuida dos dentes da serra inteira e some quando alguém oferece para olhar os dela.'),
+    'Urso Sem Sono': t('Devia dormir o inverno inteiro, mas deitou, começou a pensar na vida e já é quase primavera.'),
 
     'Gosma Enxerida': t('Subiu do poço para ouvir melhor a conversa dos outros e agora cobra um segredo por balde de água.'),
     'Cogumelo Sem Sossego': t('Foi morar no fundo da mata para ficar sozinho e recebe visitas todos os dias pedindo conselho.'),
@@ -29,6 +33,8 @@ export const lore = {
     'Unicórnio Vaidoso': t('Só aparece para quem tem o coração puro ou um espelho limpo.'),
     'Espantalho Hospitaleiro': t('Foi contratado para espantar os corvos e hoje oferece a eles cama, café e vista para o milharal.'),
     'Caracol Mochileiro': t('Viaja há dez anos com a casa nas costas e ainda enxerga o lugar de onde saiu.'),
+    'Fada Míope': t('Realizou o desejo de um arbusto achando que era o prefeito, e o arbusto governa muito bem.'),
+    'Carnívora Vegetariana': t('Trocou os bichos pela salada e agora pede desculpas a cada folha, porque pode ser parente.'),
 
     'Golem Boa-Praça': t('Segura a ponte do rio e cumprimenta todo mundo que passa, inclusive os peixes.'),
     'Gárgula Espirrenta': t('Passou mil noites de chuva no alto da torre, e o termômetro já faz parte da fachada.'),
@@ -38,6 +44,8 @@ export const lore = {
     'Mímico Guloso': t('Passa por baú de tesouro com perfeição, até a barriga roncar.'),
     'Esfinge Linguaruda': t('Propõe um enigma a quem passa e, de tanta ansiedade, conta a resposta antes da pergunta.'),
     'Medusa Cacheada': t('Cada cacho pede um penteado diferente, e o cabeleireiro já virou estátua de tanto esperar.'),
+    'Toupeira Detetive': t('Investiga todos os buracos misteriosos da vila e ainda não desconfia de quem cavou.'),
+    'Fóssil Festeiro': t('Perdeu a conta da idade há milhões de anos e, na dúvida, comemora todo dia.'),
 
     'Grifo Zonzo': t('Pousou no moinho para descansar, girou a tarde inteira e nunca mais voou em linha reta.'),
     'Harpia Desafinada': t('Canta tão alto que o trovão espera ela terminar para não passar vergonha.'),
@@ -47,6 +55,8 @@ export const lore = {
     'Gênio Desligado': t('Atende três desejos por cliente, mas quase sempre entrega os do cliente anterior.'),
     'Autômato Enguiçado': t('Desmonta e monta a si mesmo todo domingo, e todo domingo sobra um parafuso.'),
     'Gremlin Eletricista': t('Conserta um lampião e apaga outros dois, por isso nunca fica sem serviço.'),
+    'Nuvem Passageira': t('Avisou que só estava de passagem, e isso já faz seis anos.'),
+    'Vaga-Lume Econômico': t('Apaga a própria luz quando ninguém está olhando e guarda a economia no cofrinho.'),
 
     'Esqueleto Jardineiro': t('Plantou flores onde antes ficavam as preocupações e rega tudo de cabeça baixa.'),
     'Vampiro Bocejador': t('Já contou todas as ovelhas de Brisalume, e elas pediram para ele parar de vir à noite.'),
@@ -57,6 +67,8 @@ export const lore = {
     'Gata Supersticiosa': t('Dá meia-volta toda vez que cruza com um gato preto, por isso nunca passa duas vezes pelo mesmo espelho.'),
     'Bicho-Papão Assustado': t('Dorme de luz acesa porque ouviu dizer que tem uma criança em cima da cama.'),
     'Morcego do Contra': t('Dorme em pé só para discordar dos outros, que para ele estão todos de cabeça para baixo.'),
+    'Zumbi Maratonista': t('Corre a noite inteira sem cansar e só para quando precisa voltar para buscar uma mão.'),
+    'Abóbora Fora de Época': t('Chegou um dia depois da festa à fantasia e resolveu esperar pela próxima.'),
 
     'Rena Estagiária': t('No primeiro dia pediram que iluminasse o caminho, e ela trouxe a extensão de casa.'),
     'Duende Embrulhão': t('Embrulha qualquer coisa em dez segundos, inclusive quem estiver por perto.'),

@@ -1,0 +1,73 @@
+// The notes that the mole detective finds, one for each creature of the pack besides her: who
+// wrote it is the answer of the clue of the week (see Clue.js). They never use the words of the
+// creature's name, in any language, because the player chooses among the names.
+import { t } from './i18n/language.js';
+
+export const riddles = {
+    'Dragão Friorento': t('Solto fumaça pelo nariz, mas só durmo de cobertor.'),
+    'Armadura Desabitada': t('Tenho capacete, mas não tenho cabeça. Pode olhar: não mora ninguém aqui dentro.'),
+    'Salamandra Esquentada': t('Bato o martelo no ferro quente e fico com raiva antes de ele ficar pronto.'),
+    'Diabrete Apimentado': t('Uso chapéu de cozinheiro e tenho chifres. Quem prova a minha sopa pede água.'),
+    'Cão Chamuscado': t('Abano o rabo, busco o graveto e volto soltando faísca.'),
+    'Fênix Atrasada': t('Tenho penas de fogo e um despertador. Mesmo assim, perco a hora.'),
+    'Quimera Briguenta': t('Tenho três cabeças, e nenhuma concorda com as outras.'),
+    'Ogro Churrasqueiro': t('Sou grande, cuido do espetinho e abano a brasa. O almoço já vai sair!'),
+    'Lhama Inflamável': t('Tenho pescoço comprido, uso poncho e cuspo quando me irrito. Cuidado, que é quente!'),
+    'Lagosta de Molho': t('Tenho duas pinças, uma touca e um patinho de borracha. A água está uma delícia!'),
+
+    'Lobisomem Rouco': t('Canto para a lua cheia até perder a voz. Alguém tem chá com mel?'),
+    'Yeti Mão-na-Massa': t('Tenho pelo branco, moro na serra e asso pão. Quer um pedaço?'),
+    'Bruxa Resfriada': t('Tenho chapéu pontudo, vassoura e um lenço para o nariz. Atchim!'),
+    'Cavaleiro Indeciso': t('Minha espada está pronta. Ataco pela direita ou pela esquerda? Deixa eu pensar mais um pouco.'),
+    'Troll Distraído': t('Nasceram árvores nas minhas costas, e eu nem vi.'),
+    'Mamute Esquecido': t('Tenho tromba, presas e um bilhete na testa. O que estava escrito nele mesmo?'),
+    'Kraken Carente': t('Moro no mar e tenho muitos braços. Todos servem para abraçar!'),
+    'Boneco de Neve Sensível': t('Meu nariz é uma cenoura. Se você me elogia, eu derreto.'),
+    'Morsa Dentista': t('Tenho dois dentes enormes e uma escova maior ainda. Abra bem a boca!'),
+    'Urso Sem Sono': t('Era para eu dormir o inverno todo. Já tomei chá, já contei carneirinhos, e nada!'),
+
+    'Gosma Enxerida': t('Sou verde, mole e moro no poço. Pode falar mais alto? Não ouvi o segredo.'),
+    'Cogumelo Sem Sossego': t('Meu chapéu tem bolinhas. Eu só queria ficar quietinho na mata!'),
+    'Goblin Endividado': t('Uso cartola de rico, mas o bolso está vazio. Me empresta uma moeda?'),
+    'Árvore Resmungona': t('Tenho raízes, galhos e um guarda-chuva. E não gosto de nada disso!'),
+    'Centauro Apressado': t('Sou metade gente e metade cavalo. Trouxe a sua carta e já estou de saída!'),
+    'Javali Dorminhoco': t('Tenho presas e focinho. Cochilei tanto que nasceram flores na minha cabeça.'),
+    'Unicórnio Vaidoso': t('Tenho um chifre só e uma crina linda. Espelho, espelho meu!'),
+    'Espantalho Hospitaleiro': t('Sou feito de palha. Era para eu assustar os passarinhos, mas eles viraram meus amigos.'),
+    'Caracol Mochileiro': t('Viajo bem devagar e nunca pago hotel, porque levo a casa comigo.'),
+    'Fada Míope': t('Tenho asas, varinha e óculos bem grossos. Era você que queria um desejo, ou era a planta?'),
+    'Carnívora Vegetariana': t('Sou uma planta com dentes, mas pode chegar perto, mosquinha. Hoje tem salada!'),
+
+    'Golem Boa-Praça': t('Sou de pedra e seguro a ponte. Bom dia, moça! Bom dia, peixe!'),
+    'Gárgula Espirrenta': t('Vigio o telhado na chuva, com termômetro na boca. Será que peguei gripe?'),
+    'Anão Colecionador': t('Sou baixinho e barbudo. Entro na mina e volto com mais uma pedrinha para a estante.'),
+    'Minotauro Perdido': t('Tenho cabeça de touro e um mapa. Será que já passei por esta parede?'),
+    'Basilisco Encabulado': t('Quem olha nos meus olhos vira pedra. Por isso eu olho para o chão, de bochecha vermelha.'),
+    'Mímico Guloso': t('Pareço um baú de tesouro, mas tenho língua e uma fome danada.'),
+    'Esfinge Linguaruda': t('Moro perto das pirâmides e faço perguntas difíceis. A resposta é... ops, quase contei!'),
+    'Medusa Cacheada': t('Meu cabelo morde o pente. O que você acha deste penteado?'),
+    'Fóssil Festeiro': t('Sou só osso, tenho milhões de anos e quero mais um pedaço de bolo!'),
+
+    'Grifo Zonzo': t('Tenho bico de águia. Dei tantas voltas no moinho que ainda vejo tudo girar.'),
+    'Harpia Desafinada': t('Tenho asas e adoro cantar. Quando começo, todo mundo tampa os ouvidos.'),
+    'Mago Descabelado': t('Sei muitos feitiços, mas nenhum que arrume este cabelo.'),
+    'Serpente Encrespada': t('Sou comprida e nado no mar. Não sou onda, não! Olhe a minha cara de brava.'),
+    'Ciclope Arregalado': t('Tenho um olho só e não pisco. Os barcos agradecem!'),
+    'Gênio Desligado': t('Moro na lâmpada e atendo três desejos. Você pediu um bolo ou um bode?'),
+    'Autômato Enguiçado': t('Sou feito de lata e engrenagem. Ih, sobrou um parafuso!'),
+    'Gremlin Eletricista': t('Uso capacete amarelo e tenho orelhas enormes. Se a luz apagou, a culpa é minha.'),
+    'Nuvem Passageira': t('Flutuo no céu com a minha mala. Se eu choro, você abre o guarda-chuva.'),
+    'Vaga-Lume Econômico': t('Tenho uma luz no bumbum e um cofrinho na mão. Para que gastar à toa?'),
+
+    'Esqueleto Jardineiro': t('Estou só o osso, mas as minhas flores estão lindas. Hora de regar!'),
+    'Vampiro Bocejador': t('Uso capa e fujo do sol. Só que, à noite, eu morro de sono.'),
+    'Fantasma Remendado': t('Atravesso a parede, mas o meu lençol sempre enrosca. Cadê a agulha?'),
+    'Aranha Prendada': t('Tenho oito pernas e bordo muito bem. Gostou da minha teia de florzinha?'),
+    'Múmia Enrolada': t('Estou coberta de faixas da cabeça aos pés. Você viu onde elas começam?'),
+    'Corvo Fofoqueiro': t('Tenho penas pretas e bico grande. Você não sabe o que me contaram!'),
+    'Gata Supersticiosa': t('Tenho bigodes, sete vidas e um trevo de quatro folhas. Passar embaixo da escada? Nunca!'),
+    'Bicho-Papão Assustado': t('Eu devia morar embaixo da cama, mas lá é muito escuro. Deixa a luz acesa?'),
+    'Morcego do Contra': t('Tenho asas e orelhas pontudas. Todos dormem de cabeça para baixo? Então eu não!'),
+    'Zumbi Maratonista': t('Sou verde, uso número no peito e corro muito. Opa, deixei cair a mão!'),
+    'Abóbora Fora de Época': t('Sou redonda e laranja, com um sorriso recortado. A festa era ontem?')
+};

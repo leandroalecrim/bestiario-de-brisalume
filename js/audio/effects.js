@@ -50,6 +50,9 @@ export const effects = {
         { at: 0, wave: 'pulse12', frequency: hz('E6'), slideTo: hz('E5'), duration: 0.45, volume: 0.06, release: 0.08 },
         ...run('C6 G6', 0.08, { volume: 0.12, release: 0.15 }).map(voice => ({ ...voice, at: voice.at + 0.5 }))
     ],
+    // A match being struck
+    spendSpark: [noise(0, 0.12, 2400, 5200, 0.4), ...run('A5 E6', 0.05, { wave: 'pulse12', volume: 0.12 }).map(voice => ({ ...voice, at: voice.at + 0.08 }))],
+    askNeighbor: [thud(0, 0.25), ...run('D5 G5 B5 D6', 0.07, { wave: 'pulse12', volume: 0.14 })],
     callHelper: [thud(0, 0.25), ...run('G4 C5 E5', 0.06, { volume: 0.15 })],
 
     // Bestiary

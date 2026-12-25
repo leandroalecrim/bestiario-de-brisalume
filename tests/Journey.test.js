@@ -36,8 +36,8 @@ test('each stop of a chapter has a rival of its own element, a known mode and le
     lanterns.stops.forEach(({ id }) => assert.ok(existsSync(new URL(`../img/jornada/luz-${id}.png`, import.meta.url)), id));
 });
 
-test('the first chapter uses the modes without places or music, and its last stop has the rules of all of them', () => {
-    const modes = gameModes.filter(({ rules }) => !rules.includes('places') && !rules.includes('music'));
+test('the first chapter uses the modes without places, music or sparks, and its last stop has the rules of all of them', () => {
+    const modes = gameModes.filter(({ rules }) => !['places', 'music', 'sparks'].some(rule => rules.includes(rule)));
     assert.deepEqual(new Set(lanterns.stops.map(({ mode }) => mode)), new Set(modes.map(({ id }) => id)));
     assert.deepEqual(new Set(getMode(finals[0].mode).rules), new Set(modes.flatMap(({ rules }) => rules)));
     lanterns.stops.forEach(({ route }) => assert.equal(route, undefined));

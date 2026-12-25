@@ -47,6 +47,11 @@ export function showAnnouncedStats(usedStats) {
     players.forEach(player => showScore(player, usedStats[player]));
 }
 
+// The number of a card that was seen before the duel.
+export function showSpiedNumber(stat, value) {
+    showScore('opponent', stat, value);
+}
+
 // The numbers printed on the cards, before anything changes them.
 export function showCardNumbers({ stats, battles }) {
     elements.gameLog.replaceChildren();
@@ -107,9 +112,10 @@ function getFireworksMessage(winner, lit) {
 }
 
 // game.wind: where the wind went by itself on a tie, in the mode that has wind.
-function getLanternMessage({ winner, stats, lantern, stolen, second, fireworks }, { wind: newWind, lanterns }) {
+function getLanternMessage({ winner, stats, lantern, stolen, second, fireworks, covered }, { wind: newWind, lanterns }) {
     if (!winner && newWind) return t('Empate: nenhum lampião se acende, e o vento anda para {type}.', { type: getTypeName(newWind) });
     if (!winner) return t('Empate: nenhum lampião se acende, e o ataque muda de lado.');
+    if (covered) return t('O guarda-chuva do Vovô Toró protegeu os lampiões: nenhum muda.');
     if (fireworks) return getFireworksMessage(winner, [{ lantern, stolen }, second].filter(lit => lit?.lantern));
     const name = statLabels[stats[winner]];
     if (!lantern && lanterns[stats[winner]].owner !== winner) return t('O lampião de {name} não muda mais de dono.', { name });
@@ -126,9 +132,10 @@ const bonusNames = {
     keepsake: [t('Lembrança'), t('da lembrança')],
     helpers: [t('Ajuda'), t('da ajudante')],
     stroll: [t('Lugar'), t('do lugar')],
-    gifts: [t('Presente'), t('do presente')]
+    gifts: [t('Presente'), t('do presente')],
+    sparks: [t('Faíscas'), t('das faíscas')]
 };
-// In a mode that adds more than one thing.
+// In a mode that adds more than one thing, or with a snack from the neighbour.
 const mixedBonusNames = [t('Bônus'), t('de bônus')];
 
 // After showCardNumbers.
@@ -141,11 +148,17 @@ export function showDuelResult(result, game) {
     addLog(getLanternMessage(result, game));
     if (hasTradedCostumes(result)) addLog(t('As criaturas trocaram de fantasia.'));
     if (result.secured) addLog(t('Com a música, ele fica com o dono até o fim.'));
+    if (game.isDecidedBySparks) {
+        addLog(game.outcome === 'win' ? t('Lampiões iguais! Você guardou mais faíscas e venceu.')
+            : t('Lampiões iguais! O {opponent} guardou mais faíscas e venceu.', { opponent: getOpponentName() }));
+        // How the game ended matters more than the numbers, and both don't fit on a phone.
+        return;
+    }
 
     // Explains everything that changed a value, without the multipliers: the number
     // on the card and what it became.
     const bonuses = [];
-    const [bonusTitle, bonusName] = bonusNames[game.mode] ?? mixedBonusNames;
+    const [bonusTitle, bonusName] = (!result.snacked && bonusNames[game.mode]) || mixedBonusNames;
     players.forEach(player => {
         const { source, multiplier, baseValue, bonus } = result.battles[player];
         const value = `${statLabels[result.stats[player]]} ${baseValue}`;

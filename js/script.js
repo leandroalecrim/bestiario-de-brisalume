@@ -2,14 +2,17 @@
 // saved game. The rules are in GameEngine.js and the drawing in js/ui/.
 import { t } from './i18n/language.js';
 import { Game, isValidSavedGame } from './GameEngine.js';
-import { getOpponentStat, statLabels } from './Stat.js';
+import { getOpponentStat, getStatValue, statLabels } from './Stat.js';
 import { getTypeName } from './Type.js';
+import { SNACK_BONUS } from './Neighbors.js';
 import { WIND_BONUS } from './Wind.js';
+import { SPARK_BONUS } from './Sparks.js';
 import { DUELS_PER_SONG } from './Music.js';
 import { DUELS_PER_PLACE, getPlace } from './Places.js';
 import { KEEPSAKE_BONUS, getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
 import { Achievements } from './Achievements.js';
 import { cardCatalog } from './CardData.js';
+import { ClueRecord } from './Clue.js';
 import { Collection, PAGES_PER_WIN } from './Collection.js';
 import { DailyGame, DailyRecord, getDay } from './Daily.js';
 import { Deck } from './Deck.js';
@@ -25,10 +28,10 @@ import * as SavedGameStore from './SavedGameStore.js';
 import { getKeys } from './Progress.js';
 import { isStorageBlocked, storage } from './storage.js';
 import { elements, getElement, hideElements, showElement } from './ui/dom.js';
-import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult } from './ui/log.js';
+import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult, showSpiedNumber } from './ui/log.js';
 import {
-    hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, updateWind, updateScene, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard, showLanternsInPlay, setupLanternPointer,
-    clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, showHelperButton, showArrival, emptyHandPlace
+    hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, updateWind, updateScene, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard, showSpiedCard, showLanternsInPlay, setupLanternPointer,
+    clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, showHelperButton, updateSparks, showSparkPicker, hideSparkPicker, showArrival, emptyHandPlace
 } from './ui/table.js';
 import {
     getGameMode, setGameMode, setupModePicker, getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker,
@@ -36,10 +39,12 @@ import {
     setResumeVisible, showGameResult, openPrizeModes, setupMenuViews, showMenuView
 } from './ui/menu.js';
 import { addToBook, setupBestiary } from './ui/bestiary.js';
+import { setupClue, updateClueButton } from './ui/clue.js';
 import { setupDaily, showDailyResult, updateDailyButton } from './ui/daily.js';
 import { setupEvent, updateEventButton } from './ui/event.js';
 import { announceNews, setupNotices, showNewVersion, updateBell } from './ui/notices.js';
 import { setupDeck } from './ui/deck.js';
+import { chooseNeighbor, setupNeighbors, showNeighborButton } from './ui/neighbor.js';
 import { setupJourney, showJourney, updateJourneyButton, updateJourneyRules } from './ui/journey.js';
 import { getOpponentName, setOpponentName } from './ui/opponent.js';
 import { setupTypeChart } from './ui/typeChart.js';
@@ -74,6 +79,7 @@ const TUTORIAL_KEY = 'bestiario-de-brisalume:tutorial:v1';
 // The challenge of the day has a saved game of its own, beside the one of the menu.
 const DAILY_GAME_KEY = 'bestiario-de-brisalume:desafio-partida:v1';
 const DAILY_RECORD_KEY = 'bestiario-de-brisalume:desafio:v1';
+const CLUE_KEY = 'bestiario-de-brisalume:pista:v1';
 
 // Checked before anything is saved: who already played isn't invited to the tutorial.
 translatePage();
@@ -86,6 +92,7 @@ const notices = new Notices(storage, NOTICES_KEY);
 const statistics = new Statistics(storage, STATISTICS_KEY);
 const levelTip = new LevelTip(storage, LEVEL_TIP_KEY);
 const dailyRecord = new DailyRecord(storage, DAILY_RECORD_KEY);
+const clueRecord = new ClueRecord(storage, CLUE_KEY);
 
 let game = null;
 // The stop of the journey being played, or null in a game started from the menu.
@@ -100,6 +107,8 @@ let answering = false;
 let turn = null;
 let helper = null;
 let choosingHelper = false;
+// The sparks you put in this duel.
+let sparks = 0;
 // What the last game earned: { pages, seals, modes }.
 let bookNews = {};
 // In the tutorial, what the guide still has to say before the duel.
@@ -189,16 +198,22 @@ function openTable() {
 }
 
 // Game flow
+// Before each game you choose who helps you. The tutorial and the challenge of the day,
+// which is the same for everyone, have no neighbours.
+function prepareGame(journeyStop = null, villageEvent = null) {
+    chooseNeighbor(neighbor => startGame(journeyStop, villageEvent, neighbor));
+}
+
 // journeyStop: where the game is played, in the journey. villageEvent: the event it is
-// part of. A game from the menu has neither.
-function startGame(journeyStop = null, villageEvent = null) {
+// part of. A game from the menu has neither. neighbor: the id of who helps you, or null.
+function startGame(journeyStop, villageEvent, neighbor) {
     stop = journeyStop;
     event = villageEvent;
     clearSavedGame();
     cancelPendingGameTimeouts();
     playEffect('openPack');
     const difficulty = getOpponentDifficulty();
-    game = new Game(stop ?? (event ? { pack: getEventPack(event), mode: event.mode, difficulty } : { mode: getGameMode(), difficulty }));
+    game = new Game({ neighbor, ...(stop ?? (event ? { pack: getEventPack(event), mode: event.mode, difficulty } : { mode: getGameMode(), difficulty })) });
     openTable();
     const chosen = stop ? getChosenCards(stop, deck.cardsToDeal)
         : event ? getEventCards(event, collection, deck.cardsToDeal)
@@ -231,6 +246,17 @@ function playDaily() {
     }
     openTable();
     mountDuel();
+}
+
+// Clue of the week: the page of who wrote the note and, with it, maybe a seal of the collection.
+function rewardClue({ name }) {
+    const pages = collection.openPage(name) ? [name] : [];
+    const seals = achievements.award();
+    keepNews({ pages, seals });
+    addToBook(bookNews);
+    announceNews(bookNews);
+    if (!pages.length && !seals.length) playEffect('newSeal');
+    bookNews = {};
 }
 
 // Tutorial
@@ -345,11 +371,12 @@ function mountDuel() {
     answering = false;
     hideContinueButton();
     hideWindOptions();
-    showHelperButton(null);
+    hideTurnButtons();
     elements.table.dataset.mode = game.mode;
     resetLog();
     clearDuelCards();
     updateLanterns(game);
+    updateSparks(game);
     updateWind(game);
     updateScene(game, event);
     playSong(event?.id ?? game.place ?? (game.song ? 'band' : 'match'));
@@ -457,11 +484,13 @@ function turnWind(element) {
     saveGame();
 }
 
-// Your turn to choose a stat and, in the helpers mode, who helps.
+// Your turn to choose a stat and, in the helpers mode, who helps. In the
+// sparks mode, also how many to spend.
 function openTurn(onChoose, ...notes) {
     turn = { onChoose, notes, state: elements.turnMessage.dataset.state };
     helper = null;
     choosingHelper = false;
+    sparks = 0;
     renderTurn();
     if (isTutorial()) showGuide(game.prompt.text, game.prompt.focus);
 }
@@ -472,13 +501,65 @@ function renderTurn() {
         setNotes(t('A ajudante dá metade do número dela e sai do jogo junto.'));
         renderHand(game, { picks: game.hands.you, pickLabel: t('Chamar'), onPick: chooseHelper });
         showHelperButton(t('Voltar'), () => chooseHelper(null));
+        showNeighborButton(null);
         return;
     }
-    setNotes(...turn.notes);
-    renderHand(game, { onChoose: turn.onChoose, helper });
+    const neighborNote = getNeighborNote();
+    // The phones have no room for everything beside what the neighbour did.
+    if (neighborNote) setNotes(game.attack ? getAnswerNote() : turn.notes[0], neighborNote);
+    else setNotes(...turn.notes);
+    showNeighborButton(game.canAskNeighbor ? game.neighbor : null, askNeighbor);
+    renderHand(game, { onChoose: turn.onChoose, helper, sparks });
+    renderSparks();
     if (helper) showHelperButton(t('Dispensar ajudante'), () => chooseHelper(null));
     else if (game.canCallHelper('you')) showHelperButton(t('Chamar ajudante ({calls})', { calls: game.calls.you }), openHelperChoice);
     else showHelperButton(null);
+}
+
+// What you have left changes as you choose. An attack already shows what the opponent spent.
+function renderSparks() {
+    updateSparks(game, { you: sparks, opponent: game.attack?.sparks });
+    if (!game.sparks.you) return;
+    showSparkPicker(sparks, game.sparks.you, amount => {
+        playEffect(amount > sparks ? 'spendSpark' : 'select');
+        sparks = amount;
+        renderTurn();
+    });
+}
+
+const getAnswerNote = () => t('Escolha quem responde com {stat}.', { stat: statLabels[getOpponentStat(game.attack.stat)] });
+
+// What the neighbour did for this duel, while you still choose.
+function getNeighborNote() {
+    if (game.isNeighborHelping('snack')) return t('Lanche da Dona Quitute: +{bonus} neste duelo.', { bonus: SNACK_BONUS });
+    if (game.isNeighborHelping('mail')) return t('Seu Carimbo entregou cartas novas.');
+    if (game.isNeighborHelping('umbrella')) return t('Vovô Toró protege os lampiões neste duelo.');
+    if (!game.isNeighborHelping('spyglass')) return null;
+    const { card, stat } = game.attack;
+    return t('Tia Luneta espiou: {creature}, com {value} de {stat}.', { creature: card.label, value: getStatValue(card, stat), stat: statLabels[stat] });
+}
+
+function askNeighbor() {
+    // The mail may take the creature that was going to help.
+    helper = null;
+    game.askNeighbor();
+    playEffect('askNeighbor');
+    saveGame();
+    showWhatWasSpied();
+    renderTurn();
+}
+
+function showWhatWasSpied() {
+    if (!game.isNeighborHelping('spyglass')) return;
+    const { card, stat, helper: rivalHelper, sparks: rivalSparks } = game.attack;
+    showSpiedCard(card, rivalHelper, rivalSparks);
+    showSpiedNumber(stat, getStatValue(card, stat));
+}
+
+function hideTurnButtons() {
+    showHelperButton(null);
+    showNeighborButton(null);
+    hideSparkPicker();
 }
 
 function openHelperChoice() {
@@ -499,6 +580,7 @@ function startAttack(...notes) {
     if (game.attacker === 'you') {
         if (game.attack) return awaitOpponentAnswer();
         updateTurnMessage('attack');
+        if (!game.duels && game.sparks.you) notes.push(t('Cada faísca que você gastar dá +{bonus}.', { bonus: SPARK_BONUS }));
         openTurn(attack, t('Toque em um número alto para acender o lampião dele.'), ...notes);
     } else {
         if (game.attack) return showOpponentAttack();
@@ -512,19 +594,20 @@ function startAttack(...notes) {
 function attack(card, stat) {
     if (game.attack || isStoppedByGuide(card, stat)) return;
     clearGuideFocus();
-    game.declareAttack(card, stat, helper);
+    game.declareAttack(card, stat, helper, sparks);
     saveGame();
     playEffect('choose');
     awaitOpponentAnswer();
 }
 
 function awaitOpponentAnswer() {
-    const { card, stat, helper: yourHelper } = game.attack;
+    const { card, stat, helper: yourHelper, sparks: spent } = game.attack;
     resetLog();
-    showHelperButton(null);
+    hideTurnButtons();
+    updateSparks(game, { you: spent });
     renderHand(game);
     [card, yourHelper].filter(Boolean).forEach(emptyHandPlace);
-    showDuelCard('you', card, yourHelper);
+    showDuelCard('you', card, yourHelper, spent);
     const usedStats = { you: stat, opponent: getOpponentStat(stat) };
     showAnnouncedStats(usedStats);
     showLanternsInPlay(usedStats);
@@ -532,37 +615,36 @@ function awaitOpponentAnswer() {
     scheduleGameTimeout(() => {
         const answer = game.pickOpponentAnswer();
         playEffect('opponentChoose');
-        showHiddenCard('opponent', answer.card, answer.helper);
-        settleDuel(answer.card, answer.helper);
+        showHiddenCard('opponent', answer.card, answer.helper, answer.sparks);
+        updateSparks(game, { you: spent, opponent: answer.sparks });
+        settleDuel(answer.card, answer.helper, answer.sparks);
     }, OPPONENT_THINKING_DELAY);
 }
 
 function opponentAttack() {
     const choice = game.pickOpponentAttack();
-    game.declareAttack(choice.card, choice.stat, choice.helper);
+    game.declareAttack(choice.card, choice.stat, choice.helper, choice.sparks);
     saveGame();
     playEffect('opponentChoose');
     showOpponentAttack();
 }
 
 function showOpponentAttack() {
-    const { card, stat, helper: rivalHelper } = game.attack;
+    const { card, stat, helper: rivalHelper, sparks: rivalSparks } = game.attack;
     const answerStat = getOpponentStat(stat);
-    const bonus = game.getShownBonus(card, stat, rivalHelper);
+    const bonus = game.getShownBonus(card, stat, rivalHelper, rivalSparks);
     const keepsake = getKeepsakeBonus(card, stat, game.keepsakes) ? t('uma lembrança') : null;
-    const source = [rivalHelper?.label, keepsake].filter(Boolean).join(` ${t('e')} `);
+    const source = [rivalHelper?.label, keepsake, rivalSparks ? t('faíscas') : null].filter(Boolean).join(` ${t('e')} `);
     resetLog();
-    showHiddenCard('opponent', card, rivalHelper);
+    showHiddenCard('opponent', card, rivalHelper, rivalSparks);
     const usedStats = { you: answerStat, opponent: stat };
     showAnnouncedStats(usedStats);
     showLanternsInPlay(usedStats);
+    showWhatWasSpied();
     updateTurnMessage('answer');
-    openTurn(answer, [
-        t('O {opponent} atacou com {stat}{extra}.', {
-            opponent: getOpponentName(), stat: statLabels[stat], extra: bonus ? ` ${t('(+{bonus} de {source})', { bonus, source })}` : ''
-        }),
-        t('Escolha quem responde com {stat}.', { stat: statLabels[answerStat] })
-    ].join(' '));
+    openTurn(answer, `${t('O {opponent} atacou com {stat}{extra}.', {
+        opponent: getOpponentName(), stat: statLabels[stat], extra: bonus ? ` ${t('(+{bonus} de {source})', { bonus, source })}` : ''
+    })} ${getAnswerNote()}`);
 }
 
 function answer(card) {
@@ -570,18 +652,18 @@ function answer(card) {
     clearGuideFocus();
     answering = true;
     playEffect('choose');
-    showHelperButton(null);
+    hideTurnButtons();
     [card, helper].filter(Boolean).forEach(emptyHandPlace);
-    showDuelCard('you', card, helper);
-    settleDuel(card, helper);
+    showDuelCard('you', card, helper, sparks);
+    settleDuel(card, helper, sparks);
 }
 
 // Turns the opponent's card over and shows who won. The rules are applied only
 // then, so a game left in the middle is resumed with the answer still open.
-function settleDuel(answerCard, answerHelper) {
-    const opponent = game.attacker === 'opponent' ? game.attack : { card: answerCard, helper: answerHelper };
-    revealOpponentCard(opponent.card, opponent.helper, scheduleGameTimeout, () => {
-        lastDuel = game.answerAttack(answerCard, answerHelper);
+function settleDuel(answerCard, answerHelper, answerSparks) {
+    const opponent = game.attacker === 'opponent' ? game.attack : { card: answerCard, helper: answerHelper, sparks: answerSparks };
+    revealOpponentCard(opponent.card, opponent.helper, opponent.sparks, scheduleGameTimeout, () => {
+        lastDuel = game.answerAttack(answerCard, answerHelper, answerSparks);
         const { winner, lantern, second, fireworks } = lastDuel;
         const lit = [lantern, second?.lantern].filter(Boolean);
         // Before the scene, so leaving in the middle of it loses nothing.
@@ -696,6 +778,7 @@ function openMenu() {
     showGameResult();
     updateJourneyButton();
     updateDailyButton();
+    updateClueButton();
     updateEventButton();
 }
 
@@ -706,7 +789,7 @@ function openJourney() {
 }
 
 // Start-up
-['bestiary-pack', 'setup-play'].forEach(id => getElement(id).addEventListener('click', () => startGame()));
+['bestiary-pack', 'setup-play'].forEach(id => getElement(id).addEventListener('click', () => prepareGame()));
 getElement('next-turn').addEventListener('click', continueGame);
 elements.resumeButton.addEventListener('click', resumeSavedGame);
 
@@ -717,7 +800,7 @@ setupLanguage();
 getElement('storage-notice').hidden = !isStorageBlocked;
 setupModePicker(journey.prizes);
 setupDifficultyPicker(isFirstVisit);
-setupBestiary(collection, achievements, statistics);
+setupBestiary(collection, achievements, statistics, clueRecord);
 // What was done before the achievements existed counts too.
 keepNews({ seals: achievements.award() });
 addToBook(bookNews);
@@ -725,13 +808,15 @@ setupNotices(notices, statistics);
 announceNews(bookNews);
 bookNews = {};
 setupDeck(deck, updateJourneyRules);
-setupJourney(journey, deck, { onPlay: startGame, onLeave: openMenu });
+setupJourney(journey, deck, { onPlay: prepareGame, onLeave: openMenu });
 getElement('open-journey').addEventListener('click', openJourney);
 setupDaily(dailyRecord, { hasGame: day => !!readDailyGame(day), onPlay: playDaily });
+setupClue(clueRecord, rewardClue);
 setupEvent(collection, {
-    onPlay: villageEvent => startGame(null, villageEvent),
+    onPlay: villageEvent => prepareGame(null, villageEvent),
     onShown: villageEvent => { if (notices.addEvent(villageEvent)) updateBell(); }
 });
+setupNeighbors();
 setupGuide({ onStart: startTutorial, onLeave: leaveTutorial });
 updateResumeOption();
 setupSound();

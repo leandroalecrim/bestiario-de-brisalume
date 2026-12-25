@@ -8,6 +8,7 @@ export const gameModes = [
     { id: 'keepsake', name: t('Lembrança'), rules: ['keepsake'], description: t('Quem perde o duelo deixa +30 para uma criatura da sua mão.') },
     { id: 'helpers', name: t('Mutirão'), rules: ['helpers'], description: t('Duas vezes por partida, chame mais uma criatura para o duelo.') },
     { id: 'stroll', name: t('Passeio pela vila'), rules: ['places'], description: t('O lugar muda a cada três duelos. Um elemento ganha +10 e outro perde 10.') },
+    { id: 'sparks', name: t('Faíscas'), rules: ['sparks'], description: t('Cada um tem 5 faíscas. Gaste no duelo para ganhar +10 com cada uma, ou guarde para o desempate.') },
     // The last game of each chapter of the journey. The menu offers it once the chapter is complete.
     { id: 'festival', name: t('Festa'), rules: ['wind', 'keepsake', 'helpers'], description: t('Vento, lembranças e ajudantes na mesma partida.') },
     { id: 'parade', name: t('Cortejo'), rules: ['places', 'keepsake', 'helpers'], description: t('Lugares, lembranças e ajudantes na mesma partida.') },

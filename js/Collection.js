@@ -34,6 +34,8 @@ export class Collection {
     #storage;
     #key;
     #opened = new Set();
+    // The pages that no win opened.
+    #given = new Set();
 
     constructor(storage, key) {
         this.#storage = storage;
@@ -46,10 +48,16 @@ export class Collection {
     #load() {
         const saved = SavedGameStore.read(this.#storage, this.#key, isValidCollection);
         saved?.opened.filter(name => cardCatalog.has(name)).forEach(name => this.#opened.add(name));
+        if (Array.isArray(saved?.given)) saved.given.forEach(name => this.#given.add(name));
     }
 
     get size() {
         return [...this.#opened].filter(name => knownNames.has(name)).length;
+    }
+
+    // Whether a win ever opened a page.
+    get hasWonPages() {
+        return [...this.#opened].some(name => !this.#given.has(name));
     }
 
     get isComplete() {
@@ -60,15 +68,27 @@ export class Collection {
         return this.#opened.has(name);
     }
 
+    // Opens the page of one creature without a win. Returns whether it was sealed.
+    openPage(name) {
+        this.#load();
+        if (this.has(name) || !cardCatalog.has(name)) return false;
+        this.#given.add(name);
+        this.#add([name]);
+        return true;
+    }
+
+    #add(pages) {
+        pages.forEach(name => this.#opened.add(name));
+        SavedGameStore.write(this.#storage, this.#key, { version: 1, opened: [...this.#opened], given: [...this.#given] });
+    }
+
     // Opens the pages a finished game earned and returns their creatures' names.
     // visitor: the name of a creature of an event, whose page a win opens besides the others.
     openPagesFor(game, rival = null, visitor = null) {
         this.#load();
         const pages = pickPagesToOpen(game, this.#opened, Math.random, rival);
         if (visitor && game.outcome === 'win' && !this.has(visitor)) pages.unshift(visitor);
-        if (!pages.length) return pages;
-        pages.forEach(name => this.#opened.add(name));
-        SavedGameStore.write(this.#storage, this.#key, { version: 1, opened: [...this.#opened] });
+        if (pages.length) this.#add(pages);
         return pages;
     }
 }

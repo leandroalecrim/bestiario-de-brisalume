@@ -23,7 +23,11 @@ export const elements = {
     wind: getElement('wind'),
     place: getElement('place'),
     windOptions: getElement('wind-options'),
-    helperButton: getElement('call-helper')
+    helperButton: getElement('call-helper'),
+    sparkPicker: getElement('spark-picker'),
+    yourSparks: getElement('your-sparks'),
+    opponentSparks: getElement('opponent-sparks'),
+    neighborButton: getElement('ask-neighbor')
 };
 
 // A decorative image: the text beside it says the same.
