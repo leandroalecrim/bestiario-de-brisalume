@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { SNACK_BONUS } from '../js/Neighbors.js';
 import { SPARKS, SPARK_BONUS, getSparkBonus } from '../js/Sparks.js';
 import { Game, DECK_SIZE, isValidSavedGame, players } from '../js/GameEngine.js';
 import { chooseAnswer } from '../js/OpponentAI.js';
@@ -130,4 +131,14 @@ test('easy spends a spark now and then, and none when they are over', () => {
     assert.equal(chooseAnswer({ ...view, random: () => 0.1 }).sparks, 1);
     assert.equal(chooseAnswer({ ...view, random: () => 0.9 }).sparks, 0);
     assert.equal(chooseAnswer({ ...view, sparks: 0, random: () => 0.1 }).sparks, 0);
+});
+
+test('the snack of the neighbour adds to the sparks, only on your side', () => {
+    const game = deal({ neighbor: 'snack' });
+    game.askNeighbor();
+    game.declareAttack(game.hands.you[0], 'Armor', null, 2);
+    assert.ok(isValidSavedGame(copy(game.toSavedGame())));
+    const { battles } = game.answerAttack(game.hands.opponent[0], null, 1);
+    assert.equal(battles.you.bonus, 2 * SPARK_BONUS + SNACK_BONUS);
+    assert.equal(battles.opponent.bonus, SPARK_BONUS);
 });

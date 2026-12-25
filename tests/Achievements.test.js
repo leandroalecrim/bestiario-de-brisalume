@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { Achievements, achievementChapters, achievements } from '../js/Achievements.js';
 import { bestiaryPack } from '../js/CardData.js';
+import { Collection } from '../js/Collection.js';
 import { Game, getRival } from '../js/GameEngine.js';
 import { journeyChapters, journeyStops } from '../js/Journey.js';
 
@@ -18,7 +19,7 @@ function memoryStorage(initial = {}) {
     };
 }
 
-const setOf = (...items) => ({ size: items.length, has: item => items.includes(item) });
+const setOf = (...items) => ({ size: items.length, hasWonPages: items.length > 0, has: item => items.includes(item) });
 const create = ({ storage = memoryStorage(), pages = [], won = [] } = {}) => new Achievements(storage, KEY, setOf(...pages), setOf(...won));
 
 // Each duel as 'you' or 'opponent', with what happened: '+' lights a lantern and
@@ -47,6 +48,12 @@ test('a new player has no seals, and a loss or a draw gives none', () => {
     assert.deepEqual(create().award(), []);
     const history = 'you+ you* you* you+wind you+wind you+wind';
     ['loss', 'draw'].forEach(outcome => assert.deepEqual(award({ outcome, history, mode: 'festival', difficulty: 'hard' }, { ownCards: names.slice(0, 12) }), []));
+});
+
+test('a page that the clue of the week opened is not a win', () => {
+    const collection = new Collection(memoryStorage(), 'colecao');
+    collection.openPage(names[0]);
+    assert.deepEqual(new Achievements(memoryStorage(), KEY, collection, setOf()).award(), []);
 });
 
 test('the first win gives the first seal, only once', () => {

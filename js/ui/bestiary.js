@@ -21,6 +21,7 @@ const pageCards = [...bestiaryPack, ...visitors];
 // Pages opened by wins on this visit that the player hasn't looked at yet.
 const unread = new Set();
 let collection = null;
+let clues = null;
 let shownCard = null;
 // The parts of the book, by the id of the tab, and the one being shown.
 const parts = { 'creatures-tab': () => openBook(), 'seals-tab': () => openSeals(), 'stats-tab': () => openStatistics() };
@@ -61,6 +62,7 @@ function updateIndex() {
         const isNew = unread.has(card.name);
         button.className = isOpen ? '' : 'sealed';
         button.classList.toggle('new', isNew);
+        button.classList.toggle('found', isOpen && clues.hasFound(card.name));
         button.setAttribute('aria-label', !isOpen ? t('Página lacrada de {group}', { group: getEventOf(card.name)?.name ?? getTypeName(card.type) })
             : isNew ? t('{creature}, página nova', { creature: card.label }) : card.label);
         if (card === shownCard) button.setAttribute('aria-current', 'page');
@@ -84,6 +86,7 @@ function showPage(card) {
     page.dataset.type = card.type;
     page.classList.toggle('sealed', !isOpen);
     getElement('bestiary-art').src = isOpen ? getLivingImage(card) : 'img/emblema.png';
+    getElement('bestiary-clue').hidden = !isOpen || !clues.hasFound(card.name);
     getElement('bestiary-name').innerText = isOpen ? card.label : t('Página lacrada');
     getElement('bestiary-type').innerText = formatTypes(card.types);
     renderTypeIcons(getElement('bestiary-type-icons'), card);
@@ -211,8 +214,9 @@ function setupTabs() {
     });
 }
 
-export function setupBestiary(playerCollection, playerAchievements, playerStatistics) {
+export function setupBestiary(playerCollection, playerAchievements, playerStatistics, playerClues) {
     collection = playerCollection;
+    clues = playerClues;
     setupSeals(playerAchievements);
     setupStatistics(playerStatistics, turnToCreature);
     setupTabs();

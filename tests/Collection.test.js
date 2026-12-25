@@ -54,6 +54,19 @@ test('wins always complete the book, and then open nothing more', () => {
     assert.deepEqual(collection.openPagesFor(game), []);
 });
 
+test('one page can be opened by itself, only once', () => {
+    const storage = memoryStorage();
+    const collection = new Collection(storage, KEY);
+    assert.equal(collection.openPage(names[3]), true);
+    assert.equal(collection.openPage(names[3]), false);
+    assert.equal(collection.openPage('Outra'), false);
+    assert.ok(new Collection(storage, KEY).has(names[3]));
+    assert.equal(collection.size, 1);
+    assert.equal(new Collection(storage, KEY).hasWonPages, false);
+    collection.openPagesFor(wonGame(bestiaryPack.slice(0, 1)));
+    assert.ok(new Collection(storage, KEY).hasWonPages);
+});
+
 test('open pages are still open on the next visit', () => {
     const storage = memoryStorage();
     const pages = new Collection(storage, KEY).openPagesFor(wonGame(bestiaryPack.slice(0, 3)));
