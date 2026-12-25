@@ -1,6 +1,6 @@
 # Versões
 
-## Próxima versão
+## 1.12.0
 
 - O menu se abre aos poucos para quem é novo. Na primeira visita aparecem só Jogar, Jornada, Bestiário e Ajuda. Cada partida terminada, com vitória ou não, traz mais: primeiro os eventos e o Ajudante da vila, depois a Pista da semana e o Desafio do dia, e por fim os modos e o Baralho. Quem quiser tudo de uma vez usa Mostrar tudo no menu, na Ajuda. Para quem já jogava, nada some.
 - No nível Fácil, a mesa mostra menos de cada vez. No ataque, o melhor número de cada carta fica dourado. Na resposta, cada criatura mostra só o número que vale, bem grande. As mensagens ficaram mais curtas. O Normal e o Difícil continuam com todos os números.
