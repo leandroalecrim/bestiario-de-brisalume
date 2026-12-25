@@ -60,7 +60,9 @@ export function preloadCutscene(cast) {
 // The largest size in which every art pixel covers whole screen pixels.
 function fitScreen(screen) {
     const density = window.devicePixelRatio || 1;
-    const reserved = 150;
+    // The caption and the buttons grow on large monitors (js/ui/layout.js).
+    const zoom = parseFloat(document.documentElement.style.getPropertyValue('--zoom')) || 1;
+    const reserved = 150 * zoom;
     const available = Math.min((window.innerWidth - 16) / WIDTH, (window.innerHeight - reserved) / HEIGHT);
     const scale = Math.max(1, Math.floor(available * density)) / density;
     screen.style.width = `${WIDTH * scale}px`;

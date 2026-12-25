@@ -51,7 +51,7 @@ function createSection(type) {
 // there, it goes to one side on a wide screen and under the element on a tall one.
 function placeTip() {
     const target = openTrigger.getBoundingClientRect();
-    const { offsetWidth: width, offsetHeight: height } = tip;
+    const { width, height } = tip.getBoundingClientRect();
     const { clientWidth, clientHeight } = document.documentElement;
     const maxLeft = clientWidth - width - SCREEN_MARGIN;
     const maxTop = clientHeight - height - SCREEN_MARGIN;
