@@ -11,7 +11,7 @@ import { getSparkBonus } from '../Sparks.js';
 import { hasRule } from '../Modes.js';
 import { getWindOptions } from '../Wind.js';
 import { PLACE_BONUS, getHinderedElement, getPlace } from '../Places.js';
-import { LANTERN_GOAL, players } from '../GameEngine.js';
+import { LANTERN_GOAL, getRival, players } from '../GameEngine.js';
 
 const LANTERN_BOX = '0 0 16 20';
 const NOTE_BOX = '0 0 12 14';
@@ -471,6 +471,13 @@ function createTurnButton(card, answerStat, matchup) {
 function getBestStat(game, card, getShown) {
     const open = stats.filter(stat => game.lanterns[stat]?.owner !== 'you' && !game.lanterns[stat]?.safe);
     return open.reduce((best, stat) => best && getShown(best) >= getShown(stat) ? best : stat, null);
+}
+
+// Stamps the cards of the duel, as in the hand, when the element changes a number.
+export function markDuelElements(strong) {
+    [['strong', getCardElement(strong)], ['weak', getCardElement(getRival(strong))]].forEach(([matchup, element]) => {
+        if (!element.querySelector('.matchup-mark')) element.append(createMatchupMark(matchup));
+    });
 }
 
 // The cards already seen in the hand; the others come in with an animation.

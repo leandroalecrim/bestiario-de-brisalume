@@ -816,6 +816,8 @@ export const fr = {
     '{before} caiu para\u00a0{after}': '{before} tombe à\u00a0{after}',
     'Ajuste da defesa: {change}': 'Réglage de la défense\u00a0: {change}',
     '{action}!': '{action}\u00a0!',
+    '{stat} sobe!': '{stat} monte\u00a0!',
+    '{stat} cai!': '{stat} baisse\u00a0!',
     '{title}: {text}': '{title}\u00a0: {text}',
 
     // js/ui/menu.js
