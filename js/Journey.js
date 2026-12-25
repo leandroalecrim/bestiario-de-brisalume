@@ -187,16 +187,25 @@ export const getStopPlace = stop => getPlace(stop.site).name;
 export const getChapter = stop => journeyChapters.find(({ stops }) => stops.includes(stop));
 export const isLastStop = stop => getChapter(stop).stops.at(-1) === stop;
 
-// The rival plays with the creatures of its element, itself among them.
+// The rival plays only with creatures of its element.
 export const getRivalCards = stop => bestiaryPack.filter(card => card.type === getStopCard(stop).type);
 
 // The rivals of the chapter, already beaten, join you for its last game.
 export const getAllies = stop => isLastStop(stop) ? getChapter(stop).stops.slice(0, -1).map(getStopCard) : [];
 
+// The creatures of an element are more than a deck holds, and the first ones are dealt: the
+// rival itself always plays, and the others that come with it change from game to game.
+function shuffleRivalCards(stop, random) {
+    const rival = getStopCard(stop);
+    const others = getRivalCards(stop).filter(card => card !== rival)
+        .map(card => ({ card, order: random() })).sort((a, b) => a.order - b.order).map(({ card }) => card);
+    return [rival, ...others];
+}
+
 // deckCards: the player's own deck. The rival keeps the creatures of its element,
 // even those, and the allies take the places left before the pack does.
-export function getChosenCards(stop, deckCards = []) {
-    const opponent = getRivalCards(stop);
+export function getChosenCards(stop, deckCards = [], random = Math.random) {
+    const opponent = shuffleRivalCards(stop, random);
     const own = deckCards.filter(card => !opponent.includes(card));
     return { you: [...new Set([...own, ...getAllies(stop)])].slice(0, DECK_SIZE), opponent };
 }

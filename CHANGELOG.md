@@ -2,6 +2,10 @@
 
 ## Próxima versão
 
+- Quarenta criaturas novas, 102 no total e 17 de cada elemento: do Vulcão com Soluço ao Rinoceronte Bailarino, do Cacto Carinhoso à Marionete Teimosa. Todas têm desenho animado, frase no Bestiário e bilhete na Pista da semana, nos quatro idiomas.
+- O Bestiário e o Baralho mostram um elemento de cada vez, em abas com o número de páginas abertas, e as miniaturas ficaram maiores. Uma bolinha verde na aba avisa que há página nova ali.
+- Na Jornada, cada rival leva 12 das 17 criaturas do elemento dele, e elas mudam de uma partida para outra. O próprio rival vem sempre.
+- Atributos de cinco criaturas antigas ajustados para o elenco maior: Bruxa Resfriada, Mago Descabelado, Medusa Cacheada e Fada Míope ficaram um pouco mais fortes, e Cão Chamuscado, um pouco mais fraco.
 - Quem é novo começa com quatro poderes: Força, Armadura, Magia e Vontade. São quatro lampiões, e vence quem acender 3. Depois de quatro partidas terminadas, a Gosma Enxerida apresenta Vida e Agilidade, e o jogo passa a ter os seis lampiões de sempre. Quem usa Mostrar tudo no menu recebe os dois poderes na partida seguinte. Para quem já jogava, nada muda, e uma partida salva continua com os poderes que tinha.
 - A Partida guiada também usa quatro poderes e ficou mais curta: são quatro duelos, e o último já dá a vitória. A Ajuda, o Bestiário e o Baralho mostram só os poderes que o jogador já tem.
 - O Desafio do dia, igual para todo mundo, usa os seis poderes. Por isso, para quem é novo, ele agora aparece junto com Vida e Agilidade, depois da quarta partida.

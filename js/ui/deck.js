@@ -3,17 +3,19 @@
 import { t } from '../i18n/language.js';
 import { createImage, createPair, getElement, getLivingImage } from './dom.js';
 import { playEffect } from './sound.js';
+import { createElementTabs, getElementGroups } from './elementTabs.js';
 import { renderTypeIcons } from './table.js';
 import { getKnownStats } from './village.js';
 import { bestiaryPack } from '../CardData.js';
 import { DECK_SIZE } from '../GameEngine.js';
 import { statLabels, getStatValue } from '../Stat.js';
-import { elementCircle, formatTypes, getTypeName } from '../Type.js';
+import { formatTypes, getTypeName } from '../Type.js';
 
 const SEAL = 'img/emblema.png';
 const dialog = getElement('deck');
 const openButtons = document.querySelectorAll('.open-deck');
 const indexButtons = new Map();
+let elementTabs = null;
 let deck = null;
 
 const getCardImage = card => `img/criaturas/${card.slug}.png`;
@@ -25,26 +27,15 @@ function addPreview(button, getCard) {
 }
 
 function createIndex() {
-    getElement('deck-index').replaceChildren(...elementCircle.map(type => {
-        const chapter = document.createElement('section');
-        const title = document.createElement('h3');
-        const thumbs = document.createElement('div');
-        chapter.className = 'bestiary-chapter';
-        chapter.dataset.type = type;
-        title.append(createImage(`img/elementos/${type.toLowerCase()}.png`), getTypeName(type));
-        thumbs.className = 'bestiary-thumbs';
-        bestiaryPack.filter(card => card.type === type).forEach(card => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.append(createImage(SEAL));
-            button.addEventListener('click', () => toggle(card));
-            addPreview(button, () => deck.canChoose(card.name) ? card : null);
-            indexButtons.set(card, button);
-            thumbs.append(button);
-        });
-        chapter.append(title, thumbs);
-        return chapter;
-    }));
+    elementTabs = createElementTabs('deck-index', getElementGroups(bestiaryPack), card => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.append(createImage(SEAL));
+        button.addEventListener('click', () => toggle(card));
+        addPreview(button, () => deck.canChoose(card.name) ? card : null);
+        indexButtons.set(card, button);
+        return button;
+    });
 }
 
 function createPlaces() {
@@ -90,6 +81,7 @@ function update() {
         button.setAttribute('aria-pressed', isChosen);
         button.firstChild.src = isOpen ? getCardImage(card) : SEAL;
     });
+    elementTabs.update(card => deck.canChoose(card.name));
     [...getElement('deck-places').children].forEach((button, i) => {
         const card = deck.cards[i];
         button.disabled = !card;
@@ -120,7 +112,9 @@ function toggle(card) {
 
 function openDeck() {
     update();
-    showCreature(deck.cards[0] ?? bestiaryPack.find(card => deck.canChoose(card.name)) ?? null);
+    const first = deck.cards[0] ?? bestiaryPack.find(card => deck.canChoose(card.name)) ?? null;
+    showCreature(first);
+    if (first) elementTabs.showCard(first);
     dialog.showModal();
     playEffect('openBook');
     getElement('deck-close').focus();
