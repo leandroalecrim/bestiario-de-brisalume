@@ -62,7 +62,17 @@ export function showContinueButton(label) {
     elements.continueButton.focus({ preventScroll: true });
 }
 
+// The states of the table where nobody chooses: the ground keeps the colour of who chose last.
+const resultStates = ['resolving', 'won', 'lost', 'tied'];
+
+// The colour of the ground while the opponent chooses: the one of the element of the rival, in
+// the journey, or the same for all the opponents of the menu.
+export function setRivalColor(type = '') {
+    document.body.dataset.rival = type;
+}
+
 export function updateTurnMessage(state) {
+    if (!resultStates.includes(state)) document.body.dataset.chooser = state === 'opponent' ? 'opponent' : 'you';
     const messages = {
         lesson: t('Partida guiada'),
         attack: t('Sua vez de atacar'),

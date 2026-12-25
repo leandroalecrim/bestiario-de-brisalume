@@ -31,7 +31,7 @@ import { isStorageBlocked, storage } from './storage.js';
 import { elements, getElement, hideElements, showElement } from './ui/dom.js';
 import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult, showSpiedNumber } from './ui/log.js';
 import {
-    hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, updateWind, updateScene, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard, showSpiedCard, showLanternsInPlay, setupLanternPointer,
+    hideContinueButton, showContinueButton, updateTurnMessage, setRivalColor, updateLanterns, updateWind, updateScene, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard, showSpiedCard, showLanternsInPlay, setupLanternPointer,
     clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, isSimpleTable, showHelperButton, updateSparks, showSparkPicker, hideSparkPicker, showArrival, emptyHandPlace
 } from './ui/table.js';
 import {
@@ -201,6 +201,7 @@ function openTable() {
     showElement('table');
     setGuideVisible(isTutorial());
     setOpponentName(stop?.nickname);
+    setRivalColor(stop ? cardCatalog.get(stop.rival).type : '');
 }
 
 // Game flow

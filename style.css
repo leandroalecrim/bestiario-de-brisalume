@@ -487,8 +487,7 @@ body { height: 100dvh; min-height: 0; }
     --coral-deep: #9e2531;
     --mint: #4fe3a0;
     --sky: #61c8ff;
-    --mat: #0f4a4f;
-    --mat-line: #5fb8a866;
+    --mat-line: #ffffff4d;
     --pixel-font: "Jersey 15", "Trebuchet MS", system-ui, sans-serif;
     --bevel: 0 6px 0 var(--ink);
     --accent: var(--amber);
@@ -688,8 +687,8 @@ body {
     border: 3px solid var(--ink);
     border-radius: 18px;
     background:
-        radial-gradient(ellipse at center, #1b6e6a, var(--mat) 70%);
-    box-shadow: inset 0 0 0 3px #2c8c83, inset 0 0 60px #0006, var(--bevel), 0 18px 40px #0008;
+        radial-gradient(ellipse at center, var(--mat-light), var(--mat) 70%);
+    box-shadow: inset 0 0 0 3px var(--mat-edge), inset 0 0 60px #0006, var(--bevel), 0 18px 40px #0008;
     backdrop-filter: none;
 }
 
@@ -3541,3 +3540,30 @@ html:not([lang="pt-BR"], [data-ready]) body { visibility: hidden; }
 @keyframes place-call { to { border-color: #fffc; background-color: #ffffff1f; } }
 @keyframes thinking { to { opacity: 0.2; } }
 @keyframes continue-call { 50% { translate: 0 -3px; } }
+
+/* ---- Who is choosing: the ground is blue in your turn and has the colour of the rival in
+   its turn (setRivalColor in js/ui/table.js). Registered, so the colours can fade. ---- */
+@property --mat { syntax: "<color>"; inherits: true; initial-value: #143a7a; }
+@property --mat-light { syntax: "<color>"; inherits: true; initial-value: #2464b4; }
+@property --mat-edge { syntax: "<color>"; inherits: true; initial-value: #4a90e0; }
+
+body { --mat: #143a7a; --mat-light: #2464b4; --mat-edge: #4a90e0; transition: --mat 0.5s, --mat-light 0.5s, --mat-edge 0.5s; }
+body[data-chooser="opponent"] { --mat: #6a1f3c; --mat-light: #a03350; --mat-edge: #d8607a; }
+body[data-chooser="opponent"][data-rival="Fogo"] { --mat: #7a2412; --mat-light: #b0431f; --mat-edge: #e87a45; }
+body[data-chooser="opponent"][data-rival="Gelo"] { --mat: #0f5560; --mat-light: #187380; --mat-edge: #6fd6e0; }
+body[data-chooser="opponent"][data-rival="Mata"] { --mat: #1f4d22; --mat-light: #37773a; --mat-edge: #74b85a; }
+body[data-chooser="opponent"][data-rival="Pedra"] { --mat: #4d4030; --mat-light: #786448; --mat-edge: #b89c6c; }
+body[data-chooser="opponent"][data-rival="Raio"] { --mat: #664608; --mat-light: #8f660f; --mat-edge: #e8b43a; }
+body[data-chooser="opponent"][data-rival="Sombra"] { --mat: #3f2468; --mat-light: #653f9c; --mat-edge: #a57ee0; }
+
+/* Behind the table, the same colour, darker */
+body:has(.table:not([hidden])) {
+    background:
+        radial-gradient(#ffffff14 1px, transparent 1.5px) 0 0 / 16px 16px,
+        radial-gradient(ellipse at center, color-mix(in srgb, var(--mat) 80%, var(--night-1)), color-mix(in srgb, var(--mat) 35%, var(--night-1)));
+}
+
+/* The longest message in one line, so the table doesn't move when the turn passes */
+@media (max-width: 600px) and (orientation: portrait) {
+    .badge[data-state="opponent"] { gap: 0.3rem; padding-inline: 0.4rem; font-size: min(1rem, 3.5vw); letter-spacing: 0; }
+}
