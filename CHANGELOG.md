@@ -1,5 +1,9 @@
 # Versões
 
+## Próxima versão
+
+- Desenho novo para a Árvore Resmungona, agora um chorão de guarda-chuva, e para o Bicho-Papão Assustado, agora escondido no cobertor. Os nomes, as frases, os atributos e o progresso de quem já joga continuam iguais.
+
 ## 1.10.0
 
 - Carnaval na Vila: um evento novo, com cenário, música e confete próprios. No modo Troca de fantasias, depois de dois duelos vem um em que as criaturas trocam de fantasia: cada uma luta com o elemento da outra, e quem era fraco fica forte. As marcas Forte e Fraco já levam a troca em conta.
