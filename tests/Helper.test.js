@@ -18,11 +18,11 @@ function setUp(you, opponent, decks = {}) {
 test('a helper adds half of its value and leaves with the creature it helped', () => {
     const game = setUp(['Lobisomem Rouco', 'Troll Distraído', 'Grifo Zonzo'], ['Dragão Friorento', 'Golem Boa-Praça'],
         { you: ['Cão Chamuscado', 'Mago Descabelado'] });
-    // Strength 82 × 0.5 = 41, and half of 75, against Armor 74.
+    // Strength 82 × 0.5 = 41, and half of 78, against Armor 74.
     game.declareAttack(card('Lobisomem Rouco'), 'Strength', card('Troll Distraído'));
     const { winner, battles } = game.answerAttack(card('Dragão Friorento'));
-    assert.equal(battles.you.value, 41 + 38);
-    assert.equal(battles.you.bonus, 38);
+    assert.equal(battles.you.value, 41 + 39);
+    assert.equal(battles.you.bonus, 39);
     assert.equal(winner, 'you');
     assert.deepEqual(game.calls, { you: HELPER_CALLS - 1, opponent: HELPER_CALLS });
     assert.deepEqual(game.hands.you.map(({ name }) => name).sort(), ['Cão Chamuscado', 'Grifo Zonzo', 'Mago Descabelado']);
@@ -31,7 +31,7 @@ test('a helper adds half of its value and leaves with the creature it helped', (
 
 test('the answer can have a helper too, with the stat it uses', () => {
     const game = setUp(['Yeti Mão-na-Massa', 'Troll Distraído'], ['Golem Boa-Praça', 'Gárgula Espirrenta']);
-    // Strength 67 × 1.5 = 100 against Armor 97 and half of 79.
+    // Strength 82 × 1.5 = 123 against Armor 97 and half of 79.
     game.declareAttack(card('Yeti Mão-na-Massa'), 'Strength');
     const { winner, battles } = game.answerAttack(card('Golem Boa-Praça'), card('Gárgula Espirrenta'));
     assert.equal(winner, 'opponent');

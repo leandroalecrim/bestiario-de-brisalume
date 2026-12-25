@@ -42,12 +42,12 @@ test('only creatures of the element get the bonus, and none without wind', () =>
 });
 
 test('the wind can change who wins, and the loser chooses where it goes', () => {
-    const hands = [['Yeti Mão-na-Massa', 'Cão Chamuscado'], ['Golem Boa-Praça', 'Grifo Zonzo']];
-    // Strength 67 × 1.5 = 100 against Armor 97.
-    assert.equal(duel(setUp(...hands, 'Fogo'), 'Yeti Mão-na-Massa', 'Strength', 'Golem Boa-Praça').winner, 'you');
+    const hands = [['Morsa Dentista', 'Cão Chamuscado'], ['Golem Boa-Praça', 'Grifo Zonzo']];
+    // Strength 66 × 1.5 = 99 against Armor 97.
+    assert.equal(duel(setUp(...hands, 'Fogo'), 'Morsa Dentista', 'Strength', 'Golem Boa-Praça').winner, 'you');
 
     const game = setUp(...hands, 'Pedra');
-    const result = duel(game, 'Yeti Mão-na-Massa', 'Strength', 'Golem Boa-Praça');
+    const result = duel(game, 'Morsa Dentista', 'Strength', 'Golem Boa-Praça');
     assert.equal(result.winner, 'opponent');
     assert.equal(result.battles.opponent.value, 97 + WIND_BONUS);
     assert.equal(result.battles.opponent.bonus, WIND_BONUS);
