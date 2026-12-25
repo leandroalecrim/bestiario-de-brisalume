@@ -205,6 +205,16 @@
         <div id="guide-dialog-actions" class="guide-dialog-actions"></div>
     </dialog>
 
+    <dialog id="neighbor-dialog" class="guide-dialog neighbor-dialog" aria-labelledby="neighbor-title" aria-describedby="neighbor-text">
+        <div class="notices-heading">
+            <h2 id="neighbor-title">Quem vai ajudar você?</h2>
+            <button id="neighbor-close" class="primary-action secondary" type="button">Voltar</button>
+        </div>
+        <p id="neighbor-text">Você pode pedir ajuda uma vez na partida.</p>
+        <div id="neighbor-options" class="neighbor-options"></div>
+        <button id="neighbor-none" class="neighbor-none" type="button">Jogar sem ajuda</button>
+    </dialog>
+
     <dialog id="language-dialog" class="guide-dialog language-dialog" aria-labelledby="language-title">
         <h2 id="language-title">Idioma</h2>
         <div id="language-options" class="guide-dialog-actions"></div>
@@ -330,7 +340,10 @@
                         <div id="game-log" class="log"></div>
                     </div>
                     <button id="next-turn" class="primary-action" type="button" hidden>Continuar</button>
-                    <button id="call-helper" class="primary-action" type="button" hidden></button>
+                    <div class="turn-actions">
+                        <button id="ask-neighbor" class="primary-action ask-neighbor" type="button" hidden></button>
+                        <button id="call-helper" class="primary-action" type="button" hidden></button>
+                    </div>
                     <div id="wind-options" class="wind-options" role="group" aria-label="Para onde vai o vento" hidden></div>
                 </div>
                 <div id="opponent-card" class="duel-card"></div>
@@ -458,6 +471,13 @@
                                 <div><dt>O oponente vê a minha carta?</dt><dd>Não. Ele vê só a mesma dica que você: dois elementos possíveis.</dd></div>
                                 <div><dt>Quanto o elemento muda?</dt><dd>Forte vale uma vez e meia o número, e fraco vale a metade. Isso muda Força e Magia sempre, e Vida e Agilidade só de quem ataca.</dd></div>
                             </dl>
+                        </div>
+                    </details>
+                    <details name="help">
+                        <summary>Ajudante da vila</summary>
+                        <div class="rules">
+                            <p>Antes da partida, escolha quem vai ajudar você. Vale uma vez, na sua vez de jogar: toque no botão com o retrato. O oponente não tem ajudante da vila, e no Desafio do dia ninguém tem.</p>
+                            <dl id="help-neighbors" class="rule-list"></dl>
                         </div>
                     </details>
                     <details name="help">

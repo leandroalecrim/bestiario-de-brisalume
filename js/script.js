@@ -2,8 +2,9 @@
 // saved game. The rules are in GameEngine.js and the drawing in js/ui/.
 import { t } from './i18n/language.js';
 import { Game, isValidSavedGame } from './GameEngine.js';
-import { getOpponentStat, statLabels } from './Stat.js';
+import { getOpponentStat, getStatValue, statLabels } from './Stat.js';
 import { getTypeName } from './Type.js';
+import { SNACK_BONUS } from './Neighbors.js';
 import { WIND_BONUS } from './Wind.js';
 import { DUELS_PER_SONG } from './Music.js';
 import { DUELS_PER_PLACE, getPlace } from './Places.js';
@@ -25,9 +26,9 @@ import * as SavedGameStore from './SavedGameStore.js';
 import { getKeys } from './Progress.js';
 import { isStorageBlocked, storage } from './storage.js';
 import { elements, getElement, hideElements, showElement } from './ui/dom.js';
-import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult } from './ui/log.js';
+import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult, showSpiedNumber } from './ui/log.js';
 import {
-    hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, updateWind, updateScene, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard, showLanternsInPlay, setupLanternPointer,
+    hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, updateWind, updateScene, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard, showSpiedCard, showLanternsInPlay, setupLanternPointer,
     clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, showHelperButton, showArrival, emptyHandPlace
 } from './ui/table.js';
 import {
@@ -40,6 +41,7 @@ import { setupDaily, showDailyResult, updateDailyButton } from './ui/daily.js';
 import { setupEvent, updateEventButton } from './ui/event.js';
 import { announceNews, setupNotices, showNewVersion, updateBell } from './ui/notices.js';
 import { setupDeck } from './ui/deck.js';
+import { chooseNeighbor, setupNeighbors, showNeighborButton } from './ui/neighbor.js';
 import { setupJourney, showJourney, updateJourneyButton, updateJourneyRules } from './ui/journey.js';
 import { getOpponentName, setOpponentName } from './ui/opponent.js';
 import { setupTypeChart } from './ui/typeChart.js';
@@ -189,16 +191,22 @@ function openTable() {
 }
 
 // Game flow
+// Before each game you choose who helps you. The tutorial and the challenge of the day,
+// which is the same for everyone, have no neighbours.
+function prepareGame(journeyStop = null, villageEvent = null) {
+    chooseNeighbor(neighbor => startGame(journeyStop, villageEvent, neighbor));
+}
+
 // journeyStop: where the game is played, in the journey. villageEvent: the event it is
-// part of. A game from the menu has neither.
-function startGame(journeyStop = null, villageEvent = null) {
+// part of. A game from the menu has neither. neighbor: the id of who helps you, or null.
+function startGame(journeyStop, villageEvent, neighbor) {
     stop = journeyStop;
     event = villageEvent;
     clearSavedGame();
     cancelPendingGameTimeouts();
     playEffect('openPack');
     const difficulty = getOpponentDifficulty();
-    game = new Game(stop ?? (event ? { pack: getEventPack(event), mode: event.mode, difficulty } : { mode: getGameMode(), difficulty }));
+    game = new Game({ neighbor, ...(stop ?? (event ? { pack: getEventPack(event), mode: event.mode, difficulty } : { mode: getGameMode(), difficulty })) });
     openTable();
     const chosen = stop ? getChosenCards(stop, deck.cardsToDeal)
         : event ? getEventCards(event, collection, deck.cardsToDeal)
@@ -345,7 +353,7 @@ function mountDuel() {
     answering = false;
     hideContinueButton();
     hideWindOptions();
-    showHelperButton(null);
+    hideTurnButtons();
     elements.table.dataset.mode = game.mode;
     resetLog();
     clearDuelCards();
@@ -472,13 +480,52 @@ function renderTurn() {
         setNotes(t('A ajudante dá metade do número dela e sai do jogo junto.'));
         renderHand(game, { picks: game.hands.you, pickLabel: t('Chamar'), onPick: chooseHelper });
         showHelperButton(t('Voltar'), () => chooseHelper(null));
+        showNeighborButton(null);
         return;
     }
-    setNotes(...turn.notes);
+    const neighborNote = getNeighborNote();
+    // The phones have no room for everything beside what the neighbour did.
+    if (neighborNote) setNotes(game.attack ? getAnswerNote() : turn.notes[0], neighborNote);
+    else setNotes(...turn.notes);
+    showNeighborButton(game.canAskNeighbor ? game.neighbor : null, askNeighbor);
     renderHand(game, { onChoose: turn.onChoose, helper });
     if (helper) showHelperButton(t('Dispensar ajudante'), () => chooseHelper(null));
     else if (game.canCallHelper('you')) showHelperButton(t('Chamar ajudante ({calls})', { calls: game.calls.you }), openHelperChoice);
     else showHelperButton(null);
+}
+
+const getAnswerNote = () => t('Escolha quem responde com {stat}.', { stat: statLabels[getOpponentStat(game.attack.stat)] });
+
+// What the neighbour did for this duel, while you still choose.
+function getNeighborNote() {
+    if (game.isNeighborHelping('snack')) return t('Lanche da Dona Quitute: +{bonus} neste duelo.', { bonus: SNACK_BONUS });
+    if (game.isNeighborHelping('mail')) return t('Seu Carimbo entregou cartas novas.');
+    if (game.isNeighborHelping('umbrella')) return t('Vovô Toró protege os lampiões neste duelo.');
+    if (!game.isNeighborHelping('spyglass')) return null;
+    const { card, stat } = game.attack;
+    return t('Tia Luneta espiou: {creature}, com {value} de {stat}.', { creature: card.label, value: getStatValue(card, stat), stat: statLabels[stat] });
+}
+
+function askNeighbor() {
+    // The mail may take the creature that was going to help.
+    helper = null;
+    game.askNeighbor();
+    playEffect('askNeighbor');
+    saveGame();
+    showWhatWasSpied();
+    renderTurn();
+}
+
+function showWhatWasSpied() {
+    if (!game.isNeighborHelping('spyglass')) return;
+    const { card, stat, helper: rivalHelper } = game.attack;
+    showSpiedCard(card, rivalHelper);
+    showSpiedNumber(stat, getStatValue(card, stat));
+}
+
+function hideTurnButtons() {
+    showHelperButton(null);
+    showNeighborButton(null);
 }
 
 function openHelperChoice() {
@@ -521,7 +568,7 @@ function attack(card, stat) {
 function awaitOpponentAnswer() {
     const { card, stat, helper: yourHelper } = game.attack;
     resetLog();
-    showHelperButton(null);
+    hideTurnButtons();
     renderHand(game);
     [card, yourHelper].filter(Boolean).forEach(emptyHandPlace);
     showDuelCard('you', card, yourHelper);
@@ -556,13 +603,11 @@ function showOpponentAttack() {
     const usedStats = { you: answerStat, opponent: stat };
     showAnnouncedStats(usedStats);
     showLanternsInPlay(usedStats);
+    showWhatWasSpied();
     updateTurnMessage('answer');
-    openTurn(answer, [
-        t('O {opponent} atacou com {stat}{extra}.', {
-            opponent: getOpponentName(), stat: statLabels[stat], extra: bonus ? ` ${t('(+{bonus} de {source})', { bonus, source })}` : ''
-        }),
-        t('Escolha quem responde com {stat}.', { stat: statLabels[answerStat] })
-    ].join(' '));
+    openTurn(answer, `${t('O {opponent} atacou com {stat}{extra}.', {
+        opponent: getOpponentName(), stat: statLabels[stat], extra: bonus ? ` ${t('(+{bonus} de {source})', { bonus, source })}` : ''
+    })} ${getAnswerNote()}`);
 }
 
 function answer(card) {
@@ -570,7 +615,7 @@ function answer(card) {
     clearGuideFocus();
     answering = true;
     playEffect('choose');
-    showHelperButton(null);
+    hideTurnButtons();
     [card, helper].filter(Boolean).forEach(emptyHandPlace);
     showDuelCard('you', card, helper);
     settleDuel(card, helper);
@@ -706,7 +751,7 @@ function openJourney() {
 }
 
 // Start-up
-['bestiary-pack', 'setup-play'].forEach(id => getElement(id).addEventListener('click', () => startGame()));
+['bestiary-pack', 'setup-play'].forEach(id => getElement(id).addEventListener('click', () => prepareGame()));
 getElement('next-turn').addEventListener('click', continueGame);
 elements.resumeButton.addEventListener('click', resumeSavedGame);
 
@@ -725,13 +770,14 @@ setupNotices(notices, statistics);
 announceNews(bookNews);
 bookNews = {};
 setupDeck(deck, updateJourneyRules);
-setupJourney(journey, deck, { onPlay: startGame, onLeave: openMenu });
+setupJourney(journey, deck, { onPlay: prepareGame, onLeave: openMenu });
 getElement('open-journey').addEventListener('click', openJourney);
 setupDaily(dailyRecord, { hasGame: day => !!readDailyGame(day), onPlay: playDaily });
 setupEvent(collection, {
-    onPlay: villageEvent => startGame(null, villageEvent),
+    onPlay: villageEvent => prepareGame(null, villageEvent),
     onShown: villageEvent => { if (notices.addEvent(villageEvent)) updateBell(); }
 });
+setupNeighbors();
 setupGuide({ onStart: startTutorial, onLeave: leaveTutorial });
 updateResumeOption();
 setupSound();
