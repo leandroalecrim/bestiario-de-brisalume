@@ -64,8 +64,8 @@ test('hard answers for the type hint', () => {
 
 test('the hint leaves only the cards of its two elements', () => {
     const others = [card('Fogo', 'Fogo'), card('Gelo', 'Gelo'), card('Mata', 'Mata')];
-    assert.deepEqual(getPossibleCards(others, ['Fogo']), others.slice(0, 2));
-    assert.deepEqual(getPossibleCards(others, ['Gelo']), others.slice(0, 2));
+    assert.deepEqual(getPossibleCards(others, ['Gelo']), others.slice(1));
+    assert.deepEqual(getPossibleCards(others, ['Mata']), others.slice(1));
 });
 
 test('no level depends on your hand, the decks or which card is face down', () => {

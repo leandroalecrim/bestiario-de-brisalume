@@ -102,7 +102,7 @@ test('the texts come in the language of the page', () => {
     assert.equal(t('{amount} duelos', { amount: 3 }), '3 duels');
     assert.equal(cardCatalog.get('Dragão Friorento').label, 'Chilly Dragon');
     assert.equal(describeAction('Fogo', 'Gelo'), 'Fire melts Ice');
-    assert.equal(getTypeHint('Raio'), 'Storm or Shadow');
+    assert.equal(getTypeHint('Raio'), 'Stone or Storm');
     assert.equal(formatEventEnd(villageEvents[0]), 'December 28');
     assert.equal(formatEventDates(villageEvents[0]), 'December 18 to 28');
     assert.equal(formatEventDates(villageEvents[1]), 'December 29 to January 6');

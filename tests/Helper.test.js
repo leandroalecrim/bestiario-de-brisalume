@@ -18,11 +18,11 @@ function setUp(you, opponent, decks = {}) {
 test('a helper adds half of its value and leaves with the creature it helped', () => {
     const game = setUp(['Lobisomem Rouco', 'Troll Distraído', 'Grifo Zonzo'], ['Dragão Friorento', 'Golem Boa-Praça'],
         { you: ['Cão Chamuscado', 'Mago Descabelado'] });
-    // Strength 82 × 0.5 = 41, and half of 78, against Armor 74.
+    // Strength 82 × 0.5 = 41, and half of 82, against Armor 68.
     game.declareAttack(card('Lobisomem Rouco'), 'Strength', card('Troll Distraído'));
     const { winner, battles } = game.answerAttack(card('Dragão Friorento'));
-    assert.equal(battles.you.value, 41 + 39);
-    assert.equal(battles.you.bonus, 39);
+    assert.equal(battles.you.value, 41 + 41);
+    assert.equal(battles.you.bonus, 41);
     assert.equal(winner, 'you');
     assert.deepEqual(game.calls, { you: HELPER_CALLS - 1, opponent: HELPER_CALLS });
     assert.deepEqual(game.hands.you.map(({ name }) => name).sort(), ['Cão Chamuscado', 'Grifo Zonzo', 'Mago Descabelado']);
@@ -31,11 +31,11 @@ test('a helper adds half of its value and leaves with the creature it helped', (
 
 test('the answer can have a helper too, with the stat it uses', () => {
     const game = setUp(['Yeti Mão-na-Massa', 'Troll Distraído'], ['Golem Boa-Praça', 'Gárgula Espirrenta']);
-    // Strength 82 × 1.5 = 123 against Armor 97 and half of 79.
+    // Strength 82 × 1.5 = 123 against Armor 97 and half of 86.
     game.declareAttack(card('Yeti Mão-na-Massa'), 'Strength');
     const { winner, battles } = game.answerAttack(card('Golem Boa-Praça'), card('Gárgula Espirrenta'));
     assert.equal(winner, 'opponent');
-    assert.equal(battles.opponent.value, 97 + 40);
+    assert.equal(battles.opponent.value, 97 + 43);
     assert.ok(game.isOver, 'the opponent has no creatures left');
 });
 
@@ -90,10 +90,10 @@ test('hard calls a helper only when it matters, and easy never', () => {
         hand, player: 'opponent', goal: 4, difficulty: 'hard', defenseBonuses: {}, lanterns, pack: bestiaryPack, calls: 2,
         hiddenCards: [card('Yeti Mão-na-Massa'), card('Troll Distraído')], hiddenCardTypes: ['Gelo']
     };
-    // A Gelo creature hits with 100 or 112, more than either Armor alone.
+    // A Gelo creature hits with 123, more than either Armor alone.
     assert.ok(chooseAnswer({ ...view, stat: 'Strength' }).helper);
     assert.equal(chooseAnswer({ ...view, stat: 'Strength', calls: 0 }).helper, null);
     assert.equal(chooseAnswer({ ...view, stat: 'Strength', difficulty: 'easy' }).helper, null);
-    // Will 43 beats Magic 29 × 1.5 only just, and no help is needed against 17.
-    assert.equal(chooseAnswer({ ...view, stat: 'Will' }).helper, null);
+    // Will 48 beats Magic 29 × 1.5 by itself.
+    assert.equal(chooseAnswer({ ...view, stat: 'Magic' }).helper, null);
 });

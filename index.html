@@ -25,8 +25,8 @@
         })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <link rel="stylesheet" href="style.css?v=1.11.0">
-    <script type="module" src="js/script.js?v=1.11.0"></script>
+    <link rel="stylesheet" href="style.css?v=1.12.0">
+    <script type="module" src="js/script.js?v=1.12.0"></script>
     <title>Bestiário de Brisalume</title>
     <meta name="description" content="Jogo de cartas com criaturas de fantasia: vença duelos e acenda os lampiões da vila.">
     <link rel="icon" href="img/emblema.png">
@@ -424,7 +424,7 @@
                 </div>
 
                 <div class="menu-books">
-                    <button class="open-bestiary open-deck" type="button">
+                    <button id="menu-deck" class="open-bestiary open-deck" type="button">
                         <span>Baralho</span>
                         <span class="bestiary-count"></span>
                     </button>
@@ -553,6 +553,7 @@
                             </dl>
                         </div>
                     </details>
+                    <button id="open-village" class="menu-link" type="button" hidden>Mostrar tudo no menu</button>
                     <button id="install-app" class="menu-link" type="button" hidden>Instalar</button>
                 </div>
             </section>

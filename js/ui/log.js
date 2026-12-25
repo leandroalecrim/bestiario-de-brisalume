@@ -1,9 +1,10 @@
 // The middle of the table: the score between the two cards and the notes.
 import { t } from '../i18n/language.js';
-import { elements } from './dom.js';
+import { createImage, elements, getLivingArt } from './dom.js';
 import { getOpponentName } from './opponent.js';
 import { describeAction, getTypeName } from '../Type.js';
 import { statLabels, applyMultiplier } from '../Stat.js';
+import { isSimpleTable } from './table.js';
 import { players, getRival } from '../GameEngine.js';
 
 // Each count of the scores has a number, so a new one or the result stops it.
@@ -17,6 +18,29 @@ export function addLog(message) {
     logElement.innerText = message;
     elements.gameLog.append(logElement);
 }
+
+// On the phones the notes have a fixed space, so the table doesn't move: the long ones get
+// smaller letters until they fit.
+const SHRINK_STEP = 0.04;
+const SMALLEST_NOTES = 0.7;
+
+function fitNotes() {
+    const notes = [...elements.gameLog.children];
+    notes.forEach(note => note.style.removeProperty('font-size'));
+    if (!notes.length) return;
+    const sizes = notes.map(note => parseFloat(getComputedStyle(note).fontSize));
+    const isTooTall = () => {
+        const { top, bottom } = elements.gameLog.getBoundingClientRect();
+        return notes[0].getBoundingClientRect().top < top - 1 || notes.at(-1).getBoundingClientRect().bottom > bottom + 1;
+    };
+    for (let scale = 1 - SHRINK_STEP; scale >= SMALLEST_NOTES && isTooTall(); scale -= SHRINK_STEP) {
+        notes.forEach((note, i) => note.style.fontSize = `${sizes[i] * scale}px`);
+    }
+}
+
+// Runs before the page is drawn, whoever changed the notes.
+new MutationObserver(fitNotes).observe(elements.gameLog, { childList: true });
+window.addEventListener('resize', fitNotes);
 
 // Replaces the notes and keeps the score.
 export function setNotes(...messages) {
@@ -32,6 +56,22 @@ export function resetLog() {
     delete elements.roundScore.dataset.winner;
 }
 
+// The bar under each number, to compare the two at a glance. Numbers go up to 99, or half as
+// much again with the element; the few that a bonus takes further fill the bar.
+const FULL_BAR = 150;
+const getBarSize = value => `${Math.min(100, value / FULL_BAR * 100)}%`;
+
+function createBar(value) {
+    const bar = document.createElement('span');
+    bar.className = 'score-bar';
+    bar.setAttribute('aria-hidden', 'true');
+    bar.style.setProperty('--base', getBarSize(value));
+    bar.style.setProperty('--value', getBarSize(value));
+    return bar;
+}
+
+const getScoreSide = player => player === 'you' ? elements.yourScore : elements.opponentScore;
+
 // Fills one side of the score, next to the "VS" that is always on the table.
 function showScore(player, stat, value) {
     const score = document.createElement('strong');
@@ -39,7 +79,8 @@ function showScore(player, stat, value) {
     score.textContent = value ?? '?';
     score.setAttribute('aria-label', `${getOwner(player)}: ${value ?? t('ainda escondido')}`);
     label.textContent = statLabels[stat];
-    (player === 'you' ? elements.yourScore : elements.opponentScore).replaceChildren(score, label);
+    getScoreSide(player).replaceChildren(score, label);
+    if (typeof value === 'number') getScoreSide(player).append(createBar(value));
 }
 
 // The stats of an attack that is still waiting for its answer.
@@ -59,22 +100,35 @@ export function showCardNumbers({ stats, battles }) {
 }
 
 function setScore(player, { value, baseValue }) {
-    const score = (player === 'you' ? elements.yourScore : elements.opponentScore).firstElementChild;
-    score.textContent = value;
+    const side = getScoreSide(player);
+    const score = side.firstElementChild;
+    // The element that changed the number may be beside it.
+    score.firstChild.data = value;
+    side.querySelector('.score-bar').style.setProperty('--value', getBarSize(value));
     score.setAttribute('aria-label', `${getOwner(player)}: ${value}`);
     if (value !== baseValue) score.dataset.change = value > baseValue ? 'up' : 'down';
 }
 
-// Takes the scores from the numbers on the cards to the ones that count.
-export function countScores({ battles }, duration) {
+// Leaves the element that changes a number beside it. type: the strong one.
+export function markScoreElement(player, type) {
+    const score = getScoreSide(player).firstElementChild;
+    if (!score.querySelector('img')) score.append(createImage(getLivingArt('elementos', type.toLowerCase()), 'score-element'));
+}
+
+// The number after the element and before the bonuses, which come later.
+export const getElementValue = ({ source, multiplier, baseValue }) => source === 'type' ? applyMultiplier(baseValue, multiplier) : baseValue;
+
+// Takes the scores from one number to another. getFrom and getTo: of a battle.
+export function countScores({ battles }, duration, getFrom, getTo) {
     const id = ++counting;
     const start = performance.now();
     const step = now => {
         if (id !== counting) return;
         const progress = Math.min(1, Math.max(0, (now - start) / duration));
         players.forEach(player => {
-            const { baseValue, value } = battles[player];
-            setScore(player, { baseValue, value: Math.round(baseValue + (value - baseValue) * progress) });
+            const { baseValue } = battles[player];
+            const [from, to] = [getFrom, getTo].map(get => get(battles[player]));
+            setScore(player, { baseValue, value: Math.round(from + (to - from) * progress) });
         });
         if (progress < 1) requestAnimationFrame(step);
     };
@@ -88,8 +142,10 @@ export function showCostumes() {
     setNotes(t('As criaturas trocaram de fantasia!'));
 }
 
-export function showTypeAction(winner, loser) {
-    setNotes(t('{action}!', { action: describeAction(winner, loser) }));
+// stat: the one whose number the element changes. isRise: whether it goes up.
+export function showTypeAction(winner, loser, stat, isRise) {
+    const values = { stat: statLabels[stat] };
+    setNotes(t('{action}!', { action: describeAction(winner, loser) }), isRise ? t('{stat} sobe!', values) : t('{stat} cai!', values));
 }
 
 // "Fogos! Você acendeu os lampiões de Força e Armadura." or, when one was the other
@@ -113,9 +169,9 @@ function getFireworksMessage(winner, lit) {
 
 // game.wind: where the wind went by itself on a tie, in the mode that has wind.
 function getLanternMessage({ winner, stats, lantern, stolen, second, fireworks, covered }, { wind: newWind, lanterns }) {
-    if (!winner && newWind) return t('Empate: nenhum lampião se acende, e o vento anda para {type}.', { type: getTypeName(newWind) });
-    if (!winner) return t('Empate: nenhum lampião se acende, e o ataque muda de lado.');
-    if (covered) return t('O guarda-chuva do Vovô Toró protegeu os lampiões: nenhum muda.');
+    if (!winner && newWind) return t('Empate! O vento anda para {type}.', { type: getTypeName(newWind) });
+    if (!winner) return t('Empate! O ataque muda de lado.');
+    if (covered) return t('O guarda-chuva do Vovô Toró protegeu os lampiões!');
     if (fireworks) return getFireworksMessage(winner, [{ lantern, stolen }, second].filter(lit => lit?.lantern));
     const name = statLabels[stats[winner]];
     if (!lantern && lanterns[stats[winner]].owner !== winner) return t('O lampião de {name} não muda mais de dono.', { name });
@@ -167,7 +223,9 @@ export function showDuelResult(result, game) {
         const change = `${multiplier > 1 ? t('{before} subiu para\u00a0{after}', numbers) : t('{before} caiu para\u00a0{after}', numbers)}${sum && `,${sum} ${bonusName}`}`;
         if (source === 'type') {
             const [own, other] = [player, getRival(player)].map(side => result.elements[side]);
-            addLog(t('{title}: {text}', { title: multiplier > 1 ? describeAction(own, other) : describeAction(other, own), text: change }));
+            // The numbers were just seen changing.
+            if (isSimpleTable(game) && !sum) addLog(t('{action}!', { action: multiplier > 1 ? describeAction(own, other) : describeAction(other, own) }));
+            else addLog(t('{title}: {text}', { title: multiplier > 1 ? describeAction(own, other) : describeAction(other, own), text: change }));
         } else if (source === 'defense') {
             addLog(t('Ajuste da defesa: {change}', { change }));
         } else if (sum) {

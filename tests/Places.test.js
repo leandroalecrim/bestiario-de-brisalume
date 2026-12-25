@@ -8,7 +8,7 @@ import { cardCatalog } from '../js/CardData.js';
 import { CreatureCard } from '../js/CreatureCard.js';
 import { getStop, getStopCard } from '../js/Journey.js';
 import { calculateBattleValue, stats } from '../js/Stat.js';
-import { calculateTypeMultiplier, elementCircle } from '../js/Type.js';
+import { elementCircle } from '../js/Type.js';
 import { songs } from '../js/audio/songs.js';
 
 const card = name => cardCatalog.get(name);
@@ -31,10 +31,9 @@ function playDuel(game) {
     return game.answerAttack(game.hands[getRival(game.attacker)][0]);
 }
 
-test('each element is helped in one place and hindered in another, by one it is even with', () => {
+test('each element is helped in one place and hindered in another', () => {
     assert.deepEqual(places.map(({ element }) => element).sort(), [...elementCircle].sort());
     assert.deepEqual(places.map(getHinderedElement).sort(), [...elementCircle].sort());
-    places.forEach(place => assert.equal(calculateTypeMultiplier(place.element, getHinderedElement(place)), 1, place.id));
 });
 
 test('each place has its picture, its song and the element of the rival who lives there', () => {
@@ -67,8 +66,8 @@ test('the place counts in a duel, and only a creature it helps gets credit for i
     game.hands = { you: [card('Golem Boa-Praça'), card('Grifo Zonzo')], opponent: [card('Dragão Friorento'), card('Yeti Mão-na-Massa')] };
     game.declareAttack(card('Golem Boa-Praça'), 'Health');
     const { battles, winner, boosts } = game.answerAttack(card('Dragão Friorento'));
-    assert.equal(battles.you.value, 85 + PLACE_BONUS);
-    assert.equal(battles.opponent.value, 83 - PLACE_BONUS);
+    assert.equal(battles.you.value, 132 + PLACE_BONUS);
+    assert.equal(battles.opponent.value, 77 - PLACE_BONUS);
     assert.equal(winner, 'you');
     assert.deepEqual(boosts, ['place']);
 });

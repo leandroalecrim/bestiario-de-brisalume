@@ -1,7 +1,7 @@
 // The small pixel effects that fly over the page: an element going from one card
 // to the other, the flame that lights a lantern and the bursts where they land.
 // They only decorate what the page already says.
-import { createImage, prefersReducedMotion } from './dom.js';
+import { createImage, getLivingArt, prefersReducedMotion } from './dom.js';
 
 const PIECES = 14;
 const BURST_TIME = 650;
@@ -70,7 +70,7 @@ function fly(piece, from, to, options) {
 }
 
 export function flyElement(type, from, to, duration) {
-    fly(createImage(`img/elementos/${type.toLowerCase()}.png`, 'flying-element'), from, to, { duration, easing: 'ease-in' });
+    fly(createImage(getLivingArt('elementos', type.toLowerCase()), 'flying-element'), from, to, { duration, easing: 'ease-in' });
 }
 
 export function flyFlame(player, from, to, duration) {

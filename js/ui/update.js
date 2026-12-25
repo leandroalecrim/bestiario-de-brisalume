@@ -27,10 +27,25 @@ function changeVersion(worker, canReload = () => true) {
     worker.postMessage('activate');
 }
 
+// The new version may already be in charge of a page that is still the old one:
+// another window changed it while this one was opening, or the browser had kept
+// the old page. No event tells this, so the page asks the worker its version.
+// It only offers: reloading by itself could repeat forever if they never matched.
+function checkPage(worker) {
+    const pageVersion = new URL(document.querySelector('script[type=module]').src).searchParams.get('v');
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = ({ data }) => {
+        port1.close();
+        if (data !== pageVersion) offerUpdate(worker);
+    };
+    worker.postMessage('version', [port2]);
+}
+
 function watch(registration) {
     const follow = worker => worker?.addEventListener('statechange', () => {
         // Without an older version in charge, this is the first download.
         if (worker.state === 'installed' && registration.active) offerUpdate(worker);
+        if (worker.state === 'activated' && !newWorker) checkPage(worker);
     });
     follow(registration.installing);
     registration.addEventListener('updatefound', () => follow(registration.installing));
@@ -60,6 +75,7 @@ export async function setupUpdates(onNewVersion) {
         watch(registration);
         checkOnReturn(registration);
         if (registration.waiting) changeVersion(registration.waiting, () => !isTouched);
+        else if (registration.active) checkPage(registration.active);
     } catch (error) {
         console.warn('The game will need internet to open.', error);
     }

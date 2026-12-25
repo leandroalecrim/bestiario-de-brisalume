@@ -114,8 +114,8 @@ test('games saved before there were modes are still valid', () => {
 });
 
 test('hard attacks with the creature the wind helps', () => {
-    const [still, windy] = [creature('Still', 'Pedra', { health: 60 }), creature('Windy', 'Fogo', { health: 60 })];
-    const others = [creature('A', 'Pedra', { health: 70 }), creature('B', 'Pedra', { health: 70 })];
+    const [still, windy] = [creature('Still', 'Sombra', { health: 60 }), creature('Windy', 'Fogo', { health: 60 })];
+    const others = [creature('A', 'Sombra', { health: 70 }), creature('B', 'Sombra', { health: 70 })];
     assert.equal(chooseAttack(createView([still, windy], others, { wind: 'Fogo' })).card, windy);
 });
 

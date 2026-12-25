@@ -1,10 +1,11 @@
 // The elements in the help: a wheel where each one shows who it beats, who beats
 // it and why.
-import { getElement } from './dom.js';
+import { getElement, getLivingArt } from './dom.js';
 import { createElement, createTypeName } from './typeTip.js';
 import { burst } from './sparks.js';
 import { playEffect } from './sound.js';
-import { describeAction, elementCircle, getTypeMatchups, typeActions } from '../Type.js';
+import { t } from '../i18n/language.js';
+import { describeAction, elementCircle, getTypeMatchups, getTypeName, typeActions } from '../Type.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 // In the units of the drawing, which is 200 wide.
@@ -48,14 +49,16 @@ function createReason(winner, loser, kind) {
 }
 
 function select(type) {
-    const { strong, weak } = getTypeMatchups(type);
+    const { strong, weak, even } = getTypeMatchups(type);
     const pairs = [...strong.map(other => [type, other, 'strong']), ...weak.map(other => [other, type, 'weak'])];
     buttons.forEach((button, other) => {
         button.setAttribute('aria-pressed', other === type);
         button.dataset.kind = strong.includes(other) ? 'strong' : weak.includes(other) ? 'weak' : '';
     });
     arrows.replaceChildren(...pairs.map(pair => createArrow(...pair)));
-    getElement('type-reasons').replaceChildren(...pairs.map(pair => createReason(...pair)));
+    const unchanged = createElement('li', '', t('Nada muda contra: {types}.', { types: even.map(getTypeName).join(', ') }));
+    unchanged.dataset.kind = 'even';
+    getElement('type-reasons').replaceChildren(...pairs.map(pair => createReason(...pair)), unchanged);
 }
 
 export function setupTypeChart() {
@@ -65,6 +68,7 @@ export function setupTypeChart() {
         const [x, y] = getPoint(type);
         const button = createElement('button', 'wheel-element', createTypeName(type));
         button.type = 'button';
+        button.querySelector('img').src = getLivingArt('elementos', type.toLowerCase());
         button.style.left = `${x / CENTER * 50}%`;
         button.style.top = `${y / CENTER * 50}%`;
         button.addEventListener('click', () => {

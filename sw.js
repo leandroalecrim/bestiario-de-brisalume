@@ -2,7 +2,7 @@
 // has a cache of its own: the new one is downloaded entirely before it replaces
 // the old one, so a page never mixes files of two versions.
 // Change VERSION in every release, or who already played won't get it.
-const VERSION = '1.11.0';
+const VERSION = '1.12.0';
 importScripts(`app-files.js?v=${VERSION}`);
 
 // Other projects may share this address, so only caches with the prefix are ours.
@@ -48,7 +48,9 @@ self.addEventListener('fetch', event => {
     const { request } = event;
     if (request.method === 'GET' && request.url.startsWith(self.registration.scope)) event.respondWith(respond(request));
 });
-// Sent by js/ui/update.js when changing versions doesn't get in the player's way.
+// Sent by js/ui/update.js: 'activate' when changing versions doesn't get in the
+// player's way, and 'version' to find out if the page is older than the files here.
 self.addEventListener('message', event => {
     if (event.data === 'activate') self.skipWaiting();
+    if (event.data === 'version') event.ports[0].postMessage(VERSION);
 });
