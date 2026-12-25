@@ -1,6 +1,6 @@
 # Versões
 
-## Próxima versão
+## 1.11.0
 
 - Modo Faíscas: cada jogador começa com 5 faíscas e pode gastar quantas quiser em qualquer duelo. Cada uma dá +10 e não volta mais. Se a partida acabar com lampiões iguais, vence quem guardou mais. O oponente também gasta as dele, e o Difícil sabe a hora de guardar. O modo entra no menu, na Ajuda e na rotação do Desafio do dia.
 - Ajudante da vila: antes de cada partida, você escolhe um de quatro moradores novos, e ele ajuda uma vez, quando você tocar no retrato dele. Dona Quitute dá +15 à sua criatura em um duelo, Seu Carimbo troca as cartas da sua mão, Tia Luneta mostra a carta fechada do oponente e Vovô Toró protege os lampiões em um duelo perdido. Também dá para jogar sem ajuda. Vale nas partidas do menu, na Jornada e nos eventos. O Desafio do dia e a Partida guiada continuam iguais.
