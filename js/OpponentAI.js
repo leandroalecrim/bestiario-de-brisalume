@@ -5,6 +5,7 @@ import { getKeepsakeBonus, getKeepsakeHeirs, KEEPSAKE_BONUS } from './Keepsake.j
 import { getPairedStat } from './Countdown.js';
 import { GIFT_BONUS, getGiftBonus, getGiftOptions } from './Gifts.js';
 import { canCallHelper, getHelperBonus } from './Helper.js';
+import { getSparkBonus } from './Sparks.js';
 import { stats, calculateBattleValue, getOpponentStat, getStatValue } from './Stat.js';
 
 // Opponent choices. The opponent never looks at your hand or at a face-down
@@ -19,6 +20,8 @@ export const DEFAULT_OPPONENT_DIFFICULTY = 'normal';
 // Where who opens the game for the first time starts.
 export const FIRST_OPPONENT_DIFFICULTY = 'easy';
 const NORMAL_PLANNING_RATE = 0.5;
+// How often who doesn't plan spends a spark in a duel.
+const CARELESS_SPARK_RATE = 0.5;
 
 const average = (list, getValue) => list.reduce((sum, item) => sum + getValue(item), 0) / (list.length || 1);
 
@@ -93,8 +96,8 @@ const getShownValue = (card, stat, { keepsakes }) => getStatValue(card, stat) + 
 // What the wind and the place do to a card's element, and what a gift got.
 const getElementBonus = (card, { wind, place, gifts }) => getWindBonus(card, wind) + getPlaceBonus(card, place) + getGiftBonus(card, gifts);
 
-const getBonus = (card, stat, helper, view) =>
-    getElementBonus(card, view) + getKeepsakeBonus(card, stat, view.keepsakes) + getHelperBonus(helper, stat);
+const getBonus = (card, stat, helper, sparks, view) =>
+    getElementBonus(card, view) + getKeepsakeBonus(card, stat, view.keepsakes) + getHelperBonus(helper, stat) + getSparkBonus(sparks);
 
 // Who can help a card: nobody (null) or, with calls left, another of the hand.
 const getHelpers = (card, { hand, calls = 0 }) =>
@@ -103,22 +106,34 @@ const getHelpers = (card, { hand, calls = 0 }) =>
 // Calling a helper spends a call and a creature that could fight later.
 const getHelperCost = (helper, view, powerWeight) => helper ? 0.1 + getPower(helper, view) * powerWeight : 0;
 
-// view: what the opponent knows, see Game. Returns { card, stat, helper }.
+// Every number of sparks a player can spend in this duel.
+const getSparkOptions = ({ sparks = 0 }) => Array.from({ length: sparks + 1 }, (_, i) => i);
+
+// Who doesn't plan spends one now and then, whatever the duel is worth.
+const getCarelessSparks = ({ sparks = 0, random = Math.random }) => sparks && random() < CARELESS_SPARK_RATE ? 1 : 0;
+
+// A spark spent now is one less for a later duel and for the final tie.
+// Measured: spending more easily or hardly ever wins fewer games.
+const SPARK_COST = 0.35;
+const getSparkCost = sparks => sparks * SPARK_COST;
+
+// view: what the opponent knows, see Game. Returns { card, stat, helper, sparks }.
 export function chooseAttack(view) {
     const { hand, hiddenCards, defenseBonuses, costumes } = view;
     const options = hand.flatMap(card => stats.map(stat => ({ card, stat, helper: null })));
-    if (!plansAhead(view)) return pickBest(options, ({ card, stat }) => getShownValue(card, stat, view));
+    if (!plansAhead(view)) return { ...pickBest(options, ({ card, stat }) => getShownValue(card, stat, view)), sparks: getCarelessSparks(view) };
 
     const worth = getWorths(view);
-    const plans = options.flatMap(option => getHelpers(option.card, view).map(helper => ({ ...option, helper })));
-    return pickBest(plans, ({ card, stat, helper }) => {
-        const attack = getBonus(card, stat, helper, view);
+    const plans = options.flatMap(option => getHelpers(option.card, view).flatMap(helper =>
+        getSparkOptions(view).map(sparks => ({ ...option, helper, sparks }))));
+    return pickBest(plans, ({ card, stat, helper, sparks }) => {
+        const attack = getBonus(card, stat, helper, sparks, view);
         // The exponent lowers the chance, because the rival answers with the best of
         // its hand, not with a random card.
         const chance = average(hiddenCards, other => getDuelScore(card, stat, other, defenseBonuses,
             { attack, defense: getElementBonus(other, view) }, costumes)) ** 1.6;
         return chance * worth.own(stat) - (1 - chance) * worth.rival(getOpponentStat(stat)) * 0.8 - getPower(card, view) * 0.1
-            - getHelperCost(helper, view, 0.1);
+            - getHelperCost(helper, view, 0.1) - getSparkCost(sparks);
     });
 }
 
@@ -129,12 +144,12 @@ export function getPossibleCards(hiddenCards, hiddenCardTypes) {
 }
 
 // view also has the announced stat, the types behind the hint and the bonus the
-// attack shows, from a keepsake or a helper. Returns { card, helper }.
+// attack shows, from a keepsake, a helper or sparks. Returns { card, helper, sparks }.
 export function chooseAnswer(view) {
     const { hand, stat, hiddenCards, hiddenCardTypes, defenseBonuses, attackBonus = 0, costumes } = view;
     const answerStat = getOpponentStat(stat);
     const options = hand.map(card => ({ card, helper: null }));
-    if (!plansAhead(view)) return pickBest(options, ({ card }) => getShownValue(card, answerStat, view));
+    if (!plansAhead(view)) return { ...pickBest(options, ({ card }) => getShownValue(card, answerStat, view)), sparks: getCarelessSparks(view) };
 
     const worth = getWorths(view);
     const rates = getWinRates(view);
@@ -142,15 +157,16 @@ export function chooseAnswer(view) {
     const likelihoods = getPossibleCards(hiddenCards, hiddenCardTypes)
         .map(card => ({ card, likelihood: rates.get(card)[stat] ** 2 }));
     const total = likelihoods.reduce((sum, { likelihood }) => sum + likelihood, 0) || 1;
-    const plans = options.flatMap(({ card }) => getHelpers(card, view).map(helper => ({ card, helper })));
-    return pickBest(plans, ({ card, helper }) => {
-        const defense = getBonus(card, answerStat, helper, view);
+    const plans = options.flatMap(({ card }) => getHelpers(card, view).flatMap(helper =>
+        getSparkOptions(view).map(sparks => ({ card, helper, sparks }))));
+    return pickBest(plans, ({ card, helper, sparks }) => {
+        const defense = getBonus(card, answerStat, helper, sparks, view);
         const chance = likelihoods.reduce((sum, { card: other, likelihood }) =>
             sum + likelihood * (1 - getDuelScore(other, stat, card, defenseBonuses,
                 { attack: getElementBonus(other, view) + attackBonus, defense }, costumes)), 0) / total;
         // A strong card is worth saving for later.
         return chance * worth.own(answerStat) - (1 - chance) * worth.rival(stat) - getPower(card, view) * 0.25
-            - getHelperCost(helper, view, 0.15);
+            - getHelperCost(helper, view, 0.15) - getSparkCost(sparks);
     });
 }
 

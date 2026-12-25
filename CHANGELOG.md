@@ -2,6 +2,7 @@
 
 ## Próxima versão
 
+- Modo Faíscas: cada jogador começa com 5 faíscas e pode gastar quantas quiser em qualquer duelo. Cada uma dá +10 e não volta mais. Se a partida acabar com lampiões iguais, vence quem guardou mais. O oponente também gasta as dele, e o Difícil sabe a hora de guardar. O modo entra no menu, na Ajuda e na rotação do Desafio do dia.
 - Desenho novo para a Árvore Resmungona, agora um chorão de guarda-chuva, e para o Bicho-Papão Assustado, agora escondido no cobertor. Os nomes, as frases, os atributos e o progresso de quem já joga continuam iguais.
 - Doze criaturas novas, duas por elemento, já animadas e nos quatro idiomas: Lhama Inflamável, Lagosta de Molho, Morsa Dentista, Urso Sem Sono, Fada Míope, Carnívora Vegetariana, Toupeira Detetive, Fóssil Festeiro, Nuvem Passageira, Vaga-Lume Econômico, Zumbi Maratonista e Abóbora Fora de Época. Agora são 62, e o Bestiário ganhou doze páginas. As páginas já abertas e os selos já ganhos continuam. Na Jornada, os rivais também jogam com as criaturas novas do elemento deles.
 - Atributos de 19 criaturas ajustados, para as partidas ficarem mais equilibradas. Mago Descabelado, Gênio Desligado e mais onze ganharam força, como o Troll Distraído, que perdia para outras criaturas de Gelo em tudo. Centauro Apressado, Grifo Zonzo, Harpia Desafinada, Gata Supersticiosa e Goblin Endividado ficaram um pouco mais fracos. A Toupeira Detetive, que não tinha nenhum número alto, agora tem Força 78 e perdeu um pouco nos outros.

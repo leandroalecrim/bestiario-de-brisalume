@@ -5,6 +5,7 @@ import { Game, isValidSavedGame } from './GameEngine.js';
 import { getOpponentStat, statLabels } from './Stat.js';
 import { getTypeName } from './Type.js';
 import { WIND_BONUS } from './Wind.js';
+import { SPARK_BONUS } from './Sparks.js';
 import { DUELS_PER_SONG } from './Music.js';
 import { DUELS_PER_PLACE, getPlace } from './Places.js';
 import { KEEPSAKE_BONUS, getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
@@ -28,7 +29,7 @@ import { elements, getElement, hideElements, showElement } from './ui/dom.js';
 import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult } from './ui/log.js';
 import {
     hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, updateWind, updateScene, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard, showLanternsInPlay, setupLanternPointer,
-    clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, showHelperButton, showArrival, emptyHandPlace
+    clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, showHelperButton, updateSparks, showSparkPicker, hideSparkPicker, showArrival, emptyHandPlace
 } from './ui/table.js';
 import {
     getGameMode, setGameMode, setupModePicker, getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker,
@@ -100,6 +101,8 @@ let answering = false;
 let turn = null;
 let helper = null;
 let choosingHelper = false;
+// The sparks you put in this duel.
+let sparks = 0;
 // What the last game earned: { pages, seals, modes }.
 let bookNews = {};
 // In the tutorial, what the guide still has to say before the duel.
@@ -346,10 +349,12 @@ function mountDuel() {
     hideContinueButton();
     hideWindOptions();
     showHelperButton(null);
+    hideSparkPicker();
     elements.table.dataset.mode = game.mode;
     resetLog();
     clearDuelCards();
     updateLanterns(game);
+    updateSparks(game);
     updateWind(game);
     updateScene(game, event);
     playSong(event?.id ?? game.place ?? (game.song ? 'band' : 'match'));
@@ -457,11 +462,13 @@ function turnWind(element) {
     saveGame();
 }
 
-// Your turn to choose a stat and, in the helpers mode, who helps.
+// Your turn to choose a stat and, in the helpers mode, who helps. In the
+// sparks mode, also how many to spend.
 function openTurn(onChoose, ...notes) {
     turn = { onChoose, notes, state: elements.turnMessage.dataset.state };
     helper = null;
     choosingHelper = false;
+    sparks = 0;
     renderTurn();
     if (isTutorial()) showGuide(game.prompt.text, game.prompt.focus);
 }
@@ -475,10 +482,22 @@ function renderTurn() {
         return;
     }
     setNotes(...turn.notes);
-    renderHand(game, { onChoose: turn.onChoose, helper });
+    renderHand(game, { onChoose: turn.onChoose, helper, sparks });
+    renderSparks();
     if (helper) showHelperButton(t('Dispensar ajudante'), () => chooseHelper(null));
     else if (game.canCallHelper('you')) showHelperButton(t('Chamar ajudante ({calls})', { calls: game.calls.you }), openHelperChoice);
     else showHelperButton(null);
+}
+
+// What you have left changes as you choose. An attack already shows what the opponent spent.
+function renderSparks() {
+    updateSparks(game, { you: sparks, opponent: game.attack?.sparks });
+    if (!game.sparks.you) return;
+    showSparkPicker(sparks, game.sparks.you, amount => {
+        playEffect(amount > sparks ? 'spendSpark' : 'select');
+        sparks = amount;
+        renderTurn();
+    });
 }
 
 function openHelperChoice() {
@@ -499,6 +518,7 @@ function startAttack(...notes) {
     if (game.attacker === 'you') {
         if (game.attack) return awaitOpponentAnswer();
         updateTurnMessage('attack');
+        if (!game.duels && game.sparks.you) notes.push(t('Cada faísca que você gastar dá +{bonus}.', { bonus: SPARK_BONUS }));
         openTurn(attack, t('Toque em um número alto para acender o lampião dele.'), ...notes);
     } else {
         if (game.attack) return showOpponentAttack();
@@ -512,19 +532,21 @@ function startAttack(...notes) {
 function attack(card, stat) {
     if (game.attack || isStoppedByGuide(card, stat)) return;
     clearGuideFocus();
-    game.declareAttack(card, stat, helper);
+    game.declareAttack(card, stat, helper, sparks);
     saveGame();
     playEffect('choose');
     awaitOpponentAnswer();
 }
 
 function awaitOpponentAnswer() {
-    const { card, stat, helper: yourHelper } = game.attack;
+    const { card, stat, helper: yourHelper, sparks: spent } = game.attack;
     resetLog();
     showHelperButton(null);
+    hideSparkPicker();
+    updateSparks(game, { you: spent });
     renderHand(game);
     [card, yourHelper].filter(Boolean).forEach(emptyHandPlace);
-    showDuelCard('you', card, yourHelper);
+    showDuelCard('you', card, yourHelper, spent);
     const usedStats = { you: stat, opponent: getOpponentStat(stat) };
     showAnnouncedStats(usedStats);
     showLanternsInPlay(usedStats);
@@ -532,27 +554,28 @@ function awaitOpponentAnswer() {
     scheduleGameTimeout(() => {
         const answer = game.pickOpponentAnswer();
         playEffect('opponentChoose');
-        showHiddenCard('opponent', answer.card, answer.helper);
-        settleDuel(answer.card, answer.helper);
+        showHiddenCard('opponent', answer.card, answer.helper, answer.sparks);
+        updateSparks(game, { you: spent, opponent: answer.sparks });
+        settleDuel(answer.card, answer.helper, answer.sparks);
     }, OPPONENT_THINKING_DELAY);
 }
 
 function opponentAttack() {
     const choice = game.pickOpponentAttack();
-    game.declareAttack(choice.card, choice.stat, choice.helper);
+    game.declareAttack(choice.card, choice.stat, choice.helper, choice.sparks);
     saveGame();
     playEffect('opponentChoose');
     showOpponentAttack();
 }
 
 function showOpponentAttack() {
-    const { card, stat, helper: rivalHelper } = game.attack;
+    const { card, stat, helper: rivalHelper, sparks: rivalSparks } = game.attack;
     const answerStat = getOpponentStat(stat);
-    const bonus = game.getShownBonus(card, stat, rivalHelper);
+    const bonus = game.getShownBonus(card, stat, rivalHelper, rivalSparks);
     const keepsake = getKeepsakeBonus(card, stat, game.keepsakes) ? t('uma lembrança') : null;
-    const source = [rivalHelper?.label, keepsake].filter(Boolean).join(` ${t('e')} `);
+    const source = [rivalHelper?.label, keepsake, rivalSparks ? t('faíscas') : null].filter(Boolean).join(` ${t('e')} `);
     resetLog();
-    showHiddenCard('opponent', card, rivalHelper);
+    showHiddenCard('opponent', card, rivalHelper, rivalSparks);
     const usedStats = { you: answerStat, opponent: stat };
     showAnnouncedStats(usedStats);
     showLanternsInPlay(usedStats);
@@ -571,17 +594,18 @@ function answer(card) {
     answering = true;
     playEffect('choose');
     showHelperButton(null);
+    hideSparkPicker();
     [card, helper].filter(Boolean).forEach(emptyHandPlace);
-    showDuelCard('you', card, helper);
-    settleDuel(card, helper);
+    showDuelCard('you', card, helper, sparks);
+    settleDuel(card, helper, sparks);
 }
 
 // Turns the opponent's card over and shows who won. The rules are applied only
 // then, so a game left in the middle is resumed with the answer still open.
-function settleDuel(answerCard, answerHelper) {
-    const opponent = game.attacker === 'opponent' ? game.attack : { card: answerCard, helper: answerHelper };
-    revealOpponentCard(opponent.card, opponent.helper, scheduleGameTimeout, () => {
-        lastDuel = game.answerAttack(answerCard, answerHelper);
+function settleDuel(answerCard, answerHelper, answerSparks) {
+    const opponent = game.attacker === 'opponent' ? game.attack : { card: answerCard, helper: answerHelper, sparks: answerSparks };
+    revealOpponentCard(opponent.card, opponent.helper, opponent.sparks, scheduleGameTimeout, () => {
+        lastDuel = game.answerAttack(answerCard, answerHelper, answerSparks);
         const { winner, lantern, second, fireworks } = lastDuel;
         const lit = [lantern, second?.lantern].filter(Boolean);
         // Before the scene, so leaving in the middle of it loses nothing.

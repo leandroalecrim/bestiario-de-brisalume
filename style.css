@@ -914,6 +914,60 @@ body {
 
 .duel-helper img { display: block; width: 100%; image-rendering: pixelated; }
 
+/* ---- Sparks to spend ---- */
+.spark { flex: none; width: 1em; min-width: 14px; shape-rendering: crispEdges; }
+.spark-ray { fill: #ff9a2e; }
+.spark-core { fill: #ffe98a; }
+
+.spark-count { display: flex; align-items: center; gap: 0.2rem; margin-top: 0.2rem; color: #ffe08a; }
+.spark-count[hidden], .spark-picker[hidden] { display: none; }
+.spark-count[data-left="0"] { color: var(--text-secondary); }
+.spark-count[data-left="0"] .spark { filter: grayscale(1) brightness(0.7); }
+
+.spark-picker {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    align-items: center;
+    gap: 0.4rem;
+    width: 100%;
+    max-width: 21rem;
+    justify-self: center;
+}
+
+.duel .spark-picker .primary-action { min-width: 0; min-height: 44px; padding: 0; font-size: 1.6rem; line-height: 1; }
+.spark-picker .primary-action:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+.spark-choice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    color: #fff;
+    font-family: var(--pixel-font);
+    font-size: 1.15rem;
+    line-height: 1.1;
+}
+
+.spark-picker:not([data-spent="0"]) .spark-choice { color: #ffe08a; }
+
+.duel-sparks {
+    position: absolute;
+    right: -6px;
+    bottom: 1.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.15rem 0.3rem;
+    border: 2px solid var(--ink);
+    border-radius: 7px;
+    background: #3a2a6b;
+    color: #ffe08a;
+    font-family: var(--pixel-font);
+    font-size: 1.05rem;
+    line-height: 1;
+    pointer-events: none;
+}
+
 /* ---- Lanterns ---- */
 .lantern-panel {
     grid-area: lanterns;
@@ -1455,7 +1509,7 @@ body {
     }
     .lanterns { grid-row: 2; grid-column: 1 / -1; }
     .lantern-count { display: flex; justify-content: center; align-items: baseline; gap: 0.4rem; }
-    .lantern-count strong { align-self: center; margin: 0; }
+    .lantern-count :is(strong, .spark-count) { align-self: center; margin: 0; }
     .lantern-name { font-size: min(0.92rem, 3.6vw); }
     .lantern-owner { font-size: min(0.68rem, 2.7vw); }
 
@@ -1473,7 +1527,7 @@ body {
     .score-side { font-size: 0.66rem; }
     .score-vs { padding: 0 0.2rem; font-size: 0.85rem; }
     .log { grid-area: 2 / 1 / auto / -1; align-content: center; margin: 0; }
-    .duel-middle > :is(.primary-action, .wind-options) { grid-area: 3 / 1 / auto / -1; }
+    .duel-middle > :is(.primary-action, .wind-options, .spark-picker) { grid-area: 3 / 1 / auto / -1; }
     .wind-name { display: none; }
 
     /* A fan: one card with the shape of a real card in front, the others behind
@@ -1587,6 +1641,9 @@ body {
     .duel-name { font-size: 0.8rem; }
     .score-side { font-size: 0.6rem; }
     .lantern-name { font-size: 0.75rem; }
+    .lantern-count:has(.spark-count:not([hidden])) { gap: 0.25rem; font-size: 0.88rem; }
+    .spark-count { gap: 0.1rem; }
+    .lantern-count:has(.spark-count:not([hidden])) .goal-lantern { width: 11px; }
 }
 
 @media (max-width: 600px) and (max-height: 720px) and (orientation: portrait) {
@@ -1619,7 +1676,7 @@ body {
     .lantern-panel { grid-template-columns: 1fr 1fr; gap: 0.1rem; padding: 0.2rem 0.3rem; }
     .lanterns { grid-row: 2; grid-column: 1 / -1; }
     .lantern-count { display: flex; justify-content: center; align-items: baseline; gap: 0.4rem; font-size: 0.9rem; }
-    .lantern-count strong { align-self: center; margin: 0; }
+    .lantern-count :is(strong, .spark-count) { align-self: center; margin: 0; }
     .goal-lantern { width: 12px; }
     .lantern svg { width: 24px; }
     .lantern-name { font-size: 0.85rem; }
@@ -1641,7 +1698,7 @@ body {
     .score-vs { padding: 0.1rem 0.3rem; font-size: 1rem; }
     .log { grid-area: 2 / 1 / auto / -1; align-content: center; margin: 0; font-size: 0.72rem; line-height: 1.2; }
     .round-message:first-child { font-size: 0.8rem; }
-    .duel-middle > :is(.primary-action, .wind-options) { grid-area: 3 / 1 / auto / -1; }
+    .duel-middle > :is(.primary-action, .wind-options, .spark-picker) { grid-area: 3 / 1 / auto / -1; }
     .wind-name { display: none; }
 
     .hand { gap: 0.4rem; }
@@ -1652,6 +1709,7 @@ body {
     .stat-options { flex: 1; }
     .stat { height: auto; min-height: 44px; padding: 0; }
     .stat-name { font-size: min(0.75rem, 1.55vw); }
+    .stat:has(.stat-bonus) .stat-icon { display: none; }
 }
 
 @media (min-width: 540px) and (max-width: 740px) and (max-height: 500px) and (orientation: landscape) {
@@ -1685,6 +1743,10 @@ body {
     .hand-card > .matchup-mark { top: 2.7rem; left: 8px; padding: 0.15rem 0.25rem; font-size: 0.8rem; }
     .hand-note { top: 2.7rem; padding: 0.15rem 0.3rem; font-size: 0.85rem; }
     .stat .stat-icon { display: none; }
+    .stat:has(.stat-bonus) .stat-name { font-size: 0.6rem; }
+    .lantern-count:has(.spark-count:not([hidden])) { gap: 0.2rem; font-size: 0.8rem; }
+    .spark-count { gap: 0.1rem; }
+    .lantern-count:has(.spark-count:not([hidden])) .goal-lantern { width: 10px; }
     .stat-lantern { position: static; flex: none; width: 12px; margin: 0 auto 0 0.15rem; }
 }
 

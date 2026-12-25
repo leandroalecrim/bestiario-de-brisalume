@@ -23,13 +23,13 @@ function createView({ hand, others, lanterns = {}, ...rest }) {
 test('easy attacks with the highest number of the hand', () => {
     const [weak, strong] = [card('Weak', 'Fogo', { armor: 70 }), card('Strong', 'Fogo', { health: 90 })];
     assert.deepEqual(chooseAttack(createView({ hand: [weak, strong], others: [card('Raio', 'Raio')], difficulty: 'easy' })),
-        { card: strong, stat: 'Health', helper: null });
+        { card: strong, stat: 'Health', helper: null, sparks: 0 });
 });
 
 test('easy answers with the highest number of the stat it has to use', () => {
     const hand = [card('A', 'Fogo', { armor: 60, health: 99 }), card('B', 'Fogo', { armor: 80 })];
     const view = createView({ hand, others: [card('C', 'Raio')], difficulty: 'easy', stat: 'Strength', hiddenCardTypes: ['Raio'] });
-    assert.deepEqual(chooseAnswer(view), { card: hand[1], helper: null });
+    assert.deepEqual(chooseAnswer(view), { card: hand[1], helper: null, sparks: 0 });
 });
 
 test('hard avoids a high number that elements make useless', () => {

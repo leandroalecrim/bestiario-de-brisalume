@@ -41,6 +41,10 @@
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
         <path id="icon-speaker" d="M0 3h3v4H0zM3 2h1v6H3zM4 1h1v8H4zM5 0h1v10H5z" />
         <path id="icon-waves" d="M8 3h1v4H8zM10 1h1v1h-1zM11 2h1v6h-1zM10 8h1v1h-1z" />
+        <g id="icon-spark">
+            <path class="spark-ray" d="M4 0h1v2H4zM1 1h1v1H1zM7 1h1v1H7zM2 2h1v1H2zM6 2h1v1H6zM0 4h2v1H0zM7 4h2v1H7zM2 6h1v1H2zM6 6h1v1H6zM1 7h1v1H1zM7 7h1v1H7zM4 7h1v2H4z" />
+            <path class="spark-core" d="M3 3h3v3H3z" />
+        </g>
         <g id="icon-lantern">
             <path class="lantern-metal" d="M6 0h4v2H6zM4 2h8v2H4zM2 4h12v2H2zM2 16h12v2H2zM4 18h8v2H4z" />
             <path class="lantern-frame" d="M2 6h2v10H2zM12 6h2v10h-2z" />
@@ -307,9 +311,9 @@
             </div>
 
             <div id="lantern-panel" class="lantern-panel">
-                <p class="lantern-count" data-owner="you"><span>Você</span> <strong id="your-lanterns"></strong></p>
+                <p class="lantern-count" data-owner="you"><span>Você</span> <strong id="your-lanterns"></strong> <span id="your-sparks" class="spark-count" role="img" hidden></span></p>
                 <ul id="lanterns" class="lanterns" aria-label="Lampiões"></ul>
-                <p class="lantern-count" data-owner="opponent"><span id="opponent-name">Oponente</span> <strong id="opponent-lanterns"></strong></p>
+                <p class="lantern-count" data-owner="opponent"><span id="opponent-name">Oponente</span> <strong id="opponent-lanterns"></strong> <span id="opponent-sparks" class="spark-count" role="img" hidden></span></p>
             </div>
 
             <div id="place" class="place" role="group" aria-label="Lugar" hidden>
@@ -331,6 +335,11 @@
                     </div>
                     <button id="next-turn" class="primary-action" type="button" hidden>Continuar</button>
                     <button id="call-helper" class="primary-action" type="button" hidden></button>
+                    <div id="spark-picker" class="spark-picker" role="group" aria-label="Faíscas" hidden>
+                        <button id="return-spark" class="primary-action" type="button" aria-label="Devolver uma faísca">−</button>
+                        <output id="spark-choice" class="spark-choice"></output>
+                        <button id="spend-spark" class="primary-action" type="button" aria-label="Gastar mais uma faísca">+</button>
+                    </div>
                     <div id="wind-options" class="wind-options" role="group" aria-label="Para onde vai o vento" hidden></div>
                 </div>
                 <div id="opponent-card" class="duel-card"></div>
@@ -468,6 +477,7 @@
                                 <div><dt>Lembrança</dt><dd>A criatura que perde deixa +30 para uma amiga da sua mão, no poder que ela usou. Cada uma guarda só uma lembrança.</dd></div>
                                 <div><dt>Mutirão</dt><dd>Em dois duelos da partida, você pode chamar uma ajudante. Ela dá metade do número dela e sai do jogo junto. Se alguém ficar sem cartas, a partida acaba.</dd></div>
                                 <div><dt>Passeio pela vila</dt><dd>A cada três duelos, a partida muda de lugar. Em cada lugar, um elemento ganha +10 e outro perde 10. O próximo aparece acima da mesa.</dd></div>
+                                <div><dt>Faíscas</dt><dd>Cada jogador tem 5 faíscas para a partida toda. Em qualquer duelo, gaste quantas quiser: cada uma dá +10 e não volta mais. O outro vê quantas você gastou. Se a partida acabar com lampiões iguais, vence quem guardou mais faíscas.</dd></div>
                                 <div><dt>Festa</dt><dd>Vento, lembranças e ajudantes na mesma partida.</dd></div>
                                 <div><dt>Cortejo</dt><dd>Lugares, lembranças e ajudantes na mesma partida.</dd></div>
                                 <div><dt>Serenata</dt><dd>Música, lembranças e ajudantes na mesma partida. A cada dois duelos, a banda toca um poder. Quem vencer com ele fica com o lampião até o fim, e ninguém pode tomar.</dd></div>

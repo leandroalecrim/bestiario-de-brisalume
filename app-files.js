@@ -300,6 +300,7 @@ self.APP_FILES = [
     "js/Places.js",
     "js/Progress.js",
     "js/SavedGameStore.js",
+    "js/Sparks.js",
     "js/Stat.js",
     "js/Statistics.js",
     "js/Tutorial.js",
