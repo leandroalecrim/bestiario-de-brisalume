@@ -395,6 +395,7 @@ img {
 .type-reasons { display: grid; gap: 0.25rem; list-style: none; line-height: 1.4; }
 .type-reasons li { padding: 0.3rem 0.5rem; border-left: 4px solid #4de3a0; border-radius: 5px; background: var(--surface-strong); }
 .type-reasons [data-kind="weak"] { border-color: #ff8a7d; }
+.type-reasons [data-kind="even"] { border-color: #8f85b5; }
 .type-reasons strong { color: var(--text-primary); }
 
 
