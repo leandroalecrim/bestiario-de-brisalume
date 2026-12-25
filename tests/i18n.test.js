@@ -15,6 +15,7 @@ const { describeResult, getShareText } = await import('../js/Daily.js');
 const { journeyChapters } = await import('../js/Journey.js');
 const { DailyGame } = await import('../js/Daily.js');
 const { lore } = await import('../js/Lore.js');
+const { riddles } = await import('../js/Riddles.js');
 
 // Texts that are the same in every language.
 const NEUTRAL = ['VS', 'Brisalume'];
@@ -78,6 +79,17 @@ test('a line never breaks before a French punctuation mark', () => {
 test('every Spanish question and exclamation has both marks', () => {
     const count = (text, mark) => text.split(mark).length;
     Object.values(languages.es.texts).forEach(text => ['¿?', '¡!'].forEach(([open, close]) => assert.equal(count(text, open), count(text, close), text)));
+});
+
+// The player chooses among the names, so a word of the name would give the answer away.
+test('no riddle of the clue of the week uses a word of the name of the creature', () => {
+    const getWords = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().match(/[a-z]+/g).filter(word => word.length > 3 && word !== 'dans');
+    const portuguese = Object.fromEntries([...cardCatalog.keys(), ...Object.keys(languages.en.texts)].map(text => [text, text]));
+    const riddleOf = name => Object.keys(languages.en.texts).find(text => languages.en.texts[text] === riddles[name]);
+    [portuguese, ...Object.values(languages).map(({ texts }) => texts).filter(Boolean)].forEach(texts => Object.keys(riddles).forEach(name => {
+        const words = getWords(texts[riddleOf(name)]);
+        getWords(texts[name]).forEach(word => assert.ok(!words.some(other => other.startsWith(word.slice(0, 5))), `${texts[name]}: ${word}`));
+    }));
 });
 
 test('the page knows every language', () => {
