@@ -129,7 +129,7 @@ test('the festival seal asks for a win from the menu, not at the last stop', () 
 });
 
 test('the deck seals ask for twelve chosen creatures', () => {
-    const mixed = bestiaryPack.filter((card, i) => i % 3 === 0).slice(0, 12).map(card => card.name);
+    const mixed = bestiaryPack.filter((card, i) => i % 8 === 0).slice(0, 12).map(card => card.name);
     assert.ok(!award({}, { ownCards: names.slice(0, 11) }).includes('feito-em-casa'));
     assert.ok(award({}, { ownCards: mixed }).includes('feito-em-casa'));
     assert.ok(!award({}, { ownCards: mixed }).includes('panelinha'));
@@ -139,7 +139,7 @@ test('the deck seals ask for twelve chosen creatures', () => {
 test('the pages of one element complete its portrait', () => {
     const ofType = type => bestiaryPack.filter(card => card.type === type).map(card => card.name);
     const portrait = achievements.find(({ id }) => id === 'retrato-de-familia');
-    assert.deepEqual(create({ pages: [...ofType('Mata').slice(1), ...ofType('Fogo').slice(3)] }).getProgress(portrait), [10, 11]);
+    assert.deepEqual(create({ pages: [...ofType('Mata').slice(1), ...ofType('Fogo').slice(3)] }).getProgress(portrait), [16, 17]);
     assert.ok(create({ pages: ofType('Mata') }).award().includes(portrait));
 });
 

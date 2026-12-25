@@ -2,6 +2,10 @@
 
 ## Próxima versão
 
+- Quarenta criaturas novas, 102 no total e 17 de cada elemento: do Vulcão com Soluço ao Rinoceronte Bailarino, do Cacto Carinhoso à Marionete Teimosa. Todas têm desenho animado, frase no Bestiário e bilhete na Pista da semana, nos quatro idiomas.
+- O Bestiário e o Baralho mostram um elemento de cada vez, em abas com o número de páginas abertas, e as miniaturas ficaram maiores. Uma bolinha verde na aba avisa que há página nova ali.
+- Na Jornada, cada rival leva 12 das 17 criaturas do elemento dele, e elas mudam de uma partida para outra. O próprio rival vem sempre.
+- Atributos de cinco criaturas antigas ajustados para o elenco maior: Bruxa Resfriada, Mago Descabelado, Medusa Cacheada e Fada Míope ficaram um pouco mais fortes, e Cão Chamuscado, um pouco mais fraco.
 - O jogo se ajusta a todos os monitores. Em notebooks e janelas baixas, o Bestiário, as Conquistas, o evento, a Pista da semana e a escolha do Ajudante da vila cabem inteiros na tela, sem barra de rolagem. Só a lista do sino continua rolando, porque ela cresce com o tempo.
 - Em monitores grandes, como os de 1440p e 4K, tudo cresce junto: menu, mesa, janelas, dicas e cenas. Antes, o jogo ficava pequeno no meio da tela.
 - Em janelas largas e muito baixas, a mesa põe o duelo ao lado da mão, como no celular deitado, e os números ficam maiores. Os textos da Ajuda usam duas colunas em telas largas.

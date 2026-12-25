@@ -89,7 +89,8 @@ test('in the journey the rival keeps its element, even the creatures of your dec
         const own = [...rivals.slice(0, 2), ...bestiaryPack.filter(card => !rivals.includes(card)).slice(0, DECK_SIZE - 2)];
         const game = new Game(stop);
         game.deal(getChosenCards(stop, own));
-        assert.ok(rivals.every(card => getDealt(game, 'opponent').includes(card)), stop.id);
+        assert.ok(getDealt(game, 'opponent').every(card => rivals.includes(card)), stop.id);
+        assert.ok(rivals.every(card => !getDealt(game, 'you').includes(card)), stop.id);
         assert.ok(own.slice(2).every(card => getDealt(game, 'you').includes(card)), stop.id);
         assert.equal(getDealt(game, 'you').length, DECK_SIZE);
     });

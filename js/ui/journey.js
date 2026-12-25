@@ -93,9 +93,9 @@ function describeRules(stop, card) {
     const mode = getMode(stop.mode);
     const taken = deck.cardsToDeal.filter(other => other.type === card.type).length;
     const type = getTypeName(card.type);
-    const rival = !taken ? t('O rival joga com todas as criaturas de {type}.', { type })
-        : taken === 1 ? t('O rival joga com todas as criaturas de {type}, inclusive a do seu baralho.', { type })
-        : t('O rival joga com todas as criaturas de {type}, inclusive as {taken} do seu baralho.', { type, taken });
+    const rival = !taken ? t('O rival joga só com criaturas de {type}.', { type })
+        : taken === 1 ? t('O rival joga só com criaturas de {type}, e a do seu baralho fica com ele.', { type })
+        : t('O rival joga só com criaturas de {type}, e as {taken} do seu baralho ficam com ele.', { type, taken });
     const allies = !getAllies(stop).length ? ''
         : deck.isOn ? t('Os rivais que você venceu neste capítulo entram nos lugares vagos do seu baralho.')
         : t('Os cinco rivais que você venceu neste capítulo entram no seu baralho.');

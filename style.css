@@ -2068,10 +2068,42 @@ body {
 .bestiary [data-type="Raio"]   { --type-ink: #86590c; }
 .bestiary [data-type="Sombra"] { --type-ink: #56407f; }
 
+/* A tab for each element, with how many of its creatures the player has */
+.element-tabs { display: flex; gap: 4px; }
+
+.element-tabs button {
+    position: relative;
+    display: grid;
+    flex: 1 1 0;
+    justify-items: center;
+    align-content: center;
+    gap: 1px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 2px 0;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    background: #e8dab3;
+    color: var(--type-ink, #506276);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.element-tabs img { width: 22px; height: 22px; border-radius: 3px; image-rendering: pixelated; }
+.element-tabs [data-type="Visitas"] img { border-radius: 50%; }
+.element-tabs button:hover { background: #f3dfa0; }
+.element-tabs [aria-selected="true"] { border-color: var(--ink); background: #fff8e3; box-shadow: 0 0 0 2px var(--coral); }
+.element-tabs button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.bestiary-chapter[hidden] { display: none; }
+
 .bestiary-thumbs {
     display: grid;
-    grid-template-columns: repeat(11, minmax(0, 1fr));
-    gap: 5px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
 }
 
 .bestiary-thumbs button {
@@ -2113,6 +2145,7 @@ body {
     box-shadow: 0 0 0 3px var(--coral);
 }
 
+.element-tabs .new::after,
 .bestiary-thumbs .new::after {
     content: "";
     position: absolute;
@@ -2373,7 +2406,6 @@ body {
     .bestiary-controls .primary-action { padding-inline: 0.7rem; letter-spacing: 0.04em; }
     .bestiary-contents, .bestiary-page { overflow: visible; background: #f7eed4; }
     .bestiary-contents { border-radius: 0 0 6px 6px; }
-    .bestiary-thumbs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .bestiary-page {
         order: -1;
         min-height: 22rem;
@@ -2398,7 +2430,12 @@ body {
     .bestiary-lore { font-size: 1.05rem; line-height: 1.1; }
     .bestiary-index { gap: 0.3rem; }
     .bestiary-thumbs { gap: 3px; }
-    .bestiary-thumbs button { aspect-ratio: auto; height: 24px; }
+    .bestiary-thumbs button { aspect-ratio: auto; height: clamp(36px, 13vh, 56px); }
+    .element-tabs button { min-height: 36px; font-size: 0.68rem; }
+    .element-tabs img { width: 16px; height: 16px; }
+    /* The selected tab already says the element. */
+    .bestiary-chapter[role="tabpanel"] { display: block; }
+    .bestiary-chapter[role="tabpanel"][hidden], .bestiary-chapter[role="tabpanel"] h3 { display: none; }
     .bestiary-chapter { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); align-items: center; }
     .bestiary-chapter h3 { margin: 0; font-size: 1rem; }
     .bestiary-progress { margin: 0 0 0.3rem; }
@@ -2409,7 +2446,7 @@ body {
 
 }
 
-@media (max-width: 740px) and (max-height: 560px) and (orientation: landscape) {
+@media (max-height: 560px) and (orientation: landscape) {
     .bestiary-thumbs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 

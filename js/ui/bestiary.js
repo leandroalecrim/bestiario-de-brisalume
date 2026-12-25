@@ -5,13 +5,14 @@ import { createImage, createPair, getElement, getLivingImage } from './dom.js';
 import { playEffect } from './sound.js';
 import { setupSeals, addNewSeals, showSeal, turnSeal } from './seals.js';
 import { setupStatistics, showStatistics } from './statistics.js';
+import { createElementTabs, getElementGroups } from './elementTabs.js';
 import { renderTypeIcons } from './table.js';
 import { bestiaryPack, visitors } from '../CardData.js';
 import { formatEventDates, getEventOf } from '../Events.js';
 import { PAGES_PER_WIN } from '../Collection.js';
 import { lore } from '../Lore.js';
 import { stats, statLabels, getStatValue } from '../Stat.js';
-import { elementCircle, formatTypes, getTypeName } from '../Type.js';
+import { formatTypes, getTypeName } from '../Type.js';
 
 const dialog = getElement('bestiary');
 const page = getElement('bestiary-page');
@@ -20,6 +21,7 @@ const indexButtons = new Map();
 const pageCards = [...bestiaryPack, ...visitors];
 // Pages opened by wins on this visit that the player hasn't looked at yet.
 const unread = new Set();
+let elementTabs = null;
 let collection = null;
 let clues = null;
 let shownCard = null;
@@ -29,30 +31,16 @@ let shownPart = 'creatures-tab';
 
 export const getCardImage = card => `img/criaturas/${card.slug}.png`;
 
-function createChapter(cards, ...heading) {
-    const chapter = document.createElement('section');
-    const title = document.createElement('h3');
-    const pages = document.createElement('div');
-    chapter.className = 'bestiary-chapter';
-    title.append(...heading);
-    pages.className = 'bestiary-thumbs';
-    pages.append(...cards.map(card => {
+function createIndex() {
+    // The visits have no element.
+    const visits = { id: 'Visitas', name: t('Visitas'), icon: 'img/emblema.png', cards: visitors };
+    elementTabs = createElementTabs('bestiary-index', [...getElementGroups(bestiaryPack), visits], card => {
         const button = document.createElement('button');
         button.type = 'button';
         button.addEventListener('click', () => turnTo(card));
         indexButtons.set(card.name, button);
         return button;
-    }));
-    chapter.append(title, pages);
-    return chapter;
-}
-
-function createIndex() {
-    getElement('bestiary-index').replaceChildren(...elementCircle.map(type => {
-        const chapter = createChapter(bestiaryPack.filter(card => card.type === type), createImage(`img/elementos/${type.toLowerCase()}.png`), getTypeName(type));
-        chapter.dataset.type = type;
-        return chapter;
-    }), createChapter(visitors, t('Visitas')));
+    });
 }
 
 function updateIndex() {
@@ -72,6 +60,7 @@ function updateIndex() {
             button.replaceChildren(createImage(isOpen ? getCardImage(card) : 'img/emblema.png'));
         }
     });
+    elementTabs.update(card => collection.has(card.name), card => unread.has(card.name));
     getElement('bestiary-progress').innerText = collection.isComplete
         ? t('Livro completo! Todas as páginas estão abertas.')
         : t('{open} de {total} páginas abertas', { open: collection.size, total: bestiaryPack.length });
@@ -82,6 +71,7 @@ function showPage(card) {
     const event = getEventOf(card.name);
     shownCard = card;
     unread.delete(card.name);
+    elementTabs.showCard(card);
 
     page.dataset.type = card.type;
     page.classList.toggle('sealed', !isOpen);
