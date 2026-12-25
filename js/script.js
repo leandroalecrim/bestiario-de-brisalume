@@ -11,6 +11,7 @@ import { DUELS_PER_PLACE, getPlace } from './Places.js';
 import { KEEPSAKE_BONUS, getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
 import { Achievements } from './Achievements.js';
 import { cardCatalog } from './CardData.js';
+import { ClueRecord } from './Clue.js';
 import { Collection, PAGES_PER_WIN } from './Collection.js';
 import { DailyGame, DailyRecord, getDay } from './Daily.js';
 import { Deck } from './Deck.js';
@@ -37,6 +38,7 @@ import {
     setResumeVisible, showGameResult, openPrizeModes, setupMenuViews, showMenuView
 } from './ui/menu.js';
 import { addToBook, setupBestiary } from './ui/bestiary.js';
+import { setupClue, updateClueButton } from './ui/clue.js';
 import { setupDaily, showDailyResult, updateDailyButton } from './ui/daily.js';
 import { setupEvent, updateEventButton } from './ui/event.js';
 import { announceNews, setupNotices, showNewVersion, updateBell } from './ui/notices.js';
@@ -76,6 +78,7 @@ const TUTORIAL_KEY = 'bestiario-de-brisalume:tutorial:v1';
 // The challenge of the day has a saved game of its own, beside the one of the menu.
 const DAILY_GAME_KEY = 'bestiario-de-brisalume:desafio-partida:v1';
 const DAILY_RECORD_KEY = 'bestiario-de-brisalume:desafio:v1';
+const CLUE_KEY = 'bestiario-de-brisalume:pista:v1';
 
 // Checked before anything is saved: who already played isn't invited to the tutorial.
 translatePage();
@@ -88,6 +91,7 @@ const notices = new Notices(storage, NOTICES_KEY);
 const statistics = new Statistics(storage, STATISTICS_KEY);
 const levelTip = new LevelTip(storage, LEVEL_TIP_KEY);
 const dailyRecord = new DailyRecord(storage, DAILY_RECORD_KEY);
+const clueRecord = new ClueRecord(storage, CLUE_KEY);
 
 let game = null;
 // The stop of the journey being played, or null in a game started from the menu.
@@ -239,6 +243,17 @@ function playDaily() {
     }
     openTable();
     mountDuel();
+}
+
+// Clue of the week: the page of who wrote the note and, with it, maybe a seal of the collection.
+function rewardClue({ name }) {
+    const pages = collection.openPage(name) ? [name] : [];
+    const seals = achievements.award();
+    keepNews({ pages, seals });
+    addToBook(bookNews);
+    announceNews(bookNews);
+    if (!pages.length && !seals.length) playEffect('newSeal');
+    bookNews = {};
 }
 
 // Tutorial
@@ -741,6 +756,7 @@ function openMenu() {
     showGameResult();
     updateJourneyButton();
     updateDailyButton();
+    updateClueButton();
     updateEventButton();
 }
 
@@ -762,7 +778,7 @@ setupLanguage();
 getElement('storage-notice').hidden = !isStorageBlocked;
 setupModePicker(journey.prizes);
 setupDifficultyPicker(isFirstVisit);
-setupBestiary(collection, achievements, statistics);
+setupBestiary(collection, achievements, statistics, clueRecord);
 // What was done before the achievements existed counts too.
 keepNews({ seals: achievements.award() });
 addToBook(bookNews);
@@ -773,6 +789,7 @@ setupDeck(deck, updateJourneyRules);
 setupJourney(journey, deck, { onPlay: prepareGame, onLeave: openMenu });
 getElement('open-journey').addEventListener('click', openJourney);
 setupDaily(dailyRecord, { hasGame: day => !!readDailyGame(day), onPlay: playDaily });
+setupClue(clueRecord, rewardClue);
 setupEvent(collection, {
     onPlay: villageEvent => prepareGame(null, villageEvent),
     onShown: villageEvent => { if (notices.addEvent(villageEvent)) updateBell(); }

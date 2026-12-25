@@ -62,7 +62,7 @@ export const achievements = [
         id: 'primeiro-fosforo', chapter: 'duels', name: t('Primeiro Fósforo'), goal: t('Vença uma partida.'),
         phrase: t('A vila inteira aplaudiu, menos quem estava dormindo.'),
         // Only wins open pages, so a book with one was already a win.
-        isEarned: facts => isWin(facts) || facts.collection.size > 0 || facts.journey.size > 0
+        isEarned: facts => isWin(facts) || facts.collection.hasWonPages || facts.journey.size > 0
     },
     {
         id: 'nem-um-sopro', chapter: 'duels', name: t('Nem Um Sopro'), goal: t('Vença sem que o oponente tome nenhum lampião seu.'),

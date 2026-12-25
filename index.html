@@ -113,6 +113,7 @@
             </section>
             <article id="bestiary-page" class="bestiary-page" aria-live="polite">
                 <img id="bestiary-art" class="bestiary-art" src="img/emblema.png" alt="">
+                <img id="bestiary-clue" class="clue-seal" src="img/pista/selo.png" alt="" title="Selo da Pista da semana" hidden>
                 <h3 id="bestiary-name"></h3>
                 <p class="bestiary-type">
                     <span id="bestiary-type-icons" class="type-icons" aria-hidden="true"></span>
@@ -231,6 +232,26 @@
         <div class="guide-dialog-actions">
             <button id="daily-share" class="primary-action" type="button">Compartilhar</button>
             <button id="daily-close" class="primary-action secondary" type="button">Fechar</button>
+        </div>
+    </dialog>
+
+    <dialog id="clue-dialog" class="guide-dialog clue-dialog" aria-labelledby="clue-title" aria-describedby="clue-riddle">
+        <h2 id="clue-title">Pista da semana</h2>
+        <div class="clue-note">
+            <img id="clue-art" class="clue-art" src="img/emblema.png" alt="">
+            <p class="clue-intro">A Toupeira Detetive achou este bilhete na vila. Quem escreveu?</p>
+            <blockquote id="clue-riddle" class="clue-riddle"></blockquote>
+        </div>
+        <div id="clue-suspects" class="clue-suspects" role="group" aria-label="Suspeitas"></div>
+        <div id="clue-answer" class="clue-answer" hidden>
+            <img id="clue-answer-art" src="img/emblema.png" alt="">
+            <img class="clue-seal" src="img/pista/selo.png" alt="">
+        </div>
+        <p id="clue-status" class="clue-status" role="status"></p>
+        <div class="guide-dialog-actions">
+            <button id="clue-guess" class="primary-action" type="button">Dar o palpite</button>
+            <button id="clue-page" class="primary-action" type="button" hidden>Ver a página</button>
+            <button id="clue-close" class="primary-action secondary" type="button">Fechar</button>
         </div>
     </dialog>
 
@@ -383,6 +404,10 @@
                         <span class="open-journey-title">Jornada por Brisalume</span>
                         <span id="journey-summary" class="open-journey-summary"></span>
                     </button>
+                    <button id="open-clue" class="open-journey open-clue" type="button">
+                        <span class="open-journey-title">Pista da semana</span>
+                        <span id="clue-summary" class="open-journey-summary"></span>
+                    </button>
                     <button id="open-daily" class="open-journey open-daily" type="button">
                         <span class="open-journey-title">Desafio do dia</span>
                         <span id="daily-summary" class="open-journey-summary"></span>
@@ -500,6 +525,7 @@
                             <dl class="rule-list">
                                 <div><dt>Jornada por Brisalume</dt><dd>Vença seis rivais em cada capítulo, um em cada lugar da vila. Pode tentar quantas vezes quiser. No fim de cada capítulo, você ganha um modo novo no menu.</dd></div>
                                 <div><dt>Desafio do dia</dt><dd>As cartas são as mesmas para todo mundo, e o seu baralho não entra. Vale uma tentativa por dia. Se sair no meio, dá para continuar até a meia-noite.</dd></div>
+                                <div><dt>Pista da semana</dt><dd>Toda segunda-feira, a Toupeira Detetive acha um bilhete, e você descobre quem escreveu. Vale um palpite por dia. Quem acerta abre a página da criatura no Bestiário, com um selo especial.</dd></div>
                                 <div id="help-events"><dt>Eventos da vila</dt><dd>Em algumas datas, duas criaturas vêm de visita, uma para cada jogador. Cada vitória abre a página de uma delas. Elas só jogam no evento e não contam para completar o Bestiário.</dd></div>
                             </dl>
                             <button id="help-regions" class="menu-link help-regions" type="button">Eventos de outros países</button>
