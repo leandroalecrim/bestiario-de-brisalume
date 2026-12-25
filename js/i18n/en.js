@@ -617,6 +617,7 @@ export const en = {
     'Agora a vila é toda sua.': 'Now the village is all yours.',
     'A vitória abriu as primeiras páginas do seu Bestiário.': 'Your win opened the first pages of your Bestiary.',
     'Na Jornada, os rivais esperam por você. No menu, há outros modos, o baralho e as conquistas.': 'In the Journey, rivals are waiting for you. The menu has other modes, your deck and the achievements.',
+    'Na Jornada, os rivais esperam por você. A cada partida, a vila mostra uma coisa nova!': 'Rivals are waiting for you in the Journey. After each game, the village shows you something new!',
     'Ir para a Jornada': 'Go to the Journey',
     'Você está mandando bem!': 'You\'re doing great!',
     'Já são {streak} vitórias seguidas no {name}. Quer tentar o {nextName}? Lá, cada vitória abre {pages} páginas do Bestiário.': 'That\'s {streak} wins in a row on {name}. Want to try {nextName}? There, each win opens {pages} Bestiary pages.',
@@ -642,6 +643,7 @@ export const en = {
     'Dispensar ajudante': 'Send helper back',
     'Chamar ajudante ({calls})': 'Call helper ({calls})',
     'Toque em um número alto para acender o lampião dele.': 'Tap a high number to light its lantern.',
+    'Toque em um número dourado para acender o lampião dele.': 'Tap a golden number to light its lantern.',
     'uma lembrança': 'a keepsake',
     'e': 'and',
     'O {opponent} atacou com {stat}{extra}.': 'The {opponent} attacked with {stat}{extra}.',
@@ -669,6 +671,7 @@ export const en = {
     'Ajudante da vila': 'Village helper',
     'Antes da partida, escolha quem vai ajudar você. Vale uma vez, na sua vez de jogar: toque no botão com o retrato. O oponente não tem ajudante da vila, e no Desafio do dia ninguém tem.': 'Before the game, choose who will help you. It works once, on your turn: tap the button with the portrait. The opponent has no village helper, and in the Daily Challenge nobody does.',
     'Escolha quem responde com {stat}.': 'Choose who answers with {stat}.',
+    'Quem responde com {stat}?': 'Who answers with {stat}?',
     'Ver o final': 'See the ending',
     'Continuar': 'Continue',
 
@@ -717,7 +720,7 @@ export const en = {
 
     // js/ui/event.js
     '{count} eventos na vila': '{count} events in the village',
-    'Até {date} · {mode} · {open} de {total} visitas': 'Until {date} · {mode} · {open} of {total} visitors',
+    'Até {date}': 'Until {date}',
     'De {dates}': '{dates}',
     'As duas visitas já estão no seu Bestiário. Uma delas joga com você.': 'Both visitors are already in your Bestiary. One of them plays with you.',
     'Uma visita joga com você e outra com o oponente. Cada vitória abre a página de uma delas.': 'One visitor plays with you and the other with the opponent. Each win opens the page of one of them.',
@@ -816,6 +819,8 @@ export const en = {
     '{before} caiu para\u00a0{after}': '{before} went down to\u00a0{after}',
     'Ajuste da defesa: {change}': 'Defense adjustment: {change}',
     '{action}!': '{action}!',
+    '{stat} sobe!': '{stat} goes up!',
+    '{stat} cai!': '{stat} goes down!',
     '{title}: {text}': '{title}: {text}',
 
     // js/ui/menu.js
@@ -979,6 +984,7 @@ export const en = {
     'Sair': 'Leave',
     'Continuar partida salva': 'Continue saved game',
     'Mudar modo e oponente': 'Change mode and opponent',
+    'Mostrar tudo no menu': 'Show everything in the menu',
     'Jornada por Brisalume': 'Journey through Brisalume',
     'Sua partida': 'Your game',
     'Menu': 'Menu',

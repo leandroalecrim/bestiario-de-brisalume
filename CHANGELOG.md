@@ -2,6 +2,12 @@
 
 ## Próxima versão
 
+- O menu se abre aos poucos para quem é novo. Na primeira visita aparecem só Jogar, Jornada, Bestiário e Ajuda. Cada partida terminada, com vitória ou não, traz mais: primeiro os eventos e o Ajudante da vila, depois a Pista da semana e o Desafio do dia, e por fim os modos e o Baralho. Quem quiser tudo de uma vez usa Mostrar tudo no menu, na Ajuda. Para quem já jogava, nada some.
+- No nível Fácil, a mesa mostra menos de cada vez. No ataque, o melhor número de cada carta fica dourado. Na resposta, cada criatura mostra só o número que vale, bem grande. As mensagens ficaram mais curtas. O Normal e o Difícil continuam com todos os números.
+- A escolha do Ajudante da vila agora é por retratos grandes, com poucas palavras. A explicação completa está na Ajuda. Os botões do evento e do Desafio do dia também têm menos texto.
+- O duelo mostra passo a passo como o elemento muda o número: as cartas ganham as marcas Forte e Fraco, o elemento forte voa até o número e ele cresce ou encolhe. Uma barra embaixo de cada número mostra o que ele ganhou ou perdeu, e o elemento fica ao lado. O que vem do modo ou do Ajudante entra depois, separado. Tocar na mesa continua pulando a cena.
+- O fundo da mesa mostra de quem é a vez de escolher: azul para você e outra cor para o oponente. Na Jornada, a cor é a do elemento do rival; nas outras partidas, é vinho.
+- Mais vida no jogo: os quatro moradores e os seis elementos agora são animados. O menu ganhou vaga-lumes e um título que brilha, e a neve ou o confete do evento cai também no botão dele. Na mesa, o lugar vazio de quem vai jogar pisca, e o botão Continuar chama a atenção. Quem pede menos movimento no aparelho vê tudo parado, como antes.
 - O aviso de versão nova agora aparece também quando a troca já aconteceu sem a página saber: com o jogo aberto em duas janelas, ou quando o navegador abre uma cópia antiga da página. Antes, o jogo ficava na versão antiga, sem avisar, até ser aberto de novo.
 
 ## 1.11.0

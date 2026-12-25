@@ -232,11 +232,11 @@ def anima(partes, gestos, t):
         saida.append(q)
     return saida+[o for g in novas for o in g(t)]
 
-def quadros(nome, cena):
-    """Os quadros de uma volta. Cada criatura pisca em um instante, para as cartas da mesa não piscarem juntas."""
+def quadros(nome, cena, gestos=None):
+    """Os quadros de uma volta. gestos: os de quem não está em GESTOS. Cada criatura pisca em um instante, para as cartas da mesa não piscarem juntas."""
     pisca = 3+sum(map(ord, nome)) % (QUADROS-5); memoria = {}; saida = []; fixas = {id(o) for o in cena['partes']}
     for k in range(QUADROS):
-        t = k/QUADROS; partes = anima(cena['partes'], GESTOS[nome], t)
+        t = k/QUADROS; partes = anima(cena['partes'], gestos or GESTOS[nome], t)
         if k == pisca: partes = fecha_olhos(partes, OLHOS.get(nome, []))
         saida.append(pixel.desenha({**cena, 'partes': partes}, t, memoria, fixas)[0])
     return saida

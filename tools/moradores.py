@@ -1,8 +1,9 @@
 """Os quatro moradores que ajudam em uma partida (js/Neighbors.js), no mesmo desenho
-das criaturas (ver pixel.py). Cada retrato tem 128x96."""
+das criaturas (ver pixel.py). Cada retrato tem 128x96, parado e com o gesto de GESTOS."""
 from PIL import Image
-import pixel
-from pixel import P, L, F, E, R, par, olho
+import movimentos, pixel
+from pixel import P, L, F, E, R, marca, par, olho
+from movimentos import cabeca, estica, gira, move, onda, ondula, vezes
 from criaturas import cena, nuvem, BAIXO
 
 def rosto(x, y, r=44, pele='pele'):
@@ -61,7 +62,7 @@ def vigia():
 def guarda_chuva():
     """Vovô Toró, seco embaixo da chuva."""
     g = '#d8703c'; v = '#8c4c9c'; p = [*nuvem(40,20,1.5,'#6c8098',fundo=1), *nuvem(170,6,1.6,'#6c8098',fundo=1), *nuvem(290,24,1.4,'#6c8098',fundo=1), P([(-60,BAIXO),(-60,214),(380,214),(380,BAIXO)], '#4c6c84', .5, 6, reto=1, fundo=1)]
-    p += [L([(x,y),(x-5,y+18)], 3, 'gelo', 4) for x, y in ((14,90),(28,142),(8,190),(310,112),(292,150),(312,186),(36,112),(268,120),(40,192),(278,200))]
+    p += marca([L([(x,y),(x-5,y+18)], 3, 'gelo', 4) for x, y in ((14,90),(28,142),(8,190),(310,112),(292,150),(312,186),(36,112),(268,120),(40,192),(278,200))], 'chuva')
     x = 128     # o centro do rosto
     p += [P([(x-76,BAIXO),(x-64,212),(x-34,192),(x+50,192),(x+80,212),(x+92,BAIXO)], g, .64, 30)]
     p += rosto(x,138,40)
@@ -78,5 +79,14 @@ def guarda_chuva():
 # Os nomes são os ids de js/Neighbors.js.
 MORADORES = {'snack': cozinheira, 'mail': carteiro, 'spyglass': vigia, 'umbrella': guarda_chuva}
 
-def desenha():
-    return {nome: Image.fromarray(pixel.desenha(morador())[0]) for nome, morador in MORADORES.items()}
+# O gesto de cada um, com as regras de movimentos.py.
+GESTOS = {
+    'snack': [ondula((70,120,110,170), 4, 30, 2), ondula((210,120,250,170), 4, 30, 2), move((60,150,260,230), dy=onda(2), menos=('olho','#c84c5c','neve')), cabeca(96,0,224,162, menos=('#e0a860','madeira','ouro'))],
+    'mail': [gira((20,125,104,300), (78,230), 7, onda(2)), cabeca(90,36,232,168), move((180,130,280,214), dy=vezes(-.6, onda(2)), cor='papel')],
+    'spyglass': [gira((168,40,314,140), (180,118), 5, onda(1)), cabeca(70,38,220,162, menos=('ouro','madeira','gelo'), exceto=(168,40,314,140))],
+    'umbrella': [gira((60,-20,332,216), (196,196), 4, onda(1), menos=('#d8703c','pele','barba','boca','#e8a080','#e88878')), estica((80,136,180,220), (128,140), .03, .06, onda(2), cor='barba')]
+}
+
+def cenas(): return {nome: morador() for nome, morador in MORADORES.items()}
+def desenha(): return {nome: Image.fromarray(pixel.desenha(c)[0]) for nome, c in cenas().items()}
+def quadros(nome): return movimentos.quadros(nome, MORADORES[nome](), GESTOS[nome])

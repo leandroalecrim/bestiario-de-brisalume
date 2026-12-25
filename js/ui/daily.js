@@ -29,7 +29,7 @@ export function updateDailyButton() {
     const day = getDay();
     const result = record.getResult(day);
     const state = result ? describeResult(result) : hasSavedGame(day) ? t('Continue de onde parou') : t('Uma tentativa por dia');
-    getElement('daily-summary').innerText = describeChallenge(result?.day ?? day, state);
+    getElement('daily-summary').innerText = state;
 }
 
 function updateWait() {

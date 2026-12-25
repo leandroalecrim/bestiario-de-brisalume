@@ -75,7 +75,7 @@ def estandarte():
 
 def icone_fogo():
     a = estandarte(); a.part(poly((32,2),(40,14),(44,10),(51,26),(47,40),(38,46),(26,46),(17,40),(13,27),(20,15),(24,20)), lin(0,4,0,46,2.9,2)); a.ink(poly((32,20),(41,33),(37,45),(27,45),(23,33)), 3); a.ink(poly((32,32),(36,40),(33,45),(29,42)), 1)
-    a.halo(); return a.save('fogo', [(48,8,16),(176,40,32),(240,144,40),(255,244,168)])
+    a.halo(); return a, 'fogo', [(48,8,16),(176,40,32),(240,144,40),(255,244,168)]
 
 def icone_gelo():
     a = estandarte(); m = np.zeros((H, W), bool)
@@ -83,21 +83,44 @@ def icone_gelo():
         t = k*math.pi/3+math.pi/6; c, z = math.cos(t), math.sin(t); m |= line([(32-21*c,24-21*z),(32+21*c,24+21*z)], 3.4)
         for d in (-1, 1):
             for o in (-.75, .75): m |= line([(32+d*12*c,24+d*12*z),(32+d*12*c+d*7*math.cos(t+o),24+d*12*z+d*7*math.sin(t+o))], 2.6)
-    a.part(m, 3); return a.save('gelo', [(16,32,72),(48,112,176),(144,208,232),(248,255,255)])
+    a.part(m, 3); return a, 'gelo', [(16,32,72),(48,112,176),(144,208,232),(248,255,255)]
 
 def icone_mata():
     a = estandarte(); a.part(line([(32,46),(32,26)], 3), 2.4); a.part(poly((31,34),(12,32),(6,14),(24,16)), lin(8,14,30,34,3,1.9)); a.part(poly((33,28),(36,10),(56,3),(56,22)), lin(36,4,54,28,3,1.9)); a.ink(line([(30,33),(14,20)], 1.2), 0); a.ink(line([(34,27),(50,10)], 1.2), 0)
-    a.halo(); return a.save('mata', [(16,40,24),(48,120,56),(160,200,72),(248,252,200)])
+    a.halo(); return a, 'mata', [(16,40,24),(48,120,56),(160,200,72),(248,252,200)]
 
 def icone_pedra():
     a = estandarte(); a.part(ell(32, 38, 21, 8), lin(12,30,50,46,2.8,1.9)); a.part(ell(31, 24, 15, 7), lin(17,18,46,30,3,2)); a.part(ell(34, 11, 9, 6), lin(26,6,42,16,3,2.2)); a.ink(line([(24,36),(29,40),(27,43)], 1.2), 0)
-    a.halo(); return a.save('pedra', [(32,24,24),(120,96,72),(192,168,128),(252,248,224)])
+    a.halo(); return a, 'pedra', [(32,24,24),(120,96,72),(192,168,128),(252,248,224)]
 
 def icone_raio():
-    a = estandarte(); a.part(poly((35,2),(14,27),(28,28),(22,46),(50,19),(35,19),(45,2)), lin(20,4,40,44,3,2.2)); a.halo(); return a.save('raio', [(56,32,8),(200,128,16),(248,200,48),(255,252,208)])
+    a = estandarte(); a.part(poly((35,2),(14,27),(28,28),(22,46),(50,19),(35,19),(45,2)), lin(20,4,40,44,3,2.2)); a.halo(); return a, 'raio', [(56,32,8),(200,128,16),(248,200,48),(255,252,208)]
 
 def icone_sombra():
-    a = estandarte(); a.part(ell(30, 24, 20, 20) & ~ell(40, 19, 16, 16), lin(10,10,44,44,3,2)); stars(a, [(44,16,1),(51,29,0),(40,25,0)]); a.halo(); return a.save('sombra', [(24,8,48),(96,64,144),(176,144,216),(252,248,255)])
+    a = estandarte(); a.part(ell(30, 24, 20, 20) & ~ell(40, 19, 16, 16), lin(10,10,44,44,3,2)); stars(a, [(44,16,1),(51,29,0),(40,25,0)]); a.halo(); return a, 'sombra', [(24,8,48),(96,64,144),(176,144,216),(252,248,255)]
+
+def vida(nome, t):
+    """Como cada elemento se mexe no instante t: uma função que leva o ponto da tela ao ponto do desenho."""
+    s = lambda voltas, fase=0: math.sin(2*math.pi*(voltas*t+fase))
+    if nome == 'fogo': return lambda x, y: (x-np.rint((46-y)/46*2.6*np.sin(2*math.pi*(2*t+y/26))), y+np.rint((46-y)/46*1.4*s(3)))
+    if nome == 'gelo': return lambda x, y: (32+(x-32)/(1+.07*s(1)), 24+(y-24)/(1+.07*s(1)))
+    if nome == 'mata': return lambda x, y: (x-np.rint((46-y)/46*3*s(1)), y)
+    if nome == 'pedra': return lambda x, y: (x-np.rint(1.4*s(1))*(y < 17), y+(s(1, .25) > .6)*(y < 17)+(s(1, .1) > .8)*(y < 31))
+    if nome == 'raio': return lambda x, y: (x-(1 if round(t*20) % 2 else -1)*(.1 < t < .3), y)
+    return lambda x, y: (x, y-np.rint(1.6*s(1)))
+
+def elemento(icone):
+    """O desenho parado de um elemento e, na pasta vivos, o mesmo em movimento."""
+    a, nome, pal = icone(); parado = a.save(nome, pal); cores = np.array(pal, 'uint8')
+    fundo = estandarte(); lv = np.clip(np.floor(fundo.c)+((fundo.c % 1) > np.tile(BAYER, (H//4, W//4))), 0, 3).astype(int)
+    lv[0] = lv[-1] = 0; lv[:, 0] = lv[:, -1] = 0; fundo = cores[lv]; arte = np.array(parado); corpo = grow(a.body); quadros = []
+    for k in range(movimentos.QUADROS):
+        t = k/movimentos.QUADROS; x, y = (np.clip(np.rint(v), 0, m-1).astype(int) for v, m in zip(vida(nome, t)(X, Y), (W, H))); q = np.where(corpo[y, x][..., None], arte[y, x], fundo)
+        brilho = abs(X+Y-150*t) < 7 if nome == 'gelo' else np.full((H, W), nome == 'raio' and .1 < t < .3 and k % 2 == 0)      # o reflexo que corre pelo gelo e o clarão do raio
+        q = np.where((corpo[y, x] & brilho)[..., None] & (q != cores[0]).any(-1, keepdims=True), cores[3], q)
+        q[0] = q[-1] = cores[0]; q[:, 0] = q[:, -1] = cores[0]; quadros.append(q)
+    movimentos.salva(f'{out}/vivos/{nome}.png', quadros)
+    return parado
 
 def emblema():
     """Cata-vento em flor de Brisalume: verso das cartas e ícone da página (48x48)."""
@@ -236,7 +259,7 @@ def placa():
 CENAS = {'vila': vila, 'vila-janelas': vila_janelas, 'nuvens': nuvens, 'mureta': mureta, 'colina': colina, 'lampiao': lampiao, 'placa': placa,
          'catavento': lambda: catavento(56, 26), 'catavento-pequeno': lambda: catavento(20, 9)}
 
-ELEMENTOS = [icone_fogo, icone_gelo, icone_mata, icone_pedra, icone_raio, icone_sombra]
+ELEMENTOS = [lambda icone=icone: elemento(icone) for icone in (icone_fogo, icone_gelo, icone_mata, icone_pedra, icone_raio, icone_sombra)]
 
 def slug(nome):
     """O mesmo nome de arquivo que js/CreatureCard.js calcula."""
@@ -254,6 +277,7 @@ def festas():
 
 def ajudantes():
     for nome, imagem in moradores.desenha().items(): imagem.save(f'{raiz}/moradores/{nome}.png')
+    for nome in moradores.MORADORES: movimentos.salva(f'{raiz}/moradores/vivos/{nome}.png', moradores.quadros(nome))
 
 def conquistas():
     for nome, imagem in selos.desenha().items(): imagem.save(f'{raiz}/selos/{nome}.png')
@@ -268,10 +292,10 @@ def criatura(nome):
     movimentos.salva(f'{raiz}/criaturas/vivas/{slug(nome)}.png', movimentos.quadros(nome, cena))
 
 if __name__ == '__main__':
-    for pasta in ('criaturas/recortes', 'criaturas/vivas', 'cenas', 'jornada', 'lugares', 'eventos', 'moradores', 'selos', 'pista', 'app'): os.makedirs(os.path.join(raiz, pasta), exist_ok=True)
+    for pasta in ('criaturas/recortes', 'criaturas/vivas', 'elementos/vivos', 'cenas', 'jornada', 'lugares', 'eventos', 'moradores/vivos', 'selos', 'pista', 'app'): os.makedirs(os.path.join(raiz, pasta), exist_ok=True)
     for pasta, artes in (('elementos', ELEMENTOS), ('', [emblema])):
         out = os.path.join(raiz, pasta)
-        for arte in artes: assert len(arte().getcolors()) <= 4, arte.__name__
+        for arte in artes: assert len(arte().getcolors()) <= 4, pasta
     for nome, cena in CENAS.items(): cena().save(f'{raiz}/cenas/{nome}.png')
     aplicativo()
     jornada()

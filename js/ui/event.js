@@ -35,13 +35,10 @@ export function updateEventButton() {
         return;
     }
     events.forEach(onActive);
-    const open = event.visitors.filter(name => collection.has(name)).length;
     document.body.dataset.event = event.id;
     button.style.setProperty('--scene', `url("${new URL(getSceneImage(event), document.baseURI)}")`);
     getElement('event-button-title').innerText = events.length > 1 ? t('{count} eventos na vila', { count: events.length }) : event.name;
-    getElement('event-summary').innerText = events.length > 1 ? events.map(({ name }) => name).join(' · ') : t('Até {date} · {mode} · {open} de {total} visitas', {
-        date: formatEventEnd(event), mode: getEventModeName(event), open, total: event.visitors.length
-    });
+    getElement('event-summary').innerText = events.length > 1 ? events.map(({ name }) => name).join(' · ') : t('Até {date}', { date: formatEventEnd(event) });
 }
 
 function createVisitor(name) {

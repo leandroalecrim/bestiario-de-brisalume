@@ -1,15 +1,18 @@
-// The end of a duel, told step by step: the element of one card reaches the
-// other, the numbers change, the winner appears and its flame flies to the
+// The end of a duel, told step by step: the strong element flies to the number it
+// changes, the number grows or shrinks, the winner appears and its flame flies to the
 // lantern. Touching the table shows the result at once.
 import { elements, prefersReducedMotion } from './dom.js';
 import { playEffect } from './sound.js';
-import { countScores, hasTradedCostumes, showCardNumbers, showCostumes, showTypeAction } from './log.js';
-import { dressDuelCard, getLantern } from './table.js';
+import { countScores, getElementValue, hasTradedCostumes, markScoreElement, showCardNumbers, showCostumes, showTypeAction } from './log.js';
+import { dressDuelCard, getLantern, markDuelElements } from './table.js';
 import { burst, clearSparks, flyElement, flyFlame } from './sparks.js';
 import { getRival, players } from '../GameEngine.js';
 
 const FIRST_LOOK = 300;
-const ELEMENT_FLIGHT = 450;
+// For the card with the strong element, before and after its stamp.
+const ELEMENT_LOOK = 450;
+const ELEMENT_FLIGHT = 650;
+const ELEMENT_COUNTING = 800;
 const COSTUME_FLIGHT = 600;
 const COSTUME_LOOK = 500;
 const COUNTING = 500;
@@ -38,7 +41,7 @@ function replay(element, className) {
 function getSteps(result, { onResult, onLanterns, onEnd }) {
     const { winner, battles, elements: types, stats, lantern, second } = result;
     const strong = getStrongPlayer(result);
-    const isChanged = players.some(player => battles[player].value !== battles[player].baseValue);
+    const hasBonus = players.some(player => battles[player].value !== getElementValue(battles[player]));
     const lit = [lantern, second?.lantern].filter(Boolean);
     const steps = [];
 
@@ -57,34 +60,47 @@ function getSteps(result, { onResult, onLanterns, onEnd }) {
         }, { after: COSTUME_LOOK });
     }
 
+    // Only one number feels the element: the one of the strong card grows, or the one of
+    // the weak card shrinks. The element flies to it, so the reason is seen before the change.
     if (strong) {
-        const [from, to] = [strong, getRival(strong)].map(getCardElement);
+        const changed = players.find(player => battles[player].source === 'type');
+        const isRise = changed === strong;
+        const weakCard = getCardElement(getRival(strong));
         steps.push({
-            after: FIRST_LOOK,
+            after: ELEMENT_LOOK,
+            show: () => replay(getCardElement(strong), 'calling'),
+            run: () => markDuelElements(strong)
+        }, {
+            after: ELEMENT_LOOK,
             show: () => {
                 playEffect('throwElement');
-                flyElement(types[strong], from, to, ELEMENT_FLIGHT);
+                showTypeAction(types[strong], types[getRival(strong)], stats[changed], isRise);
+                flyElement(types[strong], getCardElement(strong), getScore(changed), ELEMENT_FLIGHT);
             }
         }, {
             after: ELEMENT_FLIGHT,
             show: () => {
-                burst(to, types[strong]);
-                replay(to, 'hit');
-                showTypeAction(types[strong], types[getRival(strong)]);
-            }
-        });
+                burst(getScore(changed), types[strong]);
+                if (!isRise) replay(weakCard, 'hit');
+                replay(getScore(changed), isRise ? 'growing' : 'shrinking');
+                playEffect(isRise ? 'numberUp' : 'numberDown');
+                countScores(result, ELEMENT_COUNTING, ({ baseValue }) => baseValue, getElementValue);
+            },
+            run: () => markScoreElement(changed, types[strong])
+        }, { after: ELEMENT_COUNTING + 200 });
     }
-    if (isChanged) {
-        const isRise = players.some(player => battles[player].value > battles[player].baseValue);
+    // Then what the mode, the neighbour and the defence add.
+    if (hasBonus) {
+        const isRise = players.some(player => battles[player].value > getElementValue(battles[player]));
         steps.push({
             after: strong ? 0 : FIRST_LOOK,
             show: () => {
                 playEffect(isRise ? 'numberUp' : 'numberDown');
-                countScores(result, COUNTING);
+                countScores(result, COUNTING, getElementValue, ({ value }) => value);
             }
         });
     }
-    steps.push({ after: isChanged ? COUNTING + 150 : FIRST_LOOK, run: onResult });
+    steps.push({ after: hasBonus ? COUNTING + 150 : FIRST_LOOK, run: onResult });
     if (winner) {
         const targets = (lit.length ? lit : [stats[winner]]).map(getLantern);
         steps.push(lit.length

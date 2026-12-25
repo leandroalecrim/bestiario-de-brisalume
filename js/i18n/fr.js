@@ -614,6 +614,7 @@ export const fr = {
     'Agora a vila é toda sua.': 'Maintenant, le village est à toi.',
     'A vitória abriu as primeiras páginas do seu Bestiário.': 'Ta victoire a ouvert les premières pages de ton Bestiaire.',
     'Na Jornada, os rivais esperam por você. No menu, há outros modos, o baralho e as conquistas.': 'Dans le Voyage, les rivaux t\'attendent. Dans le menu, il y a d\'autres modes, le deck et les succès.',
+    'Na Jornada, os rivais esperam por você. A cada partida, a vila mostra uma coisa nova!': 'Dans le Voyage, les rivaux t\'attendent. À chaque partie, le village te montre une nouveauté\u00a0!',
     'Ir para a Jornada': 'Aller au Voyage',
     'Você está mandando bem!': 'Tu te débrouilles très bien\u00a0!',
     'Já são {streak} vitórias seguidas no {name}. Quer tentar o {nextName}? Lá, cada vitória abre {pages} páginas do Bestiário.': 'Déjà {streak} victoires de suite en {name}. Tu veux essayer {nextName}\u00a0? Là, chaque victoire ouvre {pages} pages du Bestiaire.',
@@ -639,6 +640,7 @@ export const fr = {
     'Dispensar ajudante': 'Renvoyer le renfort',
     'Chamar ajudante ({calls})': 'Appeler un renfort ({calls})',
     'Toque em um número alto para acender o lampião dele.': 'Touche un grand nombre pour allumer sa lanterne.',
+    'Toque em um número dourado para acender o lampião dele.': 'Touche un nombre doré pour allumer sa lanterne.',
     'uma lembrança': 'un souvenir',
     'e': 'et',
     'O {opponent} atacou com {stat}{extra}.': 'Le {opponent} a attaqué avec {stat}{extra}.',
@@ -666,6 +668,7 @@ export const fr = {
     'Ajudante da vila': 'L\'aide du village',
     'Antes da partida, escolha quem vai ajudar você. Vale uma vez, na sua vez de jogar: toque no botão com o retrato. O oponente não tem ajudante da vila, e no Desafio do dia ninguém tem.': 'Avant la partie, choisis qui va t\'aider. C\'est une seule fois, à ton tour\u00a0: touche le bouton avec le portrait. Le rival n\'a pas d\'aide du village, et dans le Défi du jour, personne n\'en a.',
     'Escolha quem responde com {stat}.': 'Choisis qui répond avec {stat}.',
+    'Quem responde com {stat}?': 'Qui répond avec {stat}\u00a0?',
     'Ver o final': 'Voir la fin',
     'Continuar': 'Continuer',
 
@@ -714,7 +717,7 @@ export const fr = {
 
     // js/ui/event.js
     '{count} eventos na vila': '{count} événements au village',
-    'Até {date} · {mode} · {open} de {total} visitas': 'Jusqu\'au {date} · {mode} · {open} visiteurs sur {total}',
+    'Até {date}': 'Jusqu\'au {date}',
     'De {dates}': 'Du {dates}',
     'As duas visitas já estão no seu Bestiário. Uma delas joga com você.': 'Les deux visiteurs sont déjà dans ton Bestiaire. L\'un d\'eux joue avec toi.',
     'Uma visita joga com você e outra com o oponente. Cada vitória abre a página de uma delas.': 'Un visiteur joue avec toi et l\'autre avec le rival. Chaque victoire ouvre la page de l\'un d\'eux.',
@@ -813,6 +816,8 @@ export const fr = {
     '{before} caiu para\u00a0{after}': '{before} tombe à\u00a0{after}',
     'Ajuste da defesa: {change}': 'Réglage de la défense\u00a0: {change}',
     '{action}!': '{action}\u00a0!',
+    '{stat} sobe!': '{stat} monte\u00a0!',
+    '{stat} cai!': '{stat} baisse\u00a0!',
     '{title}: {text}': '{title}\u00a0: {text}',
 
     // js/ui/menu.js
@@ -976,6 +981,7 @@ export const fr = {
     'Sair': 'Quitter',
     'Continuar partida salva': 'Continuer la partie',
     'Mudar modo e oponente': 'Changer de mode et de rival',
+    'Mostrar tudo no menu': 'Tout afficher dans le menu',
     'Jornada por Brisalume': 'Voyage à Brisalume',
     'Sua partida': 'Ta partie',
     'Menu': 'Menu',

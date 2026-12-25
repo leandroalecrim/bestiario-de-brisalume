@@ -1,6 +1,6 @@
 // The elements in the help: a wheel where each one shows who it beats, who beats
 // it and why.
-import { getElement } from './dom.js';
+import { getElement, getLivingArt } from './dom.js';
 import { createElement, createTypeName } from './typeTip.js';
 import { burst } from './sparks.js';
 import { playEffect } from './sound.js';
@@ -65,6 +65,7 @@ export function setupTypeChart() {
         const [x, y] = getPoint(type);
         const button = createElement('button', 'wheel-element', createTypeName(type));
         button.type = 'button';
+        button.querySelector('img').src = getLivingArt('elementos', type.toLowerCase());
         button.style.left = `${x / CENTER * 50}%`;
         button.style.top = `${y / CENTER * 50}%`;
         button.addEventListener('click', () => {
