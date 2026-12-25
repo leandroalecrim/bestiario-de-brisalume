@@ -144,14 +144,14 @@ test('with the costumes traded, each creature fights with the element of the oth
 });
 
 test('the marks of the hand and the hard opponent take the trade into account', () => {
-    assert.deepEqual([getHintMatchup(['Fogo'], ['Mata']), getHintMatchup(['Fogo'], ['Mata'], true)], ['strong', 'weak']);
-    assert.deepEqual([getHintMatchup(['Sombra'], ['Fogo']), getHintMatchup(['Sombra'], ['Fogo'], true)], ['strong', 'weak']);
+    assert.deepEqual([getHintMatchup(['Fogo'], ['Gelo']), getHintMatchup(['Fogo'], ['Gelo'], true)], ['strong', 'weak']);
+    assert.deepEqual([getHintMatchup(['Raio'], ['Fogo']), getHintMatchup(['Raio'], ['Fogo'], true)], ['strong', 'weak']);
     const creature = (name, type) => new CreatureCard(name, type, Object.fromEntries(['health', 'agility', 'strength', 'armor', 'magic', 'will'].map(property => [property, 60])));
-    // Against Fogo ou Gelo, Sombra beats both and Mata loses to both.
-    for (const [duels, expected] of [[1, 'Sombra'], [2, 'Mata']]) {
+    // Against Fogo ou Sombra, Raio beats both and Mata loses to both.
+    for (const [duels, expected] of [[1, 'Raio'], [2, 'Mata']]) {
         const game = deal(carnival);
         Object.assign(game, { duels, attacker: 'you' });
-        game.hands.opponent = [creature('a', 'Sombra'), creature('b', 'Mata')];
+        game.hands.opponent = [creature('a', 'Raio'), creature('b', 'Mata')];
         game.pack = [...game.pack, ...game.hands.opponent];
         game.declareAttack(bestiaryPack.find(card => card.type === 'Fogo'), 'Agility');
         assert.equal(game.pickOpponentAnswer().card.type, expected);

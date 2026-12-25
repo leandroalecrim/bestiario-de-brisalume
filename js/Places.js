@@ -1,6 +1,6 @@
 // The places of the "Passeio pela vila" mode. A game stays three duels in each
 // one. A place helps the creatures of its element and hinders the ones of the
-// element across the circle, which it neither beats nor loses to.
+// element across the circle, so each element is helped once and hindered once in a route.
 import { t } from './i18n/language.js';
 import { elementCircle } from './Type.js';
 

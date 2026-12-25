@@ -14,15 +14,15 @@ export const GUIDE = 'Gosma Enxerida';
 const cardNames = {
     you: [
         'Javali Dorminhoco', 'Cogumelo Sem Sossego', 'Harpia Desafinada',
-        'Fantasma Remendado', 'Árvore Resmungona', 'Esqueleto Jardineiro',
+        'Autômato Enguiçado', 'Árvore Resmungona', 'Esqueleto Jardineiro',
         'Basilisco Encabulado', 'Dragão Friorento', 'Lobisomem Rouco',
         'Gata Supersticiosa', 'Grifo Zonzo', 'Anão Colecionador'
     ],
     opponent: [
-        'Corvo Fofoqueiro', 'Armadura Desabitada', 'Mamute Esquecido',
+        'Bruxa Resfriada', 'Armadura Desabitada', 'Cão Chamuscado',
         'Golem Boa-Praça', 'Serpente Encrespada', 'Centauro Apressado',
         'Ciclope Arregalado', 'Goblin Endividado', 'Troll Distraído',
-        'Mago Descabelado', 'Salamandra Esquentada', 'Cão Chamuscado'
+        'Mago Descabelado', 'Salamandra Esquentada', 'Mamute Esquecido'
     ]
 };
 
@@ -43,7 +43,7 @@ export const lessons = [
             text: t('Você começa! A sua Força enfrenta a Armadura do oponente. Toque na Força do Javali!'),
             focus: { card: 'Javali Dorminhoco', stat: 'Strength' }
         },
-        rival: { card: 'Corvo Fofoqueiro' },
+        rival: { card: 'Bruxa Resfriada' },
         correct: (card, stat) => card === 'Javali Dorminhoco' && stat === 'Strength' ? null
             : t('Já espiei esse também! Mas comece pela Força do Javali Dorminhoco, que está em destaque.'),
         comment: ({ you, opponent }) =>
@@ -62,16 +62,16 @@ export const lessons = [
     },
     {
         prompt: {
-            text: t('Ele atacou com uma carta fechada, de Fogo ou Gelo. Procure quem tem a marca Forte e a maior Armadura!'),
+            text: t('Ele atacou com uma carta fechada, de Fogo ou Sombra. Procure quem tem a marca Forte e a maior Armadura!'),
             focus: 'hint'
         },
-        rival: { card: 'Mamute Esquecido', stat: 'Strength' },
+        rival: { card: 'Cão Chamuscado', stat: 'Strength' },
         correct: card => ({
-            'Árvore Resmungona': t('A Armadura 91 é alta, mas a marca da Árvore é Fraco: Fogo queima Mata, e Gelo congela. Procure a marca Forte.'),
+            'Árvore Resmungona': t('A Armadura 91 é alta, mas a marca da Árvore é Fraco: Fogo queima Mata, e Sombra murcha. Procure a marca Forte.'),
             'Harpia Desafinada': t('A Harpia tem a marca Forte, mas a Armadura 37 é pouca. Outra criatura Forte tem mais!')
         })[card] ?? null,
         comment: ({ opponent }) =>
-            t('Boa! A Força {before} do Mamute virou {after} contra Sombra. Você acendeu Armadura e volta a atacar.', { before: opponent.baseValue, after: opponent.value })
+            t('Boa! A Força {before} do Cão virou {after} contra Raio. Você acendeu Armadura e volta a atacar.', { before: opponent.baseValue, after: opponent.value })
     },
     {
         prompt: {

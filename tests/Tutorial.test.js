@@ -6,7 +6,7 @@ import { cardCatalog } from '../js/CardData.js';
 import { stats, getOpponentStat, getStatValue } from '../js/Stat.js';
 import { getTypeHint } from '../js/Type.js';
 
-const answers = ['Javali Dorminhoco', 'Cogumelo Sem Sossego', 'Fantasma Remendado', 'Esqueleto Jardineiro'];
+const answers = ['Javali Dorminhoco', 'Cogumelo Sem Sossego', 'Autômato Enguiçado', 'Esqueleto Jardineiro'];
 const attackStats = ['Strength', 'Magic', null, 'Will'];
 
 function start(random) {
@@ -87,14 +87,14 @@ test('the guide only accepts the choices that keep the lesson', () => {
 test('what the guide says matches the cards', () => {
     const game = start();
     const comments = answers.map((name, i) => game.getComment(playDuel(game, cardCatalog.get(name), attackStats[i])));
-    assert.match(comments[0], /Força 94 contra Armadura 30/);
+    assert.match(comments[0], /Força 94 contra Armadura 28/);
     assert.match(comments[1], /Magia 82 virou 41.*Vontade 52/);
-    assert.match(comments[2], /Força 79 do Mamute virou 39/);
+    assert.match(comments[2], /Força 78 do Cão virou 39/);
     assert.equal(cardCatalog.get('Cogumelo Sem Sossego').magic, 82);
     assert.equal(cardCatalog.get('Árvore Resmungona').armor, 91);
     assert.equal(cardCatalog.get('Harpia Desafinada').armor, 37);
     assert.equal(cardCatalog.get('Esqueleto Jardineiro').will, 78);
-    assert.equal(getTypeHint(cardCatalog.get('Mamute Esquecido').types), 'Fogo ou Gelo');
+    assert.equal(getTypeHint(cardCatalog.get('Cão Chamuscado').types), 'Fogo ou Sombra');
 });
 
 test('after the lessons the game is free and always reaches an end', () => {

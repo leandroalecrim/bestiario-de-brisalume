@@ -9,6 +9,9 @@
 - O fundo da mesa mostra de quem é a vez de escolher: azul para você e outra cor para o oponente. Na Jornada, a cor é a do elemento do rival; nas outras partidas, é vinho.
 - Mais vida no jogo: os quatro moradores e os seis elementos agora são animados. O menu ganhou vaga-lumes e um título que brilha, e a neve ou o confete do evento cai também no botão dele. Na mesa, o lugar vazio de quem vai jogar pisca, e o botão Continuar chama a atenção. Quem pede menos movimento no aparelho vê tudo parado, como antes.
 - O aviso de versão nova agora aparece também quando a troca já aconteceu sem a página saber: com o jogo aberto em duas janelas, ou quando o navegador abre uma cópia antiga da página. Antes, o jogo ficava na versão antiga, sem avisar, até ser aberto de novo.
+- A relação entre os elementos mudou, para cada vantagem ter um motivo fácil de entender. Agora Pedra abafa Fogo e Sombra murcha Mata. Pedra não vence mais Sombra, Sombra não vence mais Fogo nem Gelo, e Gelo não vence mais Mata: nesses pares, nada muda. São dez vantagens e cinco pares neutros. A roda dos elementos, na Ajuda, também mostra contra quem nada muda.
+- A dica da carta fechada mostra outras duplas: Fogo ou Sombra, Gelo ou Mata, Pedra ou Raio. A Partida guiada ganhou lições novas com elas.
+- Atributos de 33 criaturas ajustados para as novas vantagens. As de Pedra e algumas de Gelo e Sombra ficaram mais fortes, e algumas de Fogo, Mata e Raio, um pouco mais fracas.
 
 ## 1.11.0
 
