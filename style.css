@@ -968,6 +968,104 @@ body {
     pointer-events: none;
 }
 
+/* ---- Neighbours ---- */
+.turn-actions { display: flex; gap: 0.4rem; justify-content: center; width: 100%; }
+.turn-actions:not(:has(> :not([hidden]))) { display: none; }
+.turn-actions .primary-action { min-width: 0; }
+
+.duel .ask-neighbor {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.7rem 0 0;
+    overflow: hidden;
+    background: var(--sky);
+    line-height: 1.05;
+    text-align: left;
+}
+
+.duel .ask-neighbor[hidden] { display: none; }
+.ask-neighbor img { align-self: stretch; width: 56px; height: 42px; object-fit: cover; border-right: 3px solid var(--ink); image-rendering: pixelated; }
+.ask-neighbor small { display: block; font-size: 0.8em; }
+/* With a creature to call too, both share the row and the portrait says whose help it is. */
+.duel .turn-actions:has(.ask-neighbor:not([hidden]) ~ #call-helper:not([hidden])) .primary-action { flex: 1; padding: 0 0.3rem; font-size: 0.85rem; letter-spacing: 0; line-height: 1.05; }
+.duel .turn-actions:has(#call-helper:not([hidden])) .ask-neighbor { gap: 0.3rem; padding-left: 0; }
+.turn-actions:has(#call-helper:not([hidden])) .ask-neighbor img { width: 42px; }
+.turn-actions:has(#call-helper:not([hidden])) .ask-neighbor small { display: none; }
+.duel .turn-actions:has(.spark-picker:not([hidden])) .ask-neighbor { flex: 0 1 8.5rem; gap: 0.3rem; padding: 0 0.3rem 0 0; font-size: 0.85rem; letter-spacing: 0; }
+.turn-actions:has(.spark-picker:not([hidden])) .ask-neighbor img { width: 42px; }
+.turn-actions:has(.spark-picker:not([hidden])) .ask-neighbor small { display: none; }
+.duel .ask-neighbor:not([hidden]) ~ .spark-picker { flex: 1; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 0.2rem; }
+.ask-neighbor:not([hidden]) ~ .spark-picker .spark-choice { font-size: 0.95rem; text-align: center; }
+.spark-number { display: none; }
+@media (max-width: 600px) and (orientation: portrait), (min-width: 540px) and (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+    .ask-neighbor:not([hidden]) ~ .spark-picker .spark-choice { font-size: 1.15rem; }
+    .ask-neighbor:not([hidden]) ~ .spark-picker .spark-text { display: none; }
+    .ask-neighbor:not([hidden]) ~ .spark-picker .spark-number { display: inline; }
+}
+
+.neighbor-dialog { width: min(100% - 1.5rem, 34rem); }
+.neighbor-dialog .notices-heading { text-align: left; }
+.neighbor-dialog p { margin-block: 0.5rem 0.7rem; }
+.neighbor-options { display: grid; gap: 0.6rem; }
+
+.neighbor-options button {
+    display: grid;
+    grid-template-columns: 6.7rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0 0.6rem 0 0;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    background: #fffbef;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: left;
+    box-shadow: 0 4px 0 var(--ink);
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.neighbor-options button:hover { background: var(--amber); }
+.neighbor-options button:active { box-shadow: none; transform: translateY(4px); }
+.neighbor-options button:focus-visible, .neighbor-none:focus-visible { outline: 3px solid var(--coral-deep); outline-offset: 2px; }
+.neighbor-options img { display: block; width: 100%; height: 100%; min-height: 5rem; object-fit: cover; border-right: 3px solid var(--ink); image-rendering: pixelated; }
+.neighbor-options button > span { padding-block: 0.3rem 0.4rem; }
+.neighbor-options strong { display: block; font: 400 1.35rem/1.1 var(--pixel-font); }
+
+.neighbor-none {
+    min-height: 44px;
+    margin-top: 0.7rem;
+    padding: 0 1rem;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+@media (max-width: 380px) and (orientation: portrait) {
+    .neighbor-dialog { padding: 0.8rem; }
+    .neighbor-dialog h2 { font-size: 1.45rem; }
+    .neighbor-options button { grid-template-columns: 4.6rem minmax(0, 1fr); gap: 0.5rem; font-size: 0.85rem; }
+    .neighbor-options strong { font-size: 1.2rem; }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+    .neighbor-options button { grid-template-columns: 5rem minmax(0, 1fr); gap: 0.5rem; font-size: 0.85rem; }
+    .neighbor-options strong { font-size: 1.15rem; }
+    .neighbor-dialog { width: min(100% - 1.5rem, 46rem); padding: 0.6rem 0.9rem; }
+    .neighbor-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .neighbor-dialog p { margin-block: 0.3rem 0.5rem; }
+    .neighbor-none { margin-top: 0.3rem; }
+}
+
 /* ---- Lanterns ---- */
 .lantern-panel {
     grid-area: lanterns;
@@ -1527,7 +1625,7 @@ body {
     .score-side { font-size: 0.66rem; }
     .score-vs { padding: 0 0.2rem; font-size: 0.85rem; }
     .log { grid-area: 2 / 1 / auto / -1; align-content: center; margin: 0; }
-    .duel-middle > :is(.primary-action, .wind-options, .spark-picker) { grid-area: 3 / 1 / auto / -1; }
+    .duel-middle > :is(.primary-action, .wind-options, .turn-actions) { grid-area: 3 / 1 / auto / -1; }
     .wind-name { display: none; }
 
     /* A fan: one card with the shape of a real card in front, the others behind
@@ -1698,7 +1796,7 @@ body {
     .score-vs { padding: 0.1rem 0.3rem; font-size: 1rem; }
     .log { grid-area: 2 / 1 / auto / -1; align-content: center; margin: 0; font-size: 0.72rem; line-height: 1.2; }
     .round-message:first-child { font-size: 0.8rem; }
-    .duel-middle > :is(.primary-action, .wind-options, .spark-picker) { grid-area: 3 / 1 / auto / -1; }
+    .duel-middle > :is(.primary-action, .wind-options, .turn-actions) { grid-area: 3 / 1 / auto / -1; }
     .wind-name { display: none; }
 
     .hand { gap: 0.4rem; }

@@ -5,7 +5,7 @@ import { playEffect } from './sound.js';
 import { getOpponentName } from './opponent.js';
 import { arrangeHand, bringForwardAny } from './hand.js';
 import { addTip, addTypeTip, createElement as createNode } from './typeTip.js';
-import { getHintByType, getHintMatchup, getTypeHint, getTypeName, formatTypes } from '../Type.js';
+import { getHintByType, getHintMatchup, getMatchup, getTypeHint, getTypeName, formatTypes } from '../Type.js';
 import { stats, statLabels, statMeanings, getStatValue, getOpponentStat } from '../Stat.js';
 import { getSparkBonus } from '../Sparks.js';
 import { hasRule } from '../Modes.js';
@@ -203,8 +203,12 @@ export function showSparkPicker(spent, left, onChange) {
     const values = { count: spent, bonus: getSparkBonus(spent) };
     elements.sparkPicker.hidden = false;
     elements.sparkPicker.dataset.spent = spent;
-    getElement('spark-choice').replaceChildren(createIcon('spark', 'spark', SPARK_BOX),
-        !spent ? t('Gastar faíscas?') : spent === 1 ? t('1 faísca: +{bonus}', values) : t('{count} faíscas: +{bonus}', values));
+    const text = !spent ? t('Gastar faíscas?') : spent === 1 ? t('1 faísca: +{bonus}', values) : t('{count} faíscas: +{bonus}', values);
+    const choice = getElement('spark-choice');
+    choice.setAttribute('aria-label', text);
+    // On a phone, only the number fits beside the button of the neighbour.
+    choice.replaceChildren(createIcon('spark', 'spark', SPARK_BOX), createElement('span', 'spark-text', text),
+        createElement('span', 'spark-number', `+${values.bonus}`));
     returnButton.disabled = !spent;
     spendButton.disabled = spent === left;
     returnButton.onclick = () => onChange(spent - 1);
@@ -367,6 +371,11 @@ export function showHiddenCard(player, card, helper = null, sparks = 0) {
     if (sparks) element.append(createSparkMark(sparks));
 }
 
+// The spyglass shows the opponent's card before you answer.
+export function showSpiedCard(card, helper, sparks = 0) {
+    fillDuelCard(elements.opponentCard, card, helper, sparks);
+}
+
 export function clearDuelCards() {
     [elements.yourCard, elements.opponentCard].forEach(element => {
         element.className = 'duel-card';
@@ -380,6 +389,8 @@ export function clearDuelCards() {
 // cancelled with the game's other timers.
 export function revealOpponentCard(card, helper, sparks, schedule, onRevealed) {
     const element = elements.opponentCard;
+    // You already saw it with the spyglass.
+    if (element.dataset.face === 'up') return onRevealed();
     const halfFlipDuration = prefersReducedMotion() ? 0 : 300;
 
     updateTurnMessage('resolving');
@@ -449,6 +460,8 @@ let shownCards = [];
 // the ones in picks. Without either the hand just waits.
 export function renderHand(game, { onChoose = null, helper = null, sparks = 0, picks = [], pickLabel = '', onPick } = {}) {
     const answerStat = game.attack && game.attacker === 'opponent' ? getOpponentStat(game.attack.stat) : null;
+    // The spyglass sees the card, not only its hint.
+    const getRivalMatchup = game.isNeighborHelping('spyglass') ? getMatchup : getHintMatchup;
     elements.hand.dataset.mode = onPick ? 'pick' : !onChoose ? 'wait' : answerStat ? 'answer' : 'attack';
     elements.hand.replaceChildren(...game.hands.you.map(card => {
         const element = createElement('article', 'hand-card');
@@ -478,7 +491,7 @@ export function renderHand(game, { onChoose = null, helper = null, sparks = 0, p
         element.dataset.card = card.name;
         element.classList.toggle('dealt', !shownCards.includes(card));
         element.append(label, createImage(getLivingImage(card)), options);
-        const matchup = answerStat && !onPick && card !== helper ? getHintMatchup(card.types, game.attack.card.types, game.duelsToCostumes === 0) : null;
+        const matchup = answerStat && !onPick && card !== helper ? getRivalMatchup(card.types, game.attack.card.types, game.duelsToCostumes === 0) : null;
         if (matchup) element.append(createMatchupMark(matchup));
         if (card === helper) {
             element.classList.add('helping');
