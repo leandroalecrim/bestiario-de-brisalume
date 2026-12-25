@@ -2,7 +2,7 @@
 // The page (script.js), the tests and the balance simulator all play through
 // this class, so they always follow the same rules.
 import { bestiaryPack, cardCatalog } from './CardData.js';
-import { stats, calculateDefenseBonuses, calculateBattleValue, getOpponentStat } from './Stat.js';
+import { basicStats, stats, calculateDefenseBonuses, calculateBattleValue, getOpponentStat } from './Stat.js';
 import { opponentDifficulties, DEFAULT_OPPONENT_DIFFICULTY, chooseAttack, chooseAnswer, chooseWind, chooseKeepsakeHeir, chooseGift } from './OpponentAI.js';
 import { DEFAULT_GAME_MODE, hasRule, isGameMode } from './Modes.js';
 import { getNextWind, getWindBonus, getWindOptions } from './Wind.js';
@@ -19,12 +19,18 @@ import { elementCircle } from './Type.js';
 
 // Lanterns that win the game, out of one for each stat.
 export const LANTERN_GOAL = 4;
+// The same in a basic game, which has only four stats.
+export const BASIC_LANTERN_GOAL = 3;
 // Cards each player gets, and how many of them are in the hand at a time.
 export const DECK_SIZE = 12;
 export const HAND_SIZE = 3;
 export const players = ['you', 'opponent'];
 
 export const getRival = player => player === 'you' ? 'opponent' : 'you';
+
+// The stats a game is played with. Games saved before there were basic ones don't say it.
+const getPowers = ({ basic = false }) => basic ? basicStats : stats;
+const getGoal = ({ basic = false }) => basic ? BASIC_LANTERN_GOAL : LANTERN_GOAL;
 
 const SAVE_VERSION = 2;
 const isCount = value => Number.isInteger(value) && value >= 0;
@@ -40,19 +46,21 @@ function isValidWind({ mode, wind = null, windTurner = null }) {
 
 const isValidPlaces = ({ mode, route = null }) => hasRule(mode, 'places') ? isValidRoute(route) : route === null;
 
-function isValidMusic({ mode, songs = null, lanterns }) {
+function isValidMusic({ mode, songs = null, lanterns, basic }) {
+    const powers = getPowers({ basic });
     const isSafe = stat => lanterns?.[stat]?.safe !== undefined;
-    return hasRule(mode, 'music') ? areValidSongs(songs) && stats.every(stat => !isSafe(stat) || lanterns[stat].safe === true)
-        : songs === null && !stats.some(isSafe);
+    return hasRule(mode, 'music') ? areValidSongs(songs, powers) && powers.every(stat => !isSafe(stat) || lanterns[stat].safe === true)
+        : songs === null && !powers.some(isSafe);
 }
 
-function areValidKeepsakes({ mode, keepsakes = {}, pendingKeepsake = null, hands, decks, played, neighbor, neighborDuel = null }) {
+function areValidKeepsakes({ mode, keepsakes = {}, pendingKeepsake = null, hands, decks, played, neighbor, neighborDuel = null, basic }) {
+    const powers = getPowers({ basic });
     const entries = Object.entries(keepsakes ?? {});
     if (!hasRule(mode, 'keepsake')) return !entries.length && pendingKeepsake === null;
     // The mail can take a creature with its keepsake back to your deck.
     const held = [...players.flatMap(player => hands[player]), ...(neighbor === 'mail' && neighborDuel !== null ? decks.you : [])];
-    return entries.every(([name, stat]) => held.includes(name) && stats.includes(stat)) &&
-        (pendingKeepsake === null || (players.includes(pendingKeepsake.player) && stats.includes(pendingKeepsake.stat) &&
+    return entries.every(([name, stat]) => held.includes(name) && powers.includes(stat)) &&
+        (pendingKeepsake === null || (players.includes(pendingKeepsake.player) && powers.includes(pendingKeepsake.stat) &&
             played.includes(pendingKeepsake.card) && hands[pendingKeepsake.player].some(name => !keepsakes[name])));
 }
 
@@ -88,10 +96,11 @@ const countHelpers = ({ mode, calls }, player) => hasRule(mode, 'helpers') ? HEL
 const boosts = ['wind', 'place', 'gift', 'keepsake', 'helper', 'sparks', 'snack'];
 
 // Games saved before the history existed don't have it and can still be played.
-function isValidHistory({ history = null, duels }) {
+function isValidHistory({ history = null, duels, basic }) {
+    const powers = getPowers({ basic });
     return history === null || (Array.isArray(history) && history.length === duels && history.every(duel =>
-        (duel?.winner === null || players.includes(duel?.winner)) && (duel.lantern === null || stats.includes(duel.lantern)) &&
-        (!duel.second || (duel.winner !== null && stats.includes(duel.second.lantern) && typeof duel.second.stolen === 'boolean')) &&
+        (duel?.winner === null || players.includes(duel?.winner)) && (duel.lantern === null || powers.includes(duel.lantern)) &&
+        (!duel.second || (duel.winner !== null && powers.includes(duel.second.lantern) && typeof duel.second.stolen === 'boolean')) &&
         typeof duel.stolen === 'boolean' && Array.isArray(duel.boosts) && duel.boosts.every(boost => boosts.includes(boost)) &&
         // Older saves don't say which creatures fought.
         (duel.creatures === undefined || (Array.isArray(duel.creatures) && duel.creatures.every(name => cardCatalog.has(name))))));
@@ -101,6 +110,8 @@ export function isValidSavedGame(saved) {
     if (saved?.version !== SAVE_VERSION || !players.includes(saved.attacker) ||
         !opponentDifficulties.includes(saved.difficulty) || !isCount(saved.duels) ) return false;
     if (saved.mode !== undefined && !isGameMode(saved.mode)) return false;
+    if (saved.basic !== undefined && typeof saved.basic !== 'boolean') return false;
+    const powers = getPowers(saved);
 
     const lists = [saved.played, ...players.flatMap(player => [saved.decks?.[player], saved.hands?.[player]])];
     if (!lists.every(Array.isArray)) return false;
@@ -117,29 +128,31 @@ export function isValidSavedGame(saved) {
 
     const isValidLantern = lantern => lantern === null || (players.includes(lantern?.owner) &&
         saved.played.includes(lantern.card) && isCount(lantern.duel) && lantern.duel <= saved.duels);
-    if (!saved.lanterns || !stats.every(stat => isValidLantern(saved.lanterns[stat]))) return false;
-    if (players.some(player => stats.filter(stat => saved.lanterns[stat]?.owner === player).length >= LANTERN_GOAL)) return false;
+    if (!saved.lanterns || !powers.every(stat => isValidLantern(saved.lanterns[stat]))) return false;
+    if (players.some(player => powers.filter(stat => saved.lanterns[stat]?.owner === player).length >= getGoal(saved))) return false;
 
     // The loser's choice comes before the next attack.
     if ((saved.windTurner || saved.pendingKeepsake) && saved.attack) return false;
     return saved.attack === null ||
-        (stats.includes(saved.attack?.stat) && saved.hands[saved.attacker].includes(saved.attack.card));
+        (powers.includes(saved.attack?.stat) && saved.hands[saved.attacker].includes(saved.attack.card));
 }
 
 export class Game {
     // pack: the cards to deal from. mode: one of the ids in Modes.js. route: in a mode
     // with places, the ids of the first ones, or null to draw them all. neighbor: the id
-    // of who helps you once (Neighbors.js), or null.
-    constructor({ pack = bestiaryPack, mode = DEFAULT_GAME_MODE, route = null, neighbor = null, difficulty = DEFAULT_OPPONENT_DIFFICULTY, random = Math.random } = {}) {
+    // of who helps you once (Neighbors.js), or null. basic: only four stats, and one lantern
+    // less to win.
+    constructor({ pack = bestiaryPack, mode = DEFAULT_GAME_MODE, route = null, neighbor = null, basic = false, difficulty = DEFAULT_OPPONENT_DIFFICULTY, random = Math.random } = {}) {
         this.pack = pack;
         this.mode = mode;
+        this.basic = basic;
         this.difficulty = difficulty;
         this.random = random;
         this.decks = { you: [], opponent: [] };
         this.hands = { you: [], opponent: [] };
         // For each stat, null or { owner, card, duel }: who lit it, with which
         // creature and in which duel. safe: true once the music keeps it with its owner.
-        this.lanterns = Object.fromEntries(stats.map(stat => [stat, null]));
+        this.lanterns = Object.fromEntries(this.powers.map(stat => [stat, null]));
         // Cards that already fought. Both players saw them.
         this.played = [];
         this.duels = 0;
@@ -184,12 +197,12 @@ export class Game {
         if (!isValidSavedGame(saved)) return null;
         const getCard = name => cardCatalog.get(name);
         const getCards = names => names.map(getCard);
-        const game = new this({ ...options, mode: saved.mode, difficulty: saved.difficulty, neighbor: saved.neighbor ?? null });
+        const game = new this({ ...options, mode: saved.mode, difficulty: saved.difficulty, neighbor: saved.neighbor ?? null, basic: saved.basic ?? false });
         players.forEach(player => {
             game.decks[player] = getCards(saved.decks[player]);
             game.hands[player] = getCards(saved.hands[player]);
         });
-        stats.forEach(stat => {
+        game.powers.forEach(stat => {
             const lantern = saved.lanterns[stat];
             game.lanterns[stat] = lantern && { ...lantern, card: getCard(lantern.card) };
         });
@@ -220,6 +233,7 @@ export class Game {
         return {
             version: SAVE_VERSION,
             mode: this.mode,
+            basic: this.basic,
             wind: this.wind,
             windTurner: this.windTurner,
             route: this.route && [...this.route],
@@ -235,7 +249,7 @@ export class Game {
             difficulty: this.difficulty,
             decks: { you: getNames(this.decks.you), opponent: getNames(this.decks.opponent) },
             hands: { you: getNames(this.hands.you), opponent: getNames(this.hands.opponent) },
-            lanterns: Object.fromEntries(stats.map(stat => {
+            lanterns: Object.fromEntries(this.powers.map(stat => {
                 const lantern = this.lanterns[stat];
                 return [stat, lantern && { ...lantern, card: lantern.card.name }];
             })),
@@ -274,7 +288,17 @@ export class Game {
         if (hasRule(this.mode, 'places')) {
             this.route = this.firstPlaces ? completeRoute(this.firstPlaces) : this.#shuffle(places.map(({ id }) => id));
         }
-        if (hasRule(this.mode, 'music')) this.songs = this.#shuffle(stats);
+        if (hasRule(this.mode, 'music')) this.songs = this.#shuffle(this.powers);
+    }
+
+    // The stats of this game, each one with its lantern.
+    get powers() {
+        return getPowers(this);
+    }
+
+    // Lanterns that win this game.
+    get goal() {
+        return getGoal(this);
     }
 
     // Where the next duel is, and the place after that one. null in the other modes.
@@ -348,7 +372,7 @@ export class Game {
     }
 
     get isOver() {
-        return players.some(player => this.countLanterns(player) >= LANTERN_GOAL || !this.hands[player].length);
+        return players.some(player => this.countLanterns(player) >= this.goal || !this.hands[player].length);
     }
 
     // 'win' or 'loss' once the game is over: whoever has more lanterns or, with
@@ -440,19 +464,20 @@ export class Game {
     // What the opponent is allowed to know when it chooses: never your hand,
     // the decks or the face-down card.
     #getOpponentView() {
-        const lanterns = Object.fromEntries(stats.map(stat => [stat, this.lanterns[stat]?.owner ?? null]));
+        const lanterns = Object.fromEntries(this.powers.map(stat => [stat, this.lanterns[stat]?.owner ?? null]));
         return {
             hand: this.hands.opponent,
             player: 'opponent',
             lanterns,
-            goal: LANTERN_GOAL,
+            goal: this.goal,
+            powers: this.powers,
             hiddenCards: this.pack.filter(card => card !== this.attack?.helper && !this.played.includes(card) && !this.hands.opponent.includes(card)),
             pack: this.pack,
             defenseBonuses: this.defenseBonuses,
             wind: this.wind,
             place: this.place,
             song: this.song,
-            safe: stats.filter(stat => this.lanterns[stat]?.safe),
+            safe: this.powers.filter(stat => this.lanterns[stat]?.safe),
             gifts: this.gifts,
             fireworks: this.countdown === 0,
             costumes: this.duelsToCostumes === 0,

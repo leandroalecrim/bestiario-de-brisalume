@@ -44,11 +44,13 @@ export function setGuideVisible(visible) {
     getElement('guide-text').innerText = '';
 }
 
+// picture: an element shown above the text, if any.
 // actions: [{ label, onClick }], the main one first. dismiss: what closing the
 // dialog without choosing does.
-export function openGuideDialog({ title, text, actions, dismiss = () => {} }) {
+export function openGuideDialog({ title, text, picture = null, actions, dismiss = () => {} }) {
     getElement('guide-dialog-title').innerText = title;
     getElement('guide-dialog-text').innerText = text;
+    getElement('guide-dialog-picture').replaceChildren(...(picture ? [picture] : []));
     getElement('guide-dialog-actions').replaceChildren(...actions.map(({ label, onClick }, i) => {
         const button = document.createElement('button');
         button.type = 'button';

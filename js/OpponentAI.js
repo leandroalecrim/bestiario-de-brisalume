@@ -23,6 +23,9 @@ const NORMAL_PLANNING_RATE = 0.5;
 // How often who doesn't plan spends a spark in a duel.
 const CARELESS_SPARK_RATE = 0.5;
 
+// The powers of the game: all of them, unless the view says otherwise.
+const getPowers = ({ powers = stats }) => powers;
+
 const average = (list, getValue) => list.reduce((sum, item) => sum + getValue(item), 0) / (list.length || 1);
 
 function pickBest(options, getScore) {
@@ -55,7 +58,11 @@ function getWinRates({ pack, defenseBonuses }) {
     return winRatesByPack.get(pack);
 }
 
-const getPower = (card, view) => Math.max(...Object.values(getWinRates(view).get(card)));
+// The best a card can do with the powers of the game.
+function getPower(card, view) {
+    const rates = getWinRates(view).get(card);
+    return Math.max(...getPowers(view).map(stat => rates[stat]));
+}
 
 // How much a player wants to win with a stat. A lantern of its own is worth
 // little, taking one from the rival is worth more than lighting a new one, and
@@ -120,7 +127,7 @@ const getSparkCost = sparks => sparks * SPARK_COST;
 // view: what the opponent knows, see Game. Returns { card, stat, helper, sparks }.
 export function chooseAttack(view) {
     const { hand, hiddenCards, defenseBonuses, costumes } = view;
-    const options = hand.flatMap(card => stats.map(stat => ({ card, stat, helper: null })));
+    const options = hand.flatMap(card => getPowers(view).map(stat => ({ card, stat, helper: null })));
     if (!plansAhead(view)) return { ...pickBest(options, ({ card, stat }) => getShownValue(card, stat, view)), sparks: getCarelessSparks(view) };
 
     const worth = getWorths(view);
@@ -199,7 +206,7 @@ export function chooseGift(view) {
     const options = getGiftOptions(hand, gifts);
     if (!plansAhead(view)) return options[Math.floor(random() * options.length)];
 
-    const getPowerAsGift = card => Math.max(...stats.map(stat => average(hiddenCards, other =>
+    const getPowerAsGift = card => Math.max(...getPowers(view).map(stat => average(hiddenCards, other =>
         getDuelScore(card, stat, other, defenseBonuses, { attack: GIFT_BONUS }))));
     return pickBest(options, card => -getPower(card, view) - getPowerAsGift(card));
 }

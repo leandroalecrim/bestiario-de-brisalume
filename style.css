@@ -1088,7 +1088,8 @@ body {
 
 .lanterns {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     list-style: none;
 }
 
@@ -1673,7 +1674,7 @@ body {
     /* Only the arrow, since the front card covers part of the ones behind */
     .hand-turn-tag .matchup-mark { width: 100%; padding: 0.15rem 0; border: 0; border-radius: 4px; font-size: 0; text-align: center; }
     .hand-turn-tag .matchup-mark::before { font-size: 0.8rem; }
-    .stat-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .table:not([data-basic-game]) .stat-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .stat { height: 46px; padding: 0; }
     .stat .stat-icon { left: 3px; }
     .stat-lantern { right: 3px; }
@@ -2167,7 +2168,7 @@ body {
 
 .bestiary-pairs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--pairs-half, 3), minmax(0, 1fr));
     gap: 4px;
     width: min(100%, 24rem);
     margin-top: auto;
@@ -2404,7 +2405,7 @@ body {
     .bestiary-progress { margin: 0 0 0.3rem; }
     .bestiary-pairs > div { padding: 0.1rem 0; }
     .bestiary-pairs dd { font-size: 0.9rem; }
-    #bestiary-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+    #bestiary-stats { grid-template-columns: repeat(var(--pairs, 6), minmax(0, 1fr)); gap: 3px; }
     #bestiary-stats dt { font-size: 0.62rem; }
 
 }
@@ -2524,7 +2525,7 @@ body {
     .deck .bestiary-page.empty .bestiary-art { width: 72px; }
     .deck .bestiary-page h3 { align-self: end; font-size: 1.45rem; }
     .deck .bestiary-type { align-self: start; }
-    .deck .bestiary-pairs, .deck-places { grid-column: 1 / -1; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; }
+    .deck .bestiary-pairs, .deck-places { grid-column: 1 / -1; grid-template-columns: repeat(var(--pairs, 6), minmax(0, 1fr)); width: 100%; }
     .deck .bestiary-pairs { margin-top: 0.3rem; }
     .deck .bestiary-pairs > div { padding: 0.1rem 0; text-align: center; }
     .deck .bestiary-pairs dt { font-size: 0.65rem; }
@@ -2543,7 +2544,7 @@ body {
 @media (max-height: 560px) and (orientation: landscape) {
     .deck .bestiary-art { width: 104px; height: 78px; }
     .deck .bestiary-page.empty .bestiary-art { width: 72px; height: 72px; margin-block: 8px; }
-    .deck .bestiary-pairs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+    .deck .bestiary-pairs { grid-template-columns: repeat(var(--pairs, 6), minmax(0, 1fr)); gap: 3px; }
     .deck .bestiary-pairs dt { font-size: 0.56rem; letter-spacing: -0.03em; }
     .deck-places { width: min(100%, 19rem); }
     .deck .bestiary-progress { min-height: 0; }
@@ -3462,6 +3463,18 @@ html:not([lang="pt-BR"], [data-ready]) body { visibility: hidden; }
    The menu opens little by little for who is new (js/Village.js), and the table shows less
    against the easy opponent (isSimpleTable in js/ui/table.js). */
 [data-closed] { display: none !important; }
+
+/* The first games have four powers. The book, the deck and the help follow them. */
+[data-basic] .full-only, body:not([data-basic]) .basic-only { display: none; }
+[data-basic] :is(#bestiary-stats, #deck-stats) { --pairs: 4; --pairs-half: 2; }
+
+/* Health and Agility in the first game that has them, and in the dialog that presents them */
+[data-new-powers] .lantern:is([data-stat="Health"], [data-stat="Agility"]) .lantern-button { background: #ffc83d33; box-shadow: inset 0 0 0 2px var(--amber); }
+[data-new-powers] .stat:is([data-stat="Health"], [data-stat="Agility"]) { outline: 2px solid var(--amber); }
+.new-lanterns { display: flex; justify-content: center; gap: 1.2rem; margin: 0.6rem 0 0.2rem; }
+.new-lanterns .lantern { display: grid; justify-items: center; padding: 0.5rem 0.9rem 0.3rem; border: 3px solid var(--ink); border-radius: 10px; background: var(--panel); }
+.new-lanterns .lantern svg { width: 48px; }
+.new-lanterns .lantern-name { font-size: 1.2rem; }
 
 /* An unlit lantern is easy to see; the word stays for who can't see it. */
 .lantern[data-owner="none"] .lantern-owner { opacity: 0; }

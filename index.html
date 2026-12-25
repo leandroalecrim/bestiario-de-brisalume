@@ -206,6 +206,7 @@
     <dialog id="guide-dialog" class="guide-dialog" aria-labelledby="guide-dialog-title" aria-describedby="guide-dialog-text">
         <img class="guide-art" src="img/emblema.png" alt="">
         <h2 id="guide-dialog-title"></h2>
+        <div id="guide-dialog-picture"></div>
         <p id="guide-dialog-text"></p>
         <div id="guide-dialog-actions" class="guide-dialog-actions"></div>
     </dialog>
@@ -468,7 +469,8 @@
                     <details name="help">
                         <summary>Como jogar</summary>
                         <div class="rules">
-                            <p>Acenda 4 dos 6 lampiões antes do oponente!</p>
+                            <p class="basic-only">Acenda 3 dos 4 lampiões antes do oponente!</p>
+                            <p class="full-only">Acenda 4 dos 6 lampiões antes do oponente!</p>
                             <ol>
                                 <li>Na sua vez, toque em um número alto de uma criatura.</li>
                                 <li>O oponente responde com uma criatura dele. O maior número vence.</li>
@@ -480,8 +482,8 @@
                             <ul class="facing-stats">
                                 <li><svg class="stat-icon" data-stat="Strength" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Strength" /></svg> Força <span>contra</span> <svg class="stat-icon" data-stat="Armor" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Armor" /></svg> Armadura</li>
                                 <li><svg class="stat-icon" data-stat="Magic" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Magic" /></svg> Magia <span>contra</span> <svg class="stat-icon" data-stat="Will" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Will" /></svg> Vontade</li>
-                                <li><svg class="stat-icon" data-stat="Health" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Health" /></svg> Vida <span>contra</span> <svg class="stat-icon" data-stat="Health" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Health" /></svg> Vida</li>
-                                <li><svg class="stat-icon" data-stat="Agility" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Agility" /></svg> Agilidade <span>contra</span> <svg class="stat-icon" data-stat="Agility" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Agility" /></svg> Agilidade</li>
+                                <li class="full-only"><svg class="stat-icon" data-stat="Health" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Health" /></svg> Vida <span>contra</span> <svg class="stat-icon" data-stat="Health" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Health" /></svg> Vida</li>
+                                <li class="full-only"><svg class="stat-icon" data-stat="Agility" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Agility" /></svg> Agilidade <span>contra</span> <svg class="stat-icon" data-stat="Agility" viewBox="0 0 8 8" aria-hidden="true"><use href="#icon-Agility" /></svg> Agilidade</li>
                             </ul>
                         </div>
                     </details>
@@ -503,7 +505,7 @@
                                 <div><dt>Para onde vão as cartas?</dt><dd>As duas saem do jogo depois do duelo, e cada jogador pega uma nova. São 12 para cada um.</dd></div>
                                 <div><dt>E se as cartas acabarem?</dt><dd>Vence quem tiver mais lampiões. Se for igual, vence quem acendeu o último.</dd></div>
                                 <div><dt>O oponente vê a minha carta?</dt><dd>Não. Ele vê só a mesma dica que você: dois elementos possíveis.</dd></div>
-                                <div><dt>Quanto o elemento muda?</dt><dd>Forte vale uma vez e meia o número, e fraco vale a metade. Isso muda Força e Magia sempre, e Vida e Agilidade só de quem ataca.</dd></div>
+                                <div><dt>Quanto o elemento muda?</dt><dd class="basic-only">Forte vale uma vez e meia o número, e fraco vale a metade. Isso muda Força e Magia.</dd><dd class="full-only">Forte vale uma vez e meia o número, e fraco vale a metade. Isso muda Força e Magia sempre, e Vida e Agilidade só de quem ataca.</dd></div>
                             </dl>
                         </div>
                     </details>

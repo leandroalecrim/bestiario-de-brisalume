@@ -6,12 +6,12 @@ import { getOpponentName } from './opponent.js';
 import { arrangeHand, bringForwardAny } from './hand.js';
 import { addTip, addTypeTip, createElement as createNode } from './typeTip.js';
 import { getHintByType, getHintMatchup, getMatchup, getTypeHint, getTypeName, formatTypes } from '../Type.js';
-import { stats, statLabels, statMeanings, getStatValue, getOpponentStat } from '../Stat.js';
+import { statLabels, statMeanings, getStatValue, getOpponentStat } from '../Stat.js';
 import { getSparkBonus } from '../Sparks.js';
 import { hasRule } from '../Modes.js';
 import { getWindOptions } from '../Wind.js';
 import { PLACE_BONUS, getHinderedElement, getPlace } from '../Places.js';
-import { LANTERN_GOAL, getRival, players } from '../GameEngine.js';
+import { getRival, players } from '../GameEngine.js';
 
 const LANTERN_BOX = '0 0 16 20';
 const NOTE_BOX = '0 0 12 14';
@@ -121,49 +121,73 @@ function createLanternTip(stat, state) {
         createNode('p', 'lantern-tip-hint', getLanternHint(stat, state)));
 }
 
-// The drawing of the power is inside the glass, and the lantern opens its tip.
-function createLantern(stat) {
-    const lantern = createElement('li', 'lantern');
-    const button = createElement('button', 'lantern-button');
+// The drawing of the power is inside the glass.
+function drawLantern(stat) {
     const icon = createIcon('big-lantern', 'lantern-art', LANTERN_BOX);
     const power = createUse(stat, 'translate(4 7)');
     power.setAttribute('class', 'lantern-power');
     icon.append(power);
+    return icon;
+}
+
+// The lantern opens its tip.
+function createLantern(stat) {
+    const lantern = createElement('li', 'lantern');
+    lantern.dataset.stat = stat;
+    const button = createElement('button', 'lantern-button');
     button.type = 'button';
-    button.append(icon, createElement('span', 'lantern-name', statLabels[stat]), createElement('span', 'lantern-owner'),
+    button.append(drawLantern(stat), createElement('span', 'lantern-name', statLabels[stat]), createElement('span', 'lantern-owner'),
         createIcon('note', 'lantern-song', NOTE_BOX), createIcon('lock', 'lantern-lock', LOCK_BOX));
     addTip(button, () => createLanternTip(stat, lantern.dataset));
     lantern.append(button);
     return lantern;
 }
 
-export const getLantern = stat => elements.lanterns.children[stats.indexOf(stat)];
+const getLanterns = () => [...elements.lanterns.children];
+export const getLantern = stat => getLanterns().find(lantern => lantern.dataset.stat === stat);
+
+// Health and Agility call attention to themselves while they are new.
+export function markNewPowers(isNew) {
+    elements.table.toggleAttribute('data-new-powers', isNew);
+}
+
+// The two lanterns that the village just got, for the dialog that presents them.
+export function createNewLanterns() {
+    const picture = createElement('span', 'new-lanterns');
+    ['Health', 'Agility'].forEach(stat => {
+        const lantern = createElement('span', 'lantern');
+        lantern.dataset.owner = 'you';
+        lantern.append(drawLantern(stat), createElement('span', 'lantern-name', statLabels[stat]));
+        picture.append(lantern);
+    });
+    return picture;
+}
 
 // The small lanterns beside the name of a player: one for each it needs to win.
-function showGoal(element, player, lit) {
+function showGoal(element, player, lit, goal) {
     element.setAttribute('role', 'img');
-    element.setAttribute('aria-label', t('{lit} de {goal} lampiões', { lit, goal: LANTERN_GOAL }));
-    element.replaceChildren(...Array.from({ length: LANTERN_GOAL }, (_, i) => {
+    element.setAttribute('aria-label', t('{lit} de {goal} lampiões', { lit, goal }));
+    element.replaceChildren(...Array.from({ length: goal }, (_, i) => {
         const icon = createIcon('lantern', 'goal-lantern', LANTERN_BOX);
         if (i < lit) icon.dataset.owner = player;
         // Only one to go
-        else if (lit === LANTERN_GOAL - 1) icon.classList.add('last');
+        else if (lit === goal - 1) icon.classList.add('last');
         return icon;
     }));
 }
 
 // The lanterns that each player lights by winning the duel. usedStats: { you, opponent }
 export function showLanternsInPlay(usedStats) {
-    stats.forEach(stat => {
-        const candidates = players.filter(player => usedStats[player] === stat);
-        if (candidates.length) getLantern(stat).dataset.play = candidates.length > 1 ? 'both' : candidates[0];
-        else delete getLantern(stat).dataset.play;
+    getLanterns().forEach(lantern => {
+        const candidates = players.filter(player => usedStats[player] === lantern.dataset.stat);
+        if (candidates.length) lantern.dataset.play = candidates.length > 1 ? 'both' : candidates[0];
+        else delete lantern.dataset.play;
     });
 }
 
 // Shows where the lantern of a stat is while the mouse or the keyboard is over it.
 function pointLantern(stat) {
-    [...elements.lanterns.children].forEach((lantern, i) => lantern.classList.toggle('pointed', stats[i] === stat));
+    getLanterns().forEach(lantern => lantern.classList.toggle('pointed', lantern.dataset.stat === stat));
 }
 
 export function setupLanternPointer() {
@@ -175,9 +199,10 @@ export function setupLanternPointer() {
 
 // changedStats: the lanterns that were just lit or taken, to call attention to them.
 export function updateLanterns(game, changedStats = []) {
-    if (!elements.lanterns.children.length) elements.lanterns.append(...stats.map(createLantern));
-    stats.forEach((stat, i) => {
-        const lantern = elements.lanterns.children[i];
+    if (elements.lanterns.children.length !== game.powers.length) elements.lanterns.replaceChildren(...game.powers.map(createLantern));
+    elements.table.toggleAttribute('data-basic-game', game.basic);
+    getLanterns().forEach(lantern => {
+        const { stat } = lantern.dataset;
         const owner = game.lanterns[stat]?.owner;
         lantern.dataset.owner = owner ?? 'none';
         // Set only while it's true, so the styles and the tip can just look for them.
@@ -188,9 +213,9 @@ export function updateLanterns(game, changedStats = []) {
         lantern.querySelector('.lantern-owner').innerText = lanternOwners[owner] ?? t('Apagado');
     });
     // The fireworks can light one more than needed.
-    const countShown = player => Math.min(game.countLanterns(player), LANTERN_GOAL);
-    showGoal(elements.yourLanterns, 'you', countShown('you'));
-    showGoal(elements.opponentLanterns, 'opponent', countShown('opponent'));
+    const countShown = player => Math.min(game.countLanterns(player), game.goal);
+    showGoal(elements.yourLanterns, 'you', countShown('you'), game.goal);
+    showGoal(elements.opponentLanterns, 'opponent', countShown('opponent'), game.goal);
 }
 
 // Sparks
@@ -283,7 +308,7 @@ function showEvent(event, { countdown, duelsToSwap, duelsToCostumes }) {
 // Called before a duel, so the place only changes after the result was seen. event: the
 // one the game belongs to, or null.
 export function updateScene(game, event) {
-    stats.forEach(stat => getLantern(stat).toggleAttribute('data-song', game.song === stat));
+    getLanterns().forEach(lantern => lantern.toggleAttribute('data-song', game.song === lantern.dataset.stat));
     elements.table.toggleAttribute('data-costumes', game.duelsToCostumes === 0);
     const place = getPlace(game.place);
     if (event) return showEvent(event, game);
@@ -469,7 +494,7 @@ function createTurnButton(card, answerStat, matchup) {
 
 // The highest number of a card among the lanterns that can still become yours.
 function getBestStat(game, card, getShown) {
-    const open = stats.filter(stat => game.lanterns[stat]?.owner !== 'you' && !game.lanterns[stat]?.safe);
+    const open = game.powers.filter(stat => game.lanterns[stat]?.owner !== 'you' && !game.lanterns[stat]?.safe);
     return open.reduce((best, stat) => best && getShown(best) >= getShown(stat) ? best : stat, null);
 }
 
@@ -514,7 +539,7 @@ export function renderHand(game, { onChoose = null, helper = null, sparks = 0, p
         const getBonus = stat => card === helper ? 0 : game.getShownBonus(card, stat, ...(answerStat && stat !== answerStat ? [] : [helper, sparks]));
         const best = showBest && onChoose && !answerStat && card !== helper ? getBestStat(game, card, stat => getStatValue(card, stat) + getBonus(stat)) : null;
         options.classList.toggle('single', isSimpleTable(game) && !!answerStat);
-        options.append(...stats.map(stat => createStatButton(card, stat, {
+        options.append(...game.powers.map(stat => createStatButton(card, stat, {
             owner: game.lanterns[stat]?.owner,
             bonus: getBonus(stat),
             isBest: stat === best,

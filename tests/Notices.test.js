@@ -14,7 +14,7 @@ function createStorage(value = null) {
 }
 
 const createGame = (outcome, lanterns = { you: 4, opponent: 2 }) =>
-    ({ outcome, duels: 8, mode: 'classic', difficulty: 'easy', countLanterns: player => lanterns[player] });
+    ({ outcome, goal: 4, duels: 8, mode: 'classic', difficulty: 'easy', countLanterns: player => lanterns[player] });
 
 test('news come newest first and stay unread until the list is opened', () => {
     const storage = createStorage();
