@@ -7,7 +7,7 @@ import { difficultyNames } from './journey.js';
 import { getOpponentDifficulty } from './menu.js';
 import { cardCatalog } from '../CardData.js';
 import { addRegions, formatEventDates, formatEventEnd, getActiveEvents, getEventModeName, getOtherRegions, getRegionEvents } from '../Events.js';
-import { getMode } from '../Modes.js';
+import { getModeDescription } from '../Modes.js';
 import { storage } from '../storage.js';
 
 const REFRESH_DELAY = 30 * 1000;
@@ -20,6 +20,9 @@ let collection = null;
 let onActive = () => {};
 let shownEvent = null;
 let followedRegions = [];
+
+// Whether the player still has only four powers (js/Village.js).
+const isBasic = () => document.body.hasAttribute('data-basic');
 
 export const getSceneImage = ({ id }) => `img/eventos/${id}.png`;
 
@@ -79,13 +82,16 @@ function renderEvent(event) {
     getElement('event-dates').innerText = t('De {dates}', { dates: formatEventDates(event) });
     getElement('event-story').innerText = event.story;
     getElement('event-mode').innerText = getEventModeName(event);
-    getElement('event-rules').innerText = getMode(event.mode).description;
+    getElement('event-rules').innerText = getModeDescription(event.mode, isBasic());
     getElement('event-visitors').replaceChildren(...event.visitors.map(createVisitor));
     getElement('event-prize').innerText = isComplete
         ? t('As duas visitas já estão no seu Bestiário. Uma delas joga com você.')
         : t('Uma visita joga com você e outra com o oponente. Cada vitória abre a página de uma delas.');
     getElement('event-play').innerText = t('Jogar no {level}', { level: difficultyNames[getOpponentDifficulty()] });
 }
+
+// The help and the events tell about the powers the player has.
+export { renderHelp as updateEventHelp };
 
 export function openEventDialog(event = getTodayEvents()[0]) {
     if (!event) return updateEventButton();
@@ -105,7 +111,7 @@ function renderHelp() {
         const title = document.createElement('dt');
         const text = document.createElement('dd');
         title.innerText = t('{event}, de {dates}', { event: event.name, dates: formatEventDates(event) });
-        text.innerText = getMode(event.mode).description;
+        text.innerText = getModeDescription(event.mode, isBasic());
         rule.className = 'help-event';
         rule.append(title, text);
         return rule;

@@ -10,6 +10,8 @@ const statProperties = {
     Will: 'will'
 };
 export const stats = Object.keys(statProperties);
+// The powers of the games of who is new. Health and Agility come later (see Village.js).
+export const basicStats = ['Strength', 'Armor', 'Magic', 'Will'];
 
 // Names shown on the page.
 export const statLabels = {

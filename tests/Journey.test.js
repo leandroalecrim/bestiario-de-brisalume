@@ -78,15 +78,26 @@ test('the prize of each chapter is the mode of its last game', () => {
     assert.deepEqual(finals.map(({ mode }) => mode), prizeModes);
 });
 
-test('a rival plays with all the creatures of its element', () => {
+test('a rival plays with itself and with creatures of its element', () => {
     journeyStops.forEach(stop => {
         const game = new Game(stop);
         game.deal(getChosenCards(stop));
         const cards = [...game.decks.opponent, ...game.hands.opponent];
         assert.equal(cards.length, DECK_SIZE);
-        assert.ok(getRivalCards(stop).includes(getStopCard(stop)));
-        assert.ok(getRivalCards(stop).every(card => cards.includes(card)), stop.id);
+        assert.ok(cards.includes(getStopCard(stop)), stop.id);
+        assert.ok(cards.every(card => getRivalCards(stop).includes(card)), stop.id);
+        // The ones left out of its deck don't go to yours.
+        assert.ok([...game.decks.you, ...game.hands.you].every(card => !getRivalCards(stop).includes(card)), stop.id);
     });
+});
+
+test('every creature of the element can come with the rival', () => {
+    const [stop] = journeyStops;
+    const seen = new Set();
+    let seed = 0;
+    const random = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 40; i++) getChosenCards(stop, [], random).opponent.slice(0, DECK_SIZE).forEach(card => seen.add(card));
+    assert.equal(seen.size, getRivalCards(stop).length);
 });
 
 test('only in the last game of a chapter its other rivals are in your deck', () => journeyChapters.forEach(({ stops }) => {

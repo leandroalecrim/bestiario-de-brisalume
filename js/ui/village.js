@@ -1,9 +1,14 @@
 // The parts of the menu that open little by little (js/Village.js).
 import { getElement } from './dom.js';
+import { basicStats, stats } from '../Stat.js';
+import { updateEventHelp } from './event.js';
 import { playEffect } from './sound.js';
 
 // The button of each part in the first view of the menu. The neighbours have none.
 const buttons = { event: 'open-event', clue: 'open-clue', daily: 'open-daily', setup: 'open-setup', deck: 'menu-deck' };
+
+// The powers the player already has: the book, the deck and the help only tell about those.
+export const getKnownStats = () => document.body.hasAttribute('data-basic') ? basicStats : stats;
 
 // opened: the parts that the last game opened, to call attention to them.
 export function updateVillage(village, opened = []) {
@@ -12,6 +17,8 @@ export function updateVillage(village, opened = []) {
         button.toggleAttribute('data-closed', !village.isOpen(part));
         button.classList.toggle('just-opened', opened.includes(part));
     });
+    document.body.toggleAttribute('data-basic', !village.isOpen('powers'));
+    updateEventHelp();
     // Without another choice, the mode and the level are one thing less to read.
     getElement('match-summary').toggleAttribute('data-closed', !village.isOpen('setup'));
     getElement('open-village').hidden = village.isComplete;

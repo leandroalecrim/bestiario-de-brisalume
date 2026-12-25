@@ -50,9 +50,12 @@ img {
 }
 
 .app-shell {
-    width: min(100%, 800px);
+    width: min(100%, 816px);
     height: auto;
     margin: 0;
+    /* Room for the borders and shadows, which would be cut at the edge of the screen */
+    padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right))
+             max(0.75rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -387,7 +390,7 @@ img {
     .type-wheel { width: 100%; }
 }
 
-@media (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 1366px) and (max-height: 560px) and (orientation: landscape) {
     .type-chart { grid-template-columns: 15rem minmax(0, 1fr); row-gap: 0.25rem; line-height: 1.4; }
     .wheel-element .type-tip-name img { width: 40px; }
 }
@@ -400,16 +403,10 @@ img {
 
 
 
-@media (max-width: 768px), (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
-    .app-shell {
-        height: auto;
-    }
-
+@media (max-width: 768px), (max-width: 1366px) and (max-height: 560px) and (orientation: landscape) {
     .app-shell {
         width: 100%;
         justify-content: flex-start;
-        padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right))
-                 max(0.75rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
     }
 
     .header {
@@ -441,9 +438,9 @@ img {
     }
 }
 
-@media (min-width: 540px) and (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+@media (min-width: 540px) and (max-width: 1366px) and (max-height: 560px) and (orientation: landscape) {
     .table {
-        max-width: 52rem;
+        max-width: max(52rem, min(64rem, 84vw));
     }
 
     .badge {
@@ -998,7 +995,7 @@ body {
 .duel .ask-neighbor:not([hidden]) ~ .spark-picker { flex: 1; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 0.2rem; }
 .ask-neighbor:not([hidden]) ~ .spark-picker .spark-choice { font-size: 0.95rem; text-align: center; }
 .spark-number { display: none; }
-@media (max-width: 600px) and (orientation: portrait), (min-width: 540px) and (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 600px) and (orientation: portrait), (min-width: 540px) and (max-width: 1366px) and (max-height: 560px) and (orientation: landscape) {
     .ask-neighbor:not([hidden]) ~ .spark-picker .spark-choice { font-size: 1.15rem; }
     .ask-neighbor:not([hidden]) ~ .spark-picker .spark-text { display: none; }
     .ask-neighbor:not([hidden]) ~ .spark-picker .spark-number { display: inline; }
@@ -1057,7 +1054,7 @@ body {
     .neighbor-options strong { font-size: 1.2rem; }
 }
 
-@media (max-height: 560px) and (orientation: landscape) {
+@media (max-height: 700px) and (orientation: landscape) {
     .neighbor-options button { font-size: 0.85rem; }
     .neighbor-options strong { font-size: 1.15rem; }
     .neighbor-dialog { width: min(100% - 1.5rem, 46rem); padding: 0.6rem 0.9rem; }
@@ -1091,7 +1088,8 @@ body {
 
 .lanterns {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     list-style: none;
 }
 
@@ -1206,6 +1204,8 @@ body {
     font-size: 0.85rem;
     line-height: 1.25;
     box-shadow: 0 5px 0 var(--ink);
+    transform: scale(var(--zoom, 1));
+    transform-origin: 0 0;
 }
 
 .type-tip-sections { display: flex; }
@@ -1674,7 +1674,7 @@ body {
     /* Only the arrow, since the front card covers part of the ones behind */
     .hand-turn-tag .matchup-mark { width: 100%; padding: 0.15rem 0; border: 0; border-radius: 4px; font-size: 0; text-align: center; }
     .hand-turn-tag .matchup-mark::before { font-size: 0.8rem; }
-    .stat-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .table:not([data-basic-game]) .stat-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .stat { height: 46px; padding: 0; }
     .stat .stat-icon { left: 3px; }
     .stat-lantern { right: 3px; }
@@ -1754,7 +1754,7 @@ body {
 }
 
 /* Phones on their side: the duel at the left of the hand */
-@media (min-width: 540px) and (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+@media (min-width: 540px) and (max-width: 1366px) and (max-height: 560px) and (orientation: landscape) {
     .table {
         grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
         grid-template-rows: auto auto auto 1fr;
@@ -1848,14 +1848,14 @@ body {
     .stat-lantern { position: static; flex: none; width: 12px; margin: 0 auto 0 0.15rem; }
 }
 
-@media (max-width: 768px), (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 768px), (max-width: 1366px) and (max-height: 560px) and (orientation: landscape) {
     .logo-title { font-size: clamp(1.6rem, 7vw, 2.4rem); }
     .table { gap: 0.5rem; padding: 0.5rem; }
     .badge { padding-inline: 0.6rem; font-size: min(1.05rem, 3.9vw); }
     .creature-pack { padding-block: 1.2rem 0.8rem; font-size: 0.95rem; }
 }
 
-@media (min-width: 540px) and (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+@media (min-width: 540px) and (max-width: 1366px) and (max-height: 560px) and (orientation: landscape) {
     .badge { font-size: 0.9rem; padding-inline: 0.6rem; }
 }
 
@@ -1919,7 +1919,7 @@ body {
     min-height: 1.3em;
     margin: 0.5rem 0 0;
     font-family: var(--pixel-font);
-    font-size: clamp(1.1rem, 3vw, 1.6rem);
+    font-size: calc(clamp(1.1rem, 3vw, 1.6rem) * var(--zoom, 1));
     line-height: 1.3;
     text-align: center;
     text-wrap: balance;
@@ -1972,10 +1972,13 @@ body {
 }
 
 .bestiary {
-    width: 100%;
+    width: calc(100% / var(--fit, 1));
     max-width: none;
-    height: 100%;
+    height: calc(100% / var(--fit, 1));
     max-height: none;
+    margin: 0;
+    transform: scale(var(--fit, 1));
+    transform-origin: 0 0;
     padding: max(0.6rem, env(safe-area-inset-top)) max(0.6rem, env(safe-area-inset-right))
              max(0.6rem, env(safe-area-inset-bottom)) max(0.6rem, env(safe-area-inset-left));
     border: 0;
@@ -2066,10 +2069,42 @@ body {
 .bestiary [data-type="Raio"]   { --type-ink: #86590c; }
 .bestiary [data-type="Sombra"] { --type-ink: #56407f; }
 
+/* A tab for each element, with how many of its creatures the player has */
+.element-tabs { display: flex; gap: 4px; }
+
+.element-tabs button {
+    position: relative;
+    display: grid;
+    flex: 1 1 0;
+    justify-items: center;
+    align-content: center;
+    gap: 1px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 2px 0;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    background: #e8dab3;
+    color: var(--type-ink, #506276);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.element-tabs img { width: 22px; height: 22px; border-radius: 3px; image-rendering: pixelated; }
+.element-tabs [data-type="Visitas"] img { border-radius: 50%; }
+.element-tabs button:hover { background: #f3dfa0; }
+.element-tabs [aria-selected="true"] { border-color: var(--ink); background: #fff8e3; box-shadow: 0 0 0 2px var(--coral); }
+.element-tabs button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.bestiary-chapter[hidden] { display: none; }
+
 .bestiary-thumbs {
     display: grid;
-    grid-template-columns: repeat(11, minmax(0, 1fr));
-    gap: 5px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
 }
 
 .bestiary-thumbs button {
@@ -2111,6 +2146,7 @@ body {
     box-shadow: 0 0 0 3px var(--coral);
 }
 
+.element-tabs .new::after,
 .bestiary-thumbs .new::after {
     content: "";
     position: absolute;
@@ -2165,7 +2201,7 @@ body {
 
 .bestiary-pairs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--pairs-half, 3), minmax(0, 1fr));
     gap: 4px;
     width: min(100%, 24rem);
     margin-top: auto;
@@ -2371,7 +2407,6 @@ body {
     .bestiary-controls .primary-action { padding-inline: 0.7rem; letter-spacing: 0.04em; }
     .bestiary-contents, .bestiary-page { overflow: visible; background: #f7eed4; }
     .bestiary-contents { border-radius: 0 0 6px 6px; }
-    .bestiary-thumbs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .bestiary-page {
         order: -1;
         min-height: 22rem;
@@ -2396,18 +2431,23 @@ body {
     .bestiary-lore { font-size: 1.05rem; line-height: 1.1; }
     .bestiary-index { gap: 0.3rem; }
     .bestiary-thumbs { gap: 3px; }
-    .bestiary-thumbs button { aspect-ratio: auto; height: 24px; }
+    .bestiary-thumbs button { aspect-ratio: auto; height: clamp(36px, 13vh, 56px); }
+    .element-tabs button { min-height: 36px; font-size: 0.68rem; }
+    .element-tabs img { width: 16px; height: 16px; }
+    /* The selected tab already says the element. */
+    .bestiary-chapter[role="tabpanel"] { display: block; }
+    .bestiary-chapter[role="tabpanel"][hidden], .bestiary-chapter[role="tabpanel"] h3 { display: none; }
     .bestiary-chapter { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); align-items: center; }
     .bestiary-chapter h3 { margin: 0; font-size: 1rem; }
     .bestiary-progress { margin: 0 0 0.3rem; }
     .bestiary-pairs > div { padding: 0.1rem 0; }
     .bestiary-pairs dd { font-size: 0.9rem; }
-    #bestiary-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+    #bestiary-stats { grid-template-columns: repeat(var(--pairs, 6), minmax(0, 1fr)); gap: 3px; }
     #bestiary-stats dt { font-size: 0.62rem; }
 
 }
 
-@media (max-width: 740px) and (max-height: 560px) and (orientation: landscape) {
+@media (max-height: 560px) and (orientation: landscape) {
     .bestiary-thumbs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
@@ -2522,7 +2562,7 @@ body {
     .deck .bestiary-page.empty .bestiary-art { width: 72px; }
     .deck .bestiary-page h3 { align-self: end; font-size: 1.45rem; }
     .deck .bestiary-type { align-self: start; }
-    .deck .bestiary-pairs, .deck-places { grid-column: 1 / -1; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; }
+    .deck .bestiary-pairs, .deck-places { grid-column: 1 / -1; grid-template-columns: repeat(var(--pairs, 6), minmax(0, 1fr)); width: 100%; }
     .deck .bestiary-pairs { margin-top: 0.3rem; }
     .deck .bestiary-pairs > div { padding: 0.1rem 0; text-align: center; }
     .deck .bestiary-pairs dt { font-size: 0.65rem; }
@@ -2541,7 +2581,7 @@ body {
 @media (max-height: 560px) and (orientation: landscape) {
     .deck .bestiary-art { width: 104px; height: 78px; }
     .deck .bestiary-page.empty .bestiary-art { width: 72px; height: 72px; margin-block: 8px; }
-    .deck .bestiary-pairs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+    .deck .bestiary-pairs { grid-template-columns: repeat(var(--pairs, 6), minmax(0, 1fr)); gap: 3px; }
     .deck .bestiary-pairs dt { font-size: 0.56rem; letter-spacing: -0.03em; }
     .deck-places { width: min(100%, 19rem); }
     .deck .bestiary-progress { min-height: 0; }
@@ -2778,7 +2818,7 @@ body {
 
 /* Wide screens: the map at the left of the rival */
 @media (min-width: 540px) and (orientation: landscape) {
-    .app-shell:has(.journey:not([hidden])) { width: min(100%, 68rem); }
+    .app-shell:has(.journey:not([hidden])) { width: min(100%, 69rem); }
     .journey:not([hidden]) { display: grid; grid-template-columns: 1.3fr 1fr; align-items: start; }
     .journey > .menu-heading-row { grid-column: 1 / -1; }
 }
@@ -2855,8 +2895,9 @@ body {
 
 .guide-dialog {
     width: min(100% - 1.5rem, 27rem);
-    max-height: calc(100dvh - 1rem);
+    max-height: calc((100dvh - 1rem) / var(--fit, 1));
     margin: auto;
+    transform: scale(var(--fit, 1));
     padding: 1.1rem;
     border: 3px solid var(--ink);
     border-radius: 16px;
@@ -2898,7 +2939,7 @@ body {
 }
 
 /* Phones on their side: over the two columns */
-@media (min-width: 540px) and (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+@media (min-width: 540px) and (max-width: 1366px) and (max-height: 560px) and (orientation: landscape) {
     .guide { height: 3.4rem; font-size: 0.88rem; line-height: 1.2; }
     .guide .guide-art { width: 3.4rem; height: 2.5rem; }
     .table:has(.guide:not([hidden])) {
@@ -3168,7 +3209,7 @@ body:is([data-event="reis"], [data-event="galette"]) {
 
 /* Wide screens: the match in the middle, over a row with the adventures */
 @media (min-width: 540px) and (orientation: landscape) {
-    .app-shell:has(#menu-home:not([hidden])):has(.menu:not([hidden])) { width: min(100%, 60rem); }
+    .app-shell:has(#menu-home:not([hidden])):has(.menu:not([hidden])) { width: min(100%, 61rem); }
     .menu-match { width: min(100%, 32rem); margin-inline: auto; }
     .menu-adventures { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
     .menu-adventures .open-journey { padding-left: 0.8rem; }
@@ -3265,7 +3306,7 @@ html:not([lang="pt-BR"], [data-ready]) body { visibility: hidden; }
 /* Only for screen readers: the bell shows the same to the others */
 .notice-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.notices { width: min(100% - 1.5rem, 34rem); height: min(42rem, 100dvh - 1rem); text-align: left; }
+.notices { width: min(100% - 1.5rem, 34rem); height: min(42rem, (100dvh - 1rem) / var(--fit, 1)); text-align: left; }
 .notices[open] { display: flex; flex-direction: column; gap: 0.8rem; }
 .notices-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
 .notices-heading .primary-action { min-height: 44px; }
@@ -3349,6 +3390,7 @@ html:not([lang="pt-BR"], [data-ready]) body { visibility: hidden; }
 }
 
 .cutscene-controls {
+    zoom: var(--zoom, 1);
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -3437,7 +3479,7 @@ html:not([lang="pt-BR"], [data-ready]) body { visibility: hidden; }
     .guide-dialog .clue-status { margin: 0.5rem 0; font-size: 0.85rem; line-height: 1.25; }
 }
 
-@media (max-height: 560px) and (orientation: landscape) {
+@media (max-height: 650px) and (orientation: landscape) {
     .clue-dialog { width: min(100% - 1.5rem, 46rem); }
     .clue-dialog[open] { display: grid; grid-template: "title pictures" auto "note pictures" auto "status pictures" 1fr "actions actions" auto / 1fr 1.1fr; column-gap: 0.9rem; }
     .clue-dialog h2 { grid-area: title; }
@@ -3459,6 +3501,18 @@ html:not([lang="pt-BR"], [data-ready]) body { visibility: hidden; }
    against the easy opponent (isSimpleTable in js/ui/table.js). */
 [data-closed] { display: none !important; }
 
+/* The first games have four powers. The book, the deck and the help follow them. */
+[data-basic] .full-only, body:not([data-basic]) .basic-only { display: none; }
+[data-basic] :is(#bestiary-stats, #deck-stats) { --pairs: 4; --pairs-half: 2; }
+
+/* Health and Agility in the first game that has them, and in the dialog that presents them */
+[data-new-powers] .lantern:is([data-stat="Health"], [data-stat="Agility"]) .lantern-button { background: #ffc83d33; box-shadow: inset 0 0 0 2px var(--amber); }
+[data-new-powers] .stat:is([data-stat="Health"], [data-stat="Agility"]) { outline: 2px solid var(--amber); }
+.new-lanterns { display: flex; justify-content: center; gap: 1.2rem; margin: 0.6rem 0 0.2rem; }
+.new-lanterns .lantern { display: grid; justify-items: center; padding: 0.5rem 0.9rem 0.3rem; border: 3px solid var(--ink); border-radius: 10px; background: var(--panel); }
+.new-lanterns .lantern svg { width: 48px; }
+.new-lanterns .lantern-name { font-size: 1.2rem; }
+
 /* An unlit lantern is easy to see; the word stays for who can't see it. */
 .lantern[data-owner="none"] .lantern-owner { opacity: 0; }
 .cards-left.quiet { opacity: 0; }
@@ -3478,7 +3532,7 @@ html:not([lang="pt-BR"], [data-ready]) body { visibility: hidden; }
 .single .asked .stat-lantern { position: absolute; right: 6px; bottom: 6px; width: 18px; margin: 0; }
 
 /* Lying down, the cards are tall and narrow */
-@media (min-width: 540px) and (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+@media (min-width: 540px) and (max-width: 1366px) and (max-height: 560px) and (orientation: landscape) {
     .stat-options.single .asked { grid-template-columns: auto; row-gap: 0.3rem; }
     .single .asked .stat-icon { grid-row: auto; }
 }
@@ -3587,7 +3641,7 @@ body:has(.table:not([hidden])) {
 .round-score[data-winner="you"] #your-score .score-bar::after,
 .round-score[data-winner="opponent"] #opponent-score .score-bar::after { background: var(--amber); }
 
-@media (max-width: 600px) and (orientation: portrait), (min-width: 540px) and (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 600px) and (orientation: portrait), (min-width: 540px) and (max-width: 1366px) and (max-height: 560px) and (orientation: landscape) {
     /* No room at the sides: the element goes over the number, and the arrow over its corner */
     .score-element, #opponent-score .score-element { top: auto; right: auto; bottom: calc(100% + 2px); left: 50%; width: 32px; transform: translateX(-50%); }
     .score-side strong:has(.score-element)::before { bottom: calc(100% + 1px); left: calc(50% + 17px); z-index: 1; font-size: 0.7em; text-shadow: 1px 0 var(--ink), -1px 0 var(--ink), 0 1px var(--ink), 0 -1px var(--ink); }
@@ -3616,3 +3670,55 @@ body:has(.table:not([hidden])) {
 @keyframes element-call { 50% { scale: 1.7; translate: 0 -6px; } }
 @keyframes number-grow { 0% { scale: 1; } 45%, 70% { scale: 1.6; } 100% { scale: 1; } }
 @keyframes number-shrink { 0% { scale: 1.3; } 12%, 36% { translate: -4px 0; } 24%, 48% { translate: 4px 0; } 75% { scale: 0.65; translate: 0 0; } 100% { scale: 1; } }
+
+/* ---- Laptops and short windows: the dialogs use the width, so they fit without
+   scrolling. What is still missing, the scale solves (js/ui/layout.js). ---- */
+@media (min-width: 540px) and (orientation: landscape) {
+    .menu-reference .rule-list { display: block; columns: 2; column-gap: 1.25rem; }
+    .menu-reference .rule-list > div { margin-bottom: 0.6rem; break-inside: avoid; }
+}
+
+@media (max-width: 350px) {
+    .bestiary-controls .primary-action { padding-inline: 0.35rem; }
+}
+
+@media (min-width: 640px) and (max-height: 860px) and (orientation: landscape) {
+    .event-dialog { width: min(100% - 1.5rem, 46rem); }
+    .event-dialog[open] {
+        display: grid;
+        grid-template: "choices choices" auto "art title" auto "art dates" auto "art story" auto
+                       "visitors mode" auto "visitors rules" auto "visitors prize" auto "visitors regions" auto
+                       "actions actions" auto / 1fr 1.25fr;
+        column-gap: 1.1rem;
+    }
+    .event-choices { grid-area: choices; }
+    .event-dialog .event-art { grid-area: art; float: none; height: 0; min-height: calc(100% - 0.7rem); max-height: none; }
+    .event-dialog h2 { grid-area: title; }
+    .event-dialog .event-dates { grid-area: dates; }
+    #event-story { grid-area: story; }
+    #event-mode { grid-area: mode; }
+    #event-rules { grid-area: rules; }
+    #event-prize { grid-area: prize; }
+    .event-regions { grid-area: regions; }
+    .event-visitors { grid-area: visitors; align-items: center; }
+    .event-dialog p { margin-block: 0.3rem 0.6rem; line-height: 1.35; }
+    .event-dialog .guide-dialog-actions { grid-area: actions; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+}
+
+@media (min-width: 640px) and (max-height: 700px) and (orientation: landscape) {
+    .guide-dialog.neighbor-dialog { width: min(100% - 1.5rem, 46rem); }
+}
+
+@media (min-height: 561px) and (max-height: 800px) and (orientation: landscape) {
+    .seal-thumbs button { aspect-ratio: auto; height: 7.2vh; }
+}
+
+@media (min-width: 768px) and (min-height: 561px) and (max-height: 700px) and (orientation: landscape) {
+    .bestiary-art { width: 192px; height: 144px; }
+    .bestiary-page > .clue-seal { transform: translateX(84px); }
+}
+
+/* The four languages don't fit side by side in the narrow dialog */
+@media (max-height: 560px) and (orientation: landscape) {
+    .language-dialog .guide-dialog-actions { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
