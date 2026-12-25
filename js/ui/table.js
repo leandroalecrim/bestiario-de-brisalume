@@ -7,6 +7,8 @@ import { arrangeHand, bringForwardAny } from './hand.js';
 import { addTip, addTypeTip, createElement as createNode } from './typeTip.js';
 import { getHintByType, getHintMatchup, getMatchup, getTypeHint, getTypeName, formatTypes } from '../Type.js';
 import { stats, statLabels, statMeanings, getStatValue, getOpponentStat } from '../Stat.js';
+import { getSparkBonus } from '../Sparks.js';
+import { hasRule } from '../Modes.js';
 import { getWindOptions } from '../Wind.js';
 import { PLACE_BONUS, getHinderedElement, getPlace } from '../Places.js';
 import { LANTERN_GOAL, players } from '../GameEngine.js';
@@ -14,6 +16,7 @@ import { LANTERN_GOAL, players } from '../GameEngine.js';
 const LANTERN_BOX = '0 0 16 20';
 const NOTE_BOX = '0 0 12 14';
 const LOCK_BOX = '0 0 10 12';
+const SPARK_BOX = '0 0 9 9';
 const matchupLabels = { strong: t('Forte'), weak: t('Fraco') };
 const lanternOwners = { you: t('Seu'), opponent: t('Rival') };
 const getElementImage = type => `img/elementos/${type.toLowerCase()}.png`;
@@ -177,6 +180,48 @@ export function updateLanterns(game, changedStats = []) {
     showGoal(elements.opponentLanterns, 'opponent', countShown('opponent'));
 }
 
+// Sparks
+// What each player still has, without the ones it spends in this duel. spent: { you, opponent }
+export function updateSparks(game, spent = {}) {
+    [['you', elements.yourSparks], ['opponent', elements.opponentSparks]].forEach(([player, element]) => {
+        const left = game.sparks[player] - (spent[player] ?? 0);
+        element.hidden = !hasRule(game.mode, 'sparks');
+        element.setAttribute('aria-label', t('{title}: {text}', { title: t('Faíscas'), text: left }));
+        element.dataset.left = left;
+        element.replaceChildren(createIcon('spark', 'spark', SPARK_BOX), `${left}`);
+    });
+}
+
+export function hideSparkPicker() {
+    elements.sparkPicker.hidden = true;
+}
+
+// How many sparks go to this duel, with a button to spend one more and another to take
+// it back. left: how many you have, the chosen ones included.
+export function showSparkPicker(spent, left, onChange) {
+    const [returnButton, spendButton] = elements.sparkPicker.querySelectorAll('button');
+    const values = { count: spent, bonus: getSparkBonus(spent) };
+    elements.sparkPicker.hidden = false;
+    elements.sparkPicker.dataset.spent = spent;
+    const text = !spent ? t('Gastar faíscas?') : spent === 1 ? t('1 faísca: +{bonus}', values) : t('{count} faíscas: +{bonus}', values);
+    const choice = getElement('spark-choice');
+    choice.setAttribute('aria-label', text);
+    // On a phone, only the number fits beside the button of the neighbour.
+    choice.replaceChildren(createIcon('spark', 'spark', SPARK_BOX), createElement('span', 'spark-text', text),
+        createElement('span', 'spark-number', `+${values.bonus}`));
+    returnButton.disabled = !spent;
+    spendButton.disabled = spent === left;
+    returnButton.onclick = () => onChange(spent - 1);
+    spendButton.onclick = () => onChange(spent + 1);
+}
+
+// The sparks spent on a card of the duel. Both players see them.
+function createSparkMark(spent) {
+    const mark = createElement('span', 'duel-sparks');
+    mark.append(createIcon('spark', 'spark', SPARK_BOX), `+${getSparkBonus(spent)}`);
+    return mark;
+}
+
 // Wind
 export function updateWind(game) {
     const { wind } = game;
@@ -285,12 +330,13 @@ function createDuelType(types) {
     return type;
 }
 
-function fillDuelCard(element, card, helper) {
+function fillDuelCard(element, card, helper, sparks) {
     const type = createDuelType(card.types);
     element.dataset.type = card.type;
     element.dataset.face = 'up';
     element.replaceChildren(createElement('strong', 'duel-name', card.label), createImage(getLivingImage(card)), type);
     if (helper) element.append(createHelperMark(helper));
+    if (sparks) element.append(createSparkMark(sparks));
 }
 
 // Shows the element a creature got with the costume of the other. From here on the
@@ -302,14 +348,14 @@ export function dressDuelCard(player, type) {
     delete elements.table.dataset.costumes;
 }
 
-export function showDuelCard(player, card, helper = null) {
+export function showDuelCard(player, card, helper = null, sparks = 0) {
     const element = getCardElement(player);
-    fillDuelCard(element, card, helper);
+    fillDuelCard(element, card, helper, sparks);
     element.classList.add('arriving');
 }
 
 // The back of a card shows only the hint of its element.
-export function showHiddenCard(player, card, helper = null) {
+export function showHiddenCard(player, card, helper = null, sparks = 0) {
     const element = getCardElement(player);
     const hint = getTypeHint(card.types);
     const options = [...new Set(card.types.flatMap(getHintByType))];
@@ -322,11 +368,12 @@ export function showHiddenCard(player, card, helper = null) {
     element.classList.add('arriving');
     element.replaceChildren(createElement('strong', 'duel-name', '???'), pictures, type);
     if (helper) element.append(createHelperMark(helper));
+    if (sparks) element.append(createSparkMark(sparks));
 }
 
 // The spyglass shows the opponent's card before you answer.
-export function showSpiedCard(card, helper) {
-    fillDuelCard(elements.opponentCard, card, helper);
+export function showSpiedCard(card, helper, sparks = 0) {
+    fillDuelCard(elements.opponentCard, card, helper, sparks);
 }
 
 export function clearDuelCards() {
@@ -340,7 +387,7 @@ export function clearDuelCards() {
 
 // Turns the opponent's card over. schedule runs a callback later and is
 // cancelled with the game's other timers.
-export function revealOpponentCard(card, helper, schedule, onRevealed) {
+export function revealOpponentCard(card, helper, sparks, schedule, onRevealed) {
     const element = elements.opponentCard;
     // You already saw it with the spyglass.
     if (element.dataset.face === 'up') return onRevealed();
@@ -350,7 +397,7 @@ export function revealOpponentCard(card, helper, schedule, onRevealed) {
     element.classList.remove('arriving');
     element.classList.add('card-flipping');
     playEffect('flipCard');
-    schedule(() => fillDuelCard(element, card, helper), halfFlipDuration);
+    schedule(() => fillDuelCard(element, card, helper, sparks), halfFlipDuration);
     schedule(() => {
         element.classList.remove('card-flipping');
         onRevealed();
@@ -363,7 +410,7 @@ export function markDuelWinner(winner) {
 }
 
 // Hand
-// bonus: what a keepsake or the chosen helper adds to the stat.
+// bonus: what a keepsake, the chosen helper or the sparks add to the stat.
 function createStatButton(card, stat, { owner, bonus, onChoose }) {
     const button = createElement('button', 'stat');
     const mark = createElement('span', 'stat-lantern');
@@ -411,7 +458,7 @@ let shownCards = [];
 // While you attack every stat can be chosen; while you answer, only the one
 // that faces the announced stat. With onPick you choose a whole creature, among
 // the ones in picks. Without either the hand just waits.
-export function renderHand(game, { onChoose = null, helper = null, picks = [], pickLabel = '', onPick } = {}) {
+export function renderHand(game, { onChoose = null, helper = null, sparks = 0, picks = [], pickLabel = '', onPick } = {}) {
     const answerStat = game.attack && game.attacker === 'opponent' ? getOpponentStat(game.attack.stat) : null;
     // The spyglass sees the card, not only its hint.
     const getRivalMatchup = game.isNeighborHelping('spyglass') ? getMatchup : getHintMatchup;
@@ -437,7 +484,7 @@ export function renderHand(game, { onChoose = null, helper = null, picks = [], p
         label.append(createElement('span', '', card.label), icons);
         options.append(...stats.map(stat => createStatButton(card, stat, {
             owner: game.lanterns[stat]?.owner,
-            bonus: card === helper ? 0 : game.getShownBonus(card, stat, answerStat && stat !== answerStat ? null : helper),
+            bonus: card === helper ? 0 : game.getShownBonus(card, stat, ...(answerStat && stat !== answerStat ? [] : [helper, sparks])),
             onChoose: card !== helper && (!answerStat || stat === answerStat) ? onChoose : null
         })));
         element.dataset.type = card.type;

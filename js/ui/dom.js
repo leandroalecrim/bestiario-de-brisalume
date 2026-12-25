@@ -24,6 +24,9 @@ export const elements = {
     place: getElement('place'),
     windOptions: getElement('wind-options'),
     helperButton: getElement('call-helper'),
+    sparkPicker: getElement('spark-picker'),
+    yourSparks: getElement('your-sparks'),
+    opponentSparks: getElement('opponent-sparks'),
     neighborButton: getElement('ask-neighbor')
 };
 

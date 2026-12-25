@@ -10,6 +10,7 @@ import { DUELS_PER_PLACE, completeRoute, getPlaceBonus, isValidRoute, places } f
 import { DUELS_PER_SONG, areValidSongs } from './Music.js';
 import { getKeepsakeBonus, getKeepsakeHeirs } from './Keepsake.js';
 import { HELPER_CALLS, canCallHelper, getHelperBonus } from './Helper.js';
+import { SPARKS, getSparkBonus } from './Sparks.js';
 import { DUELS_PER_SWAP, getGiftBonus, getGiftOptions } from './Gifts.js';
 import { getCountdown, getPairedStat } from './Countdown.js';
 import { getDuelsToCostumes } from './Costumes.js';
@@ -29,6 +30,7 @@ const SAVE_VERSION = 2;
 const isCount = value => Number.isInteger(value) && value >= 0;
 
 const noCalls = { you: 0, opponent: 0 };
+const noSparks = { you: 0, opponent: 0 };
 
 // What each mode saves. Games saved before a mode existed don't have its fields.
 function isValidWind({ mode, wind = null, windTurner = null }) {
@@ -60,6 +62,12 @@ function areValidHelpers({ mode, calls = noCalls, attack, attacker, hands }) {
     return helper === null || (calls[attacker] > 0 && helper !== attack.card && hands[attacker].includes(helper));
 }
 
+function areValidSparks({ mode, sparks = noSparks, attack, attacker }) {
+    if (!players.every(player => isCount(sparks?.[player]) && sparks[player] <= (hasRule(mode, 'sparks') ? SPARKS : 0))) return false;
+    const spent = attack?.sparks ?? 0;
+    return isCount(spent) && spent <= sparks[attacker];
+}
+
 function areValidGifts({ mode, gifts = [], giftTime = false, attack, hands }) {
     if (!Array.isArray(gifts) || typeof giftTime !== 'boolean') return false;
     if (!hasRule(mode, 'gifts')) return !gifts.length && !giftTime;
@@ -77,7 +85,7 @@ function isValidNeighbor({ neighbor = null, neighborDuel = null, duels }) {
 const countHelpers = ({ mode, calls }, player) => hasRule(mode, 'helpers') ? HELPER_CALLS - calls[player] : 0;
 
 // What can add to a creature's value in a duel.
-const boosts = ['wind', 'place', 'gift', 'keepsake', 'helper', 'snack'];
+const boosts = ['wind', 'place', 'gift', 'keepsake', 'helper', 'sparks', 'snack'];
 
 // Games saved before the history existed don't have it and can still be played.
 function isValidHistory({ history = null, duels }) {
@@ -99,7 +107,7 @@ export function isValidSavedGame(saved) {
     const names = lists.flat();
     if (!names.every(name => cardCatalog.has(name)) || new Set(names).size !== names.length) return false;
     if (!isValidWind(saved) || !isValidPlaces(saved) || !isValidMusic(saved) || !areValidKeepsakes(saved) || !areValidHelpers(saved) ||
-        !areValidGifts(saved) || !isValidNeighbor(saved) || !isValidHistory(saved)) return false;
+        !areValidSparks(saved) || !areValidGifts(saved) || !isValidNeighbor(saved) || !isValidHistory(saved)) return false;
     const [yourHelpers, opponentHelpers] = players.map(player => countHelpers(saved, player));
     if (saved.played.length !== saved.duels * 2 + yourHelpers + opponentHelpers) return false;
 
@@ -139,8 +147,8 @@ export class Game {
         // them, for the achievements and the statistics. null in a game saved before there was a history.
         this.history = [];
         this.attacker = 'you';
-        // The face-down card, the announced stat and the helper or null, while the
-        // answer is awaited.
+        // The face-down card, the announced stat, the helper or null and the sparks
+        // spent, while the answer is awaited.
         this.attack = null;
         // In the wind mode, the element it blows for and, after a duel, the player
         // who still has to choose where it goes.
@@ -162,6 +170,9 @@ export class Game {
         // In the helpers mode, how many each player can still call.
         const calls = hasRule(mode, 'helpers') ? HELPER_CALLS : 0;
         this.calls = { you: calls, opponent: calls };
+        // In the sparks mode, how many each player still has.
+        const sparks = hasRule(mode, 'sparks') ? SPARKS : 0;
+        this.sparks = { you: sparks, opponent: sparks };
         this.neighbor = neighbor;
         // How many duels came before the one the neighbour helped in, or null before that.
         this.neighborDuel = null;
@@ -195,9 +206,11 @@ export class Game {
         game.gifts = [...(saved.gifts ?? [])];
         game.giftTime = saved.giftTime ?? false;
         game.calls = { ...(saved.calls ?? noCalls) };
+        game.sparks = { ...(saved.sparks ?? noSparks) };
         game.neighborDuel = saved.neighborDuel ?? null;
         game.attack = saved.attack && {
-            card: getCard(saved.attack.card), stat: saved.attack.stat, helper: getCard(saved.attack.helper) ?? null
+            card: getCard(saved.attack.card), stat: saved.attack.stat, helper: getCard(saved.attack.helper) ?? null,
+            sparks: saved.attack.sparks ?? 0
         };
         return game;
     }
@@ -216,6 +229,7 @@ export class Game {
             gifts: [...this.gifts],
             giftTime: this.giftTime,
             calls: { ...this.calls },
+            sparks: { ...this.sparks },
             neighbor: this.neighbor,
             neighborDuel: this.neighborDuel,
             difficulty: this.difficulty,
@@ -230,7 +244,8 @@ export class Game {
             history: this.history?.map(duel => ({ ...duel, boosts: [...duel.boosts] })) ?? null,
             attacker: this.attacker,
             attack: this.attack && {
-                card: this.attack.card.name, stat: this.attack.stat, helper: this.attack.helper?.name ?? null
+                card: this.attack.card.name, stat: this.attack.stat, helper: this.attack.helper?.name ?? null,
+                sparks: this.attack.sparks
             }
         };
     }
@@ -337,19 +352,27 @@ export class Game {
     }
 
     // 'win' or 'loss' once the game is over: whoever has more lanterns or, with
-    // the same number, whoever lit the last one. 'draw' when none was ever lit.
+    // the same number, whoever saved more sparks or, without a difference there, whoever
+    // lit the last one. 'draw' when none was ever lit.
     get outcome() {
         if (!this.isOver) return null;
         const difference = this.countLanterns('you') - this.countLanterns('opponent');
         if (difference) return difference > 0 ? 'win' : 'loss';
         const lit = Object.values(this.lanterns).filter(Boolean);
         if (!lit.length) return 'draw';
+        if (this.isDecidedBySparks) return this.sparks.you > this.sparks.opponent ? 'win' : 'loss';
         return lit.reduce((last, lantern) => lantern.duel > last.duel ? lantern : last).owner === 'you' ? 'win' : 'loss';
     }
 
+    // Whether the game ended with the same number of lanterns, and the sparks chose the winner.
+    get isDecidedBySparks() {
+        const [you, opponent] = players.map(player => this.countLanterns(player));
+        return this.isOver && you > 0 && you === opponent && this.sparks.you !== this.sparks.opponent;
+    }
+
     // What the mode adds to a creature that fights with a stat.
-    getBonus(card, stat, helper = null) {
-        return this.getElementBonus(card) + this.getShownBonus(card, stat, helper);
+    getBonus(card, stat, helper = null, sparks = 0) {
+        return this.getElementBonus(card) + this.getShownBonus(card, stat, helper, sparks);
     }
 
     // The part that comes with the card itself: the wind and the place, by its element, and
@@ -358,10 +381,10 @@ export class Game {
         return getWindBonus(card, this.wind) + getPlaceBonus(card, this.place) + getGiftBonus(card, this.gifts);
     }
 
-    // The part of it that both players see on an attack: keepsake and helper. The
+    // The part of it that both players see on an attack: keepsake, helper and sparks. The
     // rest stays out, or it would tell the element of the face-down card or which one it is.
-    getShownBonus(card, stat, helper = null) {
-        return getKeepsakeBonus(card, stat, this.keepsakes) + getHelperBonus(helper, stat) + this.#getSnackBonus(card);
+    getShownBonus(card, stat, helper = null, sparks = 0) {
+        return getKeepsakeBonus(card, stat, this.keepsakes) + getHelperBonus(helper, stat) + getSparkBonus(sparks) + this.#getSnackBonus(card);
     }
 
     // Only you have a neighbour, so only the creatures of your hand get the snack.
@@ -394,10 +417,11 @@ export class Game {
         this.decks.you = cards;
     }
 
-    #getBoosts(card, stat, helper) {
+    #getBoosts(card, stat, helper, sparks) {
         const bonuses = {
             wind: getWindBonus(card, this.wind), place: getPlaceBonus(card, this.place), gift: getGiftBonus(card, this.gifts),
-            keepsake: getKeepsakeBonus(card, stat, this.keepsakes), helper: getHelperBonus(helper, stat), snack: this.#getSnackBonus(card)
+            keepsake: getKeepsakeBonus(card, stat, this.keepsakes), helper: getHelperBonus(helper, stat),
+            sparks: getSparkBonus(sparks), snack: this.#getSnackBonus(card)
         };
         return boosts.filter(boost => bonuses[boost] > 0);
     }
@@ -408,8 +432,9 @@ export class Game {
 
     // The attacker puts a card face down and announces the stat it attacks with.
     // helper: another card of its hand, played face up, in the helpers mode.
-    declareAttack(card, stat, helper = null) {
-        this.attack = { card, stat, helper };
+    // sparks: how many it spends, in the sparks mode. They are gone only when the duel is settled.
+    declareAttack(card, stat, helper = null, sparks = 0) {
+        this.attack = { card, stat, helper, sparks };
     }
 
     // What the opponent is allowed to know when it chooses: never your hand,
@@ -433,21 +458,22 @@ export class Game {
             costumes: this.duelsToCostumes === 0,
             keepsakes: Object.fromEntries(this.hands.opponent.map(({ name }) => [name, this.keepsakes[name]])),
             calls: this.calls.opponent,
+            sparks: this.sparks.opponent,
             difficulty: this.difficulty,
             random: this.random
         };
     }
 
-    // { card, stat, helper } the opponent attacks with.
+    // { card, stat, helper, sparks } the opponent attacks with.
     pickOpponentAttack() {
         return chooseAttack(this.#getOpponentView());
     }
 
-    // { card, helper } the opponent answers your attack with. Of the face-down card
+    // { card, helper, sparks } the opponent answers your attack with. Of the face-down card
     // it only gets the stat, the bonus and the types, to read the same hint you see.
     pickOpponentAnswer() {
-        const { card, stat, helper } = this.attack;
-        const attackBonus = this.getShownBonus(card, stat, helper);
+        const { card, stat, helper, sparks } = this.attack;
+        const attackBonus = this.getShownBonus(card, stat, helper, sparks);
         return chooseAnswer({ ...this.#getOpponentView(), stat, attackBonus, hiddenCardTypes: card.types });
     }
 
@@ -514,25 +540,26 @@ export class Game {
     // Answers the attack and settles the duel. The winner lights the lantern of
     // the stat it used, even if it was the other player's, and attacks next. On
     // a tie no lantern is lit and the attack changes sides. Both cards leave the
-    // game, with their helpers. With wind, the loser chooses next where it goes; on a
+    // game, with their helpers, and the sparks spent are gone. With wind, the loser chooses next where it goes; on a
     // tie it moves by itself. With keepsakes, the loser chooses who gets one. With
     // fireworks, the winner also lights the paired lantern. With the costumes traded, each
     // creature fights with the element of the other. With music, the lantern of the
     // song doesn't change hands anymore. Under the umbrella, the opponent lights none. Returns what happened, for the page to show.
-    answerAttack(answer, helper = null) {
+    answerAttack(answer, helper = null, sparks = 0) {
         const { attacker } = this;
         const defender = getRival(attacker);
         const cards = { [attacker]: this.attack.card, [defender]: answer };
         const helpers = { [attacker]: this.attack.helper, [defender]: helper };
+        const spent = { [attacker]: this.attack.sparks, [defender]: sparks };
         const usedStats = { [attacker]: this.attack.stat, [defender]: getOpponentStat(this.attack.stat) };
         const costumes = this.duelsToCostumes === 0;
         const battles = Object.fromEntries(players.map(player => [player, calculateBattleValue(
             cards[player], usedStats[player], cards[getRival(player)], player === attacker, this.defenseBonuses,
-            this.getBonus(cards[player], usedStats[player], helpers[player]), costumes
+            this.getBonus(cards[player], usedStats[player], helpers[player], spent[player]), costumes
         )]));
         const difference = battles.you.value - battles.opponent.value;
         const winner = difference > 0 ? 'you' : difference < 0 ? 'opponent' : null;
-        const winnerBoosts = winner ? this.#getBoosts(cards[winner], usedStats[winner], helpers[winner]) : [];
+        const winnerBoosts = winner ? this.#getBoosts(cards[winner], usedStats[winner], helpers[winner], spent[winner]) : [];
 
         const fireworks = this.countdown === 0;
         const snacked = this.isNeighborHelping('snack');
@@ -553,6 +580,7 @@ export class Game {
                 delete this.keepsakes[card.name];
             });
             if (helpers[player]) this.calls[player] -= 1;
+            this.sparks[player] -= spent[player];
         });
         this.attacker = winner ?? defender;
         this.attack = null;
@@ -588,7 +616,7 @@ export class Game {
         };
         this.history?.push(record);
         return {
-            ...record, attacker, cards, helpers, stats: usedStats, battles,
+            ...record, attacker, cards, helpers, spent, stats: usedStats, battles,
             // The element the wind blew for in this duel, or null.
             wind,
             fireworks,

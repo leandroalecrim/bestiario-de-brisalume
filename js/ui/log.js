@@ -132,7 +132,8 @@ const bonusNames = {
     keepsake: [t('Lembrança'), t('da lembrança')],
     helpers: [t('Ajuda'), t('da ajudante')],
     stroll: [t('Lugar'), t('do lugar')],
-    gifts: [t('Presente'), t('do presente')]
+    gifts: [t('Presente'), t('do presente')],
+    sparks: [t('Faíscas'), t('das faíscas')]
 };
 // In a mode that adds more than one thing, or with a snack from the neighbour.
 const mixedBonusNames = [t('Bônus'), t('de bônus')];
@@ -147,6 +148,12 @@ export function showDuelResult(result, game) {
     addLog(getLanternMessage(result, game));
     if (hasTradedCostumes(result)) addLog(t('As criaturas trocaram de fantasia.'));
     if (result.secured) addLog(t('Com a música, ele fica com o dono até o fim.'));
+    if (game.isDecidedBySparks) {
+        addLog(game.outcome === 'win' ? t('Lampiões iguais! Você guardou mais faíscas e venceu.')
+            : t('Lampiões iguais! O {opponent} guardou mais faíscas e venceu.', { opponent: getOpponentName() }));
+        // How the game ended matters more than the numbers, and both don't fit on a phone.
+        return;
+    }
 
     // Explains everything that changed a value, without the multipliers: the number
     // on the card and what it became.

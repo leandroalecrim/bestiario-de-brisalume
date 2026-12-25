@@ -26,7 +26,7 @@ function getView(game, player, difficulty) {
     return {
         hand: game.hands[player], player, goal: LANTERN_GOAL, difficulty, pack: game.pack, defenseBonuses: bonuses, wind: game.wind, place: game.place,
         song: game.song, safe: stats.filter(stat => game.lanterns[stat]?.safe),
-        gifts: game.gifts, fireworks: game.countdown === 0, costumes: game.duelsToCostumes === 0, keepsakes: game.keepsakes, calls: game.calls[player],
+        gifts: game.gifts, fireworks: game.countdown === 0, costumes: game.duelsToCostumes === 0, keepsakes: game.keepsakes, calls: game.calls[player], sparks: game.sparks[player],
         lanterns: Object.fromEntries(stats.map(stat => [stat, game.lanterns[stat]?.owner ?? null])),
         hiddenCards: game.pack.filter(card => card !== game.attack?.helper && !game.played.includes(card) && !game.hands[player].includes(card))
     };
@@ -45,11 +45,11 @@ function playGame(levels, onDuel = () => {}, { gameMode = mode, chosen, route } 
         if (game.giftTime) game.swapGifts(Object.fromEntries(players.map(player => [player, chooseGift(getView(game, player, levels[player]))])));
         const { attacker } = game;
         const defender = getRival(attacker);
-        const { card, stat, helper } = chooseAttack(getView(game, attacker, levels[attacker]));
-        game.declareAttack(card, stat, helper);
+        const { card, stat, helper, sparks } = chooseAttack(getView(game, attacker, levels[attacker]));
+        game.declareAttack(card, stat, helper, sparks);
         const answer = chooseAnswer({ ...getView(game, defender, levels[defender]), stat, hiddenCardTypes: card.types,
-            attackBonus: game.getShownBonus(card, stat, helper) });
-        onDuel(game.answerAttack(answer.card, answer.helper));
+            attackBonus: game.getShownBonus(card, stat, helper, sparks) });
+        onDuel(game.answerAttack(answer.card, answer.helper, answer.sparks));
     }
     return game;
 }

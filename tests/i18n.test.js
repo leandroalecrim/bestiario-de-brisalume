@@ -18,7 +18,7 @@ const { lore } = await import('../js/Lore.js');
 const { riddles } = await import('../js/Riddles.js');
 
 // Texts that are the same in every language.
-const NEUTRAL = ['VS', 'Brisalume'];
+const NEUTRAL = ['VS', 'Brisalume', '−', '+'];
 const LITERAL = /(?<![\w.])t\('((?:\\.|[^'\\])*)'/g;
 
 function getCodeTexts() {
