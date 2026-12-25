@@ -24,6 +24,7 @@ import { TutorialGame } from './Tutorial.js';
 import { LevelTip } from './LevelTip.js';
 import { Notices } from './Notices.js';
 import { Statistics } from './Statistics.js';
+import { Village } from './Village.js';
 import * as SavedGameStore from './SavedGameStore.js';
 import { getKeys } from './Progress.js';
 import { isStorageBlocked, storage } from './storage.js';
@@ -31,7 +32,7 @@ import { elements, getElement, hideElements, showElement } from './ui/dom.js';
 import { addLog, setNotes, resetLog, showAnnouncedStats, showDuelResult, showSpiedNumber } from './ui/log.js';
 import {
     hideContinueButton, showContinueButton, updateTurnMessage, updateLanterns, updateWind, updateScene, showWindOptions, hideWindOptions, showDuelCard, showHiddenCard, showSpiedCard, showLanternsInPlay, setupLanternPointer,
-    clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, showHelperButton, updateSparks, showSparkPicker, hideSparkPicker, showArrival, emptyHandPlace
+    clearDuelCards, revealOpponentCard, markDuelWinner, renderHand, isSimpleTable, showHelperButton, updateSparks, showSparkPicker, hideSparkPicker, showArrival, emptyHandPlace
 } from './ui/table.js';
 import {
     getGameMode, setGameMode, setupModePicker, getOpponentDifficulty, setOpponentDifficulty, setupDifficultyPicker,
@@ -53,6 +54,7 @@ import { playDuelScene, setupDuelScene, stopDuelScene } from './ui/duelScene.js'
 import { clearGuideFocus, openGuideDialog, setGuideVisible, setupGuide, showGuide } from './ui/tutorial.js';
 import { setupInstall, welcomeToApp } from './ui/install.js';
 import { setupUpdates } from './ui/update.js';
+import { setupVillage, updateVillage } from './ui/village.js';
 import { setupHand } from './ui/hand.js';
 import { LANGUAGE_KEY, openLanguageDialog, otherLanguageNames, setupLanguage, translatePage } from './ui/language.js';
 import { setupLayout } from './ui/layout.js';
@@ -80,6 +82,7 @@ const TUTORIAL_KEY = 'bestiario-de-brisalume:tutorial:v1';
 const DAILY_GAME_KEY = 'bestiario-de-brisalume:desafio-partida:v1';
 const DAILY_RECORD_KEY = 'bestiario-de-brisalume:desafio:v1';
 const CLUE_KEY = 'bestiario-de-brisalume:pista:v1';
+const VILLAGE_KEY = 'bestiario-de-brisalume:vila:v1';
 
 // Checked before anything is saved: who already played isn't invited to the tutorial.
 translatePage();
@@ -93,6 +96,7 @@ const statistics = new Statistics(storage, STATISTICS_KEY);
 const levelTip = new LevelTip(storage, LEVEL_TIP_KEY);
 const dailyRecord = new DailyRecord(storage, DAILY_RECORD_KEY);
 const clueRecord = new ClueRecord(storage, CLUE_KEY);
+const village = new Village(storage, VILLAGE_KEY, isFirstVisit);
 
 let game = null;
 // The stop of the journey being played, or null in a game started from the menu.
@@ -111,15 +115,17 @@ let choosingHelper = false;
 let sparks = 0;
 // What the last game earned: { pages, seals, modes }.
 let bookNews = {};
+// The parts of the menu that the last games opened, until the menu shows them.
+let openedParts = [];
 // In the tutorial, what the guide still has to say before the duel.
 let guideSteps = [];
 let gameTimeoutGeneration = 0;
 const pendingGameTimeouts = new Set();
 
-// The notices, the language and the level alone aren't progress: an event is announced and the first
-// level is stored even to who never played.
+// The notices, the language, the level and what the menu shows alone aren't progress: they are
+// stored even to who never played.
 function hasSavedData() {
-    return getKeys(storage).some(key => ![NOTICES_KEY, DIFFICULTY_KEY, LANGUAGE_KEY].includes(key));
+    return getKeys(storage).some(key => ![NOTICES_KEY, DIFFICULTY_KEY, LANGUAGE_KEY, VILLAGE_KEY].includes(key));
 }
 
 const isTutorial = () => game instanceof TutorialGame;
@@ -199,8 +205,9 @@ function openTable() {
 
 // Game flow
 // Before each game you choose who helps you. The tutorial and the challenge of the day,
-// which is the same for everyone, have no neighbours.
+// which is the same for everyone, have no neighbours, and they only come after your first game.
 function prepareGame(journeyStop = null, villageEvent = null) {
+    if (!village.isOpen('neighbors')) return startGame(journeyStop, villageEvent, null);
     chooseNeighbor(neighbor => startGame(journeyStop, villageEvent, neighbor));
 }
 
@@ -343,7 +350,8 @@ function endTutorial(pages) {
         text: [
             t('Agora a vila é toda sua.'),
             ...(pages.length ? [t('A vitória abriu as primeiras páginas do seu Bestiário.')] : []),
-            t('Na Jornada, os rivais esperam por você. No menu, há outros modos, o baralho e as conquistas.')
+            village.isComplete ? t('Na Jornada, os rivais esperam por você. No menu, há outros modos, o baralho e as conquistas.')
+                : t('Na Jornada, os rivais esperam por você. A cada partida, a vila mostra uma coisa nova!')
         ].join(' '),
         actions: [{ label: t('Ir para a Jornada'), onClick: openJourney }, repeat, toMenu]
     });
@@ -509,7 +517,7 @@ function renderTurn() {
     if (neighborNote) setNotes(game.attack ? getAnswerNote() : turn.notes[0], neighborNote);
     else setNotes(...turn.notes);
     showNeighborButton(game.canAskNeighbor ? game.neighbor : null, askNeighbor);
-    renderHand(game, { onChoose: turn.onChoose, helper, sparks });
+    renderHand(game, { onChoose: turn.onChoose, helper, sparks, showBest: pointsAtBest() });
     renderSparks();
     if (helper) showHelperButton(t('Dispensar ajudante'), () => chooseHelper(null));
     else if (game.canCallHelper('you')) showHelperButton(t('Chamar ajudante ({calls})', { calls: game.calls.you }), openHelperChoice);
@@ -527,7 +535,11 @@ function renderSparks() {
     });
 }
 
-const getAnswerNote = () => t('Escolha quem responde com {stat}.', { stat: statLabels[getOpponentStat(game.attack.stat)] });
+// In the tutorial, the guide is who points at the numbers.
+const pointsAtBest = () => isSimpleTable(game) && !isTutorial();
+
+const getAnswerNote = () => isSimpleTable(game) ? t('Quem responde com {stat}?', { stat: statLabels[getOpponentStat(game.attack.stat)] })
+    : t('Escolha quem responde com {stat}.', { stat: statLabels[getOpponentStat(game.attack.stat)] });
 
 // What the neighbour did for this duel, while you still choose.
 function getNeighborNote() {
@@ -581,7 +593,7 @@ function startAttack(...notes) {
         if (game.attack) return awaitOpponentAnswer();
         updateTurnMessage('attack');
         if (!game.duels && game.sparks.you) notes.push(t('Cada faísca que você gastar dá +{bonus}.', { bonus: SPARK_BONUS }));
-        openTurn(attack, t('Toque em um número alto para acender o lampião dele.'), ...notes);
+        openTurn(attack, pointsAtBest() ? t('Toque em um número dourado para acender o lampião dele.') : t('Toque em um número alto para acender o lampião dele.'), ...notes);
     } else {
         if (game.attack) return showOpponentAttack();
         updateTurnMessage('opponent');
@@ -642,6 +654,8 @@ function showOpponentAttack() {
     showLanternsInPlay(usedStats);
     showWhatWasSpied();
     updateTurnMessage('answer');
+    // The number beside the card already says what the opponent chose.
+    if (isSimpleTable(game) && !bonus) return openTurn(answer, getAnswerNote());
     openTurn(answer, `${t('O {opponent} atacou com {stat}{extra}.', {
         opponent: getOpponentName(), stat: statLabels[stat], extra: bonus ? ` ${t('(+{bonus} de {source})', { bonus, source })}` : ''
     })} ${getAnswerNote()}`);
@@ -701,6 +715,7 @@ function keepNews({ pages = [], seals = [], modes = [] }) {
 
 // Saves the duel and, after the last one, what the game earned.
 function recordDuel() {
+    if (game.isOver) openedParts.push(...village.addGame());
     if (game.isOver && isTutorial()) {
         // Only the first win gives pages, so repeating isn't a way to collect them.
         const isFirstWin = game.outcome === 'win' && !isTutorialDone();
@@ -776,6 +791,8 @@ function openMenu() {
     showElement('menu');
     showMenuView();
     showGameResult();
+    updateVillage(village, openedParts);
+    openedParts = [];
     updateJourneyButton();
     updateDailyButton();
     updateClueButton();
@@ -814,9 +831,10 @@ setupDaily(dailyRecord, { hasGame: day => !!readDailyGame(day), onPlay: playDail
 setupClue(clueRecord, rewardClue);
 setupEvent(collection, {
     onPlay: villageEvent => prepareGame(null, villageEvent),
-    onShown: villageEvent => { if (notices.addEvent(villageEvent)) updateBell(); }
+    onShown: villageEvent => { if (village.isOpen('event') && notices.addEvent(villageEvent)) updateBell(); }
 });
 setupNeighbors();
+setupVillage(village);
 setupGuide({ onStart: startTutorial, onLeave: leaveTutorial });
 updateResumeOption();
 setupSound();

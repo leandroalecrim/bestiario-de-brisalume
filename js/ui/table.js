@@ -1,6 +1,6 @@
 // The table: the lanterns, the two cards of the duel and your hand.
 import { t } from '../i18n/language.js';
-import { createIcon, createStatIcon, createUse, elements, getElement, getLivingImage, prefersReducedMotion } from './dom.js';
+import { createIcon, createStatIcon, createUse, elements, getElement, getLivingArt, getLivingImage, prefersReducedMotion } from './dom.js';
 import { playEffect } from './sound.js';
 import { getOpponentName } from './opponent.js';
 import { arrangeHand, bringForwardAny } from './hand.js';
@@ -48,6 +48,9 @@ function createTypeButton(className, types, label) {
     addTypeTip(button, types);
     return button;
 }
+
+// Against the easy opponent the table shows less at a time.
+export const isSimpleTable = game => game.difficulty === 'easy';
 
 export function hideContinueButton() {
     elements.continueButton.hidden = true;
@@ -361,7 +364,7 @@ export function showHiddenCard(player, card, helper = null, sparks = 0) {
     const options = [...new Set(card.types.flatMap(getHintByType))];
     const type = createTypeButton('duel-type', options, hint);
     const pictures = createElement('span', 'duel-hint');
-    pictures.append(...options.map(option => createImage(getElementImage(option))));
+    pictures.append(...options.map(option => createImage(getLivingArt('elementos', option.toLowerCase()))));
     type.append(hint);
     delete element.dataset.type;
     element.dataset.face = 'down';
@@ -411,7 +414,7 @@ export function markDuelWinner(winner) {
 
 // Hand
 // bonus: what a keepsake, the chosen helper or the sparks add to the stat.
-function createStatButton(card, stat, { owner, bonus, onChoose }) {
+function createStatButton(card, stat, { owner, bonus, isBest, isAsked, onChoose }) {
     const button = createElement('button', 'stat');
     const mark = createElement('span', 'stat-lantern');
     const value = createElement('span', 'stat-value', getStatValue(card, stat));
@@ -422,6 +425,8 @@ function createStatButton(card, stat, { owner, bonus, onChoose }) {
     }
     button.type = 'button';
     button.dataset.stat = stat;
+    button.classList.toggle('best', isBest);
+    button.classList.toggle('asked', isAsked);
     button.disabled = !onChoose;
     const parts = [card.label, `${statLabels[stat]} ${getStatValue(card, stat)}${bonus ? ` ${t('mais {amount}', { amount: bonus })}` : ''}`];
     if (owner) parts.push(owner === 'you' ? t('lampião seu') : t('lampião do {opponent}', { opponent: getOpponentName() }));
@@ -452,13 +457,20 @@ function createTurnButton(card, answerStat, matchup) {
     return button;
 }
 
+// The highest number of a card among the lanterns that can still become yours.
+function getBestStat(game, card, getShown) {
+    const open = stats.filter(stat => game.lanterns[stat]?.owner !== 'you' && !game.lanterns[stat]?.safe);
+    return open.reduce((best, stat) => best && getShown(best) >= getShown(stat) ? best : stat, null);
+}
+
 // The cards already seen in the hand; the others come in with an animation.
 let shownCards = [];
 
 // While you attack every stat can be chosen; while you answer, only the one
 // that faces the announced stat. With onPick you choose a whole creature, among
-// the ones in picks. Without either the hand just waits.
-export function renderHand(game, { onChoose = null, helper = null, sparks = 0, picks = [], pickLabel = '', onPick } = {}) {
+// the ones in picks. Without either the hand just waits. With showBest, each card points at
+// its best number while you attack.
+export function renderHand(game, { onChoose = null, helper = null, sparks = 0, picks = [], pickLabel = '', onPick, showBest = false } = {}) {
     const answerStat = game.attack && game.attacker === 'opponent' ? getOpponentStat(game.attack.stat) : null;
     // The spyglass sees the card, not only its hint.
     const getRivalMatchup = game.isNeighborHelping('spyglass') ? getMatchup : getHintMatchup;
@@ -482,9 +494,14 @@ export function renderHand(game, { onChoose = null, helper = null, sparks = 0, p
             icons.prepend(badge);
         }
         label.append(createElement('span', '', card.label), icons);
+        const getBonus = stat => card === helper ? 0 : game.getShownBonus(card, stat, ...(answerStat && stat !== answerStat ? [] : [helper, sparks]));
+        const best = showBest && onChoose && !answerStat && card !== helper ? getBestStat(game, card, stat => getStatValue(card, stat) + getBonus(stat)) : null;
+        options.classList.toggle('single', isSimpleTable(game) && !!answerStat);
         options.append(...stats.map(stat => createStatButton(card, stat, {
             owner: game.lanterns[stat]?.owner,
-            bonus: card === helper ? 0 : game.getShownBonus(card, stat, ...(answerStat && stat !== answerStat ? [] : [helper, sparks])),
+            bonus: getBonus(stat),
+            isBest: stat === best,
+            isAsked: stat === answerStat,
             onChoose: card !== helper && (!answerStat || stat === answerStat) ? onChoose : null
         })));
         element.dataset.type = card.type;
@@ -515,6 +532,8 @@ export function renderHand(game, { onChoose = null, helper = null, sparks = 0, p
     // The control that had the focus is gone; the keyboard goes on from the hand.
     if (document.activeElement === document.body) elements.hand.focus({ preventScroll: true });
     const [left, rivalLeft] = [game.countCards('you'), game.countCards('opponent')];
+    // How many are left matters only near the end.
+    elements.cardsLeft.classList.toggle('quiet', isSimpleTable(game) && Math.min(left, rivalLeft) > 3);
     // Helpers can leave one player with fewer cards.
     elements.cardsLeft.innerText = left !== rivalLeft ? t('Cartas: você {left}, {opponent} {rivalLeft}', { left, opponent: getOpponentName(), rivalLeft }) : left === 1 ? t('Última carta de cada um') : t('{left} cartas para cada um', { left });
 }

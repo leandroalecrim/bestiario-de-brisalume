@@ -2,21 +2,23 @@
 // the button that asks for the help on the table, and what each one does, in the help.
 import { t } from '../i18n/language.js';
 import { getNeighbor, neighbors } from '../Neighbors.js';
-import { createImage, elements, getElement } from './dom.js';
+import { createImage, elements, getElement, getLivingArt } from './dom.js';
 import { playEffect } from './sound.js';
 
 const dialog = getElement('neighbor-dialog');
 let onChosen = null;
 
-const createPortrait = ({ id }) => createImage(`img/moradores/${id}.png`);
+const createPortrait = ({ id }) => createImage(getLivingArt('moradores', id));
 
 function createOption(neighbor) {
     const button = document.createElement('button');
     const text = document.createElement('span');
     const name = document.createElement('strong');
     button.type = 'button';
+    // The help has the whole explanation.
+    button.setAttribute('aria-label', t('{title}: {text}', { title: neighbor.name, text: neighbor.help }));
     name.textContent = neighbor.name;
-    text.append(name, ' ', neighbor.help);
+    text.append(name, ' ', neighbor.short);
     button.append(createPortrait(neighbor), text);
     button.addEventListener('click', () => choose(neighbor.id));
     return button;

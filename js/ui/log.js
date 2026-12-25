@@ -4,6 +4,7 @@ import { elements } from './dom.js';
 import { getOpponentName } from './opponent.js';
 import { describeAction, getTypeName } from '../Type.js';
 import { statLabels, applyMultiplier } from '../Stat.js';
+import { isSimpleTable } from './table.js';
 import { players, getRival } from '../GameEngine.js';
 
 // Each count of the scores has a number, so a new one or the result stops it.
@@ -167,7 +168,9 @@ export function showDuelResult(result, game) {
         const change = `${multiplier > 1 ? t('{before} subiu para\u00a0{after}', numbers) : t('{before} caiu para\u00a0{after}', numbers)}${sum && `,${sum} ${bonusName}`}`;
         if (source === 'type') {
             const [own, other] = [player, getRival(player)].map(side => result.elements[side]);
-            addLog(t('{title}: {text}', { title: multiplier > 1 ? describeAction(own, other) : describeAction(other, own), text: change }));
+            // The numbers were just seen changing.
+            if (isSimpleTable(game) && !sum) addLog(t('{action}!', { action: multiplier > 1 ? describeAction(own, other) : describeAction(other, own) }));
+            else addLog(t('{title}: {text}', { title: multiplier > 1 ? describeAction(own, other) : describeAction(other, own), text: change }));
         } else if (source === 'defense') {
             addLog(t('Ajuste da defesa: {change}', { change }));
         } else if (sum) {

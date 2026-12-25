@@ -43,6 +43,10 @@ export function createImage(src, className = '') {
 // who asks for less motion on the device get the still picture.
 export const getLivingImage = ({ slug }) => `img/criaturas/${prefersReducedMotion() ? '' : 'vivas/'}${slug}.png`;
 
+// The same for the drawings of the elements and the portraits of the neighbours.
+// folder: 'elementos' or 'moradores'.
+export const getLivingArt = (folder, name) => `img/${folder}/${prefersReducedMotion() ? '' : 'vivos/'}${name}.png`;
+
 const SVG = 'http://www.w3.org/2000/svg';
 
 // One of the drawings in the first svg of index.html.
