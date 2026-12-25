@@ -48,7 +48,9 @@ self.addEventListener('fetch', event => {
     const { request } = event;
     if (request.method === 'GET' && request.url.startsWith(self.registration.scope)) event.respondWith(respond(request));
 });
-// Sent by js/ui/update.js when changing versions doesn't get in the player's way.
+// Sent by js/ui/update.js: 'activate' when changing versions doesn't get in the
+// player's way, and 'version' to find out if the page is older than the files here.
 self.addEventListener('message', event => {
     if (event.data === 'activate') self.skipWaiting();
+    if (event.data === 'version') event.ports[0].postMessage(VERSION);
 });
