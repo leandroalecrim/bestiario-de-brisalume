@@ -1,5 +1,11 @@
 # Versões
 
+## Próxima versão
+
+- O jogo se ajusta a todos os monitores. Em notebooks e janelas baixas, o Bestiário, as Conquistas, o evento, a Pista da semana e a escolha do Ajudante da vila cabem inteiros na tela, sem barra de rolagem. Só a lista do sino continua rolando, porque ela cresce com o tempo.
+- Em monitores grandes, como os de 1440p e 4K, tudo cresce junto: menu, mesa, janelas, dicas e cenas. Antes, o jogo ficava pequeno no meio da tela.
+- Em janelas largas e muito baixas, a mesa põe o duelo ao lado da mão, como no celular deitado, e os números ficam maiores. Os textos da Ajuda usam duas colunas em telas largas.
+
 ## 1.12.0
 
 - O menu se abre aos poucos para quem é novo. Na primeira visita aparecem só Jogar, Jornada, Bestiário e Ajuda. Cada partida terminada, com vitória ou não, traz mais: primeiro os eventos e o Ajudante da vila, depois a Pista da semana e o Desafio do dia, e por fim os modos e o Baralho. Quem quiser tudo de uma vez usa Mostrar tudo no menu, na Ajuda. Para quem já jogava, nada some.
