@@ -1,7 +1,7 @@
 // Keeps the game on the device through sw.js, and changes to a new version
 // without interrupting anyone: by itself when the game opens, or by a button in
 // the notices when the version arrives with the game already open.
-import { getElement } from './dom.js';
+import { getElement, isEmbedded } from './dom.js';
 
 const CHECK_INTERVAL = 60 * 60 * 1000;
 
@@ -64,7 +64,7 @@ function checkOnReturn(registration) {
 // onNewVersion: called when the button shows.
 export async function setupUpdates(onNewVersion) {
     onOffer = onNewVersion;
-    if (!('serviceWorker' in navigator)) return;
+    if (isEmbedded || !('serviceWorker' in navigator)) return;
     ['pointerdown', 'keydown'].forEach(type => document.addEventListener(type, () => { isTouched = true; }, { capture: true, once: true }));
     button.addEventListener('click', () => {
         button.disabled = true;

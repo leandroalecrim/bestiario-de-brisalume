@@ -47,6 +47,10 @@ export const getLivingImage = ({ slug }) => `img/criaturas/${prefersReducedMotio
 // folder: 'elementos' or 'moradores'.
 export const getLivingArt = (folder, name) => `img/${folder}/${prefersReducedMotion() ? '' : 'vivos/'}${name}.png`;
 
+// Whether another site, like itch.io, shows the game inside its page. There the game can't
+// be installed, and each version comes from a new address, so nothing is kept for offline.
+export const isEmbedded = window.self !== window.top;
+
 const SVG = 'http://www.w3.org/2000/svg';
 
 // One of the drawings in the first svg of index.html.
