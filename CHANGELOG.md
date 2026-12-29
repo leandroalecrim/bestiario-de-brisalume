@@ -2,6 +2,7 @@
 
 ## Próxima versão
 
+- Mesa nova para o celular deitado. As cartas da mão têm o formato de carta, em leque no meio da tela, com a da frente grande e as outras duas atrás: toque ou deslize para trocar, como no celular em pé. O seu lugar no duelo fica à esquerda, o do oponente, à direita, e os lampiões, em uma faixa no alto. Depois que você joga, o placar abre no meio, entre as duas cartas. Janelas largas e muito baixas no computador usam a mesma mesa.
 - Botão de tela cheia no menu e na mesa, com o atalho F. Para sair, use o mesmo botão ou a tecla Esc. No celular, o botão fica só no menu, ao lado do sino, e a tela cheia continua durante a partida. Ele não aparece no iPhone, onde o navegador não oferece tela cheia, nem em telas com menos de 360 pixels de largura.
 - No celular em pé, a carta jogada não deixa mais um contorno pontilhado por cima das outras. A carta seguinte da mão vem para a frente.
 - Dentro da página de outro site, como o itch.io, o jogo não oferece mais a instalação nem guarda uma cópia para jogar sem internet. O progresso continua salvo.

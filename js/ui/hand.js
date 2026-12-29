@@ -1,10 +1,10 @@
-// The fan of the hand on upright phones: one card in front and the others
+// The fan of the hand on phones: one card in front and the others
 // behind it, at the sides. In the other layouts all the cards stay side by side.
 import { elements } from './dom.js';
 import { playEffect } from './sound.js';
 
 const SWIPE = 40;
-const fan = matchMedia('(max-width: 600px) and (orientation: portrait)');
+const fan = matchMedia('(max-width: 600px) and (orientation: portrait), (min-width: 540px) and (max-width: 1366px) and (max-height: 560px) and (orientation: landscape)');
 let front = 1;
 
 // The cards make a circle, so each side always has the next one of its way.
