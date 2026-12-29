@@ -484,6 +484,7 @@ self.APP_FILES = [
     "js/ui/neighbor.js",
     "js/ui/notices.js",
     "js/ui/opponent.js",
+    "js/ui/preload.js",
     "js/ui/seals.js",
     "js/ui/sound.js",
     "js/ui/sparks.js",

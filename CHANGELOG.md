@@ -5,6 +5,7 @@
 - Botão de tela cheia no menu e na mesa, com o atalho F. Para sair, use o mesmo botão ou a tecla Esc. No celular, o botão fica só no menu, ao lado do sino, e a tela cheia continua durante a partida. Ele não aparece no iPhone, onde o navegador não oferece tela cheia, nem em telas com menos de 360 pixels de largura.
 - No celular em pé, a carta jogada não deixa mais um contorno pontilhado por cima das outras. A carta seguinte da mão vem para a frente.
 - Dentro da página de outro site, como o itch.io, o jogo não oferece mais a instalação nem guarda uma cópia para jogar sem internet. O progresso continua salvo.
+- Ainda dentro da página de outro site, os desenhos chegam antes de aparecer: primeiro os das cartas da partida, depois os outros, aos poucos. Antes, cada carta nova podia ficar vazia por um instante.
 
 ## 1.13.0
 
