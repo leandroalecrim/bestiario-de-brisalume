@@ -108,7 +108,7 @@ img {
 }
 
 .turn-row .badge { grid-column: 2; }
-.turn-row .sound-toggle { grid-column: 3; justify-self: end; }
+.turn-tools { display: flex; gap: 0.5rem; grid-column: 3; justify-self: end; }
 
 .badge {
     display: inline-flex;
@@ -3227,8 +3227,8 @@ body:is([data-event="reis"], [data-event="galette"]) {
     #mode-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* ---- Sound buttons (in the menu, on the table, in the book and in the cutscenes) and the bell ---- */
-:is(.sound-toggle, .notice-bell, .language-button) {
+/* ---- Sound buttons (in the menu, on the table, in the book and in the cutscenes), full screen and the bell ---- */
+:is(.sound-toggle, .fullscreen-toggle, .notice-bell, .language-button) {
     display: inline-grid;
     flex: none;
     place-items: center;
@@ -3243,7 +3243,7 @@ body:is([data-event="reis"], [data-event="galette"]) {
     cursor: pointer;
 }
 
-:is(.sound-toggle, .notice-bell) svg {
+:is(.sound-toggle, .fullscreen-toggle, .notice-bell) svg {
     width: 28px;
     fill: currentColor;
     shape-rendering: crispEdges;
@@ -3253,7 +3253,7 @@ body:is([data-event="reis"], [data-event="galette"]) {
 .sound-toggle[data-muted="true"] .sound-on,
 .sound-toggle[data-muted="false"] .sound-off { display: none; }
 
-:is(.sound-toggle, .notice-bell, .language-button):focus-visible {
+:is(.sound-toggle, .fullscreen-toggle, .notice-bell, .language-button):focus-visible {
     outline: 3px solid #fff;
     outline-offset: 2px;
 }
@@ -3264,6 +3264,23 @@ body:is([data-event="reis"], [data-event="galette"]) {
     position: absolute;
     top: 0;
     right: 0;
+}
+
+.fullscreen-toggle[hidden] { display: none; }
+.fullscreen-toggle svg { width: 20px; }
+.fullscreen-toggle[data-full="true"] .fullscreen-off,
+.fullscreen-toggle[data-full="false"] .fullscreen-on { display: none; }
+.header .fullscreen-toggle { position: absolute; top: 0; right: 104px; }
+/* Upright phones have room only beside the bell, and the smallest ones not even there. */
+@media (max-width: 600px) {
+    .header .fullscreen-toggle { right: auto; left: 52px; }
+}
+@media (max-width: 359px) {
+    .header .fullscreen-toggle { display: none; }
+}
+/* On phones the row of the turn is full, so the button is only in the menu. */
+@media (max-width: 600px), (max-height: 560px) and (orientation: landscape) {
+    .turn-tools .fullscreen-toggle { display: none; }
 }
 
 /* The language: only beside the logo, because changing it opens the page again. */

@@ -473,6 +473,7 @@ self.APP_FILES = [
     "js/ui/duelScene.js",
     "js/ui/elementTabs.js",
     "js/ui/event.js",
+    "js/ui/fullscreen.js",
     "js/ui/hand.js",
     "js/ui/install.js",
     "js/ui/journey.js",

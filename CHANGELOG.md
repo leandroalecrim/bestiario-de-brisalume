@@ -2,6 +2,7 @@
 
 ## Próxima versão
 
+- Botão de tela cheia no menu e na mesa, com o atalho F. Para sair, use o mesmo botão ou a tecla Esc. No celular, o botão fica só no menu, ao lado do sino, e a tela cheia continua durante a partida. Ele não aparece no iPhone, onde o navegador não oferece tela cheia, nem em telas com menos de 360 pixels de largura.
 - No celular em pé, a carta jogada não deixa mais um contorno pontilhado por cima das outras. A carta seguinte da mão vem para a frente.
 
 ## 1.13.0
