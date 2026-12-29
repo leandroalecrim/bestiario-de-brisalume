@@ -2,7 +2,7 @@
 // of their own. On the iPhone and the iPad only the player can install, so the
 // button explains how, and helps to take the progress to the installed game.
 import { t } from '../i18n/language.js';
-import { getElement } from './dom.js';
+import { getElement, isEmbedded } from './dom.js';
 import { playEffect } from './sound.js';
 import { openGuideDialog } from './tutorial.js';
 import { exportProgress, importProgress } from '../Progress.js';
@@ -97,6 +97,7 @@ export function welcomeToApp(onSkip) {
 
 // hasProgress(): whether there is something saved.
 export function setupInstall(hasProgress) {
+    if (isEmbedded) return;
     if (isInstalled) {
         // Asks the browser not to erase the saved data when the device is full.
         navigator.storage?.persist?.().catch(() => {});

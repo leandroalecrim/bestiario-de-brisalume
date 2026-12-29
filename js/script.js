@@ -53,12 +53,14 @@ import { setupTypeChart } from './ui/typeChart.js';
 import { setupTypeTip } from './ui/typeTip.js';
 import { playDuelScene, setupDuelScene, stopDuelScene } from './ui/duelScene.js';
 import { clearGuideFocus, openGuideDialog, setGuideVisible, setupGuide, showGuide } from './ui/tutorial.js';
+import { setupFullscreen } from './ui/fullscreen.js';
 import { setupInstall, welcomeToApp } from './ui/install.js';
 import { setupUpdates } from './ui/update.js';
 import { setupVillage, updateVillage } from './ui/village.js';
 import { setupHand } from './ui/hand.js';
 import { LANGUAGE_KEY, openLanguageDialog, otherLanguageNames, setupLanguage, translatePage } from './ui/language.js';
 import { setupLayout } from './ui/layout.js';
+import { preloadCards, setupPreload } from './ui/preload.js';
 import { setupSound, playEffect, playSong } from './ui/sound.js';
 import { getJourneyCast, pickCast } from './cutscene/cast.js';
 import { playCutscene, preloadCutscene } from './ui/cutscene.js';
@@ -393,6 +395,7 @@ function suggestLevel() {
 // Shows the start of a duel, or the middle of it in a saved game.
 function mountDuel() {
     cancelPendingGameTimeouts();
+    preloadCards(game);
     answering = false;
     hideContinueButton();
     hideWindOptions();
@@ -858,6 +861,7 @@ setupVillage(village);
 setupGuide({ onStart: startTutorial, onLeave: leaveTutorial });
 updateResumeOption();
 setupSound();
+setupFullscreen();
 playSong('menu');
 setupTypeChart();
 setupTypeTip();
@@ -867,4 +871,5 @@ setupLayout();
 setupHand();
 setupInstall(hasSavedData);
 setupUpdates(showNewVersion);
+setupPreload();
 if (isFirstVisit && !welcomeToApp(inviteToTutorial)) inviteToTutorial();
