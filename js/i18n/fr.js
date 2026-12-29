@@ -983,6 +983,8 @@ export const fr = {
     // js/ui/sound.js
     'Ligar o som': 'Activer le son',
     'Silenciar o som': 'Couper le son',
+    'Tela cheia': 'Plein écran',
+    'Sair da tela cheia': 'Quitter le plein écran',
 
     // js/ui/statistics.js
     '1 duelo': '1 duel',

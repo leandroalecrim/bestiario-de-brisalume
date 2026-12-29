@@ -986,6 +986,8 @@ export const en = {
     // js/ui/sound.js
     'Ligar o som': 'Turn sound on',
     'Silenciar o som': 'Turn sound off',
+    'Tela cheia': 'Full screen',
+    'Sair da tela cheia': 'Exit full screen',
 
     // js/ui/statistics.js
     '1 duelo': '1 duel',
