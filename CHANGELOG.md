@@ -7,6 +7,7 @@
 - No celular em pé, a carta jogada não deixa mais um contorno pontilhado por cima das outras. A carta seguinte da mão vem para a frente.
 - Dentro da página de outro site, como o itch.io, o jogo não oferece mais a instalação nem guarda uma cópia para jogar sem internet. O progresso continua salvo.
 - Ainda dentro da página de outro site, os desenhos chegam antes de aparecer: primeiro os das cartas da partida, depois os outros, aos poucos. Antes, cada carta nova podia ficar vazia por um instante.
+- Convite para comentar na página do jogo no itch.io: fica na Ajuda e aparece uma vez no sino, depois de três partidas. O texto avisa que comentar é para maiores de 13 anos.
 
 ## 1.13.0
 

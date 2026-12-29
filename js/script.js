@@ -733,6 +733,7 @@ function keepNews({ pages = [], seals = [], modes = [] }) {
     notices.add('pages', pages);
     notices.add('seals', seals.map(({ id }) => id));
     notices.add('modes', modes);
+    notices.inviteToComment();
 }
 
 // Saves the duel and, after the last one, what the game earned.

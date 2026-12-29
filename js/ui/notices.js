@@ -75,7 +75,18 @@ const newsKinds = {
             text: isActive ? t('Vai até {date}, com um modo especial e duas visitas.', { date: formatEventEnd(event) }) : t('As visitas voltam na próxima vez.'),
             thumbs: isActive ? [createThumb(getSceneImage(event), t('Ver o evento'), () => openEventDialog(event))] : []
         };
-    }
+    },
+    comment: () => ({
+        title: t('Conte o que achou do jogo'),
+        text: getElement('comment-text').textContent,
+        // The same link of the help.
+        thumbs: [getElement('comment-link').cloneNode(true)].map(link => {
+            link.removeAttribute('id');
+            link.className = '';
+            link.prepend(createImage('img/emblema.png'));
+            return link;
+        })
+    })
 };
 
 function createNews({ at, kind, items, isRead }) {

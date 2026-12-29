@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { bestiaryPack } from '../js/CardData.js';
 import { describeResult } from '../js/Daily.js';
 import { getEvent } from '../js/Events.js';
-import { MAX_GAMES, MAX_NEWS, Notices } from '../js/Notices.js';
+import { GAMES_TO_INVITE, MAX_GAMES, MAX_NEWS, Notices } from '../js/Notices.js';
 
 const KEY = 'avisos';
 const [first, second] = bestiaryPack.map(card => card.name);
@@ -97,4 +97,15 @@ test('without storage, the notices last for the visit', () => {
     notices.add('pages', [first]);
     notices.addGame(createGame('win'));
     assert.deepEqual([notices.unreadCount, notices.games.length], [1, 1]);
+});
+
+test('the invitation to comment comes once, after some games', () => {
+    const storage = createStorage();
+    const notices = new Notices(storage, KEY);
+    for (let i = 1; i < GAMES_TO_INVITE; i++) notices.addGame(createGame('win'));
+    assert.equal(notices.inviteToComment(), false);
+    notices.addGame(createGame('loss'));
+    assert.equal(notices.inviteToComment(), true);
+    assert.equal(notices.inviteToComment(), false);
+    assert.deepEqual(new Notices(storage, KEY).news.map(({ kind }) => kind), ['comment']);
 });

@@ -2915,6 +2915,7 @@ body {
 .regions-options span span { font-size: 0.9rem; }
 .regions-dialog .primary-action { width: 100%; }
 .help-regions { width: 100%; margin-top: 0.8rem; }
+a.menu-link { display: grid; place-items: center; text-decoration: none; }
 
 /* The buttons stay in sight when the rest has to scroll */
 .event-dialog .guide-dialog-actions { position: sticky; bottom: -1.1rem; margin: 0 -1.1rem -1.1rem; padding: 0.6rem 1.1rem 1.1rem; background: #fff6dc; }
@@ -3254,7 +3255,7 @@ html:not([lang="pt-BR"], [data-ready]) body { visibility: hidden; }
 
 .notice-thumbs { display: flex; flex-wrap: wrap; grid-column: 1 / -1; gap: 0.4rem; margin-top: 0.3rem; }
 
-.notice-thumbs button {
+.notice-thumbs :is(button, a) {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -3266,13 +3267,14 @@ html:not([lang="pt-BR"], [data-ready]) body { visibility: hidden; }
     color: var(--ink);
     font: 400 1.05rem/1.05 var(--pixel-font);
     text-align: left;
+    text-decoration: none;
     cursor: pointer;
 }
 
-.notice-thumbs button:hover { background: var(--amber); }
-.notice-thumbs button:focus-visible { outline: 3px solid var(--coral-deep); outline-offset: 1px; }
+.notice-thumbs :is(button, a):hover { background: var(--amber); }
+.notice-thumbs :is(button, a):focus-visible { outline: 3px solid var(--coral-deep); outline-offset: 1px; }
 .notice-thumbs img { width: 56px; height: 42px; border-radius: 5px; object-fit: cover; image-rendering: pixelated; }
-.notice-list [data-kind="seals"] img { width: 42px; }
+.notice-list :is([data-kind="seals"], [data-kind="comment"]) img { width: 42px; }
 
 .games-totals { width: 100%; margin: 0 0 0.7rem; text-align: center; }
 .notice-panel .open-stats { width: 100%; min-height: 44px; margin-bottom: 0.9rem; }

@@ -12,6 +12,9 @@ import * as SavedGameStore from './SavedGameStore.js';
 export const MAX_NEWS = 30;
 export const MAX_GAMES = 50;
 const MAX_EVENTS = 20;
+// The invitation to comment waits until the player knows the game.
+export const GAMES_TO_INVITE = 3;
+const INVITATION = 'comment';
 
 const outcomes = ['win', 'loss', 'draw'];
 const isCount = value => Number.isInteger(value) && value >= 0;
@@ -21,7 +24,8 @@ const newsItems = {
     pages: name => cardCatalog.has(name),
     seals: id => achievements.some(achievement => achievement.id === id),
     modes: isGameMode,
-    event: id => !!getEvent(id)
+    event: id => !!getEvent(id),
+    comment: id => id === INVITATION
 };
 
 const isValidNews = news => Number.isFinite(news?.at) && typeof news.isRead === 'boolean' && Object.hasOwn(newsItems, news.kind) &&
@@ -61,7 +65,7 @@ export class Notices {
     }
 
     // Newest first: { at, kind, items, isRead }. items: the names of the creatures, or
-    // the ids of the seals, modes or event.
+    // the ids of the seals, modes, event or invitation.
     get news() {
         return this.#saved.news;
     }
@@ -87,10 +91,22 @@ export class Notices {
         // In January, an event that crossed the turn of the year started the year before.
         const hasCrossed = from[0] > to[0] && now.getMonth() + 1 <= to[0];
         const edition = `${event.id}-${now.getFullYear() - (hasCrossed ? 1 : 0)}`;
+        return this.#addOnce(edition, 'event', event.id, now);
+    }
+
+    // Asks once what the player thinks of the game.
+    inviteToComment(now = new Date()) {
+        this.#load();
+        return this.games.length >= GAMES_TO_INVITE && this.#addOnce(INVITATION, 'comment', INVITATION, now);
+    }
+
+    #addOnce(edition, kind, item, now) {
         this.#load();
         if (this.#saved.events.includes(edition)) return false;
-        this.#change({ events: [edition, ...this.#saved.events].slice(0, MAX_EVENTS) });
-        this.add('event', [event.id], now);
+        // The invitation stays in the list, however many events come.
+        const events = [edition, ...this.#saved.events];
+        this.#change({ events: events.filter((told, i) => i < MAX_EVENTS || told === INVITATION) });
+        this.add(kind, [item], now);
         return true;
     }
 
