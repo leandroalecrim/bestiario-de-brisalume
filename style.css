@@ -1662,7 +1662,8 @@ body {
         border-radius: 10px;
         background: #120a2666;
     }
-    .hand-card.played:not([data-place="front"]) { z-index: -1; }
+    /* The outline of its place would cover the cards behind */
+    .hand-card.played { visibility: hidden; }
     .hand-card > img { flex: 1; height: auto; min-height: 0; }
     .creature-label { min-height: 2rem; padding-block: 0; font-size: 1.05rem; white-space: nowrap; }
     /* The bonus of the element and the notes go on the picture, clear of the stats */
