@@ -1,5 +1,9 @@
 # Versões
 
+## Próxima versão
+
+- No celular em pé, a carta jogada não deixa mais um contorno pontilhado por cima das outras. A carta seguinte da mão vem para a frente.
+
 ## 1.13.0
 
 - Quarenta criaturas novas, 102 no total e 17 de cada elemento: do Vulcão com Soluço ao Rinoceronte Bailarino, do Cacto Carinhoso à Marionete Teimosa. Todas têm desenho animado, frase no Bestiário e bilhete na Pista da semana, nos quatro idiomas.

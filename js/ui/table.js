@@ -3,7 +3,7 @@ import { t } from '../i18n/language.js';
 import { createIcon, createStatIcon, createUse, elements, getElement, getLivingArt, getLivingImage, prefersReducedMotion } from './dom.js';
 import { playEffect } from './sound.js';
 import { getOpponentName } from './opponent.js';
-import { arrangeHand, bringForwardAny } from './hand.js';
+import { arrangeHand, bringForwardAny, leaveFan } from './hand.js';
 import { addTip, addTypeTip, createElement as createNode } from './typeTip.js';
 import { getHintByType, getHintMatchup, getMatchup, getTypeHint, getTypeName, formatTypes } from '../Type.js';
 import { statLabels, statMeanings, getStatValue, getOpponentStat } from '../Stat.js';
@@ -594,9 +594,10 @@ export function showArrival(card) {
 }
 
 // Leaves the place of a played card empty until the next duel, so the others
-// don't move.
+// don't move. In the fan there is no place to leave.
 export function emptyHandPlace(card) {
     elements.hand.dataset.mode = 'wait';
     elements.hand.querySelectorAll('.stat').forEach(button => { button.disabled = true; });
-    [...elements.hand.children].find(element => element.dataset.card === card.name)?.classList.add('played');
+    const element = [...elements.hand.children].find(({ dataset }) => dataset.card === card.name);
+    if (element) leaveFan(element);
 }
